@@ -287,7 +287,7 @@ class _PersonaManagementScreenState
           title: 'Import Character Card',
           subtitle: parsed.creator != null
               ? 'By ${parsed.creator}'
-              : 'Character Card V2',
+              : 'Character Card',
           footer: Row(
             children: [
               Expanded(
