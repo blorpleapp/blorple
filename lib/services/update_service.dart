@@ -10,6 +10,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/constants/app_constants.dart';
 import '../core/build_config.dart';
 import 'device_spec_service.dart';
 import 'network_gateway.dart';
@@ -911,7 +912,7 @@ class UpdateService {
     try {
       final plugin = FlutterLocalNotificationsPlugin();
       const initSettings = InitializationSettings(
-        android: AndroidInitializationSettings('launcher_icon'),
+        android: AndroidInitializationSettings(AppConstants.notificationIcon),
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
           requestBadgePermission: false,

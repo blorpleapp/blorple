@@ -206,7 +206,6 @@ class _CloudBackupScreenState extends ConsumerState<CloudBackupScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(cloudBackupProvider);
-    final top = LiquidGlassDetachedAppBar.bodyInset(context);
     final children = switch (state.stage) {
       CloudStage.loading => const <Widget>[],
       CloudStage.disconnected =>
@@ -224,14 +223,14 @@ class _CloudBackupScreenState extends ConsumerState<CloudBackupScreen> {
         title: l10n.cloudTitle,
         onBack: () => Navigator.of(context).maybePop(),
         body: EdgeFade(
-          top: top,
+          top: 20,
           child: ListView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.fromLTRB(
               20,
-              top + 20,
               20,
-              32 + MediaQuery.paddingOf(context).bottom,
+              20,
+              32,
             ),
             children: [
               Center(
@@ -270,6 +269,7 @@ class _CloudBackupScreenState extends ConsumerState<CloudBackupScreen> {
           style: TextButton.styleFrom(
             foregroundColor: Theme.of(context).colorScheme.onSurface,
             minimumSize: const Size(48, 48),
+            padding: EdgeInsets.zero,
           ),
         ),
       );
@@ -303,7 +303,12 @@ class _CloudBackupScreenState extends ConsumerState<CloudBackupScreen> {
           ),
       ];
 
-  Widget _toggle(String title, bool value, ValueChanged<bool>? onChanged) {
+  Widget _toggle(
+    String title,
+    bool value,
+    ValueChanged<bool>? onChanged, {
+    bool grouped = false,
+  }) {
     final colors = Theme.of(context).colorScheme;
     return LiquidGlassToggleListTile(
       style: LiquidGlassToggleStyle.compact.copyWith(
@@ -311,6 +316,9 @@ class _CloudBackupScreenState extends ConsumerState<CloudBackupScreen> {
         thumbColor: colors.surface,
         glyphOnColor: colors.surface,
       ),
+      contentPadding: grouped
+          ? const EdgeInsets.symmetric(horizontal: 16, vertical: 4)
+          : EdgeInsets.zero,
       title: Text(title),
       value: value,
       onChanged: onChanged,
@@ -552,35 +560,41 @@ class _CloudBackupScreenState extends ConsumerState<CloudBackupScreen> {
         ),
       ],
       const SizedBox(height: 20),
-      _toggle(
-        l10n.cloudAutomaticBackup,
-        state.automatic,
-        _cloud.setAutomatic,
-      ),
-      if (state.vaultLocked && !state.syncing && last != null)
-        AppNavTile(
-          icon: AppIcons.lock,
-          title: l10n.cloudUnlockKeys,
-          onTap: _unlock,
-        ),
-      if (ref != null)
-        AppNavTile(
-          icon: AppIcons.openInNew,
-          title: l10n.cloudViewData,
-          onTap: () =>
-              _open('https://supabase.com/dashboard/project/$ref/editor'),
-        ),
-      if (!widget.welcome)
-        AppNavTile(
-          icon: AppIcons.powerSettingsNewRounded,
-          title: l10n.cloudSignOut,
-          onTap: _signOut,
-        ),
-      AppNavTile(
-        icon: AppIcons.cloudOffRounded,
-        title: l10n.cloudDisconnect,
-        destructive: true,
-        onTap: _disconnect,
+      AppGroup(
+        margin: EdgeInsets.zero,
+        children: [
+          _toggle(
+            l10n.cloudAutomaticBackup,
+            state.automatic,
+            _cloud.setAutomatic,
+            grouped: true,
+          ),
+          if (state.vaultLocked && !state.syncing && last != null)
+            AppNavTile(
+              icon: AppIcons.lock,
+              title: l10n.cloudUnlockKeys,
+              onTap: _unlock,
+            ),
+          if (ref != null)
+            AppNavTile(
+              icon: AppIcons.openInNew,
+              title: l10n.cloudViewData,
+              onTap: () =>
+                  _open('https://supabase.com/dashboard/project/$ref/editor'),
+            ),
+          if (!widget.welcome)
+            AppNavTile(
+              icon: AppIcons.powerSettingsNewRounded,
+              title: l10n.cloudSignOut,
+              onTap: _signOut,
+            ),
+          AppNavTile(
+            icon: AppIcons.cloudOffRounded,
+            title: l10n.cloudDisconnect,
+            destructive: true,
+            onTap: _disconnect,
+          ),
+        ],
       ),
     ];
   }

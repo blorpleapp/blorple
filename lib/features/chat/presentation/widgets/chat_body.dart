@@ -144,7 +144,11 @@ class _ChatBodyState extends ConsumerState<ChatBody>
 
     return connectionStatusAsync.when(
       data: (isConnected) {
-        if (!isConnected && !isLocalModel && !isRemoteModel) {
+        // A saved chat stays readable when its model is not on this phone.
+        if (!isConnected &&
+            !isLocalModel &&
+            !isRemoteModel &&
+            messages.isEmpty) {
           return _DisconnectedState();
         }
 

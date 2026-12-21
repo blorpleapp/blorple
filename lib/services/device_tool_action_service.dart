@@ -6,6 +6,7 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/constants/app_constants.dart';
 import 'external_navigation_service.dart';
 import 'network_policy_service.dart';
 import 'storage_service.dart';
@@ -96,7 +97,7 @@ class PlatformDeviceToolActionService implements DeviceToolActionService {
   Future<void> _initializeNotifications() async {
     if (_notificationsInitialized) return;
     const settings = InitializationSettings(
-      android: AndroidInitializationSettings('launcher_icon'),
+      android: AndroidInitializationSettings(AppConstants.notificationIcon),
       iOS: DarwinInitializationSettings(
         requestAlertPermission: false,
         requestBadgePermission: false,

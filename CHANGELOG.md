@@ -27,6 +27,8 @@ We use a specific versioning pattern:
 - The error log now shows filters, controls and diagnostic labels in the selected app language. Recorded messages and exported logs stay unchanged.
 
 ### Fixed
+- Old chats stay readable when their model is not connected or no longer on the phone. They used to show "No model loaded" instead of the messages.
+- Automation, reminder and update notifications can be shown. They failed to start because their icon was missing.
 - Code mode: the + button and the device row work again when there are no sessions yet. They did nothing in the released app while ASCII animations were on.
 - Changing the theme in Customization works again in the released app.
 - Exporting a large error log no longer fails. The log is shared as a file.
