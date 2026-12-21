@@ -37,8 +37,7 @@ const thermalWarmNotice =
     'Your phone is getting warm. Replies may slow down to protect the battery.';
 
 const thermalStopMessage = 'Paused to let your phone cool down.\n\n'
-    'Heavy models make phones hot. Give it a minute, or switch to a smaller '
-    'model such as Qwen3 0.6B, then try again.';
+    'Give it a minute, then try again or switch to a smaller model.';
 
 /// Polls the thermal state while a generation runs.
 ///

@@ -20,6 +20,7 @@ We use a specific versioning pattern:
 ### Fixed
 - The import preview no longer labels every character card without a creator as V2.
 - Unexpected errors now appear as unknown in the error log instead of being mislabeled as storage errors.
+- Overheating advice no longer recommends a specific model that may already be in use.
 
 ## [1.0.68]
 
