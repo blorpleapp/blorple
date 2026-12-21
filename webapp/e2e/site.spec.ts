@@ -25,7 +25,7 @@ const CORE_ROUTES: [string, RegExp][] = [
   ['/use-cases/ollama-android-client', /^Ollama Android client/],
   ['/blog', /^Blorple blog/],
   ['/blog/run-gguf-models-on-android', /^GGUF model Android app/],
-  ['/blog/ollama-on-android-termux', /^How to run Ollama on Android/],
+  ['/blog/ollama-on-android-termux', /^Ollama on Termux/],
   ['/blog/local-openai-api-android', /^Turn your Android phone into a local OpenAI API server/],
   ['/blog/building-flutter-on-device-llm-app', /^How we built an on-device LLM app in Flutter/],
   ['/blog/how-we-benchmark-on-real-phones', /^How we benchmark local LLMs/],
@@ -222,7 +222,7 @@ test('blog posts filter by category, topic and search', async ({ page }) => {
   await expect(cards).toHaveCount(2);
 
   await page.goto('/blog?topic=voice');
-  await expect(cards).toHaveCount(2);
+  await expect(cards).toHaveCount(3);
 
   await page.getByRole('searchbox').fill('no such post');
   await expect(cards).toHaveCount(0);
