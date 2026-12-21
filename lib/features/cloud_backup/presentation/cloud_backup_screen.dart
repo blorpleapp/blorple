@@ -216,8 +216,8 @@ class _CloudBackupScreenState extends ConsumerState<CloudBackupScreen> {
     final canGoBack = state.stage == CloudStage.disconnected && _connecting;
     return PopScope(
       canPop: !canGoBack,
-      onPopInvokedWithResult: (popped, _) {
-        if (!popped) setState(() => _connecting = false);
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _connecting = false);
       },
       child: AppPage(
         title: l10n.cloudTitle,
