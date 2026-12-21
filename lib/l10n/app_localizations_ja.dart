@@ -1040,4 +1040,91 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get automationStatusDone => '完了';
+
+  @override
+  String get errorLogTitle => 'エラーログ';
+
+  @override
+  String get errorLogExport => 'ログをエクスポート';
+
+  @override
+  String get errorLogClearTooltip => 'ログを消去';
+
+  @override
+  String get errorLogClearTitle => 'エラーログを消去しますか？';
+
+  @override
+  String get errorLogClearDescription => '保存された診断記録がすべて削除されます。';
+
+  @override
+  String get errorLogClear => '消去';
+
+  @override
+  String get errorLogCleared => 'エラーログを消去しました';
+
+  @override
+  String get errorLogSeverity => '重大度';
+
+  @override
+  String get errorLogCategory => 'カテゴリ';
+
+  @override
+  String get errorLogAllSeverities => 'すべての重大度';
+
+  @override
+  String get errorLogAllCategories => 'すべてのカテゴリ';
+
+  @override
+  String get errorLogEmpty => 'エラーの記録はありません';
+
+  @override
+  String get errorLogEmptyHint => '対応が必要な場合は、ここに診断情報が表示されます。';
+
+  @override
+  String get errorLogAll => 'すべて';
+
+  @override
+  String get errorLogTime => '時刻';
+
+  @override
+  String get errorLogDetails => '詳細';
+
+  @override
+  String get errorLogSuggestedFix => '推奨される対処方法';
+
+  @override
+  String get errorLogStackTrace => 'スタックトレース';
+
+  @override
+  String get errorLogClose => '閉じる';
+
+  @override
+  String get errorLogInfo => '情報';
+
+  @override
+  String get errorLogWarning => '警告';
+
+  @override
+  String get errorLogError => 'エラー';
+
+  @override
+  String get errorLogCritical => '重大';
+
+  @override
+  String get errorLogConnection => '接続';
+
+  @override
+  String get errorLogModelLoading => 'モデルの読み込み';
+
+  @override
+  String get errorLogInference => '推論';
+
+  @override
+  String get errorLogStorage => 'ストレージ';
+
+  @override
+  String get errorLogNetwork => 'ネットワーク';
+
+  @override
+  String get errorLogPermission => '権限';
 }

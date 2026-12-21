@@ -1064,4 +1064,93 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get automationStatusDone => 'Listo';
+
+  @override
+  String get errorLogTitle => 'Registro de errores';
+
+  @override
+  String get errorLogExport => 'Exportar registro';
+
+  @override
+  String get errorLogClearTooltip => 'Borrar registro';
+
+  @override
+  String get errorLogClearTitle => '¿Borrar el registro de errores?';
+
+  @override
+  String get errorLogClearDescription =>
+      'Se eliminarán todas las entradas de diagnóstico guardadas.';
+
+  @override
+  String get errorLogClear => 'Borrar';
+
+  @override
+  String get errorLogCleared => 'Registro de errores borrado';
+
+  @override
+  String get errorLogSeverity => 'Gravedad';
+
+  @override
+  String get errorLogCategory => 'Categoría';
+
+  @override
+  String get errorLogAllSeverities => 'Todos';
+
+  @override
+  String get errorLogAllCategories => 'Todas';
+
+  @override
+  String get errorLogEmpty => 'No hay errores registrados';
+
+  @override
+  String get errorLogEmptyHint =>
+      'Si algo requiere tu atención, aquí verás la información de diagnóstico.';
+
+  @override
+  String get errorLogAll => 'Todo';
+
+  @override
+  String get errorLogTime => 'Hora';
+
+  @override
+  String get errorLogDetails => 'Detalles';
+
+  @override
+  String get errorLogSuggestedFix => 'Solución sugerida';
+
+  @override
+  String get errorLogStackTrace => 'Traza de la pila';
+
+  @override
+  String get errorLogClose => 'Cerrar';
+
+  @override
+  String get errorLogInfo => 'Información';
+
+  @override
+  String get errorLogWarning => 'Advertencia';
+
+  @override
+  String get errorLogError => 'Error';
+
+  @override
+  String get errorLogCritical => 'Crítico';
+
+  @override
+  String get errorLogConnection => 'Conexión';
+
+  @override
+  String get errorLogModelLoading => 'Carga del modelo';
+
+  @override
+  String get errorLogInference => 'Inferencia';
+
+  @override
+  String get errorLogStorage => 'Almacenamiento';
+
+  @override
+  String get errorLogNetwork => 'Red';
+
+  @override
+  String get errorLogPermission => 'Permiso';
 }

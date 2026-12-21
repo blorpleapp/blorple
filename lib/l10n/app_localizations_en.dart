@@ -1053,4 +1053,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get automationStatusDone => 'Done';
+
+  @override
+  String get errorLogTitle => 'Error Log';
+
+  @override
+  String get errorLogExport => 'Export log';
+
+  @override
+  String get errorLogClearTooltip => 'Clear log';
+
+  @override
+  String get errorLogClearTitle => 'Clear Error Log?';
+
+  @override
+  String get errorLogClearDescription =>
+      'This removes all saved diagnostic entries.';
+
+  @override
+  String get errorLogClear => 'Clear';
+
+  @override
+  String get errorLogCleared => 'Error log cleared';
+
+  @override
+  String get errorLogSeverity => 'Severity';
+
+  @override
+  String get errorLogCategory => 'Category';
+
+  @override
+  String get errorLogAllSeverities => 'All Severities';
+
+  @override
+  String get errorLogAllCategories => 'All Categories';
+
+  @override
+  String get errorLogEmpty => 'No errors logged';
+
+  @override
+  String get errorLogEmptyHint =>
+      'Diagnostics will appear here if something needs attention.';
+
+  @override
+  String get errorLogAll => 'All';
+
+  @override
+  String get errorLogTime => 'Time';
+
+  @override
+  String get errorLogDetails => 'Details';
+
+  @override
+  String get errorLogSuggestedFix => 'Suggested Fix';
+
+  @override
+  String get errorLogStackTrace => 'Stack Trace';
+
+  @override
+  String get errorLogClose => 'Close';
+
+  @override
+  String get errorLogInfo => 'Info';
+
+  @override
+  String get errorLogWarning => 'Warning';
+
+  @override
+  String get errorLogError => 'Error';
+
+  @override
+  String get errorLogCritical => 'Critical';
+
+  @override
+  String get errorLogConnection => 'Connection';
+
+  @override
+  String get errorLogModelLoading => 'Model loading';
+
+  @override
+  String get errorLogInference => 'Inference';
+
+  @override
+  String get errorLogStorage => 'Storage';
+
+  @override
+  String get errorLogNetwork => 'Network';
+
+  @override
+  String get errorLogPermission => 'Permission';
 }

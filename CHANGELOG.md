@@ -21,6 +21,8 @@ We use a specific versioning pattern:
 - The import preview no longer labels every character card without a creator as V2.
 - Unexpected errors now appear as unknown in the error log instead of being mislabeled as storage errors.
 - Overheating advice no longer recommends a specific model that may already be in use.
+### Changed
+- The error log now shows filters, controls and diagnostic labels in the selected app language. Recorded messages and exported logs stay unchanged.
 
 ## [1.0.68]
 

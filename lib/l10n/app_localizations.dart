@@ -2003,6 +2003,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get automationStatusDone;
+
+  /// No description provided for @errorLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Error Log'**
+  String get errorLogTitle;
+
+  /// No description provided for @errorLogExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export log'**
+  String get errorLogExport;
+
+  /// No description provided for @errorLogClearTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear log'**
+  String get errorLogClearTooltip;
+
+  /// No description provided for @errorLogClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Error Log?'**
+  String get errorLogClearTitle;
+
+  /// No description provided for @errorLogClearDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes all saved diagnostic entries.'**
+  String get errorLogClearDescription;
+
+  /// No description provided for @errorLogClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get errorLogClear;
+
+  /// No description provided for @errorLogCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Error log cleared'**
+  String get errorLogCleared;
+
+  /// No description provided for @errorLogSeverity.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity'**
+  String get errorLogSeverity;
+
+  /// No description provided for @errorLogCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get errorLogCategory;
+
+  /// No description provided for @errorLogAllSeverities.
+  ///
+  /// In en, this message translates to:
+  /// **'All Severities'**
+  String get errorLogAllSeverities;
+
+  /// No description provided for @errorLogAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All Categories'**
+  String get errorLogAllCategories;
+
+  /// No description provided for @errorLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No errors logged'**
+  String get errorLogEmpty;
+
+  /// No description provided for @errorLogEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics will appear here if something needs attention.'**
+  String get errorLogEmptyHint;
+
+  /// No description provided for @errorLogAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get errorLogAll;
+
+  /// No description provided for @errorLogTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get errorLogTime;
+
+  /// No description provided for @errorLogDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get errorLogDetails;
+
+  /// No description provided for @errorLogSuggestedFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested Fix'**
+  String get errorLogSuggestedFix;
+
+  /// No description provided for @errorLogStackTrace.
+  ///
+  /// In en, this message translates to:
+  /// **'Stack Trace'**
+  String get errorLogStackTrace;
+
+  /// No description provided for @errorLogClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get errorLogClose;
+
+  /// No description provided for @errorLogInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get errorLogInfo;
+
+  /// No description provided for @errorLogWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get errorLogWarning;
+
+  /// No description provided for @errorLogError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get errorLogError;
+
+  /// No description provided for @errorLogCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get errorLogCritical;
+
+  /// No description provided for @errorLogConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get errorLogConnection;
+
+  /// No description provided for @errorLogModelLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Model loading'**
+  String get errorLogModelLoading;
+
+  /// No description provided for @errorLogInference.
+  ///
+  /// In en, this message translates to:
+  /// **'Inference'**
+  String get errorLogInference;
+
+  /// No description provided for @errorLogStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get errorLogStorage;
+
+  /// No description provided for @errorLogNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get errorLogNetwork;
+
+  /// No description provided for @errorLogPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission'**
+  String get errorLogPermission;
 }
 
 class _AppLocalizationsDelegate

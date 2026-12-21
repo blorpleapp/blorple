@@ -1031,4 +1031,91 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get automationStatusDone => '已完成';
+
+  @override
+  String get errorLogTitle => '错误日志';
+
+  @override
+  String get errorLogExport => '导出日志';
+
+  @override
+  String get errorLogClearTooltip => '清空日志';
+
+  @override
+  String get errorLogClearTitle => '要清空错误日志吗？';
+
+  @override
+  String get errorLogClearDescription => '所有已保存的诊断记录都将被删除。';
+
+  @override
+  String get errorLogClear => '清空';
+
+  @override
+  String get errorLogCleared => '错误日志已清空';
+
+  @override
+  String get errorLogSeverity => '严重程度';
+
+  @override
+  String get errorLogCategory => '类别';
+
+  @override
+  String get errorLogAllSeverities => '所有严重程度';
+
+  @override
+  String get errorLogAllCategories => '所有类别';
+
+  @override
+  String get errorLogEmpty => '暂无错误记录';
+
+  @override
+  String get errorLogEmptyHint => '如有需要注意的问题，诊断信息会显示在这里。';
+
+  @override
+  String get errorLogAll => '全部';
+
+  @override
+  String get errorLogTime => '时间';
+
+  @override
+  String get errorLogDetails => '详情';
+
+  @override
+  String get errorLogSuggestedFix => '建议的解决方法';
+
+  @override
+  String get errorLogStackTrace => '堆栈跟踪';
+
+  @override
+  String get errorLogClose => '关闭';
+
+  @override
+  String get errorLogInfo => '信息';
+
+  @override
+  String get errorLogWarning => '警告';
+
+  @override
+  String get errorLogError => '错误';
+
+  @override
+  String get errorLogCritical => '严重';
+
+  @override
+  String get errorLogConnection => '连接';
+
+  @override
+  String get errorLogModelLoading => '模型加载';
+
+  @override
+  String get errorLogInference => '推理';
+
+  @override
+  String get errorLogStorage => '存储';
+
+  @override
+  String get errorLogNetwork => '网络';
+
+  @override
+  String get errorLogPermission => '权限';
 }

@@ -1040,4 +1040,91 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get automationStatusDone => '완료';
+
+  @override
+  String get errorLogTitle => '오류 로그';
+
+  @override
+  String get errorLogExport => '로그 내보내기';
+
+  @override
+  String get errorLogClearTooltip => '로그 지우기';
+
+  @override
+  String get errorLogClearTitle => '오류 로그를 지울까요?';
+
+  @override
+  String get errorLogClearDescription => '저장된 모든 진단 기록이 삭제됩니다.';
+
+  @override
+  String get errorLogClear => '지우기';
+
+  @override
+  String get errorLogCleared => '오류 로그를 지웠습니다';
+
+  @override
+  String get errorLogSeverity => '심각도';
+
+  @override
+  String get errorLogCategory => '카테고리';
+
+  @override
+  String get errorLogAllSeverities => '모든 심각도';
+
+  @override
+  String get errorLogAllCategories => '모든 카테고리';
+
+  @override
+  String get errorLogEmpty => '기록된 오류가 없습니다';
+
+  @override
+  String get errorLogEmptyHint => '확인이 필요한 문제가 있으면 여기에 진단 정보가 표시됩니다.';
+
+  @override
+  String get errorLogAll => '전체';
+
+  @override
+  String get errorLogTime => '시간';
+
+  @override
+  String get errorLogDetails => '세부 정보';
+
+  @override
+  String get errorLogSuggestedFix => '권장 해결 방법';
+
+  @override
+  String get errorLogStackTrace => '스택 추적';
+
+  @override
+  String get errorLogClose => '닫기';
+
+  @override
+  String get errorLogInfo => '정보';
+
+  @override
+  String get errorLogWarning => '경고';
+
+  @override
+  String get errorLogError => '오류';
+
+  @override
+  String get errorLogCritical => '심각';
+
+  @override
+  String get errorLogConnection => '연결';
+
+  @override
+  String get errorLogModelLoading => '모델 로드';
+
+  @override
+  String get errorLogInference => '추론';
+
+  @override
+  String get errorLogStorage => '저장 공간';
+
+  @override
+  String get errorLogNetwork => '네트워크';
+
+  @override
+  String get errorLogPermission => '권한';
 }

@@ -1055,4 +1055,93 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get automationStatusDone => 'पूर्ण';
+
+  @override
+  String get errorLogTitle => 'गड़बड़ी का लॉग';
+
+  @override
+  String get errorLogExport => 'लॉग एक्सपोर्ट करें';
+
+  @override
+  String get errorLogClearTooltip => 'लॉग साफ़ करें';
+
+  @override
+  String get errorLogClearTitle => 'गड़बड़ी का लॉग साफ़ करें?';
+
+  @override
+  String get errorLogClearDescription =>
+      'इससे सेव की गई सभी जाँच प्रविष्टियाँ हट जाएँगी।';
+
+  @override
+  String get errorLogClear => 'साफ़ करें';
+
+  @override
+  String get errorLogCleared => 'गड़बड़ी का लॉग साफ़ कर दिया गया';
+
+  @override
+  String get errorLogSeverity => 'गंभीरता';
+
+  @override
+  String get errorLogCategory => 'श्रेणी';
+
+  @override
+  String get errorLogAllSeverities => 'सभी स्तर';
+
+  @override
+  String get errorLogAllCategories => 'सभी श्रेणियाँ';
+
+  @override
+  String get errorLogEmpty => 'कोई गड़बड़ी दर्ज नहीं हुई';
+
+  @override
+  String get errorLogEmptyHint =>
+      'अगर किसी समस्या पर ध्यान देने की ज़रूरत होगी, तो यहाँ जाँच की जानकारी दिखेगी।';
+
+  @override
+  String get errorLogAll => 'सभी';
+
+  @override
+  String get errorLogTime => 'समय';
+
+  @override
+  String get errorLogDetails => 'विवरण';
+
+  @override
+  String get errorLogSuggestedFix => 'सुझाया गया समाधान';
+
+  @override
+  String get errorLogStackTrace => 'स्टैक ट्रेस';
+
+  @override
+  String get errorLogClose => 'बंद करें';
+
+  @override
+  String get errorLogInfo => 'जानकारी';
+
+  @override
+  String get errorLogWarning => 'चेतावनी';
+
+  @override
+  String get errorLogError => 'गड़बड़ी';
+
+  @override
+  String get errorLogCritical => 'गंभीर';
+
+  @override
+  String get errorLogConnection => 'कनेक्शन';
+
+  @override
+  String get errorLogModelLoading => 'मॉडल लोड करना';
+
+  @override
+  String get errorLogInference => 'इन्फ़रेंस';
+
+  @override
+  String get errorLogStorage => 'स्टोरेज';
+
+  @override
+  String get errorLogNetwork => 'नेटवर्क';
+
+  @override
+  String get errorLogPermission => 'अनुमति';
 }

@@ -6,7 +6,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/providers.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/error_entry.dart';
+
+String _severityLabel(AppLocalizations l10n, ErrorSeverity severity) =>
+    switch (severity) {
+      ErrorSeverity.info => l10n.errorLogInfo,
+      ErrorSeverity.warning => l10n.errorLogWarning,
+      ErrorSeverity.error => l10n.errorLogError,
+      ErrorSeverity.critical => l10n.errorLogCritical,
+    };
+
+String _categoryLabel(AppLocalizations l10n, ErrorCategory category) =>
+    {
+      ErrorCategory.connection: l10n.errorLogConnection,
+      ErrorCategory.modelLoading: l10n.errorLogModelLoading,
+      ErrorCategory.inference: l10n.errorLogInference,
+      ErrorCategory.storage: l10n.errorLogStorage,
+      ErrorCategory.network: l10n.errorLogNetwork,
+      ErrorCategory.permission: l10n.errorLogPermission,
+    }[category] ??
+    l10n.setupUnknown;
 
 class ErrorLogScreen extends ConsumerStatefulWidget {
   const ErrorLogScreen({super.key});
@@ -21,22 +41,23 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final errorLog = ref.watch(errorLogServiceProvider);
     final listenable = errorLog.listenable;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Error Log',
+        title: l10n.errorLogTitle,
         actions: [
           AppIconButton(
             icon: AppIcons.iosShareRounded,
-            tooltip: 'Export log',
+            tooltip: l10n.errorLogExport,
             onPressed: _exportLog,
           ),
           AppIconButton(
             icon: AppIcons.deleteOutlineRounded,
-            tooltip: 'Clear log',
+            tooltip: l10n.errorLogClearTooltip,
             onPressed: _confirmClear,
           ),
         ],
@@ -67,6 +88,7 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
   }
 
   Future<void> _confirmClear() async {
+    final l10n = AppLocalizations.of(context);
     HapticFeedback.lightImpact();
     final confirmed = await showGlassDialog<bool>(
       context: context,
@@ -75,16 +97,16 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
           AppIcons.deleteOutlineRounded,
           color: Theme.of(context).colorScheme.error,
         ),
-        title: const Text('Clear Error Log?'),
-        content: const Text('This removes all saved diagnostic entries.'),
+        title: Text(l10n.errorLogClearTitle),
+        content: Text(l10n.errorLogClearDescription),
         actions: [
           PocketActionButton(
-            label: 'Cancel',
+            label: l10n.cancel,
             variant: PocketButtonVariant.secondary,
             onPressed: () => Navigator.pop(context, false),
           ),
           PocketActionButton(
-            label: 'Clear',
+            label: l10n.errorLogClear,
             variant: PocketButtonVariant.danger,
             onPressed: () => Navigator.pop(context, true),
           ),
@@ -97,7 +119,7 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Error log cleared')));
+      ).showSnackBar(SnackBar(content: Text(l10n.errorLogCleared)));
     }
   }
 }
@@ -117,6 +139,7 @@ class _ErrorLogList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
     return FutureBuilder<List<ErrorEntry>>(
@@ -134,16 +157,20 @@ class _ErrorLogList extends ConsumerWidget {
               children: [
                 Expanded(
                   child: PocketGlassSelectRow(
-                    label: 'Severity',
-                    value: severityFilter?.label ?? 'All Severities',
+                    label: l10n.errorLogSeverity,
+                    value: severityFilter == null
+                        ? l10n.errorLogAllSeverities
+                        : _severityLabel(l10n, severityFilter!),
                     onTap: () => _showSeverityMenu(context),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: PocketGlassSelectRow(
-                    label: 'Category',
-                    value: categoryFilter?.name ?? 'All Categories',
+                    label: l10n.errorLogCategory,
+                    value: categoryFilter == null
+                        ? l10n.errorLogAllCategories
+                        : _categoryLabel(l10n, categoryFilter!),
                     onTap: () => _showCategoryMenu(context),
                   ),
                 ),
@@ -163,10 +190,10 @@ class _ErrorLogList extends ConsumerWidget {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(height: 16),
-                    Text('No errors logged', style: theme.textTheme.titleLarge),
+                    Text(l10n.errorLogEmpty, style: theme.textTheme.titleLarge),
                     const SizedBox(height: 8),
                     Text(
-                      'Diagnostics will appear here if something needs attention.',
+                      l10n.errorLogEmptyHint,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -184,22 +211,23 @@ class _ErrorLogList extends ConsumerWidget {
   }
 
   Future<void> _showSeverityMenu(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     const allSentinel = '__all__';
     final picked = await PocketGlassPickerSheet.show<String>(
       context: context,
-      title: 'Severity',
+      title: l10n.errorLogSeverity,
       selectedValue: severityFilter?.name ?? allSentinel,
       items: [
         PocketPickerItem<String>(
           value: allSentinel,
-          title: 'All',
+          title: l10n.errorLogAll,
           icon: AppIcons.filterList.material,
           iconTone: GlassIconTone.neutral,
         ),
         for (final value in ErrorSeverity.values)
           PocketPickerItem<String>(
             value: value.name,
-            title: value.label,
+            title: _severityLabel(l10n, value),
             icon: AppIcons.errorOutlineRounded.material,
             iconTone: GlassIconTone.neutral,
           ),
@@ -221,22 +249,23 @@ class _ErrorLogList extends ConsumerWidget {
   }
 
   Future<void> _showCategoryMenu(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     const allSentinel = '__all__';
     final picked = await PocketGlassPickerSheet.show<String>(
       context: context,
-      title: 'Category',
+      title: l10n.errorLogCategory,
       selectedValue: categoryFilter?.name ?? allSentinel,
       items: [
         PocketPickerItem<String>(
           value: allSentinel,
-          title: 'All',
+          title: l10n.errorLogAll,
           icon: AppIcons.filterList.material,
           iconTone: GlassIconTone.neutral,
         ),
         for (final value in ErrorCategory.values)
           PocketPickerItem<String>(
             value: value.name,
-            title: value.name,
+            title: _categoryLabel(l10n, value),
             icon: AppIcons.labelOutline.material,
             iconTone: GlassIconTone.neutral,
           ),
@@ -265,6 +294,7 @@ class _ErrorEntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final color = _severityColor(theme.colorScheme, entry.severity);
 
@@ -284,7 +314,7 @@ class _ErrorEntryTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             subtitle: Text(
-              '${entry.timestamp.toLocal()} - ${entry.category.name}',
+              '${entry.timestamp.toLocal()} - ${_categoryLabel(l10n, entry.category)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -297,6 +327,7 @@ class _ErrorEntryTile extends StatelessWidget {
   }
 
   void _showDetails(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     showGlassDialog(
       context: context,
@@ -311,24 +342,31 @@ class _ErrorEntryTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _DetailRow(label: 'Severity', value: entry.severity.label),
-              _DetailRow(label: 'Category', value: entry.category.name),
               _DetailRow(
-                label: 'Time',
+                  label: l10n.errorLogSeverity,
+                  value: _severityLabel(l10n, entry.severity)),
+              _DetailRow(
+                  label: l10n.errorLogCategory,
+                  value: _categoryLabel(l10n, entry.category)),
+              _DetailRow(
+                label: l10n.errorLogTime,
                 value: entry.timestamp.toLocal().toString(),
               ),
               if (entry.details?.isNotEmpty ?? false)
-                _DetailRow(label: 'Details', value: entry.details!),
+                _DetailRow(label: l10n.errorLogDetails, value: entry.details!),
               if (entry.suggestedFix?.isNotEmpty ?? false)
-                _DetailRow(label: 'Suggested Fix', value: entry.suggestedFix!),
+                _DetailRow(
+                    label: l10n.errorLogSuggestedFix,
+                    value: entry.suggestedFix!),
               if (entry.stackTrace?.isNotEmpty ?? false)
-                _DetailRow(label: 'Stack Trace', value: entry.stackTrace!),
+                _DetailRow(
+                    label: l10n.errorLogStackTrace, value: entry.stackTrace!),
             ],
           ),
         ),
         actions: [
           PocketActionButton(
-            label: 'Close',
+            label: l10n.errorLogClose,
             variant: PocketButtonVariant.secondary,
             onPressed: () => Navigator.pop(context),
           ),
