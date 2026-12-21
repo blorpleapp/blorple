@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'chatgpt_auth_service.dart';
 import 'chatgpt_responses_inference_service.dart';
 import 'error_log_service.dart';
@@ -26,6 +28,7 @@ class InferenceServiceFactory {
   final Map<String, OpenAiCompatibleInferenceService> _remoteServices = {};
 
   final int? Function()? savedContextLength;
+  final String? Function()? chatGptReasoningLevel;
 
   InferenceServiceFactory({
     required this.ollamaService,
@@ -34,6 +37,7 @@ class InferenceServiceFactory {
     this.chatGptAuthService,
     this.agentChat,
     this.savedContextLength,
+    this.chatGptReasoningLevel,
   }) : remoteProviderRegistry =
             remoteProviderRegistry ?? const RemoteProviderRegistry();
 
@@ -69,8 +73,10 @@ class InferenceServiceFactory {
   ChatGptResponsesInferenceService? chatGptPlan() {
     final auth = chatGptAuthService;
     if (auth == null) return null;
-    return _chatGptService ??=
-        ChatGptResponsesInferenceService(authService: auth);
+    return _chatGptService ??= ChatGptResponsesInferenceService(
+      authService: auth,
+      reasoningLevel: chatGptReasoningLevel,
+    );
   }
 
   /// True for model ids served by a cloud backend (a remote server, the
@@ -108,10 +114,14 @@ class InferenceServiceFactory {
           'Remote provider "${remote.providerId}" is not configured.',
         );
       }
-      return _remoteServices.putIfAbsent(
-        config.id,
-        () => OpenAiCompatibleInferenceService(config),
-      );
+      final current = _remoteServices[config.id];
+      if (current != null &&
+          jsonEncode(current.config.toJson()) == jsonEncode(config.toJson())) {
+        return current;
+      }
+      // New, or edited in Settings since the last message.
+      return _remoteServices[config.id] =
+          OpenAiCompatibleInferenceService(config);
     }
     final localService = local();
     late final List<LLMModel> localModels;

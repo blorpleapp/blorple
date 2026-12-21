@@ -6,17 +6,24 @@ import '../../../code/domain/code_models.dart';
 import '../../../code/presentation/widgets/reasoning_level_sheet.dart';
 import '../../../code/providers/code_providers.dart';
 import '../../../code/services/agent_chat_inference_service.dart';
+import '../../../../core/providers.dart';
+import '../../../../services/chatgpt_responses_inference_service.dart';
 import '../providers/chat_provider.dart';
+import '../providers/models_provider.dart';
 
 /// Reasoning pill in the chat composer. Shown when the selected chat model
-/// is a coding agent model that reports reasoning levels; the choice is the
-/// agent's default, shared with Settings › Providers.
+/// is a ChatGPT plan model, or a coding agent model that reports reasoning
+/// levels. For an agent the choice is its default, shared with Settings ›
+/// Providers.
 class ChatReasoningChip extends ConsumerWidget {
   const ChatReasoningChip({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(chatProvider.select((s) => s.selectedModel));
+    if (ChatGptResponsesInferenceService.isChatGptPlanModel(selected)) {
+      return _chatGpt(context, ref, selected);
+    }
     final parsed = AgentChatInferenceService.parse(selected);
     if (parsed == null) return const SizedBox.shrink();
     final models =
@@ -35,7 +42,47 @@ class ChatReasoningChip extends ConsumerWidget {
                 levels.contains(model!.defaultReasoning))
             ? model.defaultReasoning!
             : levels.first;
+    return _chip(
+      context,
+      levels: levels,
+      current: current,
+      onPicked: (picked) =>
+          ref.read(agentDefaultsProvider.notifier).updateDefaults(
+                parsed.kind,
+                (cur) => cur.copyWith(reasoningLevel: picked),
+              ),
+    );
+  }
 
+  Widget _chatGpt(BuildContext context, WidgetRef ref, String selected) {
+    final model = (ref.watch(unifiedModelsProvider).value ?? const [])
+        .where((m) => m.id == selected)
+        .firstOrNull;
+    final reported = model?.reasoningLevels ?? const <String>[];
+    // "default" sends no level, so the model decides.
+    final levels = [
+      'default',
+      ...reported.isEmpty
+          ? ChatGptResponsesInferenceService.fallbackReasoningLevels
+          : reported,
+    ];
+    final saved = ref.watch(chatGptReasoningProvider);
+    return _chip(
+      context,
+      levels: levels,
+      current: levels.contains(saved) ? saved! : levels.first,
+      onPicked: (picked) => ref
+          .read(chatGptReasoningProvider.notifier)
+          .set(picked == levels.first ? null : picked),
+    );
+  }
+
+  Widget _chip(
+    BuildContext context, {
+    required List<String> levels,
+    required String current,
+    required Future<void> Function(String level) onPicked,
+  }) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Padding(
@@ -57,11 +104,7 @@ class ChatReasoningChip extends ConsumerWidget {
                 levels: levels,
                 current: current,
               );
-              if (picked == null) return;
-              await ref.read(agentDefaultsProvider.notifier).updateDefaults(
-                    parsed.kind,
-                    (cur) => cur.copyWith(reasoningLevel: picked),
-                  );
+              if (picked != null) await onPicked(picked);
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),

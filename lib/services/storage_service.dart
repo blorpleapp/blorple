@@ -331,6 +331,14 @@ class StorageService {
       await _settingsBox.put(AppConstants.chatTagsKey, tagsMap);
     }
 
+    final connectorsOff = getSetting(AppConstants.chatConnectorsOffKey);
+    if (connectorsOff is Map && connectorsOff.containsKey(id)) {
+      await _settingsBox.put(
+        AppConstants.chatConnectorsOffKey,
+        Map<dynamic, dynamic>.from(connectorsOff)..remove(id),
+      );
+    }
+
     await _removeStarredMessagesForChat(id);
 
     if (log) {

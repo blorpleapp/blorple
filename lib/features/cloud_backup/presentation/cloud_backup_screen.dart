@@ -251,12 +251,19 @@ class _CloudBackupScreenState extends ConsumerState<CloudBackupScreen> {
 
   Widget _heading(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 24),
-        child: Text(
-          text,
-          style: Theme.of(context)
-              .textTheme
-              .headlineSmall
-              ?.copyWith(fontWeight: FontWeight.w700),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const BrandLogo(asset: BrandLogo.supabase, size: 56),
+            const SizedBox(height: 16),
+            Text(
+              text,
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ],
         ),
       );
 

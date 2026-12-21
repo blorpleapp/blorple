@@ -282,6 +282,10 @@ class ToolCallRecord {
         return 'Clock';
       case 'search_contacts':
         return 'Contacts';
+      case 'folder_search':
+      case 'folder_read':
+      case 'folder_write':
+        return 'Files';
       case 'draft_email':
         return 'Email';
       case 'search_maps':
@@ -388,6 +392,29 @@ class ToolCallRecord {
         if (waiting) return 'Draft email to $to?';
         if (failed) return 'Could not draft email';
         return 'Prepared email to $to';
+      case 'folder_search':
+        final q = str('query');
+        final what = q == null ? 'your folders' : 'your folders for "$q"';
+        if (running) return 'Searching $what...';
+        if (failed) return 'Folder search failed';
+        return 'Searched $what';
+      case 'folder_read':
+        final file = (str('path') ?? 'file').split('/').last;
+        if (running) return 'Reading $file...';
+        if (failed) return 'Could not read $file';
+        return 'Read $file';
+      case 'folder_write':
+        final path = str('path') ?? 'file';
+        if (running) return 'Saving $path...';
+        if (waiting) {
+          return switch (str('mode')) {
+            'replace' => 'Rewrite $path?',
+            'append' => 'Add to $path?',
+            _ => 'Save $path?',
+          };
+        }
+        if (failed) return 'Could not save $path';
+        return 'Saved $path';
       case 'search_contacts':
         final q = str('query') ?? 'contacts';
         if (running) return 'Searching contacts for "$q"...';
@@ -517,6 +544,8 @@ class ToolCallRecord {
         return 'Found tools for "$q"';
       default:
         final name = readableToolName(toolName);
+        if (waiting) return 'Use $name?';
+        if (status == ToolCallStatus.cancelled) return '$name cancelled';
         return running ? 'Running $name...' : 'Used $name';
     }
   }

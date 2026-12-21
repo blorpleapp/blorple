@@ -8,10 +8,13 @@ import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../services/connector_presets.dart';
 import '../../../../services/mcp_client_service.dart';
 import '../../../../services/network_policy_service.dart';
 import '../../../../services/tool_calling_service.dart';
 import '../../../../services/tool_permission_store.dart';
+import '../../../chat/presentation/providers/connector_provider.dart';
+import '../../../chat/presentation/widgets/connector_picker_sheet.dart';
 import 'web_search_connectors.dart' show glassFieldDecoration;
 
 ToolCallingService? tryReadToolCallingService(WidgetRef ref) {
@@ -249,19 +252,9 @@ class _McpToolServersSectionState extends ConsumerState<McpToolServersSection> {
                     widget.onChanged();
                   }
                 },
-                leading: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: colors.tertiaryContainer.withValues(alpha: 0.65),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    LucideIcons.plug,
-                    size: 18,
-                    color: strictOffline ? colors.error : colors.tertiary,
-                  ),
+                leading: BrandLogo(
+                  asset: ConnectorPreset.logoFor(server),
+                  size: 36,
                 ),
                 title: Row(
                   children: [
@@ -329,19 +322,13 @@ class _McpToolServersSectionState extends ConsumerState<McpToolServersSection> {
                 ),
               ),
             ListTile(
-              leading: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer.withValues(alpha: 0.7),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: Icon(LucideIcons.plus, size: 18, color: colors.primary),
+              leading: const LiquidGlassIconBadge(
+                icon: LucideIcons.plus,
+                size: 36,
               ),
-              title: const Text(
-                'Connect MCP server',
-                style: TextStyle(fontWeight: FontWeight.w600),
+              title: Text(
+                l10n?.connectorsConnectService ?? 'Connect a service',
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               trailing: Icon(
                 LucideIcons.chevronRight,
@@ -349,8 +336,8 @@ class _McpToolServersSectionState extends ConsumerState<McpToolServersSection> {
                 color: colors.onSurfaceVariant,
               ),
               onTap: () async {
-                final changed = await showMcpToolServerSheet(context);
-                if (changed == true && mounted) {
+                final connected = await showConnectorPickerSheet(context);
+                if (connected && mounted) {
                   setState(() {});
                   widget.onChanged();
                 }
@@ -398,10 +385,14 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
   bool _discovering = false;
   String? _statusMessage;
   bool _statusIsError = false;
+  bool _signedIn = false;
+  late bool _readsWithoutAsking = widget.existing?.readsWithoutAsking ?? false;
+  late final ConnectorController _controller;
 
   @override
   void initState() {
     super.initState();
+    _controller = ref.read(connectorControllerProvider.notifier);
     final e = widget.existing;
     _nameCtrl = TextEditingController(text: e?.name ?? '');
     _urlCtrl = TextEditingController(text: e?.url ?? '');
@@ -416,11 +407,16 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
           _tokenCtrl.text = token;
         }
       });
+      ref.read(mcpToolRegistryProvider).oauth.accessToken(e.id, e.url).then(
+          (token) {
+        if (mounted) setState(() => _signedIn = token != null);
+      }, onError: (_) {});
     }
   }
 
   @override
   void dispose() {
+    _controller.cancel();
     _nameCtrl.dispose();
     _urlCtrl.dispose();
     _headerCtrl.dispose();
@@ -437,7 +433,12 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
         enabled: widget.existing?.enabled ?? true,
         cachedTools: _tools,
         pinnedTools: _pinnedTools.toList()..sort(),
-      );
+      ).copyWith(readsWithoutAsking: _readsWithoutAsking);
+
+  Future<void> _signOut() async {
+    await ref.read(mcpToolRegistryProvider).oauth.signOut(widget.existing!.id);
+    if (mounted) setState(() => _signedIn = false);
+  }
 
   Future<void> _discoverTools() async {
     final urlError = validateMcpServerUrl(_urlCtrl.text);
@@ -454,15 +455,16 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
       _statusIsError = false;
     });
     try {
-      final client = McpToolClient(
-        config: _draftConfig(),
-        authToken:
-            _tokenCtrl.text.trim().isEmpty ? null : _tokenCtrl.text.trim(),
+      final typed = _tokenCtrl.text.trim();
+      final synced = await _controller.connect(
+        _draftConfig(),
+        token: typed.isEmpty ? null : typed,
       );
-      final discovered = await client.listTools();
+      final discovered = synced.cachedTools;
       if (!mounted) return;
       setState(() {
         _tools = discovered;
+        _signedIn = _signedIn || typed.isEmpty;
         _discovering = false;
         _statusMessage = discovered.isEmpty
             ? 'Connected, but this server exposed 0 tools.'
@@ -473,7 +475,7 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
       if (!mounted) return;
       setState(() {
         _discovering = false;
-        _statusMessage = error.toString();
+        _statusMessage = connectorErrorText(error);
         _statusIsError = true;
       });
     }
@@ -513,6 +515,7 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final tokens = PocketDesignTokens.of(context);
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
 
     return LiquidGlassSheetBody(
       title: widget.existing == null ? 'Connect MCP server' : 'Edit MCP server',
@@ -618,6 +621,29 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
           AppBanner(
             kind: _statusIsError ? AppBannerKind.error : AppBannerKind.success,
             message: _statusMessage!,
+          ),
+        ],
+        if (_signedIn && widget.existing != null) ...[
+          const SizedBox(height: 10),
+          LiquidGlassPrimaryButton(
+            label: l10n?.connectorSignOut ?? 'Sign out',
+            icon: LucideIcons.logOut,
+            secondary: true,
+            onPressed: _discovering ? null : _signOut,
+          ),
+        ],
+        if (_tools.any((tool) => tool.readOnly)) ...[
+          const SizedBox(height: 6),
+          LiquidGlassToggleListTile(
+            key: const ValueKey('mcp-reads-without-asking'),
+            title: Text(l10n?.connectorReads ?? 'Read without asking'),
+            style: LiquidGlassToggleStyle.compact.copyWith(
+              activeColor: colors.onSurface,
+              thumbColor: colors.surface,
+              glyphOnColor: colors.surface,
+            ),
+            value: _readsWithoutAsking,
+            onChanged: (value) => setState(() => _readsWithoutAsking = value),
           ),
         ],
         if (_tools.isNotEmpty) ...[

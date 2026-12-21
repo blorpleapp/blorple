@@ -1401,4 +1401,69 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get hidePassword => '숨기기';
+
+  @override
+  String get connectorsSheetTitle => '커넥터';
+
+  @override
+  String get connectorsAdd => '추가';
+
+  @override
+  String get connectorsOffline => '엄격한 오프라인이 켜져 있습니다.';
+
+  @override
+  String get connectorOther => '다른 MCP 서버';
+
+  @override
+  String get connectorSignIn => '로그인';
+
+  @override
+  String get connectorSignOut => '로그아웃';
+
+  @override
+  String get connectorConnect => '연결';
+
+  @override
+  String get connectorDismiss => '닫기';
+
+  @override
+  String get connectorGetToken => '토큰 받기';
+
+  @override
+  String get connectorReads => '묻지 않고 읽기';
+
+  @override
+  String connectorNeedsSignIn(String name) {
+    return '$name에 로그인해야 합니다';
+  }
+
+  @override
+  String connectorNotConnected(String name) {
+    return '$name이(가) 연결되어 있지 않습니다';
+  }
+
+  @override
+  String connectorToolCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '도구 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connectorsConnectService => '서비스 연결';
+
+  @override
+  String get connectorFolders => '휴대폰 폴더';
+
+  @override
+  String get connectorFolderAdd => '휴대폰 폴더';
+
+  @override
+  String get connectorFolderRemove => '폴더 제거';
+
+  @override
+  String get connectorFolderMissing => '찾을 수 없음';
 }

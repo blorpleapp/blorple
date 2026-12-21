@@ -27,6 +27,10 @@ class LLMModel {
   final bool supportsToolCalling;
   final int? quantizationBits;
 
+  /// Reasoning levels the provider lists for this model.
+  final List<String> reasoningLevels;
+  final String? defaultReasoning;
+
   const LLMModel({
     required this.id,
     required this.name,
@@ -37,6 +41,8 @@ class LLMModel {
     this.supportsAudio = false,
     this.supportsToolCalling = false,
     this.quantizationBits,
+    this.reasoningLevels = const [],
+    this.defaultReasoning,
   });
 }
 

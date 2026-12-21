@@ -1402,4 +1402,69 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get hidePassword => '非表示';
+
+  @override
+  String get connectorsSheetTitle => 'コネクタ';
+
+  @override
+  String get connectorsAdd => '追加';
+
+  @override
+  String get connectorsOffline => '完全オフラインがオンです。';
+
+  @override
+  String get connectorOther => '別の MCP サーバー';
+
+  @override
+  String get connectorSignIn => 'ログイン';
+
+  @override
+  String get connectorSignOut => 'ログアウト';
+
+  @override
+  String get connectorConnect => '接続';
+
+  @override
+  String get connectorDismiss => '閉じる';
+
+  @override
+  String get connectorGetToken => 'トークンを取得';
+
+  @override
+  String get connectorReads => '確認なしで読み取る';
+
+  @override
+  String connectorNeedsSignIn(String name) {
+    return '$name へのログインが必要です';
+  }
+
+  @override
+  String connectorNotConnected(String name) {
+    return '$name は接続されていません';
+  }
+
+  @override
+  String connectorToolCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ツール $count 個',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connectorsConnectService => 'サービスを接続';
+
+  @override
+  String get connectorFolders => 'スマホのフォルダ';
+
+  @override
+  String get connectorFolderAdd => 'スマホのフォルダ';
+
+  @override
+  String get connectorFolderRemove => 'フォルダを外す';
+
+  @override
+  String get connectorFolderMissing => '見つかりません';
 }

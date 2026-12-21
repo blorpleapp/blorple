@@ -109,6 +109,7 @@ flutter:
     - assets/branding/app/
     - assets/agent_logos/
     - assets/search_logos/
+    - assets/connector_logos/
     - third_party/pulsoicon/LICENSE
     - third_party/inkfolk/LICENSE
     - third_party/cascadia/LICENSE

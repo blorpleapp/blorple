@@ -167,6 +167,7 @@ abstract final class AppIcons {
       AppIconSpec(Icons.more_vert_rounded, pulso: PulsoIcons.ellipsis);
   static const offlineBoltOutlined = AppIconSpec(Icons.offline_bolt_outlined);
   static const offlineBoltRounded = AppIconSpec(Icons.offline_bolt_rounded);
+  static const openInFull = AppIconSpec(Icons.open_in_full_rounded);
   static const openInNew = AppIconSpec(Icons.open_in_new);
   static const paletteOutlined =
       AppIconSpec(Icons.palette_outlined, pulso: PulsoIcons.palette);
@@ -404,6 +405,7 @@ abstract final class AppIcons {
     ('moreVertRounded', moreVertRounded),
     ('offlineBoltOutlined', offlineBoltOutlined),
     ('offlineBoltRounded', offlineBoltRounded),
+    ('openInFull', openInFull),
     ('openInNew', openInNew),
     ('paletteOutlined', paletteOutlined),
     ('person', person),

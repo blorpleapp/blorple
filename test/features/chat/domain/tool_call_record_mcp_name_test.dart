@@ -11,6 +11,11 @@ void main() {
           status: ToolCallStatus.success),
       'Used ask_wiki_question',
     );
+    expect(
+      ToolCallRecord.buildHumanSummary(id, const {},
+          status: ToolCallStatus.awaitingConfirmation),
+      'Use ask_wiki_question?',
+    );
     expect(ToolCallRecord.readableToolName('calculator'), 'calculator');
   });
 }

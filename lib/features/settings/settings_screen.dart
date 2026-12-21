@@ -341,6 +341,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.cloudUpload,
+                    logo: BrandLogo.supabase,
                     title: AppLocalizations.of(context).cloudTitle,
                     onTap: () => _open('/cloud-backup'),
                   ),
@@ -568,12 +569,16 @@ class _SettingsArrowTile extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.badge,
+    this.logo,
   });
 
   final IconData icon;
   final String title;
   final VoidCallback onTap;
   final String? badge;
+
+  /// A brand's own logo, shown instead of [icon].
+  final String? logo;
 
   @override
   Widget build(BuildContext context) {
@@ -586,7 +591,13 @@ class _SettingsArrowTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: colors.onSurface),
+            if (logo case final asset?)
+              SizedBox.square(
+                dimension: 20,
+                child: ExcludeSemantics(child: SvgPicture.asset(asset)),
+              )
+            else
+              Icon(icon, size: 20, color: colors.onSurface),
             const SizedBox(width: 14),
             Expanded(
               child: Text(

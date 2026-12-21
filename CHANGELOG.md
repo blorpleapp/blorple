@@ -21,12 +21,25 @@ We use a specific versioning pattern:
 - **Supabase backup.** Connect your own Supabase project and Blorple keeps a copy of everything there: chats, Code sessions, documents, pictures, recordings, profile, settings, memories, notes, models, and every reply attempt with its timing and the reason it failed. Open the tables in Supabase to read it all.
 - Log in from the welcome screen to get everything back on a new phone. Two phones on one account stay in step, and if both changed the same chat, both versions are kept.
 - API keys and connection tokens are encrypted on the phone before they are backed up.
+- **Connectors.** Sign in to Notion, Linear, Jira and Confluence, Todoist, Sentry, Airtable, Supabase and Hugging Face from the + menu or Settings, use GitHub with a token, or add Context7 with no account. Sign-ins stay on the phone.
+- Connectors and Supabase show their own logos.
+- Name a service in a message and Blorple offers to connect it, then answers.
+- **Folders.** Pick a folder on the phone, such as an Obsidian vault, and ask about the notes in it. The model can also save a note there after you approve it.
+- Switch any connector off for one chat, or let a service read without asking each time. Changes still ask.
+- **Reasoning level for ChatGPT models**, next to the message box.
+- HTML in a reply previews in place, with a button for full screen.
 - **Report a bug** opens a form. Describe the problem, then open a prefilled GitHub issue or share it with the error log attached.
 
 ### Changed
+- The context window of an online model is read from its server, or shown as unknown. It used to say 8192 for every model. You can still enter it yourself.
 - The error log now shows filters, controls and diagnostic labels in the selected app language. Recorded messages and exported logs stay unchanged.
 
 ### Fixed
+- A connector action that failed or took too long is no longer sent a second time.
+- Connectors with a long tool list show all of their tools.
+- Opening another chat while a reply was still being written put that reply in the wrong chat. The reply now stops and what it wrote stays in its own chat.
+- Voice mode shows the model's name instead of an internal ID that ran off the screen.
+- A provider edited in Settings is used from the next message, without restarting the app.
 - Old chats stay readable when their model is not connected or no longer on the phone. They used to show "No model loaded" instead of the messages.
 - Automation, reminder and update notifications can be shown. They failed to start because their icon was missing.
 - Code mode: the + button and the device row work again when there are no sessions yet. They did nothing in the released app while ASCII animations were on.

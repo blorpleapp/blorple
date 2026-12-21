@@ -1427,4 +1427,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hidePassword => 'Hide';
+
+  @override
+  String get connectorsSheetTitle => 'Connectors';
+
+  @override
+  String get connectorsAdd => 'Add';
+
+  @override
+  String get connectorsOffline => 'Strict Offline is on.';
+
+  @override
+  String get connectorOther => 'Another MCP server';
+
+  @override
+  String get connectorSignIn => 'Sign in';
+
+  @override
+  String get connectorSignOut => 'Sign out';
+
+  @override
+  String get connectorConnect => 'Connect';
+
+  @override
+  String get connectorDismiss => 'Dismiss';
+
+  @override
+  String get connectorGetToken => 'Get a token';
+
+  @override
+  String get connectorReads => 'Read without asking';
+
+  @override
+  String connectorNeedsSignIn(String name) {
+    return '$name needs you to sign in';
+  }
+
+  @override
+  String connectorNotConnected(String name) {
+    return '$name is not connected';
+  }
+
+  @override
+  String connectorToolCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tools',
+      one: '1 tool',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connectorsConnectService => 'Connect a service';
+
+  @override
+  String get connectorFolders => 'Phone folders';
+
+  @override
+  String get connectorFolderAdd => 'Phone folder';
+
+  @override
+  String get connectorFolderRemove => 'Remove folder';
+
+  @override
+  String get connectorFolderMissing => 'Not found';
 }

@@ -100,6 +100,41 @@ void main() {
     expect((await service.getMetrics()).tokenCountsEstimated, isFalse);
   });
 
+  test('uses the window the server reports unless the user entered one',
+      () async {
+    final client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'data': [
+            {'id': 'verified-model', 'context_length': 131072},
+            {'id': 'groq-style', 'context_window': 32768},
+            {'id': 'silent'},
+          ],
+        }),
+        200,
+      ),
+    );
+    String id(String model) =>
+        RemoteProviderConfig.encodeSelection('local-studio', model);
+    final service = OpenAiCompatibleInferenceService(
+      config,
+      network: NetworkGateway(client: client),
+    );
+    expect(service.contextWindowFor(id('silent')), isNull);
+    await service.listModels();
+    expect(service.contextWindowFor(id('verified-model')), 131072);
+    expect(service.contextWindowFor(id('groq-style')), 32768);
+    expect(service.contextWindowFor(id('silent')), isNull);
+    final typed = OpenAiCompatibleInferenceService(
+      RemoteProviderConfig.fromJson({
+        ...config.toJson(),
+        'contextLength': 4096,
+        'contextLengthKnown': true,
+      }),
+    );
+    expect(typed.contextWindowFor(id('verified-model')), 4096);
+  });
+
   test('rejects custom authorization and host header overrides', () {
     expect(
       () => OpenAiCompatibleInferenceService(

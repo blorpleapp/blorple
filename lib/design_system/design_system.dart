@@ -21,6 +21,7 @@ export 'icons/app_icon.dart';
 export 'icons/app_icon_spec.dart';
 export 'icons/app_icons.dart';
 export 'components/app_banner.dart';
+export 'components/brand_logo.dart';
 export 'components/app_nav_tile.dart';
 export 'components/app_pill_button.dart';
 export 'components/app_promo_card.dart';

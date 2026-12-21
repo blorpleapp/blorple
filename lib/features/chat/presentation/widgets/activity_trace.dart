@@ -163,6 +163,27 @@ List<ToolActivity> parseToolActivities(Iterable<ChatMessage> messages) {
         detail: pick(['action', 'text']),
         mono: false,
       );
+    case 'folder_search':
+      return (
+        label: 'Search folders',
+        icon: LucideIcons.folderSearch,
+        detail: pick(['query']),
+        mono: false,
+      );
+    case 'folder_read':
+      return (
+        label: 'Read file',
+        icon: LucideIcons.fileText,
+        detail: pick(['path']),
+        mono: false,
+      );
+    case 'folder_write':
+      return (
+        label: 'Save file',
+        icon: LucideIcons.filePen,
+        detail: pick(['path']),
+        mono: false,
+      );
     case 'draft_email':
       return (
         label: 'Draft email',

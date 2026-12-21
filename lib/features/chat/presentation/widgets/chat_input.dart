@@ -26,6 +26,8 @@ import 'composer_dictation.dart';
 import 'composer_improve.dart';
 import 'composer_plus_sheet.dart';
 import 'connect_mcp_sheet.dart';
+import 'connector_card.dart';
+import 'connector_picker_sheet.dart';
 import 'quick_decision_sheet.dart';
 import '../../domain/models/skill.dart';
 import 'templates_sheet.dart';
@@ -526,8 +528,9 @@ class _ChatInputState extends ConsumerState<ChatInput> {
   /// it held the server URL, and Tools is turned on so the model can use the
   /// new tools in this chat (each call still asks for approval).
   Future<void> _connectMcpServer({String? initialUrl}) async {
-    final connected =
-        await showConnectMcpServerSheet(context, initialUrl: initialUrl);
+    final connected = await (initialUrl == null
+        ? showConnectorPickerSheet(context, forChat: true)
+        : showConnectMcpServerSheet(context, initialUrl: initialUrl));
     if (!mounted || !connected) return;
     if (initialUrl != null && _controller.text.trim() == initialUrl) {
       _controller.clear();
@@ -661,6 +664,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const OffToolCard(),
+              const ConnectorCard(),
               // Skills suggestions panel
               if (_suggestions.isNotEmpty)
                 Padding(

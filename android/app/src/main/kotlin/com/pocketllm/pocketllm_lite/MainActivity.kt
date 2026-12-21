@@ -42,11 +42,13 @@ class MainActivity : FlutterFragmentActivity() {
     private val downloadsChannel = "pocketllm_lite/downloads"
     private val intentsChannel = "pocketllm_lite/intents"
     private val connectorsChannel = "pocketllm_lite/connectors"
+    private val foldersChannel = "pocketllm_lite/folders"
     private val updaterChannel = "pocketllm_lite/updater"
     private val translateChannel = "pocketllm_lite/translate"
     private val bgRemoveChannel = "pocketllm_lite/bg_remove"
     private val deepLinkChannel = "pocketllm_lite/deeplink"
     private var connectorHandler: LocalAppConnectorHandler? = null
+    private var folderHandler: FolderHandler? = null
     private var apkInstallerHandler: ApkInstallerHandler? = null
     private var translatorHandler: OfflineTranslatorHandler? = null
     private var bgRemoveHandler: BackgroundRemovalHandler? = null
@@ -469,6 +471,10 @@ class MainActivity : FlutterFragmentActivity() {
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, connectorsChannel)
                 .setMethodCallHandler(handler)
         }
+        folderHandler = FolderHandler(this).also { handler ->
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, foldersChannel)
+                .setMethodCallHandler(handler)
+        }
         if (BuildConfig.SELF_UPDATE) {
             apkInstallerHandler = ApkInstallerHandler(this).also { handler ->
                 MethodChannel(flutterEngine.dartExecutor.binaryMessenger, updaterChannel)
@@ -486,6 +492,9 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (folderHandler?.onActivityResult(requestCode, resultCode, data) == true) {
+            return
+        }
         if (apkInstallerHandler?.onActivityResult(requestCode, resultCode, data) == true) {
             return
         }

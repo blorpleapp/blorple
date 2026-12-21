@@ -6,7 +6,6 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:uuid/uuid.dart';
@@ -119,42 +118,10 @@ class SearchProviderLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
     final base = _base(providerId);
-    final fallback = Icon(
-      LucideIcons.globe,
-      size: size * 0.5,
-      color: colors.onSurfaceVariant,
-    );
-    final Widget image = base == 'searxng'
-        ? SvgPicture.asset(
-            'assets/search_logos/searxng.svg',
-            fit: BoxFit.contain,
-            placeholderBuilder: (_) => fallback,
-          )
-        : Image.asset(
-            'assets/search_logos/$base.png',
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.medium,
-            errorBuilder: (_, __, ___) => fallback,
-          );
-    return Container(
-      width: size,
-      height: size,
-      padding: EdgeInsets.all(size * 0.16),
-      decoration: BoxDecoration(
-        // Logos are drawn for light backgrounds, so the tile stays light.
-        color: isDark
-            ? colors.onSurface.withValues(alpha: 0.92)
-            : colors.surfaceBright,
-        borderRadius: BorderRadius.circular(size * 0.3),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: isDark ? 0.2 : 0.45),
-        ),
-      ),
-      child: ExcludeSemantics(child: image),
+    return BrandLogo(
+      asset: 'assets/search_logos/$base.${base == 'searxng' ? 'svg' : 'png'}',
+      size: size,
     );
   }
 }

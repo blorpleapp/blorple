@@ -15,7 +15,9 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/providers.dart';
 import '../../../../services/reply_run_log.dart';
 import '../../../../services/chat_diagnostics.dart';
+import '../../../../services/connector_presets.dart';
 import '../../../../services/context_budget_manager.dart';
+import '../../../../services/folder_connector_service.dart';
 import '../../../../services/context_compactor.dart' show CompactionStatus;
 import '../../../../services/device_model_fit_service.dart';
 import '../../../../services/llama_cpp_inference_service.dart';
@@ -199,6 +201,12 @@ class ChatState {
   /// A tool the last message needed that is switched off.
   final String? offToolId;
 
+  /// MCP servers switched off for this chat.
+  final Set<String> offConnectors;
+
+  /// A service the last message asked about that is not connected yet.
+  final String? connectorHintId;
+
   ChatState({
     required this.messages,
     required this.isGenerating,
@@ -232,6 +240,8 @@ class ChatState {
     this.lastToolTokensSaved = 0,
     this.lastSelectedToolTokens,
     this.offToolId,
+    this.offConnectors = const {},
+    this.connectorHintId,
   });
 
   ChatState copyWith({
@@ -267,6 +277,8 @@ class ChatState {
     int? lastToolTokensSaved,
     Object? lastSelectedToolTokens = _chatStateUnset,
     Object? offToolId = _chatStateUnset,
+    Set<String>? offConnectors,
+    Object? connectorHintId = _chatStateUnset,
   }) {
     return ChatState(
       messages: messages ?? this.messages,
@@ -315,6 +327,10 @@ class ChatState {
       offToolId: identical(offToolId, _chatStateUnset)
           ? this.offToolId
           : offToolId as String?,
+      offConnectors: offConnectors ?? this.offConnectors,
+      connectorHintId: identical(connectorHintId, _chatStateUnset)
+          ? this.connectorHintId
+          : connectorHintId as String?,
       lastSelectedToolTokens: identical(lastSelectedToolTokens, _chatStateUnset)
           ? this.lastSelectedToolTokens
           : lastSelectedToolTokens as int?,
@@ -343,6 +359,9 @@ class ChatNotifier extends Notifier<ChatState> {
   GenerationCancellationToken? _activeCancellation;
   ThermalWatcher? _thermalWatcher;
   bool _thermalStopped = false;
+
+  /// Completes when the reply started last has fully stopped.
+  Future<void> _lastReply = Future.value();
   final Map<String, ({Completer<bool> completer, ParsedToolCall call})>
       _pendingConfirmations = {};
 
@@ -469,6 +488,34 @@ class ChatNotifier extends Notifier<ChatState> {
     state = state.copyWith(useTools: !state.useTools);
   }
 
+  /// Switches a connector on or off in the open chat only.
+  Future<void> setConnectorOn(String serverId, bool on) async {
+    final off = {...state.offConnectors};
+    on ? off.remove(serverId) : off.add(serverId);
+    state = state.copyWith(offConnectors: off);
+    final id = state.currentSessionId;
+    if (id != null) await _saveOffConnectors(id);
+  }
+
+  Map<String, dynamic> _savedOffConnectors() {
+    final raw = ref
+        .read(storageServiceProvider)
+        .getSetting(AppConstants.chatConnectorsOffKey);
+    return raw is Map ? Map<String, dynamic>.from(raw) : {};
+  }
+
+  Future<void> _saveOffConnectors(String chatId) async {
+    final all = _savedOffConnectors();
+    if (state.offConnectors.isEmpty) {
+      if (all.remove(chatId) == null) return;
+    } else {
+      all[chatId] = state.offConnectors.toList();
+    }
+    await ref
+        .read(storageServiceProvider)
+        .saveSetting(AppConstants.chatConnectorsOffKey, all);
+  }
+
   void toggleWebSearch() {
     state = state.copyWith(useWebSearch: !state.useWebSearch);
   }
@@ -539,6 +586,7 @@ class ChatNotifier extends Notifier<ChatState> {
   }
 
   void loadSession(ChatSession session) {
+    if (session.id != state.currentSessionId) _leaveReply();
     state = state.copyWith(
       messages: session.messages,
       currentSessionId: session.id,
@@ -549,12 +597,94 @@ class ChatNotifier extends Notifier<ChatState> {
       temperature: session.temperature ?? 0.7,
       topP: session.topP ?? 0.9,
       topK: session.topK ?? 40,
+      offConnectors: {
+        for (final id
+            in (_savedOffConnectors()[session.id] as List?) ?? const [])
+          '$id',
+      },
+      offToolId: null,
+      connectorHintId: null,
       lastToolTokensSaved: 0,
       lastSelectedToolTokens: null,
     );
   }
 
+  /// Stops the reply being written before another chat opens. What it wrote
+  /// so far stays in its own chat, and nothing it does later reaches the
+  /// chat opened next.
+  void _leaveReply() {
+    final cancellation = _activeCancellation;
+    if (cancellation == null) return;
+    final left = state;
+    _activeCancellation = null;
+    for (final entry in _pendingConfirmations.values) {
+      if (!entry.completer.isCompleted) entry.completer.complete(false);
+    }
+    _pendingConfirmations.clear();
+    cancellation.cancel();
+    _thermalWatcher?.stop();
+    _thermalWatcher = null;
+    if (!left.isGenerating) return;
+
+    final storage = ref.read(storageServiceProvider);
+    final id = left.currentSessionId;
+    final text = left.streamingContent.trim();
+    // A chat that was just deleted must not come back.
+    if (id != null &&
+        storage.getChatSession(id) != null &&
+        (text.isNotEmpty || left.activeToolCalls.isNotEmpty)) {
+      final thinking = left.streamingThinkingContent.trim();
+      unawaited(
+        _saveSession(
+          left.copyWith(
+            messages: [
+              ...left.messages,
+              ChatMessage(
+                role: 'assistant',
+                content: text,
+                timestamp: DateTime.now(),
+                thinkingContent: thinking.isEmpty ? null : thinking,
+                avatarSeed: activeAvatarSeed,
+                toolCalls: left.activeToolCalls.isEmpty
+                    ? null
+                    : [
+                        for (final call in left.activeToolCalls)
+                          (call.status == ToolCallStatus.running ||
+                                      call.status ==
+                                          ToolCallStatus.awaitingConfirmation
+                                  ? call.copyWith(
+                                      status: ToolCallStatus.cancelled,
+                                      humanSummary:
+                                          ToolCallRecord.buildHumanSummary(
+                                        call.toolName,
+                                        call.arguments,
+                                        status: ToolCallStatus.cancelled,
+                                        appName: call.appName,
+                                      ),
+                                    )
+                                  : call)
+                              .encode(),
+                      ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    unawaited(InterruptedReplyStore(storage).clear());
+    state = left.copyWith(
+      isGenerating: false,
+      isModelLoading: false,
+      isCompactingContext: false,
+      isSearchingWeb: false,
+      streamingContent: '',
+      streamingThinkingContent: '',
+      activeToolCalls: const [],
+    );
+  }
+
   void newChat({String? projectId}) {
+    _leaveReply();
     // Load default model if available
     final storage = ref.read(storageServiceProvider);
     final project = projectId != null && projectId.isNotEmpty
@@ -638,9 +768,13 @@ class ChatNotifier extends Notifier<ChatState> {
             modelId,
             ReportedContext(
               usedTokens: metrics.promptTokens + metrics.completionTokens,
-              contextWindow: service is OpenAiCompatibleInferenceService
-                  ? service.config.contextLength
-                  : null,
+              contextWindow: switch (service) {
+                OpenAiCompatibleInferenceService() =>
+                  service.contextWindowFor(modelId),
+                ChatGptResponsesInferenceService() =>
+                  service.reportedWindows[modelId],
+                _ => null,
+              },
             ),
           );
     } catch (_) {
@@ -769,6 +903,20 @@ class ChatNotifier extends Notifier<ChatState> {
     );
   }
 
+  void dismissConnectorHint() => state = state.copyWith(connectorHintId: null);
+
+  /// Answers the last request again now that [serverId] is connected.
+  Future<void> answerWithConnector(String serverId) async {
+    if (state.isGenerating) return;
+    state = state.copyWith(connectorHintId: null);
+    await setConnectorOn(serverId, true);
+    if (!state.useTools) toggleTools();
+    final last = state.messages.lastOrNull;
+    if (last != null && last.role == 'assistant') {
+      await regenerateMessage(last);
+    }
+  }
+
   void dismissOffTool() => state = state.copyWith(offToolId: null);
 
   /// Switches on what the last request needed and answers it again.
@@ -805,6 +953,15 @@ class ChatNotifier extends Notifier<ChatState> {
     String? userInput,
   }) async {
     final attemptStart = DateTime.now();
+    // This reply owns the open chat only while its token is the active one.
+    final cancellation = GenerationCancellationToken();
+    _activeCancellation = cancellation;
+    bool live() => identical(_activeCancellation, cancellation);
+    void emit(ChatState next) {
+      if (live()) state = next;
+    }
+
+    final origin = state;
     final selectedModel = state.selectedModel;
     final localState = ref.read(modelManagerProvider);
     final isLocalModel = localState.models.containsKey(selectedModel) &&
@@ -831,8 +988,8 @@ class ChatNotifier extends Notifier<ChatState> {
           return thermal;
         },
       );
-      if (preFlight.blocked) {
-        state = state.copyWith(
+      if (live() && preFlight.blocked) {
+        emit(state.copyWith(
           messages: [
             ...baseMessages,
             ChatMessage(
@@ -842,7 +999,7 @@ class ChatNotifier extends Notifier<ChatState> {
             ),
           ],
           currentSessionId: conversationId,
-        );
+        ));
         await _saveSession();
         unawaited(
           _recordChatDiagnostic(
@@ -860,13 +1017,13 @@ class ChatNotifier extends Notifier<ChatState> {
         return;
       }
     }
-    _activeCancellation = GenerationCancellationToken();
     _thermalStopped = false;
     // Only on-device models heat the phone, so only they are watched.
-    if (ref
-        .read(modelManagerProvider)
-        .models
-        .containsKey(state.selectedModel)) {
+    if (live() &&
+        ref
+            .read(modelManagerProvider)
+            .models
+            .containsKey(state.selectedModel)) {
       _thermalWatcher = ThermalWatcher(
         readState: () async {
           final thermal = (await ref
@@ -929,12 +1086,12 @@ class ChatNotifier extends Notifier<ChatState> {
             isAlreadyLoaded: alreadyLoaded,
             liteMode: preset.isLite,
           );
-          if (assessment.isBlocked) {
-            state = state.copyWith(
+          if (live() && assessment.isBlocked) {
+            emit(state.copyWith(
               messages: baseMessages,
               currentSessionId: conversationId,
               modelFitAlert: assessment,
-            );
+            ));
             await _saveSession();
             unawaited(
               _recordChatDiagnostic(
@@ -959,8 +1116,22 @@ class ChatNotifier extends Notifier<ChatState> {
       }
     }
 
+    if (!live()) {
+      // The person opened another chat first: keep the question in its own.
+      await _saveSession(
+        origin.copyWith(
+          messages: baseMessages,
+          currentSessionId: conversationId,
+        ),
+      );
+      return;
+    }
+    if (state.currentSessionId != conversationId &&
+        state.offConnectors.isNotEmpty) {
+      unawaited(_saveOffConnectors(conversationId));
+    }
     final replyStore = InterruptedReplyStore(ref.read(storageServiceProvider));
-    state = state.copyWith(
+    emit(state.copyWith(
       messages: baseMessages,
       currentSessionId: conversationId,
       isGenerating: true,
@@ -974,7 +1145,7 @@ class ChatNotifier extends Notifier<ChatState> {
       activeToolCalls: const [],
       lastTps: 0.0,
       lastTtftMs: 0,
-    );
+    ));
 
     // Save the question now, before the model starts, so it survives a crash.
     await _saveSession();
@@ -1000,8 +1171,19 @@ class ChatNotifier extends Notifier<ChatState> {
     var turnsCompactedOrDropped = 0;
     String? compactionMode;
     var toolCallsCount = 0;
+    final previousReply = _lastReply;
+    final replyDone = Completer<void>();
+    _lastReply = replyDone.future;
 
     try {
+      // One on-device model at a time: let a reply that was just left wind
+      // down before starting it again.
+      if (isLocalModel) {
+        await previousReply.timeout(
+          const Duration(seconds: 5),
+          onTimeout: () {},
+        );
+      }
       final messages = <ChatRequestMessage>[];
       for (int i = 0; i < baseMessages.length; i++) {
         final m = baseMessages[i];
@@ -1162,7 +1344,8 @@ class ChatNotifier extends Notifier<ChatState> {
       }
 
       final mcpRegistry = ref.read(mcpToolRegistryProvider);
-      final mcpToolIds = mcpRegistry.enabledToolIds();
+      final mcpToolIds =
+          mcpRegistry.enabledToolIds(except: state.offConnectors);
       final pinnedMcpToolIds = mcpRegistry.pinnedToolIds();
       final onDemandTools = permissionStore.isOnDemandToolsEnabled;
       final permittedTools = permissionStore.allowedToolsForTurn(
@@ -1172,6 +1355,19 @@ class ChatNotifier extends Notifier<ChatState> {
         strictOffline: strictOffline,
         dynamicNetworkToolIds: mcpToolIds,
       );
+      var hasFolder = false;
+      if (permittedTools.any(FolderConnectorService.toolIds.contains) &&
+          !state.offConnectors.contains(FolderConnectorService.chatId)) {
+        try {
+          final folders = await ref.read(folderConnectorServiceProvider).list();
+          hasFolder = folders.any((folder) => folder.available);
+        } catch (_) {
+          // The reply goes on without the folder tools.
+        }
+      }
+      if (!hasFolder) {
+        permittedTools.removeAll(FolderConnectorService.toolIds);
+      }
       // Say so when what the message needs is switched off here.
       String? offTool;
       if (preset.allowTools &&
@@ -1189,7 +1385,18 @@ class ChatNotifier extends Notifier<ChatState> {
           }
         }
       }
-      state = state.copyWith(offToolId: offTool);
+      final asked = strictOffline || !preset.allowTools
+          ? null
+          : ConnectorPreset.namedIn(lastUserText);
+      emit(state.copyWith(
+        offToolId: offTool,
+        connectorHintId: asked == null ||
+                mcpRegistry
+                    .listServers()
+                    .any((s) => s.id == asked.id || s.url == asked.url)
+            ? null
+            : asked.id,
+      ));
 
       // Offer only what the message asks for. Web search, when the person
       // switched it on, joins any factual or current question. When enabled
@@ -1207,7 +1414,10 @@ class ChatNotifier extends Notifier<ChatState> {
                   hasEnabledSkills &&
                   !intent.chitChat &&
                   effectiveUseTools) ||
-              (id.startsWith('mcp__') && !intent.chitChat && effectiveUseTools))
+              ((id.startsWith('mcp__') ||
+                      FolderConnectorService.toolIds.contains(id)) &&
+                  !intent.chitChat &&
+                  effectiveUseTools))
             id,
       };
       // A request that clearly needs one tool (a sum, a timer) gets only that
@@ -1221,12 +1431,13 @@ class ChatNotifier extends Notifier<ChatState> {
       }
       final turnUsesTools = toolsEnabled && allowedTools.isNotEmpty;
       if (!turnUsesTools) {
-        state = state.copyWith(
+        emit(state.copyWith(
           lastToolTokensSaved: 0,
           lastSelectedToolTokens: null,
-        );
+        ));
       }
 
+      if (!live()) throw const GenerationCancelledError();
       final Map<String, ParsedToolCall> activeParsedCalls = {};
 
       final searchBudget = ref
@@ -1247,10 +1458,10 @@ class ChatNotifier extends Notifier<ChatState> {
               onDemandTools: onDemandTools,
               pinnedTools: pinnedMcpToolIds,
               onToolSelection: (selection) {
-                state = state.copyWith(
+                emit(state.copyWith(
                   lastToolTokensSaved: selection.tokensSaved,
                   lastSelectedToolTokens: selection.selectedToolTokens,
-                );
+                ));
               },
               contextLength: isLocalModel
                   ? preset.effectiveContextLength(state.activeContextLength)
@@ -1269,9 +1480,9 @@ class ChatNotifier extends Notifier<ChatState> {
               skillInstructions: activeSkills.map(
                 (skill) => '${skill.title} (/${skill.id})\n${skill.body}',
               ),
-              cancellationToken: _activeCancellation,
+              cancellationToken: cancellation,
               onCompactionEvent: (event) {
-                if (!state.isGenerating) return;
+                if (!live() || !state.isGenerating) return;
                 if (event.isRunning) {
                   compactionStartedAt = DateTime.now();
                 } else {
@@ -1293,17 +1504,17 @@ class ChatNotifier extends Notifier<ChatState> {
                     CompactionStatus.notNeeded || null => compactionMode,
                   };
                 }
-                state = state.copyWith(
+                emit(state.copyWith(
                   isCompactingContext: event.isRunning,
                   lastCompactionNotice:
                       event.isRunning || event.status == CompactionStatus.failed
                           ? state.lastCompactionNotice
                           : event.notice,
-                );
+                ));
               },
-              toolPolicyResolver: (tool) =>
-                  permissionStore.policyFor(tool.name),
+              toolPolicyResolver: permissionStore.policyForTool,
               confirmTool: (tool, call) async {
+                if (!live()) return false;
                 activeParsedCalls[call.id] = call;
                 final updated = [
                   for (final r in state.activeToolCalls)
@@ -1320,10 +1531,10 @@ class ChatNotifier extends Notifier<ChatState> {
                     else
                       r,
                 ];
-                state = state.copyWith(
+                emit(state.copyWith(
                   isModelLoading: false,
                   activeToolCalls: updated,
-                );
+                ));
                 final completer = Completer<bool>();
                 _pendingConfirmations[call.id] = (
                   completer: completer,
@@ -1336,10 +1547,11 @@ class ChatNotifier extends Notifier<ChatState> {
                 }
               },
               onToolEvent: (event) async {
+                if (!live()) return;
                 if (event.call.name == 'web_search') {
-                  state = state.copyWith(
+                  emit(state.copyWith(
                     isSearchingWeb: event.type == GenerationToolEventType.call,
-                  );
+                  ));
                 }
                 final connectorId =
                     ToolCallRecord.connectorFor(event.call.name);
@@ -1400,10 +1612,10 @@ class ChatNotifier extends Notifier<ChatState> {
                     targetModel: targetModel,
                     subagentSeed: subagentSeed,
                   );
-                  state = state.copyWith(
+                  emit(state.copyWith(
                     isModelLoading: false,
                     activeToolCalls: [...state.activeToolCalls, record],
-                  );
+                  ));
                 } else {
                   final res = event.result;
                   final isSuccess = res?.success == true;
@@ -1437,7 +1649,7 @@ class ChatNotifier extends Notifier<ChatState> {
                       else
                         r,
                   ];
-                  state = state.copyWith(activeToolCalls: updated);
+                  emit(state.copyWith(activeToolCalls: updated));
                 }
               },
             ),
@@ -1455,6 +1667,7 @@ class ChatNotifier extends Notifier<ChatState> {
       int? timeToFirstTokenMs;
 
       await for (final chunk in stream) {
+        if (!live()) throw const GenerationCancelledError();
         final now = DateTime.now();
         if (timeToFirstTokenMs == null) {
           timeToFirstTokenMs = now.difference(startTime).inMilliseconds;
@@ -1464,10 +1677,10 @@ class ChatNotifier extends Notifier<ChatState> {
                 .read(modelManagerProvider.notifier)
                 .markModelLoaded(state.selectedModel);
           }
-          state = state.copyWith(
+          emit(state.copyWith(
             isModelLoading: false,
             isCompactingContext: false,
-          );
+          ));
         }
 
         if (hapticEnabled) {
@@ -1502,12 +1715,12 @@ class ChatNotifier extends Notifier<ChatState> {
                 Duration(milliseconds: timeToFirstTokenMs),
           );
 
-          state = state.copyWith(
+          emit(state.copyWith(
             streamingContent: mainContent,
             streamingThinkingContent: thinking,
             lastTps: tps,
             lastTtftMs: timeToFirstTokenMs,
-          );
+          ));
           lastUiUpdateTime = now;
         }
 
@@ -1525,6 +1738,7 @@ class ChatNotifier extends Notifier<ChatState> {
         }
       }
 
+      if (!live()) throw const GenerationCancelledError();
       final finalRaw = buffer.toString();
       final finalResult = parseThinking(finalRaw);
       final finalThinking = finalResult.thinking;
@@ -1544,12 +1758,12 @@ class ChatNotifier extends Notifier<ChatState> {
 
       if (state.streamingContent != finalMainContent ||
           state.streamingThinkingContent != finalThinking) {
-        state = state.copyWith(
+        emit(state.copyWith(
           streamingContent: finalMainContent,
           streamingThinkingContent: finalThinking,
           lastTps: finalTps,
           lastTtftMs: timeToFirstTokenMs ?? elapsed,
-        );
+        ));
       }
 
       await _recordProviderContext(state.selectedModel);
@@ -1568,29 +1782,29 @@ class ChatNotifier extends Notifier<ChatState> {
         tokensPerSecond: finalTps > 0 ? finalTps : null,
       );
 
-      state = state.copyWith(
+      emit(state.copyWith(
         messages: [...state.messages, assistantMessage],
         streamingContent: '',
         streamingThinkingContent: '',
         activeToolCalls: const [],
         lastTps: finalTps,
         lastTtftMs: timeToFirstTokenMs ?? elapsed,
-      );
+      ));
     } on GenerationCancelledError {
-      diagnosticOutcome = _thermalStopped
+      diagnosticOutcome = live() && _thermalStopped
           ? ChatDiagnosticOutcome.thermalStop
           : ChatDiagnosticOutcome.cancelled;
       // User cancellation does not create a message. A stop caused by heat
       // does, so the person knows why the reply ended.
-      if (_thermalStopped) {
-        state = state.copyWith(messages: [
+      if (live() && _thermalStopped) {
+        emit(state.copyWith(messages: [
           ...state.messages,
           ChatMessage(
             role: 'assistant',
             content: '🌡️ $thermalStopMessage',
             timestamp: DateTime.now(),
           ),
-        ]);
+        ]));
       }
     } on ContextExhaustedError catch (e) {
       diagnosticOutcome = ChatDiagnosticOutcome.error;
@@ -1617,18 +1831,18 @@ class ChatNotifier extends Notifier<ChatState> {
           ),
         );
       }
-      state = state.copyWith(
+      emit(state.copyWith(
         messages: nextMessages,
         contextFullPrompt: true,
         contextFullReason: e.message,
-      );
+      ));
     } on ContextWindowError catch (e) {
       diagnosticOutcome = ChatDiagnosticOutcome.error;
       diagnosticError = e;
-      state = state.copyWith(
+      emit(state.copyWith(
         contextFullPrompt: true,
         contextFullReason: e.message,
-      );
+      ));
     } catch (e) {
       diagnosticOutcome = ChatDiagnosticOutcome.error;
       diagnosticError = e;
@@ -1666,29 +1880,32 @@ class ChatNotifier extends Notifier<ChatState> {
         content: '⚠️ ${friendlyInferenceError(e)}',
         timestamp: DateTime.now(),
       );
-      state = state.copyWith(
+      emit(state.copyWith(
         messages: [...state.messages, errorMessage],
         modelFitAlert: fitAlert,
-      );
+      ));
     } finally {
-      for (final entry in _pendingConfirmations.values) {
-        if (!entry.completer.isCompleted) entry.completer.complete(false);
-      }
-      _pendingConfirmations.clear();
-      state = state.copyWith(
-        isGenerating: false,
-        isModelLoading: false,
-        isCompactingContext: false,
-        streamingContent: '',
-        streamingThinkingContent: '',
-        activeToolCalls: const [],
-      );
-      _activeCancellation = null;
-      unawaited(replyStore.clear());
+      replyDone.complete();
       unawaited(replyLease?.release());
-      _thermalWatcher?.stop();
-      _thermalWatcher = null;
-      _saveSession();
+      if (live()) {
+        for (final entry in _pendingConfirmations.values) {
+          if (!entry.completer.isCompleted) entry.completer.complete(false);
+        }
+        _pendingConfirmations.clear();
+        state = state.copyWith(
+          isGenerating: false,
+          isModelLoading: false,
+          isCompactingContext: false,
+          streamingContent: '',
+          streamingThinkingContent: '',
+          activeToolCalls: const [],
+        );
+        _activeCancellation = null;
+        unawaited(replyStore.clear());
+        _thermalWatcher?.stop();
+        _thermalWatcher = null;
+        _saveSession();
+      }
       unawaited(
         _recordChatDiagnostic(
           selectedModel: selectedModel,
@@ -2039,14 +2256,16 @@ class ChatNotifier extends Notifier<ChatState> {
     return trimmed[0].toUpperCase() + trimmed.substring(1);
   }
 
-  Future<void> _saveSession() async {
-    if (state.messages.isEmpty) return;
+  /// Saves [snapshot], or the open chat when left out.
+  Future<void> _saveSession([ChatState? snapshot]) async {
+    final chat = snapshot ?? state;
+    if (chat.messages.isEmpty) return;
 
     final storage = ref.read(storageServiceProvider);
-    final id = state.currentSessionId ?? const Uuid().v4();
+    final id = chat.currentSessionId ?? const Uuid().v4();
 
     String? existingTitle;
-    if (state.currentSessionId != null) {
+    if (chat.currentSessionId != null) {
       for (final s in storage.getChatSessions()) {
         // 'New chat' is a placeholder until the person has typed something.
         if (s.id == id &&
@@ -2060,7 +2279,7 @@ class ChatNotifier extends Notifier<ChatState> {
 
     String title = existingTitle ?? 'New chat';
     if (existingTitle == null) {
-      final userMsg = state.messages.firstWhere(
+      final userMsg = chat.messages.firstWhere(
         (m) => m.role == 'user',
         orElse: () =>
             ChatMessage(role: 'user', content: '', timestamp: DateTime.now()),
@@ -2074,20 +2293,20 @@ class ChatNotifier extends Notifier<ChatState> {
     final session = ChatSession(
       id: id,
       title: title,
-      model: state.selectedModel,
-      messages: state.messages,
+      model: chat.selectedModel,
+      messages: chat.messages,
       createdAt: DateTime.now(),
-      systemPrompt: state.systemPrompt,
-      systemPromptId: state.systemPromptId,
-      temperature: state.temperature,
-      topP: state.topP,
-      topK: state.topK,
-      projectId: state.currentProjectId,
+      systemPrompt: chat.systemPrompt,
+      systemPromptId: chat.systemPromptId,
+      temperature: chat.temperature,
+      topP: chat.topP,
+      topK: chat.topK,
+      projectId: chat.currentProjectId,
     );
 
     await storage.saveChatSession(session);
 
-    if (state.currentSessionId == null) {
+    if (snapshot == null && state.currentSessionId == null) {
       state = state.copyWith(currentSessionId: id);
     }
   }

@@ -18,7 +18,9 @@ import 'local_memory_service.dart';
 import 'local_runtime_router.dart';
 import 'network_policy_service.dart';
 import 'ollama_inference_service.dart';
+import 'chatgpt_responses_inference_service.dart';
 import 'openai_compatible_inference_service.dart';
+import 'remote_provider_registry.dart';
 import 'prompt_composer.dart';
 import 'tiny_tool_router_service.dart';
 import 'token_counter.dart';
@@ -542,7 +544,10 @@ class GenerationPipeline {
     }
     if (service is OpenAiCompatibleInferenceService) {
       return (
-        contextLength: cloud(service.config.contextLength),
+        contextLength: cloud(
+          service.contextWindowFor(modelId) ??
+              RemoteProviderConfig.unknownWindowBudget,
+        ),
         usesNativeToolSchemas: false,
         llamaService: null,
       );
@@ -556,7 +561,11 @@ class GenerationPipeline {
     }
     if (service is ContextWindowHint) {
       return (
-        contextLength: cloud((service as ContextWindowHint).contextWindow),
+        contextLength: cloud(
+          service is ChatGptResponsesInferenceService
+              ? service.reportedWindows[modelId] ?? service.contextWindow
+              : (service as ContextWindowHint).contextWindow,
+        ),
         usesNativeToolSchemas: false,
         llamaService: null,
       );

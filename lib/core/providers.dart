@@ -19,6 +19,7 @@ import '../services/device_tool_action_service.dart';
 import '../services/device_spec_service.dart';
 import '../services/device_telemetry_service.dart';
 import '../services/external_navigation_service.dart';
+import '../services/folder_connector_service.dart';
 import '../services/local_app_connector_service.dart';
 import '../services/mcp_client_service.dart';
 import '../services/automation_checker.dart';
@@ -121,6 +122,10 @@ final deviceTelemetryServiceProvider = Provider<DeviceTelemetryService>((ref) {
   return DeviceTelemetryService();
 });
 
+final folderConnectorServiceProvider = Provider<FolderConnectorService>(
+  (_) => FolderConnectorService(),
+);
+
 final localAppConnectorServiceProvider = Provider<LocalAppConnectorService>((
   ref,
 ) {
@@ -184,8 +189,32 @@ final inferenceServiceFactoryProvider = Provider<InferenceServiceFactory>((
           .getSetting(AppConstants.localContextLengthKey);
       return saved is int ? saved : null;
     },
+    chatGptReasoningLevel: () => ref.read(chatGptReasoningProvider),
   );
 });
+
+/// Reasoning level for ChatGPT plan models. Null leaves it to the model.
+class ChatGptReasoningNotifier extends Notifier<String?> {
+  @override
+  String? build() {
+    final saved = ref
+        .watch(storageServiceProvider)
+        .getSetting(AppConstants.chatGptReasoningLevelKey);
+    return saved is String && saved.isNotEmpty ? saved : null;
+  }
+
+  Future<void> set(String? level) async {
+    state = level;
+    await ref
+        .read(storageServiceProvider)
+        .saveSetting(AppConstants.chatGptReasoningLevelKey, level ?? '');
+  }
+}
+
+final chatGptReasoningProvider =
+    NotifierProvider<ChatGptReasoningNotifier, String?>(
+  ChatGptReasoningNotifier.new,
+);
 
 final huggingFaceServiceProvider = Provider<HuggingFaceService>((ref) {
   return HuggingFaceService();
@@ -254,6 +283,7 @@ final Provider<ToolCallingService> toolCallingServiceProvider =
     searchRouter: ref.watch(searchRouterProvider),
     telemetry: ref.watch(deviceTelemetryServiceProvider),
     connectors: ref.watch(localAppConnectorServiceProvider),
+    folders: ref.watch(folderConnectorServiceProvider),
     deviceActions: PlatformDeviceToolActionService(
       storage: storage,
     ),

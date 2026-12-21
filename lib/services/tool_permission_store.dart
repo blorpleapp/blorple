@@ -2,6 +2,7 @@ import '../core/constants/app_constants.dart';
 import 'intent_action_service.dart';
 import 'local_app_connector_service.dart';
 import 'storage_service.dart';
+import 'tool_calling_service.dart';
 
 enum ToolExecutionPolicy {
   autoRun,
@@ -174,6 +175,34 @@ class ToolCatalog {
       defaultPolicy: ToolExecutionPolicy.autoRun,
       defaultEnabled: true,
       connectorId: AppConnectorId.contacts,
+    ),
+    // Off until a folder is picked; picking one turns them on.
+    ToolCatalogEntry(
+      id: 'folder_search',
+      title: 'Folder Search',
+      description: 'Search text files in the folders you picked.',
+      category: ToolCategory.productivityAndKnowledge,
+      networkBadge: ToolNetworkBadge.offline,
+      defaultPolicy: ToolExecutionPolicy.autoRun,
+      defaultEnabled: false,
+    ),
+    ToolCatalogEntry(
+      id: 'folder_read',
+      title: 'Folder Read',
+      description: 'Read a text file in a folder you picked.',
+      category: ToolCategory.productivityAndKnowledge,
+      networkBadge: ToolNetworkBadge.offline,
+      defaultPolicy: ToolExecutionPolicy.autoRun,
+      defaultEnabled: false,
+    ),
+    ToolCatalogEntry(
+      id: 'folder_write',
+      title: 'Folder Write',
+      description: 'Save a text file in a folder you picked.',
+      category: ToolCategory.productivityAndKnowledge,
+      networkBadge: ToolNetworkBadge.offline,
+      defaultPolicy: ToolExecutionPolicy.askBeforeRunning,
+      defaultEnabled: false,
     ),
     ToolCatalogEntry(
       id: 'handoff_persona',
@@ -477,6 +506,19 @@ class ToolPermissionStore {
     }
     return ToolCatalog.byId[toolId]?.defaultPolicy ??
         ToolExecutionPolicy.askBeforeRunning;
+  }
+
+  /// [policyFor], except that a connector tool the user never set runs without
+  /// asking when its server is allowed to read freely.
+  ToolExecutionPolicy policyForTool(ToolDefinition tool) {
+    final policy = policyFor(tool.name);
+    final cfg = _readConfig()[tool.name];
+    return policy == ToolExecutionPolicy.askBeforeRunning &&
+            tool.name.startsWith('mcp__') &&
+            !tool.requiresConfirmation &&
+            !(cfg is Map && cfg['policy'] is String)
+        ? ToolExecutionPolicy.autoRun
+        : policy;
   }
 
   Future<void> setPolicyFor(String toolId, ToolExecutionPolicy policy) async {

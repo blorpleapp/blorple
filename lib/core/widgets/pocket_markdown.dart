@@ -165,6 +165,7 @@ class _PocketCodeBlockState extends State<PocketCodeBlock> {
   static const _highlightLimit = 20000;
 
   bool _copied = false;
+  bool _inline = false;
 
   String get _label {
     final name = _names[widget.language];
@@ -255,9 +256,17 @@ class _PocketCodeBlockState extends State<PocketCodeBlock> {
                 Expanded(child: Text(_label, style: muted)),
                 if (_canPreview)
                   AppIconButton(
-                    icon: AppIcons.playArrowRounded,
-                    tooltip: 'Preview',
+                    icon: _inline ? AppIcons.code : AppIcons.playArrowRounded,
+                    tooltip: _inline ? 'Show code' : 'Preview',
                     size: 20,
+                    color: colors.onSurfaceVariant,
+                    onPressed: () => setState(() => _inline = !_inline),
+                  ),
+                if (_inline)
+                  AppIconButton(
+                    icon: AppIcons.openInFull,
+                    tooltip: 'Full screen',
+                    size: 18,
                     color: colors.onSurfaceVariant,
                     onPressed: () =>
                         Navigator.of(context, rootNavigator: true).push(
@@ -276,17 +285,24 @@ class _PocketCodeBlockState extends State<PocketCodeBlock> {
               ],
             ),
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-            child: SelectableText.rich(
-              TextSpan(
-                style: mono,
-                text: spans == null ? widget.code : null,
-                children: spans,
+          if (_inline)
+            ClipRRect(
+              borderRadius:
+                  const BorderRadius.vertical(bottom: Radius.circular(14)),
+              child: HtmlInlinePreview(html: widget.code),
+            )
+          else
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+              child: SelectableText.rich(
+                TextSpan(
+                  style: mono,
+                  text: spans == null ? widget.code : null,
+                  children: spans,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
