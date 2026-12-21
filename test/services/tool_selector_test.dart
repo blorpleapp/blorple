@@ -669,10 +669,10 @@ void main() {
 
       // 6 consecutive tool calls exceed default maxToolRounds == 5.
       final backend = _ScriptedInference(
-        List.filled(
-          7,
-          '{"tool":"find_tools","arguments":{"query":"github"}}',
-        ),
+        [
+          for (var i = 0; i < 7; i++)
+            '{"tool":"find_tools","arguments":{"query":"github $i"}}',
+        ],
       );
       final pipeline = GenerationPipeline(
         resolveInference: (_) async => backend,
@@ -699,6 +699,66 @@ void main() {
           isA<AgentLoopLimitError>().having((e) => e.limit, 'limit', 5),
         ),
       );
+    });
+
+    group('a model that repeats the same call', () {
+      const repeated = '{"tool":"mcp__stripe__list_invoices","arguments":{}}';
+
+      (GenerationPipeline, _ScriptedInference) build(List<String> replies) {
+        final policy = NetworkPolicyService.test();
+        final toolService = ToolCallingService(networkPolicy: policy);
+        for (final def in _sampleMcpSuite()) {
+          toolService.registerTool(def);
+        }
+        final backend = _ScriptedInference(replies);
+        return (
+          GenerationPipeline(
+            resolveInference: (_) async => backend,
+            toolService: toolService,
+            networkPolicy: policy,
+          ),
+          backend,
+        );
+      }
+
+      const request = ChatRequest(
+        modelId: 'local-gguf',
+        messages: [ChatRequestMessage(role: 'user', content: 'general task')],
+      );
+      final options = GenerationOptions(
+        enableMemory: false,
+        enableTools: true,
+        allowedTools: {for (final def in _sampleMcpSuite()) def.name},
+        onDemandTools: false,
+      );
+
+      test('is stopped after three replies, not six', () async {
+        final (pipeline, backend) = build(List.filled(7, repeated));
+        await expectLater(
+          pipeline.complete(request, options: options),
+          throwsA(isA<AgentLoopLimitError>()),
+        );
+        expect(backend.requests, hasLength(3));
+      });
+
+      test('is stopped the same way while streaming', () async {
+        final (pipeline, backend) = build(List.filled(7, repeated));
+        await expectLater(
+          pipeline.stream(request, options: options).drain<void>(),
+          throwsA(isA<AgentLoopLimitError>()),
+        );
+        expect(backend.requests, hasLength(3));
+      });
+
+      test('can still answer once it is told to', () async {
+        final (pipeline, backend) = build([repeated, repeated, 'All set.']);
+        final result = await pipeline.complete(request, options: options);
+        expect(result.text, 'All set.');
+        expect(
+          backend.requests.last.messages.last.content,
+          contains('Do not call the tool again'),
+        );
+      });
     });
   });
 }

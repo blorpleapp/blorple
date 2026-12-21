@@ -77,11 +77,9 @@ class _CodeHomeScreenState extends ConsumerState<CodeHomeScreen> {
     if (stageObj is! RenderBox ||
         !stageObj.attached ||
         !stageObj.hasSize ||
-        stageObj.debugNeedsLayout ||
         targetObj is! RenderBox ||
         !targetObj.attached ||
-        !targetObj.hasSize ||
-        targetObj.debugNeedsLayout) {
+        !targetObj.hasSize) {
       return null;
     }
     try {

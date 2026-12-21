@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:llamadart/llamadart.dart';
 import 'package:path/path.dart' as p;
+import 'package:pocketllm_lite/services/error_log_service.dart';
 import 'package:pocketllm_lite/services/inference_service.dart';
 import 'package:pocketllm_lite/services/llama_cpp_inference_service.dart';
 import 'package:pocketllm_lite/services/tool_calling_service.dart'
@@ -80,6 +81,29 @@ void main() {
       throwsA(isA<ModelCorruptedError>()),
     );
     expect(loaderCalled, isFalse);
+  });
+
+  test('logs which file failed to load and how large it is', () async {
+    final log = ErrorLogService.inMemory();
+    final file = writeGguf('gemma-3-1b-it-Q4_K_M.gguf');
+    final failing = LlamaCppInferenceService(
+      modelsDirectory: () async => root,
+      errorLogService: log,
+      loader: (_, __, ___) async => throw StateError('unknown tensor'),
+    );
+    await expectLater(
+      failing.loadModel('gemma-3-1b-it-Q4_K_M'),
+      throwsA(isA<InferenceException>()),
+    );
+
+    final entry = (await log.getEntries()).single;
+    expect(entry.details, contains('unknown tensor'));
+    expect(entry.details, contains('Model: gemma-3-1b-it-Q4_K_M'));
+    expect(
+      entry.details,
+      contains('File: gemma-3-1b-it-Q4_K_M.gguf (${file.lengthSync()} bytes)'),
+    );
+    expect(entry.details, isNot(contains(root.path)));
   });
 
   test('reports a clear error for a model that is not installed', () async {

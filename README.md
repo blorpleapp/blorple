@@ -71,8 +71,9 @@ no ads and no analytics SDK, and a regression test in
   and agent hand-off between personas.
 - Skills: Markdown `SKILL.md` files (single or zipped folders) with import and
   export, slash-command autocomplete and GitHub raw URL import.
-- Prompt templates with `{parameter}` placeholders, Character Card V1/V2 import
-  (PNG or JSON), a prompt library and Prompt Lab.
+- Prompt templates with `{parameter}` placeholders, a prompt library and Prompt Lab.
+- Character Card V1/V2 import (PNG or JSON). The preview credits the creator
+  when available and otherwise shows "Character Card".
 - Side-by-side A/B model comparison and an on-device tokens-per-second and
   time-to-first-token benchmark.
 - Share text, links and documents from other apps into a chat; a quick-ask
@@ -189,7 +190,7 @@ All runtime permissions are requested on demand, when you first use the feature.
   script installs and signs in the ones you pick. On `main`, coming in the next
   release: a switcher for saved Code devices and a view of what an agent's
   sub-agents are doing.
-- **Network audit log, activity log and error log**, all stored on the device.
+- **Network audit log, activity log and error log**, all stored on the device. Error log controls follow the app language. Diagnostic messages and exported logs retain their original text.
   On `main`, coming in the next release: a chat diagnostics page you can copy
   into a bug report.
 - Prompt Lab, A/B comparison and the benchmark described above.

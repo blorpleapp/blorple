@@ -87,11 +87,9 @@ void main() {
       if (stageObj is! RenderBox ||
           !stageObj.attached ||
           !stageObj.hasSize ||
-          stageObj.debugNeedsLayout ||
           targetObj is! RenderBox ||
           !targetObj.attached ||
-          !targetObj.hasSize ||
-          targetObj.debugNeedsLayout) {
+          !targetObj.hasSize) {
         return const CodeScreenAnchors();
       }
       final topLeft = targetObj.localToGlobal(Offset.zero, ancestor: stageObj);

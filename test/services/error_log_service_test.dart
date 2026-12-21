@@ -1,8 +1,52 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/services/error_log_service.dart';
 
 void main() {
   group('ErrorLogService', () {
+    test('exports a log too large for a share intent as a file', () async {
+      final directory = await Directory.systemTemp.createTemp('error_log');
+      addTearDown(() => directory.delete(recursive: true));
+      final service = ErrorLogService.inMemory();
+      for (var i = 0; i < 300; i++) {
+        await service.logError(
+          category: ErrorCategory.unknown,
+          message: 'Error $i',
+          stackTrace: '#0 frame ' * 1000,
+        );
+      }
+
+      final file = await service.exportLogFile(directory: directory);
+      // Android rejects share intents of about 1 MB.
+      expect(await file.length(), greaterThan(1024 * 1024));
+      expect(await file.readAsString(), contains('Message: Error 299'));
+    });
+
+    test('logs framework errors as unknown and preserves the category in JSON',
+        () async {
+      final service = ErrorLogService.inMemory();
+      await service.logFlutterError(
+        FlutterErrorDetails(exception: StateError('navigation failed')),
+      );
+
+      final entry = (await service.getEntries()).single;
+      expect(entry.category, ErrorCategory.unknown);
+      expect(entry.toJson()['category'], 'unknown');
+      expect(
+          ErrorEntry.fromJson(entry.toJson()).category, ErrorCategory.unknown);
+
+      final oldStorage = ErrorEntry.fromJson({
+        'id': 'old-entry',
+        'timestamp': '2026-01-01T00:00:00.000',
+        'severity': 'error',
+        'category': 'storage',
+        'message': 'disk error',
+      });
+      expect(oldStorage.category, ErrorCategory.storage);
+    });
+
     test(
       'keeps newest entries when rotating past the configured maximum',
       () async {

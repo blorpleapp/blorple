@@ -1,7 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pocketllm_lite/services/gguf_starter_catalog.dart';
 import 'package:pocketllm_lite/services/thermal_guard.dart';
 
 void main() {
+  test('thermal stop advice does not name a catalog model', () {
+    for (final model in ggufStarterCatalog) {
+      expect(thermalStopMessage.toLowerCase(),
+          isNot(contains(model.name.toLowerCase())),
+          reason: model.name);
+    }
+  });
+
   test('maps Android thermal states to levels', () {
     expect(thermalLevelFor(null), ThermalLevel.cool);
     expect(thermalLevelFor('none'), ThermalLevel.cool);

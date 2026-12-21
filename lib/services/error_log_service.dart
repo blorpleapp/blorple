@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../core/constants/app_constants.dart';
 import '../features/error_log/domain/error_entry.dart';
@@ -102,7 +106,7 @@ class ErrorLogService {
 
   Future<void> logFlutterError(FlutterErrorDetails details) {
     return logError(
-      category: ErrorCategory.storage,
+      category: ErrorCategory.unknown,
       message: details.exceptionAsString(),
       details: details.context?.toDescription(),
       stackTrace: details.stack?.toString(),
@@ -159,6 +163,14 @@ class ErrorLogService {
     }
 
     return buffer.toString();
+  }
+
+  /// Writes the log to a temporary file for sharing. A full log is larger than
+  /// Android allows in a share intent, so it can only be shared as a file.
+  Future<File> exportLogFile({Directory? directory}) async {
+    final target = directory ?? await getTemporaryDirectory();
+    final file = File(p.join(target.path, 'blorple_error_log.txt'));
+    return file.writeAsString(await exportLog(), flush: true);
   }
 
   Future<void> _add(ErrorEntry entry) async {

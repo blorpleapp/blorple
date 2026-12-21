@@ -41,6 +41,47 @@ class AgentLoopLimitError implements Exception {
   String toString() => 'Agent stopped after reaching $limit tool rounds.';
 }
 
+/// Spots a model that keeps making the same tool call and getting the same
+/// answer. Small models do this until the round limit, and every extra round is
+/// a full generation that heats the phone.
+class _ToolRepeatGuard {
+  static const _nudge =
+      'You already have this exact result. Do not call the tool again. '
+      'Answer the user now with what you have.';
+
+  String? _lastCalls;
+  String? _lastRound;
+  bool _nudged = false;
+
+  static String _keyOf(List<ParsedToolCall> calls) => jsonEncode([
+        for (final call in calls) [call.name, call.arguments],
+      ]);
+
+  /// True when the model repeats a call it was already told not to repeat.
+  bool isStuck(List<ParsedToolCall> calls) =>
+      _nudged && _keyOf(calls) == _lastCalls;
+
+  /// Records a finished round. Returns the message to add when it changed
+  /// nothing compared with the round before it.
+  ChatRequestMessage? record(
+    List<ParsedToolCall> calls,
+    List<ToolExecutionResult> results,
+  ) {
+    final callKey = _keyOf(calls);
+    // Not `modelContent`: that carries the call id, which is new every time.
+    final roundKey = jsonEncode([
+      callKey,
+      for (final r in results) [r.success, r.output, r.error],
+    ]);
+    _nudged = roundKey == _lastRound;
+    _lastCalls = callKey;
+    _lastRound = roundKey;
+    return _nudged
+        ? const ChatRequestMessage(role: 'user', content: _nudge)
+        : null;
+  }
+}
+
 class GenerationCancellationToken {
   bool _isCancelled = false;
   final List<void Function()> _listeners = [];
@@ -1474,6 +1515,7 @@ class GenerationPipeline {
     );
     searchCallsUsed += preflight.searchCallsUsed;
     final routedBySidecar = preflight.results.isNotEmpty;
+    final repeatGuard = _ToolRepeatGuard();
     for (var round = 0; round <= options.maxToolRounds; round++) {
       options.cancellationToken?.throwIfCancelled();
       final roundBuffer = StringBuffer();
@@ -1586,8 +1628,10 @@ class GenerationPipeline {
       if (round == options.maxToolRounds) {
         throw AgentLoopLimitError(options.maxToolRounds);
       }
+      if (repeatGuard.isStuck(calls)) throw AgentLoopLimitError(round);
 
       messages.add(ChatRequestMessage(role: 'assistant', content: response));
+      final roundResults = <ToolExecutionResult>[];
       for (final call in calls) {
         options.cancellationToken?.throwIfCancelled();
         await options.onToolEvent?.call(GenerationToolEvent.call(call));
@@ -1603,6 +1647,7 @@ class GenerationPipeline {
           if (_isSearchBudgetTool(call.name)) searchCallsUsed++;
           result = await turnTools.executeCall(call);
         }
+        roundResults.add(result);
         await options.onToolEvent?.call(
           GenerationToolEvent.result(call, result),
         );
@@ -1614,6 +1659,8 @@ class GenerationPipeline {
           ),
         );
       }
+      final nudge = repeatGuard.record(calls, roundResults);
+      if (nudge != null) messages.add(nudge);
     }
     throw AgentLoopLimitError(options.maxToolRounds);
   }
@@ -1748,6 +1795,7 @@ class GenerationPipeline {
     results.addAll(preflight.results);
     searchCallsUsed += preflight.searchCallsUsed;
     final routedBySidecar = preflight.results.isNotEmpty;
+    final repeatGuard = _ToolRepeatGuard();
     for (var round = 0; round <= options.maxToolRounds; round++) {
       options.cancellationToken?.throwIfCancelled();
       final response = await _collect(
@@ -1791,8 +1839,10 @@ class GenerationPipeline {
       if (round == options.maxToolRounds) {
         throw AgentLoopLimitError(options.maxToolRounds);
       }
+      if (repeatGuard.isStuck(calls)) throw AgentLoopLimitError(round);
 
       messages.add(ChatRequestMessage(role: 'assistant', content: response));
+      final roundResults = <ToolExecutionResult>[];
       for (final call in calls) {
         options.cancellationToken?.throwIfCancelled();
         await options.onToolEvent?.call(GenerationToolEvent.call(call));
@@ -1808,6 +1858,7 @@ class GenerationPipeline {
           if (_isSearchBudgetTool(call.name)) searchCallsUsed++;
           result = await turnTools.executeCall(call);
         }
+        roundResults.add(result);
         results.add(result);
         await options.onToolEvent?.call(
           GenerationToolEvent.result(call, result),
@@ -1820,6 +1871,8 @@ class GenerationPipeline {
           ),
         );
       }
+      final nudge = repeatGuard.record(calls, roundResults);
+      if (nudge != null) messages.add(nudge);
     }
     throw AgentLoopLimitError(options.maxToolRounds);
   }

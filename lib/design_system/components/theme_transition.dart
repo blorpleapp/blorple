@@ -130,7 +130,10 @@ class ThemeTransitionScopeState extends State<ThemeTransitionScope>
       return;
     }
 
-    if (boundary.debugNeedsPaint) {
+    // A scheduled frame may still have to paint the boundary, so capture it
+    // after that frame. `debugNeedsPaint` cannot answer this: it throws in
+    // release builds.
+    if (WidgetsBinding.instance.hasScheduledFrame) {
       _pendingPostFrame = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _pendingPostFrame = false;
@@ -171,7 +174,7 @@ class ThemeTransitionScopeState extends State<ThemeTransitionScope>
     required Duration duration,
     required bool fromCenter,
   }) {
-    if (!boundary.hasSize || boundary.debugNeedsPaint) {
+    if (!boundary.attached || !boundary.hasSize) {
       onApply();
       return;
     }

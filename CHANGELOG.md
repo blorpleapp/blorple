@@ -15,6 +15,24 @@ We use a specific versioning pattern:
 - Similarly, 1.1.100 becomes 1.2.0.
 - The Android version code adds a fixed `4000` offset in `android/app/build.gradle.kts` (`flutter.versionCode + 4000`), so builds made before the offset (for example `4058` for v1.0.58) can be replaced without Android's `INSTALL_FAILED_VERSION_DOWNGRADE` error.
 
+## [Unreleased]
+
+### Added
+- **Report a bug** opens a form. Describe the problem, then open a prefilled GitHub issue or share it with the error log attached.
+
+### Changed
+- The error log now shows filters, controls and diagnostic labels in the selected app language. Recorded messages and exported logs stay unchanged.
+
+### Fixed
+- Code mode: the + button and the device row work again when there are no sessions yet. They did nothing in the released app while ASCII animations were on.
+- Changing the theme in Customization works again in the released app.
+- Exporting a large error log no longer fails. The log is shared as a file.
+- A small model that repeats the same tool call is told to answer, and is stopped if it keeps going, instead of running up to six full replies and heating the phone.
+- When a model does not load, the error log records the file name, its size, the context and the runtime settings.
+- The import preview no longer labels every character card without a creator as V2.
+- Unexpected errors now appear as unknown in the error log instead of being mislabeled as storage errors.
+- Overheating advice no longer recommends a specific model that may already be in use.
+
 ## [1.0.68]
 
 ### Added

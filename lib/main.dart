@@ -167,7 +167,7 @@ void _installErrorLogging(ErrorLogService errorLogService) {
 
   PlatformDispatcher.instance.onError = (error, stack) {
     errorLogService.logCritical(
-      category: ErrorCategory.storage,
+      category: ErrorCategory.unknown,
       message: 'Unexpected app error',
       details: error.toString(),
       stackTrace: stack.toString(),
