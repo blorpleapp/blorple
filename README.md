@@ -71,8 +71,9 @@ no ads and no analytics SDK, and a regression test in
   and agent hand-off between personas.
 - Skills: Markdown `SKILL.md` files (single or zipped folders) with import and
   export, slash-command autocomplete and GitHub raw URL import.
-- Prompt templates with `{parameter}` placeholders, Character Card V1/V2 import
-  (PNG or JSON), a prompt library and Prompt Lab.
+- Prompt templates with `{parameter}` placeholders, a prompt library and Prompt Lab.
+- Character Card V1/V2 import (PNG or JSON). The preview credits the creator
+  when available and otherwise shows "Character Card".
 - Side-by-side A/B model comparison and an on-device tokens-per-second and
   time-to-first-token benchmark.
 - Share text, links and documents from other apps into a chat; a quick-ask

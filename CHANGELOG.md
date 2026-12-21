@@ -15,6 +15,11 @@ We use a specific versioning pattern:
 - Similarly, 1.1.100 becomes 1.2.0.
 - The Android version code adds a fixed `4000` offset in `android/app/build.gradle.kts` (`flutter.versionCode + 4000`), so builds made before the offset (for example `4058` for v1.0.58) can be replaced without Android's `INSTALL_FAILED_VERSION_DOWNGRADE` error.
 
+## [Unreleased]
+
+### Fixed
+- The import preview no longer labels every character card without a creator as V2.
+
 ## [1.0.68]
 
 ### Added
