@@ -16,6 +16,7 @@ enum ErrorCategory {
   storage,
   network,
   permission,
+  unknown,
 }
 
 class ErrorEntry {

@@ -19,6 +19,7 @@ We use a specific versioning pattern:
 
 ### Fixed
 - The import preview no longer labels every character card without a creator as V2.
+- Unexpected errors now appear as unknown in the error log instead of being mislabeled as storage errors.
 
 ## [1.0.68]
 

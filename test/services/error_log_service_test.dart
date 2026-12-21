@@ -1,8 +1,32 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/services/error_log_service.dart';
 
 void main() {
   group('ErrorLogService', () {
+    test('logs framework errors as unknown and preserves the category in JSON',
+        () async {
+      final service = ErrorLogService.inMemory();
+      await service.logFlutterError(
+        FlutterErrorDetails(exception: StateError('navigation failed')),
+      );
+
+      final entry = (await service.getEntries()).single;
+      expect(entry.category, ErrorCategory.unknown);
+      expect(entry.toJson()['category'], 'unknown');
+      expect(
+          ErrorEntry.fromJson(entry.toJson()).category, ErrorCategory.unknown);
+
+      final oldStorage = ErrorEntry.fromJson({
+        'id': 'old-entry',
+        'timestamp': '2026-01-01T00:00:00.000',
+        'severity': 'error',
+        'category': 'storage',
+        'message': 'disk error',
+      });
+      expect(oldStorage.category, ErrorCategory.storage);
+    });
+
     test(
       'keeps newest entries when rotating past the configured maximum',
       () async {

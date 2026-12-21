@@ -102,7 +102,7 @@ class ErrorLogService {
 
   Future<void> logFlutterError(FlutterErrorDetails details) {
     return logError(
-      category: ErrorCategory.storage,
+      category: ErrorCategory.unknown,
       message: details.exceptionAsString(),
       details: details.context?.toDescription(),
       stackTrace: details.stack?.toString(),
