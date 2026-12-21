@@ -13,6 +13,7 @@ import 'package:llamadart/llamadart.dart' show ComputeDevice, KvCacheType;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/providers.dart';
+import '../../../../services/reply_run_log.dart';
 import '../../../../services/chat_diagnostics.dart';
 import '../../../../services/context_budget_manager.dart';
 import '../../../../services/context_compactor.dart' show CompactionStatus;
@@ -1825,6 +1826,11 @@ class ChatNotifier extends Notifier<ChatState> {
         thermalState: effectiveThermal,
       );
       await store.record(entry);
+      await ReplyRunLog.record(
+        chatId: conversationId,
+        entry: entry,
+        error: outcome == ChatDiagnosticOutcome.error ? error : null,
+      );
     } catch (_) {
       // Diagnostics recording must never disrupt chat flow.
     }

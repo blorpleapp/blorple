@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -19,6 +20,7 @@ import '../features/automations/domain/automation.dart';
 import '../features/projects/domain/project.dart';
 import '../core/constants/system_prompt_presets.dart';
 import 'pdf_export_service.dart';
+import 'reply_run_log.dart';
 import 'context_compactor.dart' show CompactionCheckpoint;
 
 class StorageService {
@@ -308,7 +310,7 @@ class StorageService {
     }
   }
 
-  Future<void> deleteChatSession(String id) async {
+  Future<void> deleteChatSession(String id, {bool log = true}) async {
     // Optimistic update
     if (_cachedSessions != null) {
       _cachedSessions!.removeWhere((s) => s.id == id);
@@ -331,7 +333,9 @@ class StorageService {
 
     await _removeStarredMessagesForChat(id);
 
-    await logActivity('Chat Deleted', 'Deleted chat (ID: $id)');
+    if (log) {
+      await logActivity('Chat Deleted', 'Deleted chat (ID: $id)');
+    }
   }
 
   Future<void> clearAllChats() async {
@@ -343,6 +347,7 @@ class StorageService {
     await _settingsBox.delete(AppConstants.archivedChatsKey);
     await _settingsBox.delete(AppConstants.starredMessagesKey);
     await _settingsBox.delete(AppConstants.chatDiagnosticsKey);
+    await ReplyRunLog.clear();
     _cachedStarredMessages = null;
     await logActivity('History Cleared', 'Deleted all chat history');
   }
@@ -375,7 +380,7 @@ class StorageService {
     return _personaBox.values.toList();
   }
 
-  Future<void> savePersona(ChatPersona persona) async {
+  Future<void> savePersona(ChatPersona persona, {bool log = true}) async {
     final isNew = !_personaBox.containsKey(persona.id);
     if (!PixelOrbSeedGenerator.isValidSeed(persona.avatarSeed)) {
       // A new persona gets a hue-spaced seed. An existing one keeps the seed
@@ -389,6 +394,7 @@ class StorageService {
             );
     }
     await _personaBox.put(persona.id, persona);
+    if (!log) return;
     if (isNew) {
       await logActivity(
         'Persona Created',
@@ -402,9 +408,10 @@ class StorageService {
     }
   }
 
-  Future<void> deletePersona(String id) async {
+  Future<void> deletePersona(String id, {bool log = true}) async {
     final name = _personaBox.get(id)?.name ?? id;
     await _personaBox.delete(id);
+    if (!log) return;
     await logActivity('Persona Deleted', 'Deleted persona "$name" (ID: $id)');
   }
 
@@ -416,9 +423,10 @@ class StorageService {
     return _skillsBox.values.toList();
   }
 
-  Future<void> saveSkill(Skill skill) async {
+  Future<void> saveSkill(Skill skill, {bool log = true}) async {
     final isNew = !_skillsBox.containsKey(skill.id);
     await _skillsBox.put(skill.id, skill);
+    if (!log) return;
     if (isNew) {
       await logActivity(
         'Skill Installed',
@@ -432,9 +440,10 @@ class StorageService {
     }
   }
 
-  Future<void> deleteSkill(String id) async {
+  Future<void> deleteSkill(String id, {bool log = true}) async {
     final title = _skillsBox.get(id)?.title ?? id;
     await _skillsBox.delete(id);
+    if (!log) return;
     await logActivity('Skill Deleted', 'Deleted skill "$title" (ID: $id)');
   }
 
@@ -615,9 +624,10 @@ class StorageService {
     return getChatSessions().map((s) => s.model).toSet();
   }
 
-  Future<void> saveSystemPrompt(SystemPrompt prompt) async {
+  Future<void> saveSystemPrompt(SystemPrompt prompt, {bool log = true}) async {
     final isNew = !_systemPromptBox.containsKey(prompt.id);
     await _systemPromptBox.put(prompt.id, prompt);
+    if (!log) return;
 
     if (isNew) {
       await logActivity(
@@ -632,8 +642,9 @@ class StorageService {
     }
   }
 
-  Future<void> deleteSystemPrompt(String id) async {
+  Future<void> deleteSystemPrompt(String id, {bool log = true}) async {
     await _systemPromptBox.delete(id);
+    if (!log) return;
     await logActivity(
       'System Prompt Deleted',
       'Deleted system prompt (ID: $id)',
@@ -655,6 +666,76 @@ class StorageService {
   }
 
   Future<void> deleteSetting(String key) => _settingsBox.delete(key);
+
+  /// Every stored setting, for the cloud backup to pick from.
+  Map<String, dynamic> settingsSnapshot() => {
+        for (final entry in _settingsBox.toMap().entries)
+          '${entry.key}': entry.value,
+      };
+
+  /// Saves a setting that came from a backup and drops what was cached.
+  Future<void> restoreSetting(String key, dynamic value) async {
+    await _settingsBox.put(key, value);
+    _cachedTags = null;
+    _cachedStarredMessages = null;
+  }
+
+  /// Every phone adds the built-in prompts under its own ids. The one from the
+  /// backup takes the place of an identical one here instead of joining it.
+  Future<void> restoreSystemPrompt(Map<String, dynamic> json) async {
+    final prompt = systemPromptFromJson(json);
+    final twins = [
+      for (final other in _systemPromptBox.values)
+        if (other.id != prompt.id &&
+            other.title == prompt.title &&
+            other.content == prompt.content)
+          other.id,
+    ];
+    await _systemPromptBox.deleteAll(twins);
+    await saveSystemPrompt(prompt, log: false);
+  }
+
+  Future<void> restoreProject(Map<String, dynamic> json) =>
+      saveProject(Project.fromJson(json), log: false);
+
+  Future<void> restoreAutomation(Map<String, dynamic> json) {
+    final incoming = Automation.fromJson(json);
+    final here = getAutomation(incoming.id);
+    // Backups leave out login details in the address; keep the ones here.
+    final sameSource = here != null &&
+        jsonEncode(here.toBackupJson()['source']) ==
+            jsonEncode(incoming.toBackupJson()['source']);
+    return saveAutomation(
+      sameSource ? incoming.copyWith(source: here.source) : incoming,
+      log: false,
+    );
+  }
+
+  /// Fires when something the cloud backup copies may have changed. The
+  /// settings box also holds drafts and logs, so [includeSetting] picks.
+  Stream<void> watchForBackup(bool Function(String key) includeSetting) {
+    final controller = StreamController<void>();
+    final subscriptions = [
+      for (final box in <Box>[
+        _chatBox,
+        _systemPromptBox,
+        _personaBox,
+        _skillsBox,
+        if (_projectsBox case final box?) box,
+        if (_automationsBox case final box?) box,
+      ])
+        box.watch().listen((_) => controller.add(null)),
+      _settingsBox.watch().listen((event) {
+        if (includeSetting('${event.key}')) controller.add(null);
+      }),
+    ];
+    controller.onCancel = () async {
+      for (final subscription in subscriptions) {
+        await subscription.cancel();
+      }
+    };
+    return controller.stream;
+  }
 
   // Pinned Chats
   List<String> getPinnedChatIds() {
@@ -1120,7 +1201,7 @@ class StorageService {
       if (chatIds != null) {
         sessions = sessions.where((s) => chatIds.contains(s.id)).toList();
       }
-      data['chats'] = sessions.map((s) => _chatSessionToJson(s)).toList();
+      data['chats'] = sessions.map((s) => chatSessionToJson(s)).toList();
     }
 
     if (includePrompts) {
@@ -1143,6 +1224,22 @@ class StorageService {
       includeSettings: true,
       chatIds: chatIds,
     );
+    data.addAll(backupRecords());
+    data['memories'] = List<dynamic>.from(
+      getSetting(
+            AppConstants.localMemoryRecordsKey,
+            defaultValue: const <dynamic>[],
+          ) as List? ??
+          const <dynamic>[],
+    );
+    return data;
+  }
+
+  /// Personas, prompts, skills, projects and automations as backup JSON.
+  Map<String, dynamic> backupRecords() {
+    final data = <String, dynamic>{
+      'prompts': getSystemPrompts().map(_systemPromptToJson).toList(),
+    };
     data['personas'] = getPersonas()
         .map(
           (persona) => {
@@ -1169,13 +1266,6 @@ class StorageService {
           },
         )
         .toList(growable: false);
-    data['memories'] = List<dynamic>.from(
-      getSetting(
-            AppConstants.localMemoryRecordsKey,
-            defaultValue: const <dynamic>[],
-          ) as List? ??
-          const <dynamic>[],
-    );
     data['projects'] = getProjects(includeArchived: true)
         .map((project) => project.toJson())
         .toList(growable: false);
@@ -1439,12 +1529,17 @@ class StorageService {
     return escaped;
   }
 
-  Map<String, dynamic> _chatSessionToJson(ChatSession session) {
+  Map<String, dynamic> chatSessionToJson(ChatSession session) => {
+        ...chatMetaToJson(session),
+        'messages': session.messages.map(chatMessageToJson).toList(),
+      };
+
+  /// A chat without its messages.
+  Map<String, dynamic> chatMetaToJson(ChatSession session) {
     return {
       'id': session.id,
       'title': session.title,
       'model': session.model,
-      'messages': session.messages.map((m) => _chatMessageToJson(m)).toList(),
       'createdAt': session.createdAt.toIso8601String(),
       'systemPrompt': session.systemPrompt,
       'systemPromptId': session.systemPromptId,
@@ -1455,7 +1550,7 @@ class StorageService {
     };
   }
 
-  Map<String, dynamic> _chatMessageToJson(ChatMessage message) {
+  Map<String, dynamic> chatMessageToJson(ChatMessage message) {
     return {
       'role': message.role,
       'content': message.content,
@@ -1476,6 +1571,9 @@ class StorageService {
       if (message.citations != null) 'citations': message.citations,
       if (message.avatarSeed != null) 'avatarSeed': message.avatarSeed,
       if (message.toolCalls != null) 'toolCalls': message.toolCalls,
+      if (message.isEdited != null) 'isEdited': message.isEdited,
+      if (message.tokensPerSecond != null)
+        'tokensPerSecond': message.tokensPerSecond,
     };
   }
 
@@ -1594,28 +1692,28 @@ class StorageService {
   }) async {
     final chats = List<dynamic>.from(data['chats'] as List? ?? const [])
         .map(
-          (item) => _chatSessionFromJson(
+          (item) => chatSessionFromJson(
             Map<String, dynamic>.from(item as Map),
           ),
         )
         .toList(growable: false);
     final prompts = List<dynamic>.from(data['prompts'] as List? ?? const [])
         .map(
-          (item) => _systemPromptFromJson(
+          (item) => systemPromptFromJson(
             Map<String, dynamic>.from(item as Map),
           ),
         )
         .toList(growable: false);
     final personas = List<dynamic>.from(data['personas'] as List? ?? const [])
         .map(
-          (item) => _personaFromJson(
+          (item) => personaFromJson(
             Map<String, dynamic>.from(item as Map),
           ),
         )
         .toList(growable: false);
     final skills = List<dynamic>.from(data['skills'] as List? ?? const [])
         .map(
-          (item) => _skillFromJson(Map<String, dynamic>.from(item as Map)),
+          (item) => skillFromJson(Map<String, dynamic>.from(item as Map)),
         )
         .toList(growable: false);
     final projects = List<dynamic>.from(data['projects'] as List? ?? const [])
@@ -1792,7 +1890,7 @@ class StorageService {
       final List chats = data['chats'];
       for (final chatData in chats) {
         try {
-          final session = _chatSessionFromJson(chatData);
+          final session = chatSessionFromJson(chatData);
           await saveChatSession(
             session,
             log: false,
@@ -1808,7 +1906,7 @@ class StorageService {
       final List prompts = data['prompts'];
       for (final promptData in prompts) {
         try {
-          final prompt = _systemPromptFromJson(promptData);
+          final prompt = systemPromptFromJson(promptData);
           await saveSystemPrompt(
             prompt,
           ); // System prompts are fewer, maybe ok to log? Or supress?
@@ -1866,7 +1964,7 @@ class StorageService {
     };
   }
 
-  ChatSession _chatSessionFromJson(Map<String, dynamic> json) {
+  ChatSession chatSessionFromJson(Map<String, dynamic> json) {
     return ChatSession(
       id: json['id'],
       title: json['title'],
@@ -1924,6 +2022,10 @@ class StorageService {
                 if (raw is String) raw,
             ]
           : null,
+      isEdited: json['isEdited'] is bool ? json['isEdited'] as bool : null,
+      tokensPerSecond: json['tokensPerSecond'] is num
+          ? (json['tokensPerSecond'] as num).toDouble()
+          : null,
     );
   }
 
@@ -1931,7 +2033,7 @@ class StorageService {
   String? _validSeedOrNull(Object? raw) =>
       raw is String && PixelOrbSeedGenerator.isValidSeed(raw) ? raw : null;
 
-  SystemPrompt _systemPromptFromJson(Map<String, dynamic> json) {
+  SystemPrompt systemPromptFromJson(Map<String, dynamic> json) {
     return SystemPrompt(
       id: json['id'],
       title: json['title'],
@@ -1939,7 +2041,7 @@ class StorageService {
     );
   }
 
-  ChatPersona _personaFromJson(Map<String, dynamic> json) {
+  ChatPersona personaFromJson(Map<String, dynamic> json) {
     // Backups made before avatars have no seed: derive the same stable one the
     // app would, so a restored persona looks like it did before the backup.
     return _avatars.ensureSeed(ChatPersona(
@@ -1953,7 +2055,7 @@ class StorageService {
     ));
   }
 
-  Skill _skillFromJson(Map<String, dynamic> json) {
+  Skill skillFromJson(Map<String, dynamic> json) {
     return Skill(
       id: json['id'] as String,
       title: json['title'] as String,

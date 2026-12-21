@@ -19,6 +19,7 @@ enum ConnectionPurpose {
   externalNavigation,
   fontDownload,
   automationCheck,
+  cloudBackup,
 }
 
 class NetworkPolicyResult {
@@ -323,6 +324,7 @@ class NetworkPolicyService {
       case ConnectionPurpose.remoteInference:
       case ConnectionPurpose.externalNavigation:
       case ConnectionPurpose.automationCheck:
+      case ConnectionPurpose.cloudBackup:
         break;
     }
 
@@ -360,6 +362,21 @@ class NetworkPolicyService {
         _loopbackLog.removeLast();
       }
       _auditLogController.add(_mergedLog());
+      return;
+    }
+    // One backup makes many requests to the same project. Listing each would
+    // push everything else out of the log, so a run is shown once.
+    if (purpose == ConnectionPurpose.cloudBackup.name &&
+        _auditLog.take(5).any(
+              (item) =>
+                  item.purpose == purpose &&
+                  item.domain == domain &&
+                  item.trigger == trigger &&
+                  item.infoSent == infoSent &&
+                  item.allowed == allowed &&
+                  entry.timestamp.difference(item.timestamp) <
+                      const Duration(minutes: 10),
+            )) {
       return;
     }
     _auditLog.insert(0, entry);

@@ -1095,6 +1095,17 @@ class CodeSessionsNotifier extends Notifier<CodeSessionsState> {
     return _loadSavedSessions();
   }
 
+  /// Takes over sessions that a cloud backup wrote, and keeps the open one.
+  void reloadFromStorage() {
+    if (state.isGenerating) return;
+    final open = state.activeSessionId;
+    final sessions = _loadSavedSessions().sessions;
+    state = state.copyWith(sessions: sessions);
+    if (open != null && !sessions.any((session) => session.id == open)) {
+      state = CodeSessionsState(sessions: sessions);
+    }
+  }
+
   CodeSessionsState _loadSavedSessions() {
     try {
       final storage = ref.read(storageServiceProvider);
