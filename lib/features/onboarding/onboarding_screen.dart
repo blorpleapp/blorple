@@ -501,6 +501,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
     }
   }
 
+  /// Brings a Supabase backup to this phone, then goes straight to the chat.
+  Future<void> _logIn() async {
+    if (_navigated || _sim.mode != _OnboardingMode.onboarding) return;
+    final done = await context.push<bool>('/cloud-backup?welcome=1');
+    if (done != true || !mounted || _navigated) return;
+    _navigated = true;
+    await _persistOnboardingCompleted();
+    if (mounted) context.go('/chat');
+  }
+
   Future<void> _triggerSharkDiveAndFinish() async {
     if (_navigated || _sim.mode != _OnboardingMode.onboarding) return;
     _haptic();
@@ -786,7 +796,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                                 child: SafeArea(
                                   child: Column(
                                     children: [
-                                      // Header: ONLY right-aligned Skip >
+                                      // Header: Log in on the left, Skip on the right
                                       SizedBox(
                                         height: 48,
                                         child: Padding(
@@ -795,8 +805,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                                           ),
                                           child: Row(
                                             mainAxisAlignment:
-                                                MainAxisAlignment.end,
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
+                                              TextButton(
+                                                onPressed: _logIn,
+                                                style: TextButton.styleFrom(
+                                                  foregroundColor:
+                                                      palette.textSecondary,
+                                                  minimumSize:
+                                                      const Size(64, 48),
+                                                  textStyle: const TextStyle(
+                                                    fontSize: 13.8,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                                child: Text(l10n.cloudLogIn),
+                                              ),
                                               AnimatedOpacity(
                                                 opacity: nearest ==
                                                         AsciiEngineConstants

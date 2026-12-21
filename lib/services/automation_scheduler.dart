@@ -140,7 +140,7 @@ class LocalAutomationNotifier implements AutomationNotifier {
     if (!_isMobilePlatform) return false;
     try {
       const settings = InitializationSettings(
-        android: AndroidInitializationSettings('launcher_icon'),
+        android: AndroidInitializationSettings(AppConstants.notificationIcon),
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
           requestBadgePermission: false,

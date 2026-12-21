@@ -340,6 +340,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onTap: () => _openScreen(const ChatsDataSettingsScreen()),
                   ),
                   _SettingsArrowTile(
+                    icon: LucideIcons.cloudUpload,
+                    title: AppLocalizations.of(context).cloudTitle,
+                    onTap: () => _open('/cloud-backup'),
+                  ),
+                  _SettingsArrowTile(
                     icon: LucideIcons.plug,
                     title: 'Connectors',
                     onTap: () => _open('/settings/tool-permissions'),

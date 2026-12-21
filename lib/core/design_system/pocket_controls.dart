@@ -4,7 +4,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../l10n/app_localizations.dart';
 import 'pocket_design_tokens.dart';
 
 // =============================================================================
@@ -1304,6 +1306,9 @@ class PocketMinimalField extends StatefulWidget {
     this.maxLines = 4,
     this.keyboardType,
     this.autofocus = false,
+    this.obscure = false,
+    this.autofillHints,
+    this.onSubmitted,
   });
 
   final String label;
@@ -1316,11 +1321,17 @@ class PocketMinimalField extends StatefulWidget {
   final TextInputType? keyboardType;
   final bool autofocus;
 
+  /// For passwords and tokens: hides the text, with a button to show it.
+  final bool obscure;
+  final Iterable<String>? autofillHints;
+  final ValueChanged<String>? onSubmitted;
+
   @override
   State<PocketMinimalField> createState() => _PocketMinimalFieldState();
 }
 
 class _PocketMinimalFieldState extends State<PocketMinimalField> {
+  bool _shown = false;
   final FocusNode _focus = FocusNode();
 
   @override
@@ -1403,9 +1414,14 @@ class _PocketMinimalFieldState extends State<PocketMinimalField> {
             controller: widget.controller,
             focusNode: _focus,
             minLines: widget.minLines,
-            maxLines: widget.maxLines,
+            maxLines: widget.obscure ? 1 : widget.maxLines,
             keyboardType: widget.keyboardType,
             autofocus: widget.autofocus,
+            obscureText: widget.obscure && !_shown,
+            autocorrect: !widget.obscure,
+            enableSuggestions: !widget.obscure,
+            autofillHints: widget.autofillHints,
+            onSubmitted: widget.onSubmitted,
             cursorColor: colors.onSurface,
             style: TextStyle(
               fontSize: 14.2,
@@ -1430,6 +1446,19 @@ class _PocketMinimalFieldState extends State<PocketMinimalField> {
               isDense: true,
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              suffixIcon: widget.obscure
+                  ? IconButton(
+                      tooltip: _shown
+                          ? AppLocalizations.of(context).hidePassword
+                          : AppLocalizations.of(context).showPassword,
+                      onPressed: () => setState(() => _shown = !_shown),
+                      icon: Icon(
+                        _shown ? LucideIcons.eyeOff : LucideIcons.eye,
+                        size: 18,
+                        color: colors.onSurfaceVariant,
+                      ),
+                    )
+                  : null,
             ),
           ),
         ),

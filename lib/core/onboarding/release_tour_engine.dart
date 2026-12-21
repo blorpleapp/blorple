@@ -119,6 +119,20 @@ class ReleaseTourRegistry {
     VoidCallback? onCloseSidebar,
   }) {
     return {
+      '1.0.69': ReleaseTourDefinition(
+        version: '1.0.69',
+        badgeLabel: "What's New · v1.0.69",
+        steps: [
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: 'Back up to your own Supabase',
+            description:
+                'Connect a Supabase project you own and Blorple keeps your chats, files and settings there. Log in on a new phone to get everything back.',
+            tip: 'Open Settings, then Supabase backup.',
+            onBeforeEnter: onCloseSidebar,
+          ),
+        ],
+      ),
       '1.0.68': ReleaseTourDefinition(
         version: '1.0.68',
         badgeLabel: "What's New · v1.0.68",

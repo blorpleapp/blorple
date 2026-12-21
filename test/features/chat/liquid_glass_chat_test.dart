@@ -85,7 +85,7 @@ class _MemorySidebarStorage extends StorageService {
   }
 
   @override
-  Future<void> deleteChatSession(String id) async {
+  Future<void> deleteChatSession(String id, {bool log = true}) async {
     _sessions.remove(id);
     _pinned.remove(id);
     _chatsListenable.notify();

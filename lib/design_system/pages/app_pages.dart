@@ -167,6 +167,12 @@ const appPages = <AppPageInfo>[
     summary: 'Bubble colours, text size, icons, background.',
   ),
   AppPageInfo(
+    title: 'Supabase backup',
+    route: '/cloud-backup',
+    group: 'Settings',
+    summary: 'Backup and login with the user\'s own Supabase project.',
+  ),
+  AppPageInfo(
     title: 'Privacy and network',
     route: '/settings/privacy-network',
     group: 'Settings',

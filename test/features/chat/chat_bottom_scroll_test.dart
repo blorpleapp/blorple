@@ -89,6 +89,11 @@ class _TestConnectionNotifier extends ConnectionCheckerNotifier {
   Future<bool> build() async => true;
 }
 
+class _OfflineConnectionNotifier extends ConnectionCheckerNotifier {
+  @override
+  Future<bool> build() async => false;
+}
+
 class _TestChatNotifier extends ChatNotifier {
   _TestChatNotifier(this._initial);
 
@@ -261,6 +266,38 @@ void main() {
       expect(posA.maxScrollExtent - posA.pixels, lessThanOrEqualTo(1.0));
     },
   );
+
+  testWidgets('a saved chat stays readable without its model', (tester) async {
+    final notifier = _TestChatNotifier(
+      ChatState(
+        currentSessionId: 'chat_a',
+        messages: _buildMessages('ChatA', 2),
+        isGenerating: false,
+        selectedModel: 'model-that-is-gone',
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storageServiceProvider.overrideWithValue(_MemoryStorage()),
+          autoConnectionStatusProvider
+              .overrideWith(_OfflineConnectionNotifier.new),
+          chatProvider.overrideWith(() => notifier),
+          modelManagerProvider.overrideWith(_TestModelManagerNotifier.new),
+          unifiedModelsProvider.overrideWith((ref) async => const []),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(body: ChatBody()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ChatA #1'), findsOneWidget);
+    expect(find.textContaining('No model'), findsNothing);
+  });
 
   testWidgets(
     'ChatBody opens existing long chat on last message, switches sessions to bottom, and does not yank when scrolled up during streaming',

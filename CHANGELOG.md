@@ -18,12 +18,17 @@ We use a specific versioning pattern:
 ## [Unreleased]
 
 ### Added
+- **Supabase backup.** Connect your own Supabase project and Blorple keeps a copy of everything there: chats, Code sessions, documents, pictures, recordings, profile, settings, memories, notes, models, and every reply attempt with its timing and the reason it failed. Open the tables in Supabase to read it all.
+- Log in from the welcome screen to get everything back on a new phone. Two phones on one account stay in step, and if both changed the same chat, both versions are kept.
+- API keys and connection tokens are encrypted on the phone before they are backed up.
 - **Report a bug** opens a form. Describe the problem, then open a prefilled GitHub issue or share it with the error log attached.
 
 ### Changed
 - The error log now shows filters, controls and diagnostic labels in the selected app language. Recorded messages and exported logs stay unchanged.
 
 ### Fixed
+- Old chats stay readable when their model is not connected or no longer on the phone. They used to show "No model loaded" instead of the messages.
+- Automation, reminder and update notifications can be shown. They failed to start because their icon was missing.
 - Code mode: the + button and the device row work again when there are no sessions yet. They did nothing in the released app while ASCII animations were on.
 - Changing the theme in Customization works again in the released app.
 - Exporting a large error log no longer fails. The log is shared as a file.

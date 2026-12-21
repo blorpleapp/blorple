@@ -95,6 +95,21 @@ class VectorStoreService {
     return chunks;
   }
 
+  /// A document's stored chunks in order, each with its embedding if it has one.
+  Future<List<({Map<String, dynamic> chunk, List<double>? vector})>>
+      exportChunks(String docId) async {
+    await init();
+    return [
+      for (final chunk in await getChunksForDocument(docId))
+        (
+          chunk: chunk.toJson(),
+          vector: (_embeddingsBox.get(chunk.id)?['vector'] as List?)
+              ?.map((value) => (value as num).toDouble())
+              .toList(growable: false),
+        ),
+    ];
+  }
+
   Future<void> setDocumentProjectId(String docId, String? projectId) async {
     await init();
     final raw = _documentsBox.get(docId);

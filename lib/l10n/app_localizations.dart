@@ -2201,6 +2201,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share with error log'**
   String get reportBugShareLog;
+
+  /// No description provided for @cloudTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Supabase backup'**
+  String get cloudTitle;
+
+  /// No description provided for @cloudQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you have a Supabase project?'**
+  String get cloudQuestion;
+
+  /// No description provided for @cloudYesConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, connect it'**
+  String get cloudYesConnect;
+
+  /// No description provided for @cloudCreateProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a free project'**
+  String get cloudCreateProject;
+
+  /// No description provided for @cloudAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get cloudAutomatic;
+
+  /// No description provided for @cloudByHand.
+  ///
+  /// In en, this message translates to:
+  /// **'By hand'**
+  String get cloudByHand;
+
+  /// No description provided for @cloudProjectUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Project URL'**
+  String get cloudProjectUrl;
+
+  /// No description provided for @cloudPublishableKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishable key'**
+  String get cloudPublishableKey;
+
+  /// No description provided for @cloudCopySql.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the SQL'**
+  String get cloudCopySql;
+
+  /// No description provided for @cloudSqlCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'SQL copied'**
+  String get cloudSqlCopied;
+
+  /// No description provided for @cloudOpenSqlEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the SQL editor'**
+  String get cloudOpenSqlEditor;
+
+  /// No description provided for @cloudAccessToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Access token'**
+  String get cloudAccessToken;
+
+  /// No description provided for @cloudTokenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Used once for setup. Never saved.'**
+  String get cloudTokenNote;
+
+  /// No description provided for @cloudCreateToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a token'**
+  String get cloudCreateToken;
+
+  /// No description provided for @cloudSkipConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip email confirmation'**
+  String get cloudSkipConfirmation;
+
+  /// No description provided for @cloudConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get cloudConnect;
+
+  /// No description provided for @cloudLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get cloudLogIn;
+
+  /// No description provided for @cloudSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get cloudSignUp;
+
+  /// No description provided for @cloudEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get cloudEmail;
+
+  /// No description provided for @cloudPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get cloudPassword;
+
+  /// No description provided for @cloudOtherProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another project'**
+  String get cloudOtherProject;
+
+  /// No description provided for @cloudChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for changes'**
+  String get cloudChecking;
+
+  /// No description provided for @cloudRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring: {what}'**
+  String cloudRestoring(String what);
+
+  /// No description provided for @cloudBackingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Backing up: {what}'**
+  String cloudBackingUp(String what);
+
+  /// No description provided for @cloudNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not backed up yet'**
+  String get cloudNotYet;
+
+  /// No description provided for @cloudBackedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Backed up {when}'**
+  String cloudBackedUp(String when);
+
+  /// No description provided for @cloudBringBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring them back'**
+  String get cloudBringBack;
+
+  /// No description provided for @cloudDeleteToo.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete them from the backup too'**
+  String get cloudDeleteToo;
+
+  /// No description provided for @cloudFilesTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file is too large to back up} other{{count} files are too large to back up}}'**
+  String cloudFilesTooLarge(int count);
+
+  /// No description provided for @cloudContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get cloudContinue;
+
+  /// No description provided for @cloudBackUpNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get cloudBackUpNow;
+
+  /// No description provided for @cloudAutomaticBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backup'**
+  String get cloudAutomaticBackup;
+
+  /// No description provided for @cloudUnlockKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock saved API keys'**
+  String get cloudUnlockKeys;
+
+  /// No description provided for @cloudViewData.
+  ///
+  /// In en, this message translates to:
+  /// **'View your data in Supabase'**
+  String get cloudViewData;
+
+  /// No description provided for @cloudSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get cloudSignOut;
+
+  /// No description provided for @cloudSignOutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chats stay on this phone. This Supabase project stays saved, so you only need your password to log in again.'**
+  String get cloudSignOutMessage;
+
+  /// No description provided for @cloudDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect project'**
+  String get cloudDisconnect;
+
+  /// No description provided for @cloudDisconnectMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone forgets the project. Your backup and everything on this phone stay.'**
+  String get cloudDisconnectMessage;
+
+  /// No description provided for @cloudCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cloudCancel;
+
+  /// No description provided for @cloudDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get cloudDelete;
+
+  /// No description provided for @cloudMassDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Delete 1 item from the backup?} other{Delete {count} items from the backup?}}'**
+  String cloudMassDeleteTitle(int count);
+
+  /// No description provided for @cloudMassDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'They are already gone from this phone. After this they cannot be brought back.'**
+  String get cloudMassDeleteMessage;
+
+  /// No description provided for @cloudOtherAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Different account'**
+  String get cloudOtherAccountTitle;
+
+  /// No description provided for @cloudOtherAccountMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone was backed up to another account. Continue to add everything on this phone to the account you just used.'**
+  String get cloudOtherAccountMessage;
+
+  /// No description provided for @cloudUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get cloudUnlock;
+
+  /// No description provided for @cloudOldPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier password'**
+  String get cloudOldPassword;
+
+  /// No description provided for @cloudReplaceKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with new keys'**
+  String get cloudReplaceKeys;
+
+  /// No description provided for @cloudReplaceKeysMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'API keys saved in the backup with the earlier password are deleted. Keys on this phone are saved again.'**
+  String get cloudReplaceKeysMessage;
+
+  /// No description provided for @cloudStepChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get cloudStepChats;
+
+  /// No description provided for @cloudStepCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code sessions'**
+  String get cloudStepCode;
+
+  /// No description provided for @cloudStepDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get cloudStepDocuments;
+
+  /// No description provided for @cloudStepFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get cloudStepFiles;
+
+  /// No description provided for @cloudStepSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get cloudStepSettings;
+
+  /// No description provided for @cloudStepOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else'**
+  String get cloudStepOther;
+
+  /// No description provided for @cloudErrorUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a Supabase project address.'**
+  String get cloudErrorUrl;
+
+  /// No description provided for @cloudErrorKey.
+  ///
+  /// In en, this message translates to:
+  /// **'That key does not belong to this project. Use the publishable key.'**
+  String get cloudErrorKey;
+
+  /// No description provided for @cloudErrorSecretKey.
+  ///
+  /// In en, this message translates to:
+  /// **'That is a secret key. It gives full access to your project, so Blorple does not accept it. Use the publishable key.'**
+  String get cloudErrorSecretKey;
+
+  /// No description provided for @cloudErrorUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Supabase project did not answer. Check your connection.'**
+  String get cloudErrorUnreachable;
+
+  /// No description provided for @cloudErrorBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict Offline Mode is blocking this. Turn it off in Privacy & Network Centre.'**
+  String get cloudErrorBlocked;
+
+  /// No description provided for @cloudErrorPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Supabase project is paused. Open it in the Supabase dashboard to start it again.'**
+  String get cloudErrorPaused;
+
+  /// No description provided for @cloudErrorSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'The Blorple tables are missing. Run the SQL in your project, then try again.'**
+  String get cloudErrorSetup;
+
+  /// No description provided for @cloudErrorUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup was made by a newer version. Update Blorple.'**
+  String get cloudErrorUpdate;
+
+  /// No description provided for @cloudErrorToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Supabase refused that access token. It needs access to this project’s database, auth settings and API keys.'**
+  String get cloudErrorToken;
+
+  /// No description provided for @cloudErrorPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password.'**
+  String get cloudErrorPassword;
+
+  /// No description provided for @cloudErrorEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Log in instead.'**
+  String get cloudErrorEmailTaken;
+
+  /// No description provided for @cloudErrorEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the email address.'**
+  String get cloudErrorEmail;
+
+  /// No description provided for @cloudErrorConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email first, then log in. To skip this, turn off “Confirm email” in your project’s auth settings.'**
+  String get cloudErrorConfirm;
+
+  /// No description provided for @cloudErrorWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a longer password.'**
+  String get cloudErrorWeak;
+
+  /// No description provided for @cloudErrorSignups.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-ups are turned off in your project’s auth settings.'**
+  String get cloudErrorSignups;
+
+  /// No description provided for @cloudErrorSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Please log in again.'**
+  String get cloudErrorSession;
+
+  /// No description provided for @cloudErrorFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Supabase project is out of space.'**
+  String get cloudErrorFull;
+
+  /// No description provided for @cloudErrorRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Supabase is busy. Blorple will try again shortly.'**
+  String get cloudErrorRate;
+
+  /// No description provided for @cloudErrorVault.
+  ///
+  /// In en, this message translates to:
+  /// **'These keys were locked with an earlier password.'**
+  String get cloudErrorVault;
+
+  /// No description provided for @cloudErrorMassDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Many items are gone from this phone. Nothing was deleted from the backup yet.'**
+  String get cloudErrorMassDelete;
+
+  /// No description provided for @cloudErrorServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong in your Supabase project. The details are in the Error Log and in Supabase.'**
+  String get cloudErrorServer;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hidePassword;
 }
 
 class _AppLocalizationsDelegate

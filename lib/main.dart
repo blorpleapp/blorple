@@ -17,6 +17,7 @@ import 'core/theme/app_theme.dart';
 import 'design_system/design_system.dart';
 import 'core/router.dart';
 import 'features/launcher/launcher_provider.dart';
+import 'features/cloud_backup/cloud_backup_controller.dart';
 import 'features/sharing/providers/share_provider.dart';
 import 'features/code/providers/code_providers.dart';
 import 'core/providers.dart';
@@ -192,6 +193,7 @@ class _PocketLLMAppState extends ConsumerState<PocketLLMApp>
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_initForegroundAutomations());
+      unawaited(ref.read(cloudBackupProvider.notifier).load());
     });
   }
 
@@ -224,7 +226,10 @@ class _PocketLLMAppState extends ConsumerState<PocketLLMApp>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    final cloud = ref.read(cloudBackupProvider.notifier);
+    if (state == AppLifecycleState.paused) cloud.onAppPaused();
     if (state != AppLifecycleState.resumed) return;
+    cloud.onAppResumed();
     unawaited(_syncAutomationsOnResume());
     if (!BuildConfig.updaterAvailable ||
         NetworkPolicyService().isStrictOfflineMode ||

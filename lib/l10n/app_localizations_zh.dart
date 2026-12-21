@@ -1130,4 +1130,256 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reportBugShareLog => '附带错误日志分享';
+
+  @override
+  String get cloudTitle => 'Supabase 备份';
+
+  @override
+  String get cloudQuestion => '你有 Supabase 项目吗？';
+
+  @override
+  String get cloudYesConnect => '有，连接它';
+
+  @override
+  String get cloudCreateProject => '创建免费项目';
+
+  @override
+  String get cloudAutomatic => '自动';
+
+  @override
+  String get cloudByHand => '手动';
+
+  @override
+  String get cloudProjectUrl => '项目网址';
+
+  @override
+  String get cloudPublishableKey => '可发布密钥';
+
+  @override
+  String get cloudCopySql => '复制 SQL';
+
+  @override
+  String get cloudSqlCopied => 'SQL 已复制';
+
+  @override
+  String get cloudOpenSqlEditor => '打开 SQL 编辑器';
+
+  @override
+  String get cloudAccessToken => '访问令牌';
+
+  @override
+  String get cloudTokenNote => '仅在设置时使用一次，绝不保存。';
+
+  @override
+  String get cloudCreateToken => '创建令牌';
+
+  @override
+  String get cloudSkipConfirmation => '跳过邮箱确认';
+
+  @override
+  String get cloudConnect => '连接';
+
+  @override
+  String get cloudLogIn => '登录';
+
+  @override
+  String get cloudSignUp => '注册';
+
+  @override
+  String get cloudEmail => '邮箱';
+
+  @override
+  String get cloudPassword => '密码';
+
+  @override
+  String get cloudOtherProject => '使用其他项目';
+
+  @override
+  String get cloudChecking => '正在检查更改';
+
+  @override
+  String cloudRestoring(String what) {
+    return '正在恢复：$what';
+  }
+
+  @override
+  String cloudBackingUp(String what) {
+    return '正在备份：$what';
+  }
+
+  @override
+  String get cloudNotYet => '尚未备份';
+
+  @override
+  String cloudBackedUp(String when) {
+    return '已备份 $when';
+  }
+
+  @override
+  String get cloudBringBack => '恢复它们';
+
+  @override
+  String get cloudDeleteToo => '同时从备份中删除';
+
+  @override
+  String cloudFilesTooLarge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件太大，无法备份',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cloudContinue => '继续';
+
+  @override
+  String get cloudBackUpNow => '立即备份';
+
+  @override
+  String get cloudAutomaticBackup => '自动备份';
+
+  @override
+  String get cloudUnlockKeys => '解锁已保存的 API 密钥';
+
+  @override
+  String get cloudViewData => '在 Supabase 中查看数据';
+
+  @override
+  String get cloudSignOut => '退出登录';
+
+  @override
+  String get cloudSignOutMessage => '聊天会保留在本机。Supabase 项目也会保留，再次登录只需输入密码。';
+
+  @override
+  String get cloudDisconnect => '断开项目';
+
+  @override
+  String get cloudDisconnectMessage => '本机将忘记该项目。备份和本机上的所有内容都会保留。';
+
+  @override
+  String get cloudCancel => '取消';
+
+  @override
+  String get cloudDelete => '删除';
+
+  @override
+  String cloudMassDeleteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '从备份中删除 $count 项？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cloudMassDeleteMessage => '它们已不在本机上。删除后将无法恢复。';
+
+  @override
+  String get cloudOtherAccountTitle => '不同的账号';
+
+  @override
+  String get cloudOtherAccountMessage => '本机之前备份到另一个账号。继续将把本机的所有内容添加到刚才使用的账号。';
+
+  @override
+  String get cloudUnlock => '解锁';
+
+  @override
+  String get cloudOldPassword => '之前的密码';
+
+  @override
+  String get cloudReplaceKeys => '使用新密钥重新开始';
+
+  @override
+  String get cloudReplaceKeysMessage => '用之前密码保存在备份中的 API 密钥会被删除，本机上的密钥会重新保存。';
+
+  @override
+  String get cloudStepChats => '聊天';
+
+  @override
+  String get cloudStepCode => '代码会话';
+
+  @override
+  String get cloudStepDocuments => '文档';
+
+  @override
+  String get cloudStepFiles => '文件';
+
+  @override
+  String get cloudStepSettings => '设置';
+
+  @override
+  String get cloudStepOther => '其他内容';
+
+  @override
+  String get cloudErrorUrl => '这不是 Supabase 项目网址。';
+
+  @override
+  String get cloudErrorKey => '该密钥不属于此项目。请使用可发布密钥。';
+
+  @override
+  String get cloudErrorSecretKey => '这是私密密钥，可完全访问你的项目，因此 Blorple 不接受。请使用可发布密钥。';
+
+  @override
+  String get cloudErrorUnreachable => '你的 Supabase 项目没有响应。请检查网络连接。';
+
+  @override
+  String get cloudErrorBlocked => '严格离线模式阻止了此操作。请在“隐私与网络中心”关闭它。';
+
+  @override
+  String get cloudErrorPaused => '你的 Supabase 项目已暂停。请在 Supabase 控制台中重新启动。';
+
+  @override
+  String get cloudErrorSetup => '缺少 Blorple 数据表。请在项目中运行 SQL，然后重试。';
+
+  @override
+  String get cloudErrorUpdate => '此备份由更新的版本创建。请更新 Blorple。';
+
+  @override
+  String get cloudErrorToken => 'Supabase 拒绝了该令牌。它需要访问此项目的数据库、身份验证设置和 API 密钥。';
+
+  @override
+  String get cloudErrorPassword => '邮箱或密码错误。';
+
+  @override
+  String get cloudErrorEmailTaken => '该邮箱已有账号，请直接登录。';
+
+  @override
+  String get cloudErrorEmail => '请检查邮箱地址。';
+
+  @override
+  String get cloudErrorConfirm =>
+      '请先确认邮箱再登录。如需跳过，请在项目的身份验证设置中关闭“Confirm email”。';
+
+  @override
+  String get cloudErrorWeak => '请选择更长的密码。';
+
+  @override
+  String get cloudErrorSignups => '项目的身份验证设置已关闭注册。';
+
+  @override
+  String get cloudErrorSession => '请重新登录。';
+
+  @override
+  String get cloudErrorFull => '你的 Supabase 项目空间已满。';
+
+  @override
+  String get cloudErrorRate => 'Supabase 正忙，Blorple 稍后会重试。';
+
+  @override
+  String get cloudErrorVault => '这些密钥是用之前的密码锁定的。';
+
+  @override
+  String get cloudErrorMassDelete => '本机上的许多内容已消失。备份中尚未删除任何内容。';
+
+  @override
+  String get cloudErrorServer => '你的 Supabase 项目出现问题。详情见错误日志和 Supabase。';
+
+  @override
+  String get showPassword => '显示';
+
+  @override
+  String get hidePassword => '隐藏';
 }

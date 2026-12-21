@@ -1,4 +1,7 @@
 class AppConstants {
+  /// A drawable: the notification plugin cannot use mipmap icons.
+  static const String notificationIcon = 'ic_launcher_monochrome';
+
   /// Display language: `system` or a language code from lib/l10n.
   static const String appLocaleKey = 'app_locale';
 

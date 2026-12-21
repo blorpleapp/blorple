@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../features/splash/splash_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/chat/presentation/chat_screen.dart';
+import '../features/cloud_backup/presentation/cloud_backup_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/presentation/screens/prompt_management_screen.dart';
 import '../features/settings/presentation/screens/template_management_screen.dart';
@@ -99,6 +100,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             },
           );
         },
+      ),
+      GoRoute(
+        path: '/cloud-backup',
+        builder: (context, state) => CloudBackupScreen(
+          welcome: state.uri.queryParameters['welcome'] == '1',
+        ),
       ),
       GoRoute(
         path: '/voice',
