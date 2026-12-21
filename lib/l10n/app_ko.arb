@@ -344,5 +344,9 @@
   "errorLogInference": "추론",
   "errorLogStorage": "저장 공간",
   "errorLogNetwork": "네트워크",
-  "errorLogPermission": "권한"
+  "errorLogPermission": "권한",
+  "reportBugTitle": "버그 신고",
+  "reportBugPrompt": "무슨 문제가 있었나요?",
+  "reportBugOpenGithub": "GitHub 이슈 열기",
+  "reportBugShareLog": "오류 로그와 함께 공유"
 }

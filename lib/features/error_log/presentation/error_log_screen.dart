@@ -81,10 +81,19 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
   }
 
   Future<void> _exportLog() async {
-    final text = await ref.read(errorLogServiceProvider).exportLog();
-    await SharePlus.instance.share(
-      ShareParams(text: text, subject: 'Blorple Error Log'),
-    );
+    try {
+      final file = await ref.read(errorLogServiceProvider).exportLogFile();
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'text/plain')],
+          subject: 'Blorple Error Log',
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('$error')));
+    }
   }
 
   Future<void> _confirmClear() async {

@@ -1144,4 +1144,16 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get errorLogPermission => 'अनुमति';
+
+  @override
+  String get reportBugTitle => 'बग की रिपोर्ट करें';
+
+  @override
+  String get reportBugPrompt => 'क्या हुआ?';
+
+  @override
+  String get reportBugOpenGithub => 'GitHub पर इश्यू खोलें';
+
+  @override
+  String get reportBugShareLog => 'गड़बड़ी के लॉग के साथ शेयर करें';
 }

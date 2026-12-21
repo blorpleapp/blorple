@@ -297,6 +297,7 @@ class MainActivity : FlutterFragmentActivity() {
                         "socModel" to socModel,
                         "socManufacturer" to socManufacturer,
                         "deviceModel" to deviceModel,
+                        "androidVersion" to Build.VERSION.RELEASE,
                         "availableStorageBytes" to stat.availableBytes,
                         "thermalState" to thermal,
                         "batteryLevel" to batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),

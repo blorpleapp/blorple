@@ -1,9 +1,29 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/services/error_log_service.dart';
 
 void main() {
   group('ErrorLogService', () {
+    test('exports a log too large for a share intent as a file', () async {
+      final directory = await Directory.systemTemp.createTemp('error_log');
+      addTearDown(() => directory.delete(recursive: true));
+      final service = ErrorLogService.inMemory();
+      for (var i = 0; i < 300; i++) {
+        await service.logError(
+          category: ErrorCategory.unknown,
+          message: 'Error $i',
+          stackTrace: '#0 frame ' * 1000,
+        );
+      }
+
+      final file = await service.exportLogFile(directory: directory);
+      // Android rejects share intents of about 1 MB.
+      expect(await file.length(), greaterThan(1024 * 1024));
+      expect(await file.readAsString(), contains('Message: Error 299'));
+    });
+
     test('logs framework errors as unknown and preserves the category in JSON',
         () async {
       final service = ErrorLogService.inMemory();

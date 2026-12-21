@@ -1118,4 +1118,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errorLogPermission => '权限';
+
+  @override
+  String get reportBugTitle => '报告问题';
+
+  @override
+  String get reportBugPrompt => '发生了什么？';
+
+  @override
+  String get reportBugOpenGithub => '在 GitHub 上提交问题';
+
+  @override
+  String get reportBugShareLog => '附带错误日志分享';
 }

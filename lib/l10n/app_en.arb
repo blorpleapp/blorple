@@ -487,5 +487,9 @@
   "errorLogInference": "Inference",
   "errorLogStorage": "Storage",
   "errorLogNetwork": "Network",
-  "errorLogPermission": "Permission"
+  "errorLogPermission": "Permission",
+  "reportBugTitle": "Report a bug",
+  "reportBugPrompt": "What happened?",
+  "reportBugOpenGithub": "Open GitHub issue",
+  "reportBugShareLog": "Share with error log"
 }

@@ -344,5 +344,9 @@
   "errorLogInference": "इन्फ़रेंस",
   "errorLogStorage": "स्टोरेज",
   "errorLogNetwork": "नेटवर्क",
-  "errorLogPermission": "अनुमति"
+  "errorLogPermission": "अनुमति",
+  "reportBugTitle": "बग की रिपोर्ट करें",
+  "reportBugPrompt": "क्या हुआ?",
+  "reportBugOpenGithub": "GitHub पर इश्यू खोलें",
+  "reportBugShareLog": "गड़बड़ी के लॉग के साथ शेयर करें"
 }

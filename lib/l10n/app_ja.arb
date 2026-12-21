@@ -344,5 +344,9 @@
   "errorLogInference": "推論",
   "errorLogStorage": "ストレージ",
   "errorLogNetwork": "ネットワーク",
-  "errorLogPermission": "権限"
+  "errorLogPermission": "権限",
+  "reportBugTitle": "バグを報告",
+  "reportBugPrompt": "何が起きましたか？",
+  "reportBugOpenGithub": "GitHub で Issue を作成",
+  "reportBugShareLog": "エラーログを付けて共有"
 }

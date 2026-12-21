@@ -20,6 +20,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/local_model.dart';
 import '../../providers/model_manager_provider.dart';
 import '../chat/presentation/widgets/trace_style_sheet.dart';
+import '../error_log/presentation/report_bug_sheet.dart';
 import '../profile/presentation/providers/profile_provider.dart';
 import 'presentation/screens/settings_category_screens.dart';
 import '../../core/widgets/beta_badge.dart';
@@ -434,8 +435,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.bug,
-                    title: 'Report a bug',
-                    onTap: () => _open('/settings/error-log'),
+                    title: l10n.reportBugTitle,
+                    onTap: () => showReportBugSheet(context),
                   ),
                 ],
               ),

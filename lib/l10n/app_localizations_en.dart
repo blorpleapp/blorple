@@ -1142,4 +1142,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorLogPermission => 'Permission';
+
+  @override
+  String get reportBugTitle => 'Report a bug';
+
+  @override
+  String get reportBugPrompt => 'What happened?';
+
+  @override
+  String get reportBugOpenGithub => 'Open GitHub issue';
+
+  @override
+  String get reportBugShareLog => 'Share with error log';
 }

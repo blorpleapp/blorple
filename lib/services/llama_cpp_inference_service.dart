@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -691,8 +692,9 @@ class LlamaCppInferenceService
     }
     LoadRecoveryGuard? guard;
     var resolvedLiteRt = false;
+    GgufModelLocation? location;
     try {
-      final location = await findLocation(modelId);
+      location = await findLocation(modelId);
       if (location == null) {
         throw const InferenceError(
           'This local model is not installed in the app model directory.',
@@ -868,7 +870,12 @@ class LlamaCppInferenceService
         looksLikeMemoryOrDriverFailure: looksMemOrDriver,
         isLiteRtLm: resolvedLiteRt,
       );
-      await _log(error, stackTrace, 'Failed to load local model');
+      await _log(
+        error,
+        stackTrace,
+        'Failed to load local model',
+        context: await _loadContext(modelId, location),
+      );
       if (error is InferenceException) rethrow;
       throw _friendly(error, 'Failed to load model "$modelId".');
     }
@@ -1663,11 +1670,40 @@ class LlamaCppInferenceService
     return Directory(p.join(documents.path, 'models'));
   }
 
-  Future<void> _log(Object error, StackTrace stackTrace, String message) async {
+  /// What a report needs to tell a bad download from a file this build cannot
+  /// load. The file name is enough; the full path would add nothing.
+  Future<String> _loadContext(
+    String modelId,
+    GgufModelLocation? location,
+  ) async {
+    var size = 'missing';
+    if (location != null) {
+      try {
+        size = '${await location.file.length()} bytes';
+      } on FileSystemException {
+        // Reported as missing.
+      }
+    }
+    return [
+      'Model: $modelId',
+      if (location != null) 'File: ${p.basename(location.file.path)} ($size)',
+      'Context: $_contextSize',
+      'KV cache: ${_cacheTypeK.name}',
+      'Device: ${_computeDevice.name}',
+      'ABI: ${Abi.current()}',
+    ].join('\n');
+  }
+
+  Future<void> _log(
+    Object error,
+    StackTrace stackTrace,
+    String message, {
+    String? context,
+  }) async {
     await _errorLogService?.logError(
       category: ErrorCategory.inference,
       message: message,
-      details: error.toString(),
+      details: context == null ? '$error' : '$error\n$context',
       stackTrace: stackTrace.toString(),
       suggestedFix:
           'Try a smaller or lower-bit model, reduce context length, or restart the app to free memory.',

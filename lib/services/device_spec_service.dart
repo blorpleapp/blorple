@@ -15,6 +15,7 @@ class DeviceHardwareProfile {
   final String? socModel;
   final String? socManufacturer;
   final String? deviceModel;
+  final String? androidVersion;
 
   const DeviceHardwareProfile({
     required this.totalRamGB,
@@ -28,6 +29,7 @@ class DeviceHardwareProfile {
     this.socModel,
     this.socManufacturer,
     this.deviceModel,
+    this.androidVersion,
   });
 
   bool get is64Bit {
@@ -111,6 +113,7 @@ class DeviceSpecService {
       socModel: values['socModel'] as String?,
       socManufacturer: values['socManufacturer'] as String?,
       deviceModel: values['deviceModel'] as String?,
+      androidVersion: values['androidVersion'] as String?,
     );
     _cachedProfile = profile;
     return profile;

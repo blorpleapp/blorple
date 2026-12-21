@@ -344,5 +344,9 @@
   "errorLogInference": "推理",
   "errorLogStorage": "存储",
   "errorLogNetwork": "网络",
-  "errorLogPermission": "权限"
+  "errorLogPermission": "权限",
+  "reportBugTitle": "报告问题",
+  "reportBugPrompt": "发生了什么？",
+  "reportBugOpenGithub": "在 GitHub 上提交问题",
+  "reportBugShareLog": "附带错误日志分享"
 }

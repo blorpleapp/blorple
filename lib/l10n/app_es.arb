@@ -344,5 +344,9 @@
   "errorLogInference": "Inferencia",
   "errorLogStorage": "Almacenamiento",
   "errorLogNetwork": "Red",
-  "errorLogPermission": "Permiso"
+  "errorLogPermission": "Permiso",
+  "reportBugTitle": "Informar de un error",
+  "reportBugPrompt": "¿Qué ha pasado?",
+  "reportBugOpenGithub": "Abrir incidencia en GitHub",
+  "reportBugShareLog": "Compartir con el registro de errores"
 }

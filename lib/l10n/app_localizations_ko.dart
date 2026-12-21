@@ -1127,4 +1127,16 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get errorLogPermission => '권한';
+
+  @override
+  String get reportBugTitle => '버그 신고';
+
+  @override
+  String get reportBugPrompt => '무슨 문제가 있었나요?';
+
+  @override
+  String get reportBugOpenGithub => 'GitHub 이슈 열기';
+
+  @override
+  String get reportBugShareLog => '오류 로그와 함께 공유';
 }

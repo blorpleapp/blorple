@@ -1153,4 +1153,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorLogPermission => 'Permiso';
+
+  @override
+  String get reportBugTitle => 'Informar de un error';
+
+  @override
+  String get reportBugPrompt => '¿Qué ha pasado?';
+
+  @override
+  String get reportBugOpenGithub => 'Abrir incidencia en GitHub';
+
+  @override
+  String get reportBugShareLog => 'Compartir con el registro de errores';
 }

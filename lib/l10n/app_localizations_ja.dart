@@ -1127,4 +1127,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get errorLogPermission => '権限';
+
+  @override
+  String get reportBugTitle => 'バグを報告';
+
+  @override
+  String get reportBugPrompt => '何が起きましたか？';
+
+  @override
+  String get reportBugOpenGithub => 'GitHub で Issue を作成';
+
+  @override
+  String get reportBugShareLog => 'エラーログを付けて共有';
 }

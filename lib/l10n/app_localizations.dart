@@ -2177,6 +2177,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Permission'**
   String get errorLogPermission;
+
+  /// No description provided for @reportBugTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a bug'**
+  String get reportBugTitle;
+
+  /// No description provided for @reportBugPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?'**
+  String get reportBugPrompt;
+
+  /// No description provided for @reportBugOpenGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Open GitHub issue'**
+  String get reportBugOpenGithub;
+
+  /// No description provided for @reportBugShareLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with error log'**
+  String get reportBugShareLog;
 }
 
 class _AppLocalizationsDelegate
