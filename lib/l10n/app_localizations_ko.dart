@@ -1139,4 +1139,266 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get reportBugShareLog => '오류 로그와 함께 공유';
+
+  @override
+  String get cloudTitle => 'Supabase 백업';
+
+  @override
+  String get cloudQuestion => 'Supabase 프로젝트가 있나요?';
+
+  @override
+  String get cloudYesConnect => '네, 연결할게요';
+
+  @override
+  String get cloudCreateProject => '무료 프로젝트 만들기';
+
+  @override
+  String get cloudAutomatic => '자동';
+
+  @override
+  String get cloudByHand => '직접';
+
+  @override
+  String get cloudProjectUrl => '프로젝트 URL';
+
+  @override
+  String get cloudPublishableKey => '공개 키';
+
+  @override
+  String get cloudCopySql => 'SQL 복사';
+
+  @override
+  String get cloudSqlCopied => 'SQL을 복사했습니다';
+
+  @override
+  String get cloudOpenSqlEditor => 'SQL 편집기 열기';
+
+  @override
+  String get cloudAccessToken => '액세스 토큰';
+
+  @override
+  String get cloudTokenNote => '설정할 때 한 번만 쓰고 저장하지 않습니다.';
+
+  @override
+  String get cloudCreateToken => '토큰 만들기';
+
+  @override
+  String get cloudSkipConfirmation => '이메일 확인 건너뛰기';
+
+  @override
+  String get cloudConnect => '연결';
+
+  @override
+  String get cloudLogIn => '로그인';
+
+  @override
+  String get cloudSignUp => '가입';
+
+  @override
+  String get cloudEmail => '이메일';
+
+  @override
+  String get cloudPassword => '비밀번호';
+
+  @override
+  String get cloudOtherProject => '다른 프로젝트 사용';
+
+  @override
+  String get cloudChecking => '변경 사항 확인 중';
+
+  @override
+  String cloudRestoring(String what) {
+    return '복원 중: $what';
+  }
+
+  @override
+  String cloudBackingUp(String what) {
+    return '백업 중: $what';
+  }
+
+  @override
+  String get cloudNotYet => '아직 백업 안 됨';
+
+  @override
+  String cloudBackedUp(String when) {
+    return '백업됨 $when';
+  }
+
+  @override
+  String get cloudBringBack => '되돌리기';
+
+  @override
+  String get cloudDeleteToo => '백업에서도 삭제';
+
+  @override
+  String cloudFilesTooLarge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '파일 $count개가 너무 커서 백업할 수 없습니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cloudContinue => '계속';
+
+  @override
+  String get cloudBackUpNow => '지금 백업';
+
+  @override
+  String get cloudAutomaticBackup => '자동 백업';
+
+  @override
+  String get cloudUnlockKeys => '저장된 API 키 잠금 해제';
+
+  @override
+  String get cloudViewData => 'Supabase에서 데이터 보기';
+
+  @override
+  String get cloudSignOut => '로그아웃';
+
+  @override
+  String get cloudSignOutMessage =>
+      '채팅은 이 휴대폰에 남습니다. Supabase 프로젝트도 저장되어 다시 로그인할 때 비밀번호만 있으면 됩니다.';
+
+  @override
+  String get cloudDisconnect => '프로젝트 연결 해제';
+
+  @override
+  String get cloudDisconnectMessage =>
+      '이 휴대폰에서 프로젝트 정보를 지웁니다. 백업과 휴대폰의 모든 내용은 그대로 남습니다.';
+
+  @override
+  String get cloudCancel => '취소';
+
+  @override
+  String get cloudDelete => '삭제';
+
+  @override
+  String cloudMassDeleteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '백업에서 $count개 항목을 삭제할까요?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cloudMassDeleteMessage => '이 휴대폰에는 이미 없습니다. 삭제하면 되돌릴 수 없습니다.';
+
+  @override
+  String get cloudOtherAccountTitle => '다른 계정';
+
+  @override
+  String get cloudOtherAccountMessage =>
+      '이 휴대폰은 다른 계정에 백업되어 있었습니다. 계속하면 휴대폰의 모든 내용을 방금 사용한 계정에 추가합니다.';
+
+  @override
+  String get cloudUnlock => '잠금 해제';
+
+  @override
+  String get cloudOldPassword => '이전 비밀번호';
+
+  @override
+  String get cloudReplaceKeys => '새 키로 시작';
+
+  @override
+  String get cloudReplaceKeysMessage =>
+      '이전 비밀번호로 백업에 저장한 API 키는 삭제됩니다. 이 휴대폰의 키는 다시 저장됩니다.';
+
+  @override
+  String get cloudStepChats => '채팅';
+
+  @override
+  String get cloudStepCode => 'Code 세션';
+
+  @override
+  String get cloudStepDocuments => '문서';
+
+  @override
+  String get cloudStepFiles => '파일';
+
+  @override
+  String get cloudStepSettings => '설정';
+
+  @override
+  String get cloudStepOther => '나머지';
+
+  @override
+  String get cloudErrorUrl => 'Supabase 프로젝트 주소가 아닙니다.';
+
+  @override
+  String get cloudErrorKey => '이 프로젝트의 키가 아닙니다. 공개 키를 사용하세요.';
+
+  @override
+  String get cloudErrorSecretKey =>
+      '비밀 키입니다. 프로젝트 전체에 접근할 수 있어 Blorple은 받지 않습니다. 공개 키를 사용하세요.';
+
+  @override
+  String get cloudErrorUnreachable => 'Supabase 프로젝트가 응답하지 않습니다. 연결을 확인하세요.';
+
+  @override
+  String get cloudErrorBlocked => '엄격한 오프라인 모드가 막고 있습니다. 개인정보 및 네트워크에서 끄세요.';
+
+  @override
+  String get cloudErrorPaused =>
+      'Supabase 프로젝트가 일시 중지되었습니다. Supabase 대시보드에서 다시 시작하세요.';
+
+  @override
+  String get cloudErrorSetup =>
+      'Blorple 테이블이 없습니다. 프로젝트에서 SQL을 실행한 뒤 다시 시도하세요.';
+
+  @override
+  String get cloudErrorUpdate => '더 새로운 버전에서 만든 백업입니다. Blorple을 업데이트하세요.';
+
+  @override
+  String get cloudErrorToken =>
+      'Supabase가 토큰을 거부했습니다. 이 프로젝트의 데이터베이스, 인증 설정, API 키 접근 권한이 필요합니다.';
+
+  @override
+  String get cloudErrorPassword => '이메일 또는 비밀번호가 틀렸습니다.';
+
+  @override
+  String get cloudErrorEmailTaken => '이미 가입된 이메일입니다. 로그인하세요.';
+
+  @override
+  String get cloudErrorEmail => '이메일 주소를 확인하세요.';
+
+  @override
+  String get cloudErrorConfirm =>
+      '먼저 이메일을 확인한 뒤 로그인하세요. 건너뛰려면 프로젝트 인증 설정에서 “Confirm email”을 끄세요.';
+
+  @override
+  String get cloudErrorWeak => '더 긴 비밀번호를 사용하세요.';
+
+  @override
+  String get cloudErrorSignups => '프로젝트 인증 설정에서 가입이 꺼져 있습니다.';
+
+  @override
+  String get cloudErrorSession => '다시 로그인하세요.';
+
+  @override
+  String get cloudErrorFull => 'Supabase 프로젝트의 저장 공간이 부족합니다.';
+
+  @override
+  String get cloudErrorRate => 'Supabase가 바쁩니다. 곧 다시 시도합니다.';
+
+  @override
+  String get cloudErrorVault => '이 키는 이전 비밀번호로 잠겨 있습니다.';
+
+  @override
+  String get cloudErrorMassDelete =>
+      '이 휴대폰에서 많은 항목이 사라졌습니다. 백업에서는 아직 아무것도 삭제하지 않았습니다.';
+
+  @override
+  String get cloudErrorServer =>
+      'Supabase 프로젝트에 문제가 생겼습니다. 자세한 내용은 오류 로그와 Supabase에 있습니다.';
+
+  @override
+  String get showPassword => '표시';
+
+  @override
+  String get hidePassword => '숨기기';
 }

@@ -18,6 +18,9 @@ We use a specific versioning pattern:
 ## [Unreleased]
 
 ### Added
+- **Supabase backup.** Connect your own Supabase project and Blorple keeps a copy of everything there: chats, Code sessions, documents, pictures, recordings, profile, settings, memories, notes, models, and every reply attempt with its timing and the reason it failed. Open the tables in Supabase to read it all.
+- Log in from the welcome screen to get everything back on a new phone. Two phones on one account stay in step, and if both changed the same chat, both versions are kept.
+- API keys and connection tokens are encrypted on the phone before they are backed up.
 - **Report a bug** opens a form. Describe the problem, then open a prefilled GitHub issue or share it with the error log attached.
 
 ### Changed

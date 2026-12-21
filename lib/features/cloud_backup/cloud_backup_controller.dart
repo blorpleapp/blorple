@@ -454,6 +454,7 @@ class CloudBackupController extends Notifier<CloudBackupState> {
     bool allowMassDelete,
     bool restoreMissing,
   ) async {
+    final previousError = state.error;
     final started = DateTime.now().toUtc();
     final job = <String, dynamic>{
       'id': const Uuid().v7(),
@@ -530,6 +531,15 @@ class CloudBackupController extends Notifier<CloudBackupState> {
       });
     }
     if (!ref.mounted) return false;
+    if (failure.kind != CloudErrorKind.cancelled &&
+        failure.kind != previousError) {
+      // Once per problem, not once per retry.
+      await ref.read(errorLogServiceProvider).logWarning(
+            category: ErrorCategory.network,
+            message: 'Cloud backup stopped: ${failure.kind.name}',
+            details: redactSecrets(failure.detail ?? ''),
+          );
+    }
     if (failure.kind == CloudErrorKind.sessionExpired) {
       // The vault key stays, so a changed password can be handled at login.
       await _account.clearSession();

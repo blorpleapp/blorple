@@ -491,5 +491,107 @@
   "reportBugTitle": "Report a bug",
   "reportBugPrompt": "What happened?",
   "reportBugOpenGithub": "Open GitHub issue",
-  "reportBugShareLog": "Share with error log"
+  "reportBugShareLog": "Share with error log",
+  "cloudTitle": "Supabase backup",
+  "cloudQuestion": "Do you have a Supabase project?",
+  "cloudYesConnect": "Yes, connect it",
+  "cloudCreateProject": "Create a free project",
+  "cloudAutomatic": "Automatic",
+  "cloudByHand": "By hand",
+  "cloudProjectUrl": "Project URL",
+  "cloudPublishableKey": "Publishable key",
+  "cloudCopySql": "Copy the SQL",
+  "cloudSqlCopied": "SQL copied",
+  "cloudOpenSqlEditor": "Open the SQL editor",
+  "cloudAccessToken": "Access token",
+  "cloudTokenNote": "Used once for setup. Never saved.",
+  "cloudCreateToken": "Create a token",
+  "cloudSkipConfirmation": "Skip email confirmation",
+  "cloudConnect": "Connect",
+  "cloudLogIn": "Log in",
+  "cloudSignUp": "Sign up",
+  "cloudEmail": "Email",
+  "cloudPassword": "Password",
+  "cloudOtherProject": "Use another project",
+  "cloudChecking": "Checking for changes",
+  "cloudRestoring": "Restoring: {what}",
+  "@cloudRestoring": {
+    "placeholders": {
+      "what": { "type": "String" }
+    }
+  },
+  "cloudBackingUp": "Backing up: {what}",
+  "@cloudBackingUp": {
+    "placeholders": {
+      "what": { "type": "String" }
+    }
+  },
+  "cloudNotYet": "Not backed up yet",
+  "cloudBackedUp": "Backed up {when}",
+  "@cloudBackedUp": {
+    "placeholders": {
+      "when": { "type": "String" }
+    }
+  },
+  "cloudBringBack": "Bring them back",
+  "cloudDeleteToo": "Delete them from the backup too",
+  "cloudFilesTooLarge": "{count, plural, =1{1 file is too large to back up} other{{count} files are too large to back up}}",
+  "@cloudFilesTooLarge": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "cloudContinue": "Continue",
+  "cloudBackUpNow": "Back up now",
+  "cloudAutomaticBackup": "Automatic backup",
+  "cloudUnlockKeys": "Unlock saved API keys",
+  "cloudViewData": "View your data in Supabase",
+  "cloudSignOut": "Sign out",
+  "cloudSignOutMessage": "Your chats stay on this phone. This Supabase project stays saved, so you only need your password to log in again.",
+  "cloudDisconnect": "Disconnect project",
+  "cloudDisconnectMessage": "This phone forgets the project. Your backup and everything on this phone stay.",
+  "cloudCancel": "Cancel",
+  "cloudDelete": "Delete",
+  "cloudMassDeleteTitle": "{count, plural, =1{Delete 1 item from the backup?} other{Delete {count} items from the backup?}}",
+  "@cloudMassDeleteTitle": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "cloudMassDeleteMessage": "They are already gone from this phone. After this they cannot be brought back.",
+  "cloudOtherAccountTitle": "Different account",
+  "cloudOtherAccountMessage": "This phone was backed up to another account. Continue to add everything on this phone to the account you just used.",
+  "cloudUnlock": "Unlock",
+  "cloudOldPassword": "Earlier password",
+  "cloudReplaceKeys": "Start with new keys",
+  "cloudReplaceKeysMessage": "API keys saved in the backup with the earlier password are deleted. Keys on this phone are saved again.",
+  "cloudStepChats": "Chats",
+  "cloudStepCode": "Code sessions",
+  "cloudStepDocuments": "Documents",
+  "cloudStepFiles": "Files",
+  "cloudStepSettings": "Settings",
+  "cloudStepOther": "Everything else",
+  "cloudErrorUrl": "That is not a Supabase project address.",
+  "cloudErrorKey": "That key does not belong to this project. Use the publishable key.",
+  "cloudErrorSecretKey": "That is a secret key. It gives full access to your project, so Blorple does not accept it. Use the publishable key.",
+  "cloudErrorUnreachable": "Your Supabase project did not answer. Check your connection.",
+  "cloudErrorBlocked": "Strict Offline Mode is blocking this. Turn it off in Privacy & Network Centre.",
+  "cloudErrorPaused": "Your Supabase project is paused. Open it in the Supabase dashboard to start it again.",
+  "cloudErrorSetup": "The Blorple tables are missing. Run the SQL in your project, then try again.",
+  "cloudErrorUpdate": "This backup was made by a newer version. Update Blorple.",
+  "cloudErrorToken": "Supabase refused that access token. It needs access to this project’s database, auth settings and API keys.",
+  "cloudErrorPassword": "Wrong email or password.",
+  "cloudErrorEmailTaken": "This email already has an account. Log in instead.",
+  "cloudErrorEmail": "Check the email address.",
+  "cloudErrorConfirm": "Confirm your email first, then log in. To skip this, turn off “Confirm email” in your project’s auth settings.",
+  "cloudErrorWeak": "Choose a longer password.",
+  "cloudErrorSignups": "Sign-ups are turned off in your project’s auth settings.",
+  "cloudErrorSession": "Please log in again.",
+  "cloudErrorFull": "Your Supabase project is out of space.",
+  "cloudErrorRate": "Supabase is busy. Blorple will try again shortly.",
+  "cloudErrorVault": "These keys were locked with an earlier password.",
+  "cloudErrorMassDelete": "Many items are gone from this phone. Nothing was deleted from the backup yet.",
+  "cloudErrorServer": "Something went wrong in your Supabase project. The details are in the Error Log and in Supabase.",
+  "showPassword": "Show",
+  "hidePassword": "Hide"
 }

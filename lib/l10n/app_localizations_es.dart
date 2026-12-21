@@ -1165,4 +1165,279 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reportBugShareLog => 'Compartir con el registro de errores';
+
+  @override
+  String get cloudTitle => 'Copia en Supabase';
+
+  @override
+  String get cloudQuestion => '¿Tienes un proyecto de Supabase?';
+
+  @override
+  String get cloudYesConnect => 'Sí, conectarlo';
+
+  @override
+  String get cloudCreateProject => 'Crear un proyecto gratis';
+
+  @override
+  String get cloudAutomatic => 'Automático';
+
+  @override
+  String get cloudByHand => 'A mano';
+
+  @override
+  String get cloudProjectUrl => 'URL del proyecto';
+
+  @override
+  String get cloudPublishableKey => 'Clave publicable';
+
+  @override
+  String get cloudCopySql => 'Copiar el SQL';
+
+  @override
+  String get cloudSqlCopied => 'SQL copiado';
+
+  @override
+  String get cloudOpenSqlEditor => 'Abrir el editor SQL';
+
+  @override
+  String get cloudAccessToken => 'Token de acceso';
+
+  @override
+  String get cloudTokenNote =>
+      'Se usa una vez para configurar. Nunca se guarda.';
+
+  @override
+  String get cloudCreateToken => 'Crear un token';
+
+  @override
+  String get cloudSkipConfirmation => 'Omitir la confirmación por correo';
+
+  @override
+  String get cloudConnect => 'Conectar';
+
+  @override
+  String get cloudLogIn => 'Iniciar sesión';
+
+  @override
+  String get cloudSignUp => 'Registrarse';
+
+  @override
+  String get cloudEmail => 'Correo';
+
+  @override
+  String get cloudPassword => 'Contraseña';
+
+  @override
+  String get cloudOtherProject => 'Usar otro proyecto';
+
+  @override
+  String get cloudChecking => 'Buscando cambios';
+
+  @override
+  String cloudRestoring(String what) {
+    return 'Restaurando: $what';
+  }
+
+  @override
+  String cloudBackingUp(String what) {
+    return 'Guardando: $what';
+  }
+
+  @override
+  String get cloudNotYet => 'Aún sin copia';
+
+  @override
+  String cloudBackedUp(String when) {
+    return 'Copia del $when';
+  }
+
+  @override
+  String get cloudBringBack => 'Recuperarlos';
+
+  @override
+  String get cloudDeleteToo => 'Eliminarlos también de la copia';
+
+  @override
+  String cloudFilesTooLarge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos son demasiado grandes para la copia',
+      one: '1 archivo es demasiado grande para la copia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cloudContinue => 'Continuar';
+
+  @override
+  String get cloudBackUpNow => 'Hacer copia ahora';
+
+  @override
+  String get cloudAutomaticBackup => 'Copia automática';
+
+  @override
+  String get cloudUnlockKeys => 'Desbloquear claves API guardadas';
+
+  @override
+  String get cloudViewData => 'Ver tus datos en Supabase';
+
+  @override
+  String get cloudSignOut => 'Cerrar sesión';
+
+  @override
+  String get cloudSignOutMessage =>
+      'Tus chats se quedan en este teléfono. El proyecto de Supabase queda guardado, así que solo necesitarás tu contraseña para volver a entrar.';
+
+  @override
+  String get cloudDisconnect => 'Desconectar proyecto';
+
+  @override
+  String get cloudDisconnectMessage =>
+      'Este teléfono olvida el proyecto. Tu copia y todo lo que hay en el teléfono se conservan.';
+
+  @override
+  String get cloudCancel => 'Cancelar';
+
+  @override
+  String get cloudDelete => 'Eliminar';
+
+  @override
+  String cloudMassDeleteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '¿Eliminar $count elementos de la copia?',
+      one: '¿Eliminar 1 elemento de la copia?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cloudMassDeleteMessage =>
+      'Ya no están en este teléfono. Después de esto no se podrán recuperar.';
+
+  @override
+  String get cloudOtherAccountTitle => 'Otra cuenta';
+
+  @override
+  String get cloudOtherAccountMessage =>
+      'Este teléfono tenía su copia en otra cuenta. Continúa para añadir todo lo de este teléfono a la cuenta que acabas de usar.';
+
+  @override
+  String get cloudUnlock => 'Desbloquear';
+
+  @override
+  String get cloudOldPassword => 'Contraseña anterior';
+
+  @override
+  String get cloudReplaceKeys => 'Empezar con claves nuevas';
+
+  @override
+  String get cloudReplaceKeysMessage =>
+      'Se eliminan las claves API guardadas con la contraseña anterior. Las de este teléfono se guardan de nuevo.';
+
+  @override
+  String get cloudStepChats => 'Chats';
+
+  @override
+  String get cloudStepCode => 'Sesiones de Code';
+
+  @override
+  String get cloudStepDocuments => 'Documentos';
+
+  @override
+  String get cloudStepFiles => 'Archivos';
+
+  @override
+  String get cloudStepSettings => 'Ajustes';
+
+  @override
+  String get cloudStepOther => 'Todo lo demás';
+
+  @override
+  String get cloudErrorUrl =>
+      'Esa no es la dirección de un proyecto de Supabase.';
+
+  @override
+  String get cloudErrorKey =>
+      'Esa clave no es de este proyecto. Usa la clave publicable.';
+
+  @override
+  String get cloudErrorSecretKey =>
+      'Esa es una clave secreta. Da acceso total a tu proyecto, así que Blorple no la acepta. Usa la clave publicable.';
+
+  @override
+  String get cloudErrorUnreachable =>
+      'Tu proyecto de Supabase no respondió. Revisa tu conexión.';
+
+  @override
+  String get cloudErrorBlocked =>
+      'El modo sin conexión estricto lo está bloqueando. Desactívalo en Privacidad y red.';
+
+  @override
+  String get cloudErrorPaused =>
+      'Tu proyecto de Supabase está en pausa. Ábrelo en el panel de Supabase para reactivarlo.';
+
+  @override
+  String get cloudErrorSetup =>
+      'Faltan las tablas de Blorple. Ejecuta el SQL en tu proyecto e inténtalo de nuevo.';
+
+  @override
+  String get cloudErrorUpdate =>
+      'Esta copia se hizo con una versión más nueva. Actualiza Blorple.';
+
+  @override
+  String get cloudErrorToken =>
+      'Supabase rechazó ese token. Necesita acceso a la base de datos, la autenticación y las claves API de este proyecto.';
+
+  @override
+  String get cloudErrorPassword => 'Correo o contraseña incorrectos.';
+
+  @override
+  String get cloudErrorEmailTaken =>
+      'Este correo ya tiene una cuenta. Inicia sesión.';
+
+  @override
+  String get cloudErrorEmail => 'Revisa la dirección de correo.';
+
+  @override
+  String get cloudErrorConfirm =>
+      'Confirma primero tu correo y luego inicia sesión. Para omitirlo, desactiva “Confirm email” en los ajustes de autenticación del proyecto.';
+
+  @override
+  String get cloudErrorWeak => 'Elige una contraseña más larga.';
+
+  @override
+  String get cloudErrorSignups =>
+      'Los registros están desactivados en los ajustes de autenticación del proyecto.';
+
+  @override
+  String get cloudErrorSession => 'Vuelve a iniciar sesión.';
+
+  @override
+  String get cloudErrorFull => 'Tu proyecto de Supabase no tiene más espacio.';
+
+  @override
+  String get cloudErrorRate =>
+      'Supabase está ocupado. Blorple lo intentará de nuevo en breve.';
+
+  @override
+  String get cloudErrorVault =>
+      'Estas claves se bloquearon con una contraseña anterior.';
+
+  @override
+  String get cloudErrorMassDelete =>
+      'Muchos elementos ya no están en este teléfono. Aún no se ha eliminado nada de la copia.';
+
+  @override
+  String get cloudErrorServer =>
+      'Algo falló en tu proyecto de Supabase. Los detalles están en el registro de errores y en Supabase.';
+
+  @override
+  String get showPassword => 'Mostrar';
+
+  @override
+  String get hidePassword => 'Ocultar';
 }

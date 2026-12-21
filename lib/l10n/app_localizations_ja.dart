@@ -1139,4 +1139,267 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reportBugShareLog => 'エラーログを付けて共有';
+
+  @override
+  String get cloudTitle => 'Supabase バックアップ';
+
+  @override
+  String get cloudQuestion => 'Supabase プロジェクトをお持ちですか？';
+
+  @override
+  String get cloudYesConnect => 'はい、接続する';
+
+  @override
+  String get cloudCreateProject => '無料プロジェクトを作成';
+
+  @override
+  String get cloudAutomatic => '自動';
+
+  @override
+  String get cloudByHand => '手動';
+
+  @override
+  String get cloudProjectUrl => 'プロジェクト URL';
+
+  @override
+  String get cloudPublishableKey => '公開可能キー';
+
+  @override
+  String get cloudCopySql => 'SQL をコピー';
+
+  @override
+  String get cloudSqlCopied => 'SQL をコピーしました';
+
+  @override
+  String get cloudOpenSqlEditor => 'SQL エディタを開く';
+
+  @override
+  String get cloudAccessToken => 'アクセストークン';
+
+  @override
+  String get cloudTokenNote => '設定時に一度だけ使用し、保存しません。';
+
+  @override
+  String get cloudCreateToken => 'トークンを作成';
+
+  @override
+  String get cloudSkipConfirmation => 'メール確認を省略';
+
+  @override
+  String get cloudConnect => '接続';
+
+  @override
+  String get cloudLogIn => 'ログイン';
+
+  @override
+  String get cloudSignUp => '新規登録';
+
+  @override
+  String get cloudEmail => 'メール';
+
+  @override
+  String get cloudPassword => 'パスワード';
+
+  @override
+  String get cloudOtherProject => '別のプロジェクトを使う';
+
+  @override
+  String get cloudChecking => '変更を確認中';
+
+  @override
+  String cloudRestoring(String what) {
+    return '復元中：$what';
+  }
+
+  @override
+  String cloudBackingUp(String what) {
+    return 'バックアップ中：$what';
+  }
+
+  @override
+  String get cloudNotYet => 'まだバックアップなし';
+
+  @override
+  String cloudBackedUp(String when) {
+    return 'バックアップ済み $when';
+  }
+
+  @override
+  String get cloudBringBack => '元に戻す';
+
+  @override
+  String get cloudDeleteToo => 'バックアップからも削除';
+
+  @override
+  String cloudFilesTooLarge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個のファイルは大きすぎてバックアップできません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cloudContinue => '続ける';
+
+  @override
+  String get cloudBackUpNow => '今すぐバックアップ';
+
+  @override
+  String get cloudAutomaticBackup => '自動バックアップ';
+
+  @override
+  String get cloudUnlockKeys => '保存した API キーのロック解除';
+
+  @override
+  String get cloudViewData => 'Supabase でデータを見る';
+
+  @override
+  String get cloudSignOut => 'ログアウト';
+
+  @override
+  String get cloudSignOutMessage =>
+      'チャットはこの端末に残ります。Supabase プロジェクトも保存されるので、次回はパスワードだけでログインできます。';
+
+  @override
+  String get cloudDisconnect => 'プロジェクトの接続を解除';
+
+  @override
+  String get cloudDisconnectMessage =>
+      'この端末からプロジェクトの情報を消します。バックアップと端末内のデータは残ります。';
+
+  @override
+  String get cloudCancel => 'キャンセル';
+
+  @override
+  String get cloudDelete => '削除';
+
+  @override
+  String cloudMassDeleteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'バックアップから $count 件を削除しますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cloudMassDeleteMessage => 'この端末からはすでに消えています。削除すると元に戻せません。';
+
+  @override
+  String get cloudOtherAccountTitle => '別のアカウント';
+
+  @override
+  String get cloudOtherAccountMessage =>
+      'この端末は別のアカウントにバックアップされていました。続けると、端末内のすべてを今ログインしたアカウントに追加します。';
+
+  @override
+  String get cloudUnlock => 'ロック解除';
+
+  @override
+  String get cloudOldPassword => '以前のパスワード';
+
+  @override
+  String get cloudReplaceKeys => '新しいキーでやり直す';
+
+  @override
+  String get cloudReplaceKeysMessage =>
+      '以前のパスワードで保存した API キーは削除されます。この端末のキーは保存し直します。';
+
+  @override
+  String get cloudStepChats => 'チャット';
+
+  @override
+  String get cloudStepCode => 'Code セッション';
+
+  @override
+  String get cloudStepDocuments => 'ドキュメント';
+
+  @override
+  String get cloudStepFiles => 'ファイル';
+
+  @override
+  String get cloudStepSettings => '設定';
+
+  @override
+  String get cloudStepOther => 'その他';
+
+  @override
+  String get cloudErrorUrl => 'Supabase プロジェクトのアドレスではありません。';
+
+  @override
+  String get cloudErrorKey => 'このプロジェクトのキーではありません。公開可能キーを使ってください。';
+
+  @override
+  String get cloudErrorSecretKey =>
+      'これはシークレットキーです。プロジェクト全体にアクセスできるため、Blorple では使えません。公開可能キーを使ってください。';
+
+  @override
+  String get cloudErrorUnreachable => 'Supabase プロジェクトから応答がありません。接続を確認してください。';
+
+  @override
+  String get cloudErrorBlocked =>
+      '厳格オフラインモードがブロックしています。プライバシーとネットワークでオフにしてください。';
+
+  @override
+  String get cloudErrorPaused =>
+      'Supabase プロジェクトは一時停止中です。Supabase のダッシュボードで再開してください。';
+
+  @override
+  String get cloudErrorSetup =>
+      'Blorple のテーブルがありません。プロジェクトで SQL を実行してから、もう一度お試しください。';
+
+  @override
+  String get cloudErrorUpdate => 'このバックアップは新しいバージョンで作られました。Blorple を更新してください。';
+
+  @override
+  String get cloudErrorToken =>
+      'Supabase がこのトークンを拒否しました。このプロジェクトのデータベース、認証設定、API キーへのアクセスが必要です。';
+
+  @override
+  String get cloudErrorPassword => 'メールまたはパスワードが違います。';
+
+  @override
+  String get cloudErrorEmailTaken => 'このメールは登録済みです。ログインしてください。';
+
+  @override
+  String get cloudErrorEmail => 'メールアドレスを確認してください。';
+
+  @override
+  String get cloudErrorConfirm =>
+      '先にメールを確認してからログインしてください。省略するには、プロジェクトの認証設定で「Confirm email」をオフにします。';
+
+  @override
+  String get cloudErrorWeak => 'もっと長いパスワードにしてください。';
+
+  @override
+  String get cloudErrorSignups => 'プロジェクトの認証設定で新規登録がオフになっています。';
+
+  @override
+  String get cloudErrorSession => 'もう一度ログインしてください。';
+
+  @override
+  String get cloudErrorFull => 'Supabase プロジェクトの容量がいっぱいです。';
+
+  @override
+  String get cloudErrorRate => 'Supabase が混み合っています。まもなく再試行します。';
+
+  @override
+  String get cloudErrorVault => 'これらのキーは以前のパスワードでロックされています。';
+
+  @override
+  String get cloudErrorMassDelete =>
+      'この端末から多くの項目が消えています。バックアップからはまだ何も削除していません。';
+
+  @override
+  String get cloudErrorServer =>
+      'Supabase プロジェクトで問題が発生しました。詳細はエラーログと Supabase にあります。';
+
+  @override
+  String get showPassword => '表示';
+
+  @override
+  String get hidePassword => '非表示';
 }

@@ -20,6 +20,7 @@ The application includes optional network capabilities, which are disabled or su
 - **GitHub Skill Installation:** Downloading skill Markdown manifests from `raw.githubusercontent.com` upon user request.
 - **Remote Ollama Endpoints:** Connecting to external or LAN-hosted Ollama servers. A prominent warning dialog requires explicit user confirmation before connecting to remote hosts.
 - **OpenAI-Compatible Providers:** Sends model identifiers, prompts, relevant history, and requested attachments or embedding text to endpoints you explicitly configure.
+- **Supabase Backup:** Off until you connect your own Supabase project. Your chats, Code sessions, documents, pictures, recordings, profile, settings, memories, notes, model list, reply history, error log and activity log are then copied to that project, which you own and control. Blorple has no server in between. API keys and connection tokens are encrypted on your device before they are copied, with a key locked by your backup password. That password also goes to your Supabase project when you log in. A Supabase access token used for automatic setup is sent to `api.supabase.com` and never saved.
 - **External Links:** A user action can open documentation, source, release, or chat links in another application after the network policy records and allows the destination.
 
 #### 3. Voice and Image Processing
@@ -28,10 +29,10 @@ The application includes optional network capabilities, which are disabled or su
 - **Voice Features:** Speech-to-text and text-to-speech can use platform system services whose offline/network behavior depends on the installed platform engine. Audio-file transcription uses a local Cactus Whisper model; its guided installation contacts the displayed catalog destination only after the user chooses Download now.
 
 #### 4. Locally Stored Diagnostic Logs
-- Crash reports, Flutter UI errors, and activity logs are stored locally in `error_logs` and `activity_logs` Hive boxes. No telemetry or log data is uploaded automatically.
+- Crash reports, Flutter UI errors, and activity logs are stored locally in `error_logs` and `activity_logs` Hive boxes. No telemetry or log data is uploaded automatically, except to your own Supabase project if you connect one.
 
 #### 5. Data Deletion and User Retention
-You retain complete control over all stored data. Clearing app history, deleting specific chats, or uninstalling the app permanently removes all local databases.
+You retain complete control over all stored data. Clearing app history, deleting specific chats, or uninstalling the app permanently removes all local databases. A Supabase backup stays in your project until you delete it there. While automatic backup is on, deleting a chat in the app deletes its text from the backup too.
 
 #### 6. External Domains List
 Blorple may communicate with these destinations (everything except update checks starts only when you use that feature):
@@ -43,6 +44,7 @@ Blorple may communicate with these destinations (everything except update checks
 - `raw.githubusercontent.com` (Skill manifests)
 - User-configured remote Ollama IPs/domains (Remote inference)
 - User-configured OpenAI-compatible domains (Remote inference and embeddings)
+- Your own Supabase project, and `api.supabase.com` during automatic setup (Supabase backup)
 - User-selected HTTP(S) destinations opened in another application
 
 #### 7. User Controls & Strict Offline Mode
