@@ -52,7 +52,7 @@ export function BestOfflineAiChatAppsAndroidPost() {
       breadcrumb="Best offline AI chat apps for Android"
       lede="Looking for the best offline AI chat app for Android? Here are six that run a real language model on your phone with no internet, what each one does best, and what each one is missing."
       published="2026-12-11"
-      schemaTitle="Best Offline AI Chat Apps for Android in 2027: 6 Compared"
+      schemaTitle="Best Offline AI Chat Apps for Android in 2026: 6 Compared"
       schemaDescription="PocketPal, Google AI Edge Gallery, Maid, ChatterUI, SmolChat and Blorple compared: engines, PDF chat, voice, local API server, licence and where to get each."
       relatedPaths={[
         '/blog/best-local-llm-8gb-android',

@@ -694,6 +694,7 @@ export function PixelBenchmarkPost() {
       schemaTitle="Pixel 10 local LLM benchmark: five GGUF models on CPU"
       schemaDescription="Measured load times, time to first token, and tokens per second for five GGUF models on a Pixel 10, including two unexplained slow rounds."
       relatedPaths={[
+        '/blog/llama-cpp-android-app',
         '/blog/how-we-benchmark-on-real-phones',
         '/blog/best-local-llm-8gb-android',
         '/blog/run-gemma-4-on-android-offline',
@@ -1115,9 +1116,10 @@ export function OllamaAndroidTermuxPost() {
       breadcrumb="Ollama on Android (Termux)"
       lede="Connect Blorple to an Ollama server running inside Termux on 127.0.0.1, or see when built-in GGUF models are simpler."
       published="2026-11-30"
-      schemaTitle="How to run Ollama on Android without a PC (Termux + Blorple)"
+      schemaTitle="Ollama on Termux (Android): Run It and Connect Blorple in 4 Steps"
       schemaDescription="Step-by-step guide to connecting Blorple to Ollama in Termux on 127.0.0.1:11434, and when built-in llama.cpp or LiteRT-LM models are simpler."
       relatedPaths={[
+        '/blog/ollama-for-android',
         '/blog/use-pc-ollama-lm-studio-from-android',
         '/blog/local-openai-api-android',
         '/blog/strict-offline-is-not-airplane-mode',
@@ -3042,9 +3044,10 @@ export function WhisperOfflineVoiceAndroidPost() {
       breadcrumb="Whisper & offline voice on Android"
       lede="Transcribe voice recordings and audio files offline with Whisper Tiny in Blorple, and set up Android's speech engine for offline live dictation."
       published="2026-12-02"
-      schemaTitle="Offline Whisper transcription and voice dictation on Android"
+      schemaTitle="Offline Speech to Text on Android: Whisper Transcription and Dictation"
       schemaDescription="How Blorple runs Whisper Tiny offline for voice recordings and audio files in Audio Workspace, and how live chat dictation uses Android's speech service."
       relatedPaths={[
+        '/blog/offline-speech-to-text-android',
         '/blog/airplane-mode-ai-android-2026',
         '/blog/offline-translator-android',
         '/blog/strict-offline-is-not-airplane-mode',
