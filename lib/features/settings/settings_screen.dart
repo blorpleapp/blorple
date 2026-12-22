@@ -207,6 +207,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onTap: () => showTraceStyleSheet(context),
                   ),
                   _SettingsArrowTile(
+                    icon: LucideIcons.volume2,
+                    title: l10n.voiceTitle,
+                    onTap: () => _open('/settings/voice'),
+                  ),
+                  _SettingsArrowTile(
                     icon: LucideIcons.languages,
                     title: AppLocalizations.of(context).language,
                     onTap: () => showLanguageSheet(context, ref),

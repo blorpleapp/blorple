@@ -2772,6 +2772,96 @@ abstract class AppLocalizations {
   /// **'Not found'**
   String get connectorFolderMissing;
 
+  /// No description provided for @mcpProgramTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Program on your device'**
+  String get mcpProgramTitle;
+
+  /// No description provided for @mcpProgramCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'Command or JSON config'**
+  String get mcpProgramCommand;
+
+  /// No description provided for @mcpProgramName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get mcpProgramName;
+
+  /// No description provided for @mcpProgramVariables.
+  ///
+  /// In en, this message translates to:
+  /// **'Variables'**
+  String get mcpProgramVariables;
+
+  /// No description provided for @mcpProgramDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get mcpProgramDevice;
+
+  /// No description provided for @mcpProgramReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get mcpProgramReview;
+
+  /// No description provided for @mcpProgramRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get mcpProgramRemove;
+
+  /// No description provided for @mcpProgramBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get mcpProgramBack;
+
+  /// No description provided for @mcpProgramRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve and run'**
+  String get mcpProgramRun;
+
+  /// No description provided for @mcpProgramStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting…'**
+  String get mcpProgramStarting;
+
+  /// No description provided for @mcpProgramDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get mcpProgramDone;
+
+  /// No description provided for @mcpProgramPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a device'**
+  String get mcpProgramPair;
+
+  /// No description provided for @mcpProgramNeedsDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs Termux or a computer connected in Code.'**
+  String get mcpProgramNeedsDevice;
+
+  /// No description provided for @mcpProgramRunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run this on {device}?'**
+  String mcpProgramRunTitle(String device);
+
+  /// No description provided for @mcpProgramWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'It can read files and go online as your user on {device}. Run only programs you trust.'**
+  String mcpProgramWarning(String device);
+
   /// No description provided for @usageTitle.
   ///
   /// In en, this message translates to:
@@ -3923,6 +4013,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Needs a chat model on this device'**
   String get ragConnectionsNeedModel;
+
+  /// No description provided for @voiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get voiceTitle;
+
+  /// No description provided for @voiceReadRepliesAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read replies aloud'**
+  String get voiceReadRepliesAloud;
+
+  /// No description provided for @voicePickerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get voicePickerLabel;
+
+  /// No description provided for @voiceAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get voiceAutomatic;
+
+  /// No description provided for @voiceNeedsInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs internet'**
+  String get voiceNeedsInternet;
+
+  /// No description provided for @voiceNeuralGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Neural voices'**
+  String get voiceNeuralGroup;
+
+  /// No description provided for @voiceSpeedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get voiceSpeedLabel;
+
+  /// No description provided for @voiceListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get voiceListen;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get voiceStop;
+
+  /// No description provided for @voiceReadAloudTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Read aloud'**
+  String get voiceReadAloudTooltip;
+
+  /// No description provided for @voiceStopReadingTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reading'**
+  String get voiceStopReadingTooltip;
+
+  /// No description provided for @voiceSampleSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how Blorple reads replies aloud.'**
+  String get voiceSampleSentence;
+
+  /// No description provided for @providerInputPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Input price per 1M tokens (USD, optional)'**
+  String get providerInputPriceLabel;
+
+  /// No description provided for @providerOutputPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Output price per 1M tokens (USD, optional)'**
+  String get providerOutputPriceLabel;
+
+  /// No description provided for @providerPriceInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid non-negative price.'**
+  String get providerPriceInvalidError;
+
+  /// No description provided for @usageRemoteProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote providers'**
+  String get usageRemoteProviders;
+
+  /// No description provided for @usageMonthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get usageMonthLabel;
+
+  /// No description provided for @usageTokensInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{input} in · {output} out'**
+  String usageTokensInOut(String input, String output);
+
+  /// No description provided for @usageAboutCost.
+  ///
+  /// In en, this message translates to:
+  /// **'about {amount}'**
+  String usageAboutCost(String amount);
+
+  /// No description provided for @usageRepliesWithoutCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 reply without a count} other{{count} replies without a count}}'**
+  String usageRepliesWithoutCount(int count);
+
+  /// No description provided for @usageClearAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get usageClearAction;
+
+  /// No description provided for @usageClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear remote usage?'**
+  String get usageClearTitle;
+
+  /// No description provided for @usageClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes recorded remote provider token counts and costs from this phone.'**
+  String get usageClearBody;
 }
 
 class _AppLocalizationsDelegate

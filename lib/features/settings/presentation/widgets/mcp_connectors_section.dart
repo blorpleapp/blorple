@@ -9,12 +9,14 @@ import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../services/connector_presets.dart';
+import '../../../../services/local_mcp_command.dart';
 import '../../../../services/mcp_client_service.dart';
 import '../../../../services/network_policy_service.dart';
 import '../../../../services/tool_calling_service.dart';
 import '../../../../services/tool_permission_store.dart';
 import '../../../chat/presentation/providers/connector_provider.dart';
 import '../../../chat/presentation/widgets/connector_picker_sheet.dart';
+import '../../../chat/presentation/widgets/program_mcp_sheet.dart';
 import 'web_search_connectors.dart' show glassFieldDecoration;
 
 ToolCallingService? tryReadToolCallingService(WidgetRef ref) {
@@ -294,7 +296,9 @@ class _McpToolServersSectionState extends ConsumerState<McpToolServersSection> {
                   ],
                 ),
                 subtitle: Text(
-                  '${server.host} · ${server.transport.label}',
+                  server.isLocalProgram
+                      ? LocalMcpCommand.joinCommandLine(server.command)
+                      : '${server.host} · ${server.transport.label}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -356,6 +360,9 @@ Future<bool?> showMcpToolServerSheet(
   BuildContext context, {
   McpToolServerConfig? existing,
 }) {
+  if (existing != null && existing.isLocalProgram) {
+    return showProgramMcpSheet(context, existing: existing);
+  }
   return showGlassSheet<bool>(
     context: context,
     isScrollControlled: true,

@@ -53,6 +53,10 @@ import '../../../../services/tool_permission_store.dart';
 import '../../../../services/tool_selector.dart';
 import 'thermal_provider.dart';
 import '../../../../services/inference_error_messages.dart';
+import '../../../../services/remote_usage.dart';
+import '../../../../services/voice_reply_utils.dart';
+import '../../../settings/presentation/providers/voice_settings_provider.dart';
+import 'audio_provider.dart';
 import 'reported_context_provider.dart';
 import '../../../../services/chatgpt_responses_inference_service.dart';
 import '../../../../services/openai_compatible_inference_service.dart';
@@ -741,6 +745,7 @@ class ChatNotifier extends Notifier<ChatState> {
   void loadSession(ChatSession session) {
     if (session.id != state.currentSessionId || state.isTemporary) {
       _leaveReply();
+      _stopSpeechQuietly();
     }
     final overrides = session.samplerSettings;
     final loreOverrides = Map<String, bool>.from(
@@ -772,10 +777,19 @@ class ChatNotifier extends Notifier<ChatState> {
     );
   }
 
+  void _stopSpeechQuietly() {
+    try {
+      if (ref.exists(ttsProvider)) {
+        unawaited(ref.read(ttsProvider.notifier).stop());
+      }
+    } catch (_) {}
+  }
+
   /// Stops the reply being written before another chat opens. What it wrote
   /// so far stays in its own chat, and nothing it does later reaches the
   /// chat opened next.
   void _leaveReply() {
+    _stopSpeechQuietly();
     final cancellation = _activeCancellation;
     if (cancellation == null) return;
     final left = state;
@@ -859,6 +873,7 @@ class ChatNotifier extends Notifier<ChatState> {
 
   void newChat({String? projectId, bool temporary = false}) {
     _leaveReply();
+    _stopSpeechQuietly();
     // Load default model if available
     final storage = ref.read(storageServiceProvider);
     final project = !temporary && projectId != null && projectId.isNotEmpty
@@ -1058,6 +1073,7 @@ class ChatNotifier extends Notifier<ChatState> {
     String text, {
     List<String>? images,
     List<TextFileAttachment>? attachments,
+    bool autoSpeak = true,
   }) async {
     if (state.isGenerating) return;
 
@@ -1073,7 +1089,11 @@ class ChatNotifier extends Notifier<ChatState> {
     final inputForTokens = attachments == null || attachments.isEmpty
         ? text
         : _buildAttachmentContext(text, attachments);
-    await _generateAssistantResponse(nextMessages, userInput: inputForTokens);
+    await _generateAssistantResponse(
+      nextMessages,
+      userInput: inputForTokens,
+      autoSpeak: autoSpeak,
+    );
   }
 
   void _invalidateBackgroundCompaction(String? sessionId) {
@@ -1107,6 +1127,7 @@ class ChatNotifier extends Notifier<ChatState> {
     int targetIndex,
   ) async {
     if (state.isGenerating) return;
+    _stopSpeechQuietly();
     final index = state.messages.indexOf(message);
     if (index == -1) return;
     final updated = message.switchToVersion(
@@ -1234,11 +1255,21 @@ class ChatNotifier extends Notifier<ChatState> {
     );
   }
 
+  static bool _isUnclosedThinkingPrefix(String rawText) {
+    final lower = rawText.trimLeft().toLowerCase();
+    final hasPrefix = lower.startsWith('thinking process:') ||
+        lower.startsWith('thought:') ||
+        lower.startsWith('thinking:');
+    if (!hasPrefix) return false;
+    return !rawText.contains('\n\n') && !rawText.contains('\r\n\r\n');
+  }
+
   Future<void> _generateAssistantResponse(
     List<ChatMessage> baseMessages, {
     String? userInput,
     ChatMessage? replacingMessage,
     List<ChatMessage>? originalMessages,
+    bool autoSpeak = true,
   }) async {
     final attemptStart = DateTime.now();
     // This reply owns the open chat only while its token is the active one.
@@ -1496,6 +1527,7 @@ class ChatNotifier extends Notifier<ChatState> {
         : null;
 
     final buffer = StringBuffer();
+    RemoteUsage? replyRemoteUsage;
     var diagnosticOutcome = ChatDiagnosticOutcome.completed;
     Object? diagnosticError;
     int? recordedTtftMs;
@@ -1511,6 +1543,30 @@ class ChatNotifier extends Notifier<ChatState> {
     final previousReply = _lastReply;
     final replyDone = Completer<void>();
     _lastReply = replyDone.future;
+
+    VoiceSettingsState voiceSettings = const VoiceSettingsState();
+    TtsNotifier? ttsNotifier;
+    try {
+      voiceSettings = ref.read(voiceSettingsProvider);
+      ttsNotifier = ref.read(ttsProvider.notifier);
+    } catch (_) {
+      ttsNotifier = null;
+    }
+    final shouldAutoSpeak = autoSpeak &&
+        voiceSettings.autoRead &&
+        ttsNotifier != null &&
+        !ttsNotifier.isVoiceModeActive;
+    final effectiveVoice = voiceSettings.effectiveVoice(
+      strictOffline: NetworkPolicyService().isStrictOfflineMode,
+    );
+    final streamSpeechLive = shouldAutoSpeak && !effectiveVoice.isNeural;
+    final replySpeechId = 'stream_${attemptStart.microsecondsSinceEpoch}';
+    final speechSplitter = SentenceSplitter();
+    var speechStreamStarted = false;
+    var fedMainLength = 0;
+    if (shouldAutoSpeak) {
+      unawaited(ttsNotifier.stop());
+    }
 
     try {
       // One on-device model at a time: let a reply that was just left wind
@@ -1885,6 +1941,11 @@ class ChatNotifier extends Notifier<ChatState> {
                 (skill) => '${skill.title} (/${skill.id})\n${skill.body}',
               ),
               cancellationToken: cancellation,
+              onMetrics: (metrics) {
+                if (metrics.remoteUsage != null) {
+                  replyRemoteUsage = metrics.remoteUsage;
+                }
+              },
               onCompactionEvent: (event) {
                 if (!live() || !state.isGenerating) return;
                 if (event.isRunning) {
@@ -2112,6 +2173,25 @@ class ChatNotifier extends Notifier<ChatState> {
           sawMainContent = true;
         }
 
+        if (streamSpeechLive &&
+            !ttsNotifier.isVoiceModeActive &&
+            mainContent.length > fedMainLength &&
+            !_isUnclosedThinkingPrefix(rawText) &&
+            !mainContent.startsWith('🔧 [TOOL_')) {
+          final delta = mainContent.substring(fedMainLength);
+          fedMainLength = mainContent.length;
+          final completedSentences = speechSplitter.addChunk(delta);
+          for (final sentence in completedSentences) {
+            final cleaned = cleanTextForSpeech(sentence);
+            if (cleaned.isEmpty) continue;
+            if (!speechStreamStarted) {
+              speechStreamStarted = true;
+              unawaited(ttsNotifier.startStream(replySpeechId));
+            }
+            ttsNotifier.enqueueSentence(cleaned, replySpeechId);
+          }
+        }
+
         // ~15 UI updates a second: fluid to read, and it leaves the CPU to
         // the model instead of re-rendering the Markdown 50 times a second.
         if (firstMainToken ||
@@ -2185,6 +2265,9 @@ class ChatNotifier extends Notifier<ChatState> {
           finalMainContent.isEmpty &&
           finalThinking.isEmpty &&
           state.activeToolCalls.isEmpty) {
+        if (speechStreamStarted) {
+          unawaited(ttsNotifier?.stop());
+        }
         emit(state.copyWith(
           messages: originalMessages,
           streamingContent: '',
@@ -2194,11 +2277,13 @@ class ChatNotifier extends Notifier<ChatState> {
           lastTtftMs: timeToFirstTokenMs ?? elapsed,
         ));
       } else {
+        final replyTimestamp = DateTime.now();
+        final messageSpeechId = '${replyTimestamp.millisecondsSinceEpoch}';
         final assistantMessage = wrapAssistantMessage(
           ChatMessage(
             role: 'assistant',
             content: finalMainContent,
-            timestamp: DateTime.now(),
+            timestamp: replyTimestamp,
             thinkingContent: finalThinking.isNotEmpty ? finalThinking : null,
             citations: !ragAttempted ? null : replyCitations,
             avatarSeed: activeAvatarSeed,
@@ -2206,6 +2291,7 @@ class ChatNotifier extends Notifier<ChatState> {
                 ? null
                 : [for (final r in state.activeToolCalls) r.encode()],
             tokensPerSecond: finalTps > 0 ? finalTps : null,
+            remoteUsage: replyRemoteUsage?.encode(),
           ),
         );
 
@@ -2217,8 +2303,42 @@ class ChatNotifier extends Notifier<ChatState> {
           lastTps: finalTps,
           lastTtftMs: timeToFirstTokenMs ?? elapsed,
         ));
+
+        if (shouldAutoSpeak &&
+            !ttsNotifier.isVoiceModeActive &&
+            finalMainContent.trim().isNotEmpty &&
+            !finalMainContent.startsWith('🔧 [TOOL_')) {
+          if (streamSpeechLive) {
+            final trailing = <String>[];
+            if (finalMainContent.length > fedMainLength) {
+              trailing.addAll(
+                speechSplitter
+                    .addChunk(finalMainContent.substring(fedMainLength)),
+              );
+            }
+            trailing.addAll(speechSplitter.flush());
+            for (final sentence in trailing) {
+              final cleaned = cleanTextForSpeech(sentence);
+              if (cleaned.isEmpty) continue;
+              if (!speechStreamStarted) {
+                speechStreamStarted = true;
+                unawaited(ttsNotifier.startStream(replySpeechId));
+              }
+              ttsNotifier.enqueueSentence(cleaned, replySpeechId);
+            }
+            if (speechStreamStarted) {
+              ttsNotifier.retagActiveId(replySpeechId, messageSpeechId);
+              ttsNotifier.finishStream(messageSpeechId);
+            }
+          } else {
+            unawaited(ttsNotifier.speak(finalMainContent, messageSpeechId));
+          }
+        } else if (speechStreamStarted) {
+          ttsNotifier?.finishStream(replySpeechId);
+        }
       }
     } on GenerationCancelledError {
+      if (speechStreamStarted) unawaited(ttsNotifier?.stop());
       diagnosticOutcome = live() && _thermalStopped
           ? ChatDiagnosticOutcome.thermalStop
           : ChatDiagnosticOutcome.cancelled;
@@ -2251,6 +2371,7 @@ class ChatNotifier extends Notifier<ChatState> {
         emit(state.copyWith(messages: originalMessages));
       }
     } on ReplyBudgetExceededError catch (e) {
+      if (speechStreamStarted) ttsNotifier?.finishStream(replySpeechId);
       diagnosticOutcome = ChatDiagnosticOutcome.budgetStop;
       // Not the throttled streaming state: that can miss the last words.
       final partial = parseThinking(buffer.toString());
@@ -2282,6 +2403,7 @@ class ChatNotifier extends Notifier<ChatState> {
         ]));
       }
     } on ContextExhaustedError catch (e) {
+      if (speechStreamStarted) ttsNotifier?.finishStream(replySpeechId);
       diagnosticOutcome = ChatDiagnosticOutcome.error;
       diagnosticError = e;
       // Preserve any partial reply that already streamed (PocketPal pattern)
@@ -2317,6 +2439,7 @@ class ChatNotifier extends Notifier<ChatState> {
         contextFullReason: e.message,
       ));
     } on ContextWindowError catch (e) {
+      if (speechStreamStarted) unawaited(ttsNotifier?.stop());
       diagnosticOutcome = ChatDiagnosticOutcome.error;
       diagnosticError = e;
       emit(state.copyWith(
@@ -2325,6 +2448,7 @@ class ChatNotifier extends Notifier<ChatState> {
         contextFullReason: e.message,
       ));
     } catch (e) {
+      if (speechStreamStarted) unawaited(ttsNotifier?.stop());
       diagnosticOutcome = ChatDiagnosticOutcome.error;
       diagnosticError = e;
       // Handle potential errors, e.g., show a message to the user
@@ -2641,6 +2765,7 @@ class ChatNotifier extends Notifier<ChatState> {
   }
 
   void cancelGeneration() {
+    _stopSpeechQuietly();
     for (final entry in _pendingConfirmations.values) {
       if (!entry.completer.isCompleted) entry.completer.complete(false);
     }

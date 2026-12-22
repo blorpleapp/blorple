@@ -22,6 +22,7 @@ import 'ollama_inference_service.dart';
 import 'chatgpt_responses_inference_service.dart';
 import 'openai_compatible_inference_service.dart';
 import 'remote_provider_registry.dart';
+import 'remote_usage.dart';
 import 'prompt_composer.dart';
 import 'tiny_tool_router_service.dart';
 import 'token_counter.dart';
@@ -1316,6 +1317,7 @@ class GenerationPipeline {
       await _preemptBackgroundWork(service);
       await _ensureLocalModelLoaded(service, request.modelId, options);
       prepared = await _prepareWithService(request, service, options);
+      RemoteUsage? accumulatedRemoteUsage;
       if (!options.effectiveEnableTools) {
         await for (final token in _ReplyBudgetMeter(options.replyBudget)
             .guard(service.chatStream(prepared.request))) {
@@ -1329,6 +1331,10 @@ class GenerationPipeline {
           prepared.request,
           options,
           toolSelection: prepared.toolSelection,
+          onRoundUsage: (usage) {
+            accumulatedRemoteUsage =
+                RemoteUsage.combine(accumulatedRemoteUsage, usage);
+          },
         )) {
           replyBuffer.write(token.text);
           yield token;
@@ -1336,7 +1342,23 @@ class GenerationPipeline {
       }
       completedNormally = options.cancellationToken?.isCancelled != true;
       if (completedNormally && options.onMetrics != null) {
-        options.onMetrics!(await service.getMetrics());
+        final metrics = await service.getMetrics();
+        final totalRemote = accumulatedRemoteUsage;
+        options.onMetrics!(
+          totalRemote == null
+              ? metrics
+              : InferenceMetrics(
+                  tokensPerSecond: metrics.tokensPerSecond,
+                  millisecondsPerToken: metrics.millisecondsPerToken,
+                  totalTime: metrics.totalTime,
+                  promptTokens:
+                      totalRemote.promptTokens ?? metrics.promptTokens,
+                  completionTokens:
+                      totalRemote.completionTokens ?? metrics.completionTokens,
+                  tokenCountsEstimated: metrics.tokenCountsEstimated,
+                  remoteUsage: totalRemote,
+                ),
+        );
       }
     } finally {
       _foregroundRequestsInFlight--;
@@ -1738,6 +1760,7 @@ class GenerationPipeline {
     ChatRequest initialRequest,
     GenerationOptions options, {
     ToolSelectionResult? toolSelection,
+    void Function(RemoteUsage? usage)? onRoundUsage,
   }) async* {
     final toolService = _toolService;
     if (toolService == null) {
@@ -1858,6 +1881,9 @@ class GenerationPipeline {
       }
 
       final response = roundBuffer.toString();
+      if (onRoundUsage != null) {
+        onRoundUsage((await service.getMetrics()).remoteUsage);
+      }
       final calls = toolService.parseToolCalls(response);
       if (calls.isEmpty) {
         if (_looksLikeTruncatedToolCall(response)) {

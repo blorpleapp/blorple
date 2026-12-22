@@ -1,16 +1,43 @@
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/providers.dart';
+import '../../../../services/remote_provider_registry.dart';
+import '../../../../services/remote_usage.dart';
 import '../../../../services/storage_service.dart';
 import '../widgets/activity_chart.dart';
+
+class _RemoteUsageSnapshot {
+  final RemoteUsageLedger ledger;
+  final List<RemoteProviderConfig> providers;
+
+  const _RemoteUsageSnapshot({
+    required this.ledger,
+    required this.providers,
+  });
+}
 
 final usageStatisticsProvider = FutureProvider.autoDispose<UsageStatistics>((
   ref,
 ) async {
   final storage = ref.watch(storageServiceProvider);
   return storage.getUsageStatistics();
+});
+
+final _remoteUsageSnapshotProvider =
+    FutureProvider.autoDispose<_RemoteUsageSnapshot>((ref) async {
+  final ledger = ref.watch(remoteUsageLedgerStoreProvider).load();
+  List<RemoteProviderConfig> providers;
+  try {
+    providers = await ref.watch(remoteProviderRegistryProvider).load();
+  } catch (_) {
+    providers = const [];
+  }
+  return _RemoteUsageSnapshot(ledger: ledger, providers: providers);
 });
 
 class UsageStatisticsScreen extends ConsumerStatefulWidget {
@@ -24,6 +51,7 @@ class UsageStatisticsScreen extends ConsumerStatefulWidget {
 class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _animController;
+  String? _selectedRemoteMonth;
 
   @override
   void initState() {
@@ -41,9 +69,45 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
     super.dispose();
   }
 
+  String _formatMonthLabel(BuildContext context, String monthKey) {
+    final parts = monthKey.split('-');
+    if (parts.length == 2) {
+      final year = int.tryParse(parts[0]);
+      final month = int.tryParse(parts[1]);
+      if (year != null && month != null) {
+        final locale = Localizations.localeOf(context).toLanguageTag();
+        try {
+          return DateFormat.yMMMM(locale).format(DateTime(year, month));
+        } catch (_) {
+          return DateFormat.yMMMM().format(DateTime(year, month));
+        }
+      }
+    }
+    return monthKey;
+  }
+
+  Future<void> _clearRemoteUsage() async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showAppConfirm(
+      context: context,
+      title: l10n.usageClearTitle,
+      message: l10n.usageClearBody,
+      confirmLabel: l10n.usageClearAction,
+      cancelLabel: l10n.cancel,
+      destructive: true,
+      icon: AppIcons.deleteOutlineRounded,
+    );
+    if (!confirmed || !mounted) return;
+    await ref.read(remoteUsageLedgerStoreProvider).clear();
+    if (!mounted) return;
+    setState(() => _selectedRemoteMonth = null);
+    ref.invalidate(_remoteUsageSnapshotProvider);
+  }
+
   @override
   Widget build(BuildContext context) {
     final statsAsync = ref.watch(usageStatisticsProvider);
+    final remoteAsync = ref.watch(_remoteUsageSnapshotProvider);
     final theme = Theme.of(context);
 
     final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
@@ -56,7 +120,10 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
         actions: [
           IconButton(
             icon: const AppIcon(AppIcons.refresh),
-            onPressed: () => ref.refresh(usageStatisticsProvider),
+            onPressed: () {
+              ref.invalidate(usageStatisticsProvider);
+              ref.invalidate(_remoteUsageSnapshotProvider);
+            },
           ),
         ],
       ),
@@ -89,6 +156,15 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
                 index: 3,
                 child: _buildModelUsageSection(context, stats),
               ),
+              if (remoteAsync.asData?.value case final remote?
+                  when !remote.ledger.isEmpty) ...[
+                const SizedBox(height: 24),
+                _AnimatedItem(
+                  controller: _animController,
+                  index: 4,
+                  child: _buildRemoteProvidersSection(context, remote),
+                ),
+              ],
             ],
           ),
         ),
@@ -362,6 +438,166 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
                   },
                 ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildRemoteProvidersSection(
+    BuildContext context,
+    _RemoteUsageSnapshot snapshot,
+  ) {
+    final months = snapshot.ledger.sortedMonths;
+    if (months.isEmpty) return const SizedBox.shrink();
+
+    final selectedMonth =
+        (_selectedRemoteMonth != null && months.contains(_selectedRemoteMonth))
+            ? _selectedRemoteMonth!
+            : months.first;
+    final summaries = RemoteUsageCalculator.summarizeMonth(
+      snapshot.ledger,
+      selectedMonth,
+      providers: snapshot.providers,
+    );
+    if (summaries.isEmpty) return const SizedBox.shrink();
+
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.usageRemoteProviders,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            PocketActionButton(
+              label: l10n.usageClearAction,
+              variant: PocketButtonVariant.secondary,
+              height: 48,
+              onPressed: _clearRemoteUsage,
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        PocketGlassSelectRow(
+          value: _formatMonthLabel(context, selectedMonth),
+          onTap: () async {
+            HapticFeedback.selectionClick();
+            final picked = await PocketGlassPickerSheet.show<String>(
+              context: context,
+              title: l10n.usageMonthLabel,
+              selectedValue: selectedMonth,
+              items: [
+                for (final month in months)
+                  PocketPickerItem<String>(
+                    value: month,
+                    title: _formatMonthLabel(context, month),
+                  ),
+              ],
+            );
+            if (picked != null && mounted) {
+              setState(() => _selectedRemoteMonth = picked);
+            }
+          },
+        ),
+        const SizedBox(height: 12),
+        GlassPanel(
+          radius: 22,
+          shadow: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < summaries.length; i++) ...[
+                  _RemoteProviderUsageRow(summary: summaries[i]),
+                  if (i < summaries.length - 1) const SizedBox(height: 14),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RemoteProviderUsageRow extends StatelessWidget {
+  const _RemoteProviderUsageRow({required this.summary});
+
+  final RemoteProviderMonthSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
+
+    final inText = RemoteUsageCalculator.formatTokens(summary.promptTokens);
+    final outText =
+        RemoteUsageCalculator.formatTokens(summary.completionTokens);
+    final String? costLabel = switch (summary.costKind) {
+      RemoteCostKind.reported =>
+        RemoteUsageCalculator.formatUsd(summary.costUsd ?? 0),
+      RemoteCostKind.estimated => l10n.usageAboutCost(
+          RemoteUsageCalculator.formatUsd(summary.costUsd ?? 0),
+        ),
+      RemoteCostKind.none => null,
+    };
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                summary.displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: colors.onSurface,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                l10n.usageTokensInOut(inText, outText),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              if (summary.requestsWithoutUsage > 0) ...[
+                const SizedBox(height: 2),
+                Text(
+                  l10n.usageRepliesWithoutCount(summary.requestsWithoutUsage),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (costLabel != null) ...[
+          const SizedBox(width: 12),
+          Text(
+            costLabel,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: colors.onSurface,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
       ],
     );
   }

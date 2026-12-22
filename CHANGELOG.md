@@ -18,6 +18,7 @@ We use a specific versioning pattern:
 ## [Unreleased]
 
 ### Added
+- **MCP programs.** Servers that run as a command, such as `npx` ones, now work through a device connected in Code. You see the exact command before it runs, its keys stay on that device, and a tool that changed after you approved it does not run.
 - **Connect a device.** When the local API server is open to your network, a QR code opens the chat page on another device with the key filled in. The address, the key and settings for common clients are one tap to copy.
 - **Allowed devices.** List the addresses or ranges that may use the local API server. Everyone else is turned away and shown under recent devices.
 - **Reply versions.** Write a reply again and the earlier one stays. Swipe or use the arrows to go between them, and delete the ones you do not want. The model continues from the version you see.
@@ -49,6 +50,8 @@ We use a specific versioning pattern:
 - **Images for Ollama models.** Ollama does not say which models can read images. You can now switch it on for a model yourself.
 - **Small embedding models on llama.cpp.** Knowledge Base now runs BGE-small, Nomic Embed and EmbeddingGemma on llama.cpp with SHA-256 verification, automatic idle unload, and one-tap re-indexing when you switch models. Keyword search still answers with a clear notice if the embedding model is missing or cannot run.
 - **Connections between documents.** Turn on Connections in Knowledge Base and a chat model on your phone notes how things in your documents relate. Search then follows those links to passages that share no words with your question. It waits while a reply is written, stops when the phone is hot, and never uses a remote model.
+- **Voice replies.** Settings now has a Voice page to read replies aloud as they stream, pick a system or neural voice, adjust speed and listen to a sample. Speech stops automatically when you stop a reply, leave chat, start dictating or recording, or lose audio focus.
+- **Remote provider token counts and cost.** Replies from OpenAI-compatible servers now keep their reported token counts and cost, and Usage statistics shows monthly totals per provider. You can optionally enter per-million input and output prices on each provider to estimate spending when the server does not report a cost.
 
 ### Changed
 - A reply from an on-device model stops after five minutes of work or about 4,000 tokens, so a stuck model cannot keep heating the phone. What it wrote stays, and "continue" picks it up. Lite mode stops sooner; Code mode gets more room.

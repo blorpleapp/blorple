@@ -73,6 +73,10 @@ class AppConstants {
   static const String mcpToolServersKey = 'mcp_tool_servers_v1';
   static const String neuralTtsModelIdKey = 'neural_tts_model_id_v1';
   static const String neuralTtsVoiceKey = 'neural_tts_voice_v1';
+  static const String voiceAutoReadKey = 'voice_auto_read_v1';
+  static const String voiceSelectionKey = 'voice_selection_v1';
+  static const String voiceSpeedKey = 'voice_speed_v1';
+  static const String remoteUsageLedgerKey = 'remote_usage_ledger_v1';
   static const String toolRouterModelIdKey = 'tool_router_model_id_v1';
 
   // Tavily API Key

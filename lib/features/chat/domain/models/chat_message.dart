@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive_ce.dart';
+import '../../../../services/remote_usage.dart';
 import 'message_citation.dart';
 import 'reply_version.dart';
 import 'text_file_attachment.dart';
@@ -71,6 +72,12 @@ class ChatMessage {
   @HiveField(12)
   final int? activeVersion;
 
+  /// Encoded [RemoteUsage] JSON reported by a remote provider for this reply.
+  /// Null for local/Ollama replies, replies without reported usage, user
+  /// messages, and chats saved before this field existed.
+  @HiveField(13)
+  final String? remoteUsage;
+
   // Cache hashCode to avoid expensive re-calculation, especially for messages with images.
   // This is safe because the images list is made unmodifiable in the constructor.
   // ignore: prefer_final_fields
@@ -90,6 +97,7 @@ class ChatMessage {
     this.tokensPerSecond,
     List<String>? versions,
     int? activeVersion,
+    this.remoteUsage,
   })  : images = images != null ? List.unmodifiable(images) : null,
         attachments =
             attachments != null ? List.unmodifiable(attachments) : null,
@@ -115,6 +123,7 @@ class ChatMessage {
     double? tokensPerSecond,
     Object? versions = _chatMessageUnset,
     Object? activeVersion = _chatMessageUnset,
+    Object? remoteUsage = _chatMessageUnset,
   }) {
     return ChatMessage(
       role: role ?? this.role,
@@ -134,6 +143,9 @@ class ChatMessage {
       activeVersion: identical(activeVersion, _chatMessageUnset)
           ? this.activeVersion
           : activeVersion as int?,
+      remoteUsage: identical(remoteUsage, _chatMessageUnset)
+          ? this.remoteUsage
+          : remoteUsage as String?,
     );
   }
 
@@ -154,7 +166,8 @@ class ChatMessage {
         other.isEdited == isEdited &&
         other.tokensPerSecond == tokensPerSecond &&
         listEquals(other.versions, versions) &&
-        other.activeVersion == activeVersion;
+        other.activeVersion == activeVersion &&
+        other.remoteUsage == remoteUsage;
   }
 
   @override
@@ -174,9 +187,15 @@ class ChatMessage {
       tokensPerSecond,
       versions != null ? Object.hashAll(versions!) : null,
       activeVersion,
+      remoteUsage,
     );
     return _cachedHashCode!;
   }
+}
+
+extension ChatMessageRemoteUsage on ChatMessage {
+  /// Decoded remote usage for this reply, or `null` when absent/malformed.
+  RemoteUsage? get decodedRemoteUsage => RemoteUsage.tryDecode(remoteUsage);
 }
 
 extension ChatMessageCitations on ChatMessage {
@@ -349,6 +368,7 @@ extension ChatMessageVersions on ChatMessage {
       tokensPerSecond: active.tokensPerSecond,
       versions: others.isEmpty ? null : others,
       activeVersion: others.isEmpty ? null : activeIndex,
+      remoteUsage: active.remoteUsage,
     );
   }
 }

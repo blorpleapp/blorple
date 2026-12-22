@@ -20,6 +20,7 @@ import '../../../../services/ollama_service.dart';
 import '../../../../services/openai_compatible_inference_service.dart';
 import '../../../../services/openai_server_service.dart';
 import '../../../../services/remote_provider_registry.dart';
+import '../../../../services/remote_usage.dart';
 import '../../../chat/presentation/providers/models_provider.dart';
 import '../../../code/domain/code_models.dart';
 import '../../../model_browser/presentation/widgets/company_logo_badge.dart';
@@ -219,6 +220,12 @@ class _ProvidersSettingsScreenState
     final contextLength = TextEditingController(
       text: existing?.contextLength?.toString() ?? '',
     );
+    final inputPrice = TextEditingController(
+      text: existing?.inputPricePerMillion?.toString() ?? '',
+    );
+    final outputPrice = TextEditingController(
+      text: existing?.outputPricePerMillion?.toString() ?? '',
+    );
     var supportsVision = existing?.supportsVision ?? false;
     var supportsTools = existing?.supportsTools ?? false;
     var streaming = existing?.streaming ?? true;
@@ -228,6 +235,7 @@ class _ProvidersSettingsScreenState
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (dialogContext, setDialogState) {
+            final l10n = AppLocalizations.of(dialogContext);
             final border = OutlineInputBorder(
               borderRadius: BorderRadius.circular(28),
             );
@@ -282,6 +290,28 @@ class _ProvidersSettingsScreenState
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           labelText: 'Context length (optional)',
+                          border: border,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: inputPrice,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: l10n.providerInputPriceLabel,
+                          border: border,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: outputPrice,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: l10n.providerOutputPriceLabel,
                           border: border,
                         ),
                       ),
@@ -358,6 +388,16 @@ class _ProvidersSettingsScreenState
                           'Context length must be at least 512.',
                         );
                       }
+                      final double? parsedInputPrice;
+                      final double? parsedOutputPrice;
+                      try {
+                        parsedInputPrice =
+                            parseTokenPricePerMillion(inputPrice.text);
+                        parsedOutputPrice =
+                            parseTokenPricePerMillion(outputPrice.text);
+                      } on FormatException {
+                        throw FormatException(l10n.providerPriceInvalidError);
+                      }
                       if (!NetworkPolicyService().isLoopback(uri)) {
                         final trusted = await showGlassDialog<bool>(
                           context: dialogContext,
@@ -399,6 +439,8 @@ class _ProvidersSettingsScreenState
                         supportsVision: supportsVision,
                         supportsTools: supportsTools,
                         streaming: streaming,
+                        inputPricePerMillion: parsedInputPrice,
+                        outputPricePerMillion: parsedOutputPrice,
                       );
                       final models = await OpenAiCompatibleInferenceService(
                         config,
@@ -440,6 +482,8 @@ class _ProvidersSettingsScreenState
       modelId.dispose();
       headers.dispose();
       contextLength.dispose();
+      inputPrice.dispose();
+      outputPrice.dispose();
     }
   }
 

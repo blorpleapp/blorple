@@ -99,6 +99,8 @@ class EmbeddingModelOption {
       sha256: sha256,
       description: summary,
       sizeBytes: sizeBytes,
+      // All of them are far smaller than the chat models Lite mode offers.
+      liteEligible: true,
     );
   }
 }

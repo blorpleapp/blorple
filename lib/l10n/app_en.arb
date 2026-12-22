@@ -615,6 +615,23 @@
   "connectorFolderAdd": "Phone folder",
   "connectorFolderRemove": "Remove folder",
   "connectorFolderMissing": "Not found",
+  "mcpProgramTitle": "Program on your device",
+  "mcpProgramCommand": "Command or JSON config",
+  "mcpProgramName": "Name",
+  "mcpProgramVariables": "Variables",
+  "mcpProgramDevice": "Device",
+  "mcpProgramReview": "Review",
+  "mcpProgramRemove": "Remove",
+  "mcpProgramBack": "Back",
+  "mcpProgramRun": "Approve and run",
+  "mcpProgramStarting": "Starting…",
+  "mcpProgramDone": "Done",
+  "mcpProgramPair": "Connect a device",
+  "mcpProgramNeedsDevice": "This needs Termux or a computer connected in Code.",
+  "mcpProgramRunTitle": "Run this on {device}?",
+  "@mcpProgramRunTitle": {"placeholders": {"device": {"type": "String"}}},
+  "mcpProgramWarning": "It can read files and go online as your user on {device}. Run only programs you trust.",
+  "@mcpProgramWarning": {"placeholders": {"device": {"type": "String"}}},
   "usageTitle": "Usage",
   "usageRefresh": "Refresh usage",
   "usageLimitsTab": "Limits",
@@ -858,5 +875,44 @@
   "@ragConnectionsCount": {"placeholders": {"count": {"type": "int"}}},
   "ragConnectionsFull": "{count} connections (limit reached)",
   "@ragConnectionsFull": {"placeholders": {"count": {"type": "int"}}},
-  "ragConnectionsNeedModel": "Needs a chat model on this device"
+  "ragConnectionsNeedModel": "Needs a chat model on this device",
+  "voiceTitle": "Voice",
+  "voiceReadRepliesAloud": "Read replies aloud",
+  "voicePickerLabel": "Voice",
+  "voiceAutomatic": "Automatic",
+  "voiceNeedsInternet": "Needs internet",
+  "voiceNeuralGroup": "Neural voices",
+  "voiceSpeedLabel": "Speed",
+  "voiceListen": "Listen",
+  "voiceStop": "Stop",
+  "voiceReadAloudTooltip": "Read aloud",
+  "voiceStopReadingTooltip": "Stop reading",
+  "voiceSampleSentence": "This is how Blorple reads replies aloud.",
+  "providerInputPriceLabel": "Input price per 1M tokens (USD, optional)",
+  "providerOutputPriceLabel": "Output price per 1M tokens (USD, optional)",
+  "providerPriceInvalidError": "Enter a valid non-negative price.",
+  "usageRemoteProviders": "Remote providers",
+  "usageMonthLabel": "Month",
+  "usageTokensInOut": "{input} in · {output} out",
+  "@usageTokensInOut": {
+    "placeholders": {
+      "input": { "type": "String" },
+      "output": { "type": "String" }
+    }
+  },
+  "usageAboutCost": "about {amount}",
+  "@usageAboutCost": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "usageRepliesWithoutCount": "{count, plural, one{1 reply without a count} other{{count} replies without a count}}",
+  "@usageRepliesWithoutCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "usageClearAction": "Clear",
+  "usageClearTitle": "Clear remote usage?",
+  "usageClearBody": "Removes recorded remote provider token counts and costs from this phone."
 }

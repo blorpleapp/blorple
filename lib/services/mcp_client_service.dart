@@ -1,18 +1,20 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show SocketException;
 
 import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:http/http.dart' as http;
 
 import '../core/constants/app_constants.dart';
 import 'app_secret_service.dart';
+import 'local_mcp_command.dart';
 import 'mcp_oauth_service.dart';
 import 'network_gateway.dart';
 import 'network_policy_service.dart';
 import 'storage_service.dart';
 import 'tool_calling_service.dart';
 
-/// Supported remote MCP transports on mobile.
+/// How the app reaches an MCP server.
 enum McpTransportMode {
   /// Try Streamable HTTP first; automatically fall back to legacy SSE if the
   /// server responds with an SSE endpoint handshake.
@@ -22,7 +24,11 @@ enum McpTransportMode {
   streamableHttp('Streamable HTTP'),
 
   /// Legacy MCP HTTP+SSE (`GET` event stream yielding `endpoint`, `POST` RPC).
-  sse('Legacy SSE');
+  sse('Legacy SSE'),
+
+  /// A program on a paired device, started by its bridge. The bridge carries
+  /// JSON-RPC between the program's stdin and stdout and this app.
+  stdio('Program');
 
   const McpTransportMode(this.label);
   final String label;
@@ -59,6 +65,23 @@ class McpToolDescriptor {
         .replaceAll(RegExp(r'^_|_$'), '');
     return clean.isEmpty ? 'tool' : clean;
   }
+
+  /// Whether [other] is this tool exactly as it was when it was approved.
+  bool sameDefinitionAs(McpToolDescriptor other) =>
+      toolName == other.toolName &&
+      description == other.description &&
+      readOnly == other.readOnly &&
+      jsonEncode(_sorted(inputSchema)) ==
+          jsonEncode(_sorted(other.inputSchema));
+
+  static Object? _sorted(Object? value) => switch (value) {
+        Map() => {
+            for (final key in value.keys.map((k) => '$k').toList()..sort())
+              key: _sorted(value[key]),
+          },
+        List() => [for (final item in value) _sorted(item)],
+        _ => value,
+      };
 
   /// Tool name registered inside [ToolCallingService] (`mcp__<server>__<tool>`).
   String get registeredName =>
@@ -110,6 +133,15 @@ class McpToolServerConfig {
   /// Tools the server marks as read-only run without asking first.
   final bool readsWithoutAsking;
 
+  /// For [McpTransportMode.stdio]: the paired device that runs the server, the
+  /// approved program with its arguments, and the names of the variables it
+  /// gets. The values are kept on that device only.
+  final String? deviceId;
+  final List<String> command;
+  final List<String> environmentNames;
+
+  bool get isLocalProgram => transport == McpTransportMode.stdio;
+
   const McpToolServerConfig({
     required this.id,
     required this.name,
@@ -120,6 +152,9 @@ class McpToolServerConfig {
     this.cachedTools = const [],
     this.pinnedTools = const [],
     this.readsWithoutAsking = false,
+    this.deviceId,
+    this.command = const [],
+    this.environmentNames = const [],
   });
 
   /// Registered tool IDs (`mcp__<server>__<tool>`) pinned on this server.
@@ -155,6 +190,7 @@ class McpToolServerConfig {
     List<McpToolDescriptor>? cachedTools,
     List<String>? pinnedTools,
     bool? readsWithoutAsking,
+    List<String>? environmentNames,
   }) =>
       McpToolServerConfig(
         id: id,
@@ -166,6 +202,9 @@ class McpToolServerConfig {
         cachedTools: cachedTools ?? this.cachedTools,
         pinnedTools: pinnedTools ?? this.pinnedTools,
         readsWithoutAsking: readsWithoutAsking ?? this.readsWithoutAsking,
+        deviceId: deviceId,
+        command: command,
+        environmentNames: environmentNames ?? this.environmentNames,
       );
 
   Map<String, dynamic> toJson() => {
@@ -178,6 +217,9 @@ class McpToolServerConfig {
         'cachedTools': [for (final tool in cachedTools) tool.toJson()],
         if (pinnedTools.isNotEmpty) 'pinnedTools': pinnedTools,
         if (readsWithoutAsking) 'readsWithoutAsking': true,
+        if (deviceId != null) 'deviceId': deviceId,
+        if (command.isNotEmpty) 'command': command,
+        if (environmentNames.isNotEmpty) 'environmentNames': environmentNames,
       };
 
   factory McpToolServerConfig.fromJson(Map<String, dynamic> json) {
@@ -216,6 +258,11 @@ class McpToolServerConfig {
       cachedTools: tools,
       pinnedTools: pinned,
       readsWithoutAsking: json['readsWithoutAsking'] == true,
+      deviceId: json['deviceId'] as String?,
+      command: [...?(json['command'] as List?)?.whereType<String>()],
+      environmentNames: [
+        ...?(json['environmentNames'] as List?)?.whereType<String>(),
+      ],
     );
   }
 }
@@ -287,6 +334,7 @@ class McpToolClient {
     Map<String, dynamic> payload, {
     required String infoSent,
   }) async {
+    if (config.isLocalProgram) infoSent = 'Local program (stdio): $infoSent';
     final encoded = jsonEncode(payload);
     final headers = _headers();
     if (_httpClient != null) {
@@ -294,16 +342,24 @@ class McpToolClient {
           .post(uri, headers: headers, body: encoded)
           .timeout(timeout);
     }
-    return _gateway
-        .post(
-          uri,
-          purpose: ConnectionPurpose.remoteInference,
-          trigger: 'mcp_tool_${config.id}',
-          infoSent: infoSent,
-          headers: headers,
-          body: encoded,
-        )
-        .timeout(timeout);
+    try {
+      return await _gateway
+          .post(
+            uri,
+            purpose: ConnectionPurpose.remoteInference,
+            trigger: 'mcp_tool_${config.id}',
+            infoSent: infoSent,
+            headers: headers,
+            body: encoded,
+          )
+          .timeout(timeout);
+    } on SocketException {
+      if (config.isLocalProgram) throw McpToolRegistry._bridgeStopped;
+      rethrow;
+    } on http.ClientException {
+      if (config.isLocalProgram) throw McpToolRegistry._bridgeStopped;
+      rethrow;
+    }
   }
 
   Future<void> initialize() async {
@@ -428,6 +484,9 @@ class McpToolClient {
     final session = response.headers['mcp-session-id'];
     if (session != null && session.isNotEmpty) _sessionId = session;
 
+    if (config.isLocalProgram && response.statusCode >= 400) {
+      throw _bridgeError(response);
+    }
     if (response.statusCode == 401) throw _signInNeeded();
     if (response.statusCode >= 400) {
       throw McpClientException(
@@ -731,6 +790,23 @@ class McpToolClient {
   }
 }
 
+McpClientException _bridgeError(http.Response response) {
+  if (response.statusCode == 401) {
+    return const McpClientException(
+      'This device no longer accepts the saved pairing. Pair it again in Code.',
+    );
+  }
+  try {
+    if (jsonDecode(utf8.decode(response.bodyBytes))
+        case {'error': final String message}) {
+      return McpClientException(message);
+    }
+  } catch (_) {
+    // A bridge without this feature answers with plain text.
+  }
+  return const McpClientException('Update the bridge on this device first.');
+}
+
 /// Manages saved general-purpose MCP tool servers and dynamically registers
 /// their discovered tools into [ToolCallingService].
 class McpToolRegistry {
@@ -759,6 +835,147 @@ class McpToolRegistry {
     final typed = await readAuthToken(server.id);
     if (typed != null && typed.isNotEmpty) return typed;
     return oauth.accessToken(server.id, server.url);
+  }
+
+  /// The paired device [server] runs on, as Code saved it.
+  Map? _device(McpToolServerConfig server) {
+    final devices = _storage.getSetting(AppConstants.codeDevicesKey);
+    if (devices is! List) return null;
+    return devices
+        .whereType<Map>()
+        .where((device) => device['id'] == server.deviceId)
+        .firstOrNull;
+  }
+
+  Future<({Uri uri, String token})> _bridge(McpToolServerConfig server) async {
+    final device = _device(server);
+    final token = device == null
+        ? null
+        : await _secrets.readBridgeToken(server.deviceId!);
+    if (device == null || token == null || token.isEmpty) {
+      throw const McpClientException(
+        'The device this runs on is not paired. Pair it again in Code.',
+      );
+    }
+    return (
+      uri: Uri(
+        scheme: 'http',
+        host: '${device['host'] ?? '127.0.0.1'}',
+        port: (device['port'] as num?)?.toInt() ?? 8765,
+        path: '/v1/mcp/${server.id}',
+      ),
+      token: token,
+    );
+  }
+
+  Future<void> _callBridge(
+    McpToolServerConfig server,
+    String method, {
+    Map<String, dynamic>? body,
+  }) async {
+    final bridge = await _bridge(server);
+    final request = http.Request(method, bridge.uri)
+      ..headers['Authorization'] = 'Bearer ${bridge.token}';
+    if (body != null) {
+      request
+        ..headers['Content-Type'] = 'application/json'
+        ..body = jsonEncode(body);
+    }
+    final http.Response response;
+    try {
+      response = await http.Response.fromStream(
+        await _gateway
+            .send(
+              request,
+              purpose: ConnectionPurpose.remoteInference,
+              trigger: 'mcp_program_${server.id}',
+              infoSent: method == 'DELETE'
+                  ? 'Local program (stdio): remove'
+                  : 'Local program (stdio): approved command',
+            )
+            .timeout(const Duration(seconds: 15)),
+      );
+    } on SocketException {
+      throw _bridgeStopped;
+    } on http.ClientException {
+      throw _bridgeStopped;
+    }
+    if (response.statusCode >= 400) throw _bridgeError(response);
+  }
+
+  static const _bridgeStopped = McpClientException(
+    'The bridge on this device is not running.',
+  );
+
+  /// A client for [server]. A program is reached through its device's bridge,
+  /// and never while Strict Offline is on: the program itself can go online.
+  Future<McpToolClient> _open(
+    McpToolServerConfig server, {
+    String? authToken,
+    http.Client? httpClient,
+    Duration? programTimeout,
+  }) async {
+    if (!server.isLocalProgram) {
+      return McpToolClient(
+        config: server,
+        authToken: authToken ?? await _credential(server),
+        gateway: _gateway,
+        httpClient: httpClient,
+      );
+    }
+    if (NetworkPolicyService().isStrictOfflineMode) {
+      throw McpClientException(
+        'Blocked by Strict Offline Mode: ${server.name}',
+      );
+    }
+    final bridge = await _bridge(server);
+    return McpToolClient(
+      config: server.copyWith(url: '${bridge.uri}/rpc'),
+      authToken: bridge.token,
+      gateway: _gateway,
+      httpClient: httpClient,
+      timeout: programTimeout ?? const Duration(seconds: 60),
+    );
+  }
+
+  /// Saves an approved program on its device, starts it and reads its tools.
+  /// Leave [environment] null to keep the values the device already has.
+  Future<McpToolServerConfig> connectProgram(
+    McpToolServerConfig server, {
+    Map<String, String>? environment,
+    ToolCallingService? toolService,
+  }) async {
+    if (NetworkPolicyService().isStrictOfflineMode) {
+      throw McpClientException(
+        'Blocked by Strict Offline Mode: ${server.name}',
+      );
+    }
+    final known = listServers().any((s) => s.id == server.id);
+    await _callBridge(server, 'PUT', body: {
+      'name': server.name,
+      'command': server.command.first,
+      'args': server.command.sublist(1),
+      if (environment != null) 'env': environment,
+    });
+    // From here the device runs this command, so the app must show this one.
+    if (known) {
+      await upsertServer(
+        server.copyWith(cachedTools: const []),
+        toolService: toolService,
+      );
+    }
+    try {
+      return await discoverAndSync(server, toolService: toolService);
+    } catch (_) {
+      if (!known) {
+        try {
+          await _callBridge(server, 'DELETE');
+        } catch (_) {
+          // The first problem is the one worth showing.
+        }
+      }
+      rethrow;
+    }
   }
 
   void markSignIn(String serverId, {required bool needed}) {
@@ -800,8 +1017,13 @@ class McpToolRegistry {
     String serverId, {
     ToolCallingService? toolService,
   }) async {
-    final next = listServers().where((s) => s.id != serverId).toList();
-    await saveServers(next);
+    final servers = listServers();
+    final server = servers.where((s) => s.id == serverId).firstOrNull;
+    // The device may hold keys for a program, so it has to forget it first.
+    if (server != null && server.isLocalProgram && _device(server) != null) {
+      await _callBridge(server, 'DELETE');
+    }
+    await saveServers(servers.where((s) => s.id != serverId).toList());
     await saveAuthToken(serverId, '');
     markSignIn(serverId, needed: false);
     if (toolService != null) syncIntoToolService(toolService);
@@ -837,12 +1059,12 @@ class McpToolRegistry {
     ToolCallingService? toolService,
     http.Client? httpClient,
   }) async {
-    final token = authToken ?? await _credential(config);
-    final client = McpToolClient(
-      config: config,
-      authToken: token,
-      gateway: _gateway,
+    final client = await _open(
+      config,
+      authToken: authToken,
       httpClient: httpClient,
+      // The first start may have to fetch the program's own packages.
+      programTimeout: const Duration(minutes: 3),
     );
     final tools = await client.listTools();
     markSignIn(config.id, needed: false);
@@ -877,6 +1099,20 @@ class McpToolRegistry {
     return ids;
   }
 
+  /// A program can be updated under the user, so a tool that no longer matches
+  /// what they approved does not run.
+  Future<void> _requireUnchanged(
+    McpToolClient client,
+    McpToolDescriptor approved,
+  ) async {
+    final now = await client.listTools();
+    if (now.any(approved.sameDefinitionAs)) return;
+    throw McpClientException(
+      '${approved.serverName} changed "${approved.toolName}" since you '
+      'approved it. Open it in Connectors to approve it again.',
+    );
+  }
+
   /// Registers all enabled servers' discovered tools into [toolService] behind
   /// confirmation, network scope, and Strict Offline checks.
   void syncIntoToolService(ToolCallingService toolService) {
@@ -895,17 +1131,19 @@ class McpToolRegistry {
                 !(server.readsWithoutAsking && descriptor.readOnly),
             riskLevel: ToolRiskLevel.medium,
             networkScope: 'mcp-tool-call',
-            networkHost: host,
-            dataSent:
-                'Calls "${descriptor.toolName}" on MCP server ${server.name} ($host).',
-            timeout: const Duration(seconds: 30),
+            networkHost: server.isLocalProgram ? null : host,
+            dataSent: server.isLocalProgram
+                ? 'Calls "${descriptor.toolName}" in ${server.name}, a program '
+                    'on your device: '
+                    '${LocalMcpCommand.joinCommandLine(server.command)}'
+                : 'Calls "${descriptor.toolName}" on MCP server ${server.name} ($host).',
+            timeout: Duration(seconds: server.isLocalProgram ? 60 : 30),
             handler: (args) async {
-              final client = McpToolClient(
-                config: server,
-                authToken: await _credential(server),
-                gateway: _gateway,
-              );
+              final client = await _open(server);
               try {
+                if (server.isLocalProgram) {
+                  await _requireUnchanged(client, descriptor);
+                }
                 return await client.callTool(descriptor.toolName, args);
               } on McpClientException catch (error) {
                 if (error.needsSignIn) markSignIn(server.id, needed: true);

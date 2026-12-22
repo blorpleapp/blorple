@@ -1509,6 +1509,56 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connectorFolderMissing => 'No encontrada';
 
   @override
+  String get mcpProgramTitle => 'Programa en tu dispositivo';
+
+  @override
+  String get mcpProgramCommand => 'Comando o configuración JSON';
+
+  @override
+  String get mcpProgramName => 'Nombre';
+
+  @override
+  String get mcpProgramVariables => 'Variables';
+
+  @override
+  String get mcpProgramDevice => 'Dispositivo';
+
+  @override
+  String get mcpProgramReview => 'Revisar';
+
+  @override
+  String get mcpProgramRemove => 'Quitar';
+
+  @override
+  String get mcpProgramBack => 'Atrás';
+
+  @override
+  String get mcpProgramRun => 'Aprobar y ejecutar';
+
+  @override
+  String get mcpProgramStarting => 'Iniciando…';
+
+  @override
+  String get mcpProgramDone => 'Listo';
+
+  @override
+  String get mcpProgramPair => 'Conectar un dispositivo';
+
+  @override
+  String get mcpProgramNeedsDevice =>
+      'Necesita Termux o un ordenador conectado en Code.';
+
+  @override
+  String mcpProgramRunTitle(String device) {
+    return '¿Ejecutar esto en $device?';
+  }
+
+  @override
+  String mcpProgramWarning(String device) {
+    return 'Puede leer archivos y conectarse a Internet con tu usuario en $device. Ejecuta solo programas de confianza.';
+  }
+
+  @override
   String get usageTitle => 'Uso';
 
   @override
@@ -2193,4 +2243,90 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get ragConnectionsNeedModel =>
       'Requiere un modelo de chat en este dispositivo';
+
+  @override
+  String get voiceTitle => 'Voz';
+
+  @override
+  String get voiceReadRepliesAloud => 'Leer respuestas en voz alta';
+
+  @override
+  String get voicePickerLabel => 'Voz';
+
+  @override
+  String get voiceAutomatic => 'Automática';
+
+  @override
+  String get voiceNeedsInternet => 'Necesita internet';
+
+  @override
+  String get voiceNeuralGroup => 'Voces neuronales';
+
+  @override
+  String get voiceSpeedLabel => 'Velocidad';
+
+  @override
+  String get voiceListen => 'Escuchar';
+
+  @override
+  String get voiceStop => 'Detener';
+
+  @override
+  String get voiceReadAloudTooltip => 'Leer en voz alta';
+
+  @override
+  String get voiceStopReadingTooltip => 'Detener lectura';
+
+  @override
+  String get voiceSampleSentence =>
+      'Así es como Blorple lee las respuestas en voz alta.';
+
+  @override
+  String get providerInputPriceLabel =>
+      'Precio de entrada por 1M de tokens (USD, opcional)';
+
+  @override
+  String get providerOutputPriceLabel =>
+      'Precio de salida por 1M de tokens (USD, opcional)';
+
+  @override
+  String get providerPriceInvalidError =>
+      'Introduce un precio válido no negativo.';
+
+  @override
+  String get usageRemoteProviders => 'Proveedores remotos';
+
+  @override
+  String get usageMonthLabel => 'Mes';
+
+  @override
+  String usageTokensInOut(String input, String output) {
+    return '$input entrada · $output salida';
+  }
+
+  @override
+  String usageAboutCost(String amount) {
+    return 'unos $amount';
+  }
+
+  @override
+  String usageRepliesWithoutCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count respuestas sin conteo',
+      one: '1 respuesta sin conteo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usageClearAction => 'Borrar';
+
+  @override
+  String get usageClearTitle => '¿Borrar uso remoto?';
+
+  @override
+  String get usageClearBody =>
+      'Elimina de este teléfono los conteos de tokens y costos registrados de proveedores remotos.';
 }

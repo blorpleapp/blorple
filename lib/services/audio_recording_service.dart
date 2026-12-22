@@ -46,12 +46,17 @@ class AudioRecordingState {
 }
 
 class AudioRecordingService {
-  AudioRecordingService({AudioRecorder? recorder, AudioPlayer? player})
-      : _recorder = recorder ?? AudioRecorder(),
-        _player = player ?? AudioPlayer();
+  AudioRecordingService({
+    AudioRecorder? recorder,
+    AudioPlayer? player,
+    Future<void> Function()? onBeforeStart,
+  })  : _recorder = recorder ?? AudioRecorder(),
+        _player = player ?? AudioPlayer(),
+        _onBeforeStart = onBeforeStart;
 
   final AudioRecorder _recorder;
   final AudioPlayer _player;
+  final Future<void> Function()? _onBeforeStart;
   final ValueNotifier<AudioRecordingState> state =
       ValueNotifier(const AudioRecordingState());
   StreamSubscription<Amplitude>? _amplitudeSubscription;
@@ -67,6 +72,12 @@ class AudioRecordingService {
     if (state.value.phase == AudioRecordingPhase.recording ||
         state.value.phase == AudioRecordingPhase.paused) {
       throw StateError('A recording is already active.');
+    }
+    final onBeforeStart = _onBeforeStart;
+    if (onBeforeStart != null) {
+      try {
+        await onBeforeStart();
+      } catch (_) {}
     }
     if (!await _recorder.hasPermission()) {
       state.value = state.value.copyWith(

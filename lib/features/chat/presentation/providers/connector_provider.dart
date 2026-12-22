@@ -64,6 +64,24 @@ class ConnectorController extends Notifier<String?> {
     }
   }
 
+  /// Starts an approved program on its device and saves its tools.
+  Future<McpToolServerConfig> connectProgram(
+    McpToolServerConfig config, {
+    Map<String, String>? environment,
+  }) async {
+    cancel();
+    state = config.id;
+    try {
+      return await ref.read(mcpToolRegistryProvider).connectProgram(
+            config,
+            environment: environment,
+            toolService: ref.read(toolCallingServiceProvider),
+          );
+    } finally {
+      if (ref.mounted && state == config.id) state = null;
+    }
+  }
+
   static Future<void> _appInFront() async {
     final now = WidgetsBinding.instance.lifecycleState;
     if (now == null || now == AppLifecycleState.resumed) return;

@@ -179,6 +179,12 @@ const appPages = <AppPageInfo>[
     summary: 'Top-level settings list.',
   ),
   AppPageInfo(
+    title: 'Voice',
+    route: '/settings/voice',
+    group: 'Settings',
+    summary: 'Read replies aloud, voice, speed.',
+  ),
+  AppPageInfo(
     title: 'Customization',
     route: '/settings/customization',
     group: 'Settings',

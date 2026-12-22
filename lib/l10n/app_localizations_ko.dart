@@ -1468,6 +1468,55 @@ class AppLocalizationsKo extends AppLocalizations {
   String get connectorFolderMissing => '찾을 수 없음';
 
   @override
+  String get mcpProgramTitle => '기기의 프로그램';
+
+  @override
+  String get mcpProgramCommand => '명령어 또는 JSON 설정';
+
+  @override
+  String get mcpProgramName => '이름';
+
+  @override
+  String get mcpProgramVariables => '환경 변수';
+
+  @override
+  String get mcpProgramDevice => '기기';
+
+  @override
+  String get mcpProgramReview => '검토';
+
+  @override
+  String get mcpProgramRemove => '제거';
+
+  @override
+  String get mcpProgramBack => '뒤로';
+
+  @override
+  String get mcpProgramRun => '승인하고 실행';
+
+  @override
+  String get mcpProgramStarting => '시작하는 중…';
+
+  @override
+  String get mcpProgramDone => '완료';
+
+  @override
+  String get mcpProgramPair => '기기 연결';
+
+  @override
+  String get mcpProgramNeedsDevice => 'Code에서 Termux나 컴퓨터를 연결해야 합니다.';
+
+  @override
+  String mcpProgramRunTitle(String device) {
+    return '$device에서 실행할까요?';
+  }
+
+  @override
+  String mcpProgramWarning(String device) {
+    return '$device에서 내 사용자 권한으로 파일을 읽고 인터넷에 접속할 수 있습니다. 신뢰하는 프로그램만 실행하세요.';
+  }
+
+  @override
   String get usageTitle => '사용량';
 
   @override
@@ -2136,4 +2185,84 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ragConnectionsNeedModel => '이 기기에 있는 채팅 모델이 필요합니다';
+
+  @override
+  String get voiceTitle => '음성';
+
+  @override
+  String get voiceReadRepliesAloud => '답변 소리 내어 읽기';
+
+  @override
+  String get voicePickerLabel => '음성';
+
+  @override
+  String get voiceAutomatic => '자동';
+
+  @override
+  String get voiceNeedsInternet => '인터넷 필요';
+
+  @override
+  String get voiceNeuralGroup => '신경망 음성';
+
+  @override
+  String get voiceSpeedLabel => '속도';
+
+  @override
+  String get voiceListen => '미리 듣기';
+
+  @override
+  String get voiceStop => '중지';
+
+  @override
+  String get voiceReadAloudTooltip => '소리 내어 읽기';
+
+  @override
+  String get voiceStopReadingTooltip => '읽기 중지';
+
+  @override
+  String get voiceSampleSentence => 'Blorple이 답변을 이렇게 소리 내어 읽어 줍니다.';
+
+  @override
+  String get providerInputPriceLabel => '입력 100만 토큰당 가격 (USD, 선택)';
+
+  @override
+  String get providerOutputPriceLabel => '출력 100만 토큰당 가격 (USD, 선택)';
+
+  @override
+  String get providerPriceInvalidError => '0 이상의 올바른 가격을 입력하세요.';
+
+  @override
+  String get usageRemoteProviders => '원격 공급자';
+
+  @override
+  String get usageMonthLabel => '월';
+
+  @override
+  String usageTokensInOut(String input, String output) {
+    return '입력 $input · 출력 $output';
+  }
+
+  @override
+  String usageAboutCost(String amount) {
+    return '약 $amount';
+  }
+
+  @override
+  String usageRepliesWithoutCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '카운트 없는 답변 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usageClearAction => '지우기';
+
+  @override
+  String get usageClearTitle => '원격 사용량을 지울까요?';
+
+  @override
+  String get usageClearBody => '이 기기에 기록된 원격 공급자의 토큰 수와 비용을 삭제합니다.';
 }

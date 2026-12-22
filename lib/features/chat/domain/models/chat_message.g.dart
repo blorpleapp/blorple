@@ -30,13 +30,14 @@ class ChatMessageAdapter extends TypeAdapter<ChatMessage> {
       tokensPerSecond: (fields[10] as num?)?.toDouble(),
       versions: (fields[11] as List?)?.cast<String>(),
       activeVersion: (fields[12] as num?)?.toInt(),
+      remoteUsage: fields[13] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, ChatMessage obj) {
     writer
-      ..writeByte(13)
+      ..writeByte(14)
       ..writeByte(0)
       ..write(obj.role)
       ..writeByte(1)
@@ -62,7 +63,9 @@ class ChatMessageAdapter extends TypeAdapter<ChatMessage> {
       ..writeByte(11)
       ..write(obj.versions)
       ..writeByte(12)
-      ..write(obj.activeVersion);
+      ..write(obj.activeVersion)
+      ..writeByte(13)
+      ..write(obj.remoteUsage);
   }
 
   @override
