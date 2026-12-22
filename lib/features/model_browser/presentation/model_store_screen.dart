@@ -37,6 +37,7 @@ import '../domain/ollama_command.dart';
 import '../providers/model_browser_provider.dart';
 import '../providers/model_store_provider.dart';
 import 'widgets/company_logo_badge.dart';
+import 'widgets/abi_support_guard.dart';
 import 'widgets/model_fit_badge.dart';
 
 enum _StoreCategory {
@@ -183,6 +184,10 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
   }
 
   Future<void> _importLocalFileDirectly() async {
+    if (!await guardAbiSupport(context, ref, LocalModelRuntimeKind.gguf) ||
+        !mounted) {
+      return;
+    }
     try {
       final result = await FilePicker.platform.pickFiles(type: FileType.any);
       if (result == null || result.files.isEmpty || !mounted) return;
@@ -1720,50 +1725,8 @@ class _ModelProductDetailPageState
     );
   }
 
-  Future<bool> _guardAbiSupport(LocalModelRuntimeKind runtime) async {
-    try {
-      final profile =
-          await ref.read(deviceSpecServiceProvider).getHardwareProfile();
-      final support = const DeviceModelFitService().abiRuntimeSupport(profile);
-      if (support.supportsRuntime(runtime)) return true;
-      if (!mounted) return false;
-      final l10n = AppLocalizations.of(context);
-      final cactusOnly =
-          runtime == LocalModelRuntimeKind.cactus && support.supportsLlamaCpp;
-      await showGlassDialog<void>(
-        context: context,
-        builder: (dialogCtx) => GlassDialog.alert(
-          title: Text(
-            cactusOnly
-                ? l10n.abiCactusUnsupportedTitle
-                : l10n.abiUnsupportedTitle,
-          ),
-          content: Text(
-            cactusOnly
-                ? l10n.abiCactusUnsupportedBody(support.primaryAbi)
-                : l10n.abiUnsupportedBody(support.primaryAbi),
-          ),
-          actions: [
-            PocketActionButton(
-              label: l10n.cancel,
-              variant: PocketButtonVariant.secondary,
-              onPressed: () => Navigator.of(dialogCtx).pop(),
-            ),
-            PocketActionButton(
-              label: l10n.abiOpenProvidersAction,
-              onPressed: () {
-                Navigator.of(dialogCtx).pop();
-                if (mounted) _openProviders();
-              },
-            ),
-          ],
-        ),
-      );
-      return false;
-    } catch (_) {
-      return true;
-    }
-  }
+  Future<bool> _guardAbiSupport(LocalModelRuntimeKind runtime) =>
+      guardAbiSupport(context, ref, runtime);
 
   Future<void> _downloadCatalogModel(ModelStoreModel model) async {
     final runtime = model.isGguf

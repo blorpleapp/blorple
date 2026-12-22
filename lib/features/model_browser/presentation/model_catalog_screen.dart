@@ -11,9 +11,11 @@ import '../../../models/local_model.dart';
 import '../../../models/model_manifest.dart';
 import '../../../providers/model_manager_provider.dart';
 import '../../../core/providers.dart';
+import '../../../services/device_model_fit_service.dart';
 import '../../../services/inference_service.dart';
 import '../../../services/model_storage_service.dart';
 import '../../../services/model_recommendation_engine.dart';
+import 'widgets/abi_support_guard.dart';
 
 class ModelCatalogScreen extends ConsumerStatefulWidget {
   const ModelCatalogScreen({super.key});
@@ -30,6 +32,10 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen> {
 
   /// Picker and scoped URI importer for custom offline GGUFs
   Future<void> _handleCustomImport() async {
+    if (!await guardAbiSupport(context, ref, LocalModelRuntimeKind.gguf) ||
+        !mounted) {
+      return;
+    }
     try {
       final FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType
