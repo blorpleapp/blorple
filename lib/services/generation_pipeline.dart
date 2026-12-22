@@ -53,6 +53,15 @@ class _ToolRepeatGuard {
 
   _ToolRepeatGuard(List<ToolExecutionResult> earlier) : _results = [...earlier];
 
+  /// Asking these again is a repeat even when the result differs: a reading
+  /// such as free memory moves every second, and a second search for the same
+  /// tools only leaves out the ones already added.
+  static const _sameEachTime = {
+    'device_telemetry',
+    'system_info',
+    ToolSelector.findToolsName,
+  };
+
   final List<ToolExecutionResult> _results;
   String? _lastCalls;
   String? _lastRound;
@@ -86,7 +95,14 @@ class _ToolRepeatGuard {
     // Not `modelContent`: that carries the call id, which is new every time.
     final roundKey = jsonEncode([
       callKey,
-      for (final r in results) [r.success, r.output, r.error],
+      for (final r in results)
+        [
+          r.success,
+          if (!r.success || !_sameEachTime.contains(r.call.name)) ...[
+            r.output,
+            r.error,
+          ],
+        ],
     ]);
     _nudged = roundKey == _lastRound;
     _lastCalls = callKey;

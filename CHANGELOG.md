@@ -37,6 +37,7 @@ We use a specific versioning pattern:
 
 ### Fixed
 - On-device models with strict chat formats, such as Gemma, no longer fail with "Local inference failed" when they use a tool.
+- Asking an on-device model about the battery or memory no longer reads the phone's status over and over.
 - A connected service whose actions have complex inputs, such as Notion, no longer stops on-device models from replying.
 - A small model that keeps repeating one tool call now gets a final reply without tools, instead of stopping at the round limit.
 - PDFs that mix typed and scanned pages now have their scanned pages read too. Those pages used to be left out.

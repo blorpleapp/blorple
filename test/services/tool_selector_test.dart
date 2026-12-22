@@ -780,6 +780,38 @@ void main() {
         expect(closing.first.content, isNot(contains('tool_call_id')));
         expect(closing.last.content, 'general task');
       });
+
+      test('is told to answer when a device reading moved in between',
+          () async {
+        final policy = NetworkPolicyService.test();
+        final toolService = ToolCallingService(networkPolicy: policy);
+        var reads = 0;
+        toolService.registerTool(ToolDefinition(
+          name: 'device_telemetry',
+          description: 'Reads the device status.',
+          parameters: const {'type': 'object', 'properties': {}},
+          handler: (_) async => jsonEncode({'freeRam': ++reads}),
+        ));
+        const read = '{"tool":"device_telemetry","arguments":{}}';
+        final backend = _ScriptedInference([read, read, 'Plenty.']);
+        final result = await GenerationPipeline(
+          resolveInference: (_) async => backend,
+          toolService: toolService,
+          networkPolicy: policy,
+        ).complete(
+          request,
+          options: const GenerationOptions(
+            enableMemory: false,
+            enableTools: true,
+            allowedTools: {'device_telemetry'},
+          ),
+        );
+        expect(result.text, 'Plenty.');
+        final closing = backend.requests.last;
+        expect(closing.tools, isEmpty);
+        expect(closing.messages.first.content, contains('freeRam: 1'));
+        expect(closing.messages.last.content, 'general task');
+      });
     });
   });
 }
