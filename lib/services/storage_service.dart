@@ -1582,6 +1582,9 @@ class StorageService {
       if (message.isEdited != null) 'isEdited': message.isEdited,
       if (message.tokensPerSecond != null)
         'tokensPerSecond': message.tokensPerSecond,
+      if (message.versions != null && message.versions!.isNotEmpty)
+        'versions': message.versions,
+      if (message.activeVersion != null) 'activeVersion': message.activeVersion,
     };
   }
 
@@ -2033,6 +2036,15 @@ class StorageService {
       isEdited: json['isEdited'] is bool ? json['isEdited'] as bool : null,
       tokensPerSecond: json['tokensPerSecond'] is num
           ? (json['tokensPerSecond'] as num).toDouble()
+          : null,
+      versions: json['versions'] is List
+          ? [
+              for (final raw in json['versions'] as List)
+                if (raw is String && ReplyVersion.tryDecode(raw) != null) raw,
+            ]
+          : null,
+      activeVersion: json['activeVersion'] is num
+          ? (json['activeVersion'] as num).toInt()
           : null,
     );
   }

@@ -480,5 +480,19 @@
   "usageNoModelCounts": "{name} no informa de tokens por modelo",
   "usageStrictOffline": "El modo sin conexión estricto está activado; no se comprueban los límites",
   "usageUnreachable": "No se pudo conectar con {name}",
-  "usageUpdateBridge": "Actualiza el puente para ver el uso"
+  "usageUpdateBridge": "Actualiza el puente para ver el uso",
+  "replyVersionPrevious": "Versión anterior",
+  "replyVersionNext": "Versión siguiente",
+  "replyVersionCounter": "Versión {current} de {total}",
+  "replyRegenerate": "Regenerar",
+  "replyDeleteVersion": "Eliminar esta versión",
+  "replyMoreActions": "Más acciones de respuesta",
+  "temporaryChat": "Chat temporal",
+  "temporaryChatBadge": "Temporal",
+  "temporaryChatTurnOff": "Salir del chat temporal",
+  "temporaryChatEmptyHint": "No se guarda en el historial ni en la memoria.",
+  "temporaryChatKeep": "Guardar chat",
+  "temporaryChatLeaveTitle": "¿Salir del chat temporal?",
+  "temporaryChatLeaveBody": "Este chat no está guardado. ¿Quieres conservarlo en el historial o eliminarlo?",
+  "temporaryChatDelete": "Eliminar"
 }

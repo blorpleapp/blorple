@@ -480,5 +480,19 @@
   "usageNoModelCounts": "{name}はモデル別のトークンを報告しません",
   "usageStrictOffline": "厳格オフラインモードがオンのため、上限は確認していません",
   "usageUnreachable": "{name}に接続できませんでした",
-  "usageUpdateBridge": "使用量を見るにはブリッジを更新してください"
+  "usageUpdateBridge": "使用量を見るにはブリッジを更新してください",
+  "replyVersionPrevious": "前のバージョン",
+  "replyVersionNext": "次のバージョン",
+  "replyVersionCounter": "バージョン {current} / {total}",
+  "replyRegenerate": "再生成",
+  "replyDeleteVersion": "このバージョンを削除",
+  "replyMoreActions": "返信のその他の操作",
+  "temporaryChat": "一時チャット",
+  "temporaryChatBadge": "一時",
+  "temporaryChatTurnOff": "一時チャットを終了",
+  "temporaryChatEmptyHint": "履歴にもメモリにも保存されません。",
+  "temporaryChatKeep": "チャットを保存",
+  "temporaryChatLeaveTitle": "一時チャットを離れますか？",
+  "temporaryChatLeaveBody": "このチャットは保存されていません。履歴に残すか削除するか選んでください。",
+  "temporaryChatDelete": "削除"
 }

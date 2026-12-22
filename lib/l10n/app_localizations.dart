@@ -2993,6 +2993,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update the bridge to see usage'**
   String get usageUpdateBridge;
+
+  /// No description provided for @replyVersionPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous version'**
+  String get replyVersionPrevious;
+
+  /// No description provided for @replyVersionNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next version'**
+  String get replyVersionNext;
+
+  /// No description provided for @replyVersionCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {current} of {total}'**
+  String replyVersionCounter(int current, int total);
+
+  /// No description provided for @replyRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate'**
+  String get replyRegenerate;
+
+  /// No description provided for @replyDeleteVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this version'**
+  String get replyDeleteVersion;
+
+  /// No description provided for @replyMoreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More reply actions'**
+  String get replyMoreActions;
+
+  /// No description provided for @temporaryChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary chat'**
+  String get temporaryChat;
+
+  /// No description provided for @temporaryChatBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary'**
+  String get temporaryChatBadge;
+
+  /// No description provided for @temporaryChatTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit temporary chat'**
+  String get temporaryChatTurnOff;
+
+  /// No description provided for @temporaryChatEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved to history or memory.'**
+  String get temporaryChatEmptyHint;
+
+  /// No description provided for @temporaryChatKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep chat'**
+  String get temporaryChatKeep;
+
+  /// No description provided for @temporaryChatLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave temporary chat?'**
+  String get temporaryChatLeaveTitle;
+
+  /// No description provided for @temporaryChatLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat is not saved. Keep it in your history or delete it?'**
+  String get temporaryChatLeaveBody;
+
+  /// No description provided for @temporaryChatDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get temporaryChatDelete;
 }
 
 class _AppLocalizationsDelegate

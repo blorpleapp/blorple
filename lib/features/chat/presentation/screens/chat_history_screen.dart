@@ -10,6 +10,7 @@ import '../../domain/models/chat_session.dart';
 import '../providers/chat_provider.dart';
 import '../../../settings/presentation/widgets/export_dialog.dart';
 import '../dialogs/tag_editor_dialog.dart';
+import '../dialogs/temporary_chat_dialog.dart';
 import 'archived_chats_screen.dart';
 
 class ChatHistoryScreen extends ConsumerStatefulWidget {
@@ -798,7 +799,9 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
     );
   }
 
-  void _loadSession(ChatSession session) {
+  Future<void> _loadSession(ChatSession session) async {
+    if (!await confirmLeaveTemporaryChat(context, ref)) return;
+    if (!mounted) return;
     ref.read(chatProvider.notifier).loadSession(session);
     Navigator.pop(context);
   }
@@ -1092,6 +1095,8 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
 
   Future<void> _handleNewChat() async {
     HapticFeedback.mediumImpact();
+    if (!await confirmLeaveTemporaryChat(context, ref)) return;
+    if (!mounted) return;
     ref.read(chatProvider.notifier).newChat();
     if (mounted) Navigator.pop(context);
   }

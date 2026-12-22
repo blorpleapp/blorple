@@ -1612,4 +1612,48 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => '使用量を見るにはブリッジを更新してください';
+
+  @override
+  String get replyVersionPrevious => '前のバージョン';
+
+  @override
+  String get replyVersionNext => '次のバージョン';
+
+  @override
+  String replyVersionCounter(int current, int total) {
+    return 'バージョン $current / $total';
+  }
+
+  @override
+  String get replyRegenerate => '再生成';
+
+  @override
+  String get replyDeleteVersion => 'このバージョンを削除';
+
+  @override
+  String get replyMoreActions => '返信のその他の操作';
+
+  @override
+  String get temporaryChat => '一時チャット';
+
+  @override
+  String get temporaryChatBadge => '一時';
+
+  @override
+  String get temporaryChatTurnOff => '一時チャットを終了';
+
+  @override
+  String get temporaryChatEmptyHint => '履歴にもメモリにも保存されません。';
+
+  @override
+  String get temporaryChatKeep => 'チャットを保存';
+
+  @override
+  String get temporaryChatLeaveTitle => '一時チャットを離れますか？';
+
+  @override
+  String get temporaryChatLeaveBody => 'このチャットは保存されていません。履歴に残すか削除するか選んでください。';
+
+  @override
+  String get temporaryChatDelete => '削除';
 }

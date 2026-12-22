@@ -1611,4 +1611,48 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => '사용량을 보려면 브리지를 업데이트하세요';
+
+  @override
+  String get replyVersionPrevious => '이전 버전';
+
+  @override
+  String get replyVersionNext => '다음 버전';
+
+  @override
+  String replyVersionCounter(int current, int total) {
+    return '버전 $current / $total';
+  }
+
+  @override
+  String get replyRegenerate => '다시 생성';
+
+  @override
+  String get replyDeleteVersion => '이 버전 삭제';
+
+  @override
+  String get replyMoreActions => '답변 추가 작업';
+
+  @override
+  String get temporaryChat => '임시 채팅';
+
+  @override
+  String get temporaryChatBadge => '임시';
+
+  @override
+  String get temporaryChatTurnOff => '임시 채팅 종료';
+
+  @override
+  String get temporaryChatEmptyHint => '기록이나 메모리에 저장되지 않습니다.';
+
+  @override
+  String get temporaryChatKeep => '채팅 저장';
+
+  @override
+  String get temporaryChatLeaveTitle => '임시 채팅을 나갈까요?';
+
+  @override
+  String get temporaryChatLeaveBody => '이 채팅은 저장되지 않았습니다. 기록에 남길지 삭제할지 선택하세요.';
+
+  @override
+  String get temporaryChatDelete => '삭제';
 }

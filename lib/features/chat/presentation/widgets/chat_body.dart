@@ -85,6 +85,7 @@ class _ChatBodyState extends ConsumerState<ChatBody>
     final connectionStatusAsync = ref.watch(autoConnectionStatusProvider);
     final currentSessionId =
         ref.watch(chatProvider.select((s) => s.currentSessionId));
+    final isTemporary = ref.watch(chatProvider.select((s) => s.isTemporary));
     final messages = ref.watch(chatProvider.select((s) => s.messages));
     final isGenerating = ref.watch(chatProvider.select((s) => s.isGenerating));
 
@@ -225,10 +226,29 @@ class _ChatBodyState extends ConsumerState<ChatBody>
                           }
                           final previous =
                               index > 0 ? items[index - 1].tools : null;
+                          final msg = item.message!;
+                          final isAssistant = msg.role == 'assistant';
                           return ChatBubble(
-                            key: ValueKey(item.message),
-                            message: item.message!,
+                            key: ValueKey(msg),
+                            message: msg,
                             detailedTrace: detailedFor(previous ?? const []),
+                            isBusy: isGenerating,
+                            isTemporary: isTemporary,
+                            onRegenerate: isAssistant
+                                ? () => ref
+                                    .read(chatProvider.notifier)
+                                    .regenerateMessage(msg)
+                                : null,
+                            onSelectVersion: isAssistant
+                                ? (targetIndex) => ref
+                                    .read(chatProvider.notifier)
+                                    .switchMessageVersion(msg, targetIndex)
+                                : null,
+                            onDeleteVersion: isAssistant
+                                ? () => ref
+                                    .read(chatProvider.notifier)
+                                    .deleteMessageVersion(msg)
+                                : null,
                           );
                         } else {
                           final previous =
@@ -424,6 +444,8 @@ class _DisconnectedState extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = PocketDesignTokens.of(context);
     final dlState = ref.watch(quickModelDownloadProvider);
+    final isTemporary = ref.watch(chatProvider.select((s) => s.isTemporary));
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
 
     final bottomSafe = MediaQuery.paddingOf(context).bottom;
     return Align(
@@ -434,6 +456,12 @@ class _DisconnectedState extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (isTemporary) ...[
+              _TemporaryEmptyMarker(
+                label: l10n?.temporaryChat ?? 'Temporary chat',
+              ),
+              const SizedBox(height: 10),
+            ],
             IgnorePointer(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 296),
@@ -641,8 +669,10 @@ class _EmptyState extends ConsumerWidget {
     final tokens = PocketDesignTokens.of(context);
     final profile = ref.watch(profileProvider);
     final displayName = profile.name.trim();
+    final isTemporary = ref.watch(chatProvider.select((s) => s.isTemporary));
     final selectedId = ref.watch(chatProvider.select((s) => s.selectedModel));
     final models = ref.watch(unifiedModelsProvider).asData?.value ?? const [];
+    final l10n = AppLocalizations.of(context);
 
     String activeLabel = selectedId.split('/').last;
     for (final m in models) {
@@ -655,9 +685,11 @@ class _EmptyState extends ConsumerWidget {
       activeLabel = 'Local model';
     }
 
-    final title = displayName.isNotEmpty
-        ? AppLocalizations.of(context).chatBodyGreetingNamed(displayName)
-        : 'Ready to\nchat.';
+    final title = isTemporary
+        ? l10n.temporaryChat
+        : (displayName.isNotEmpty
+            ? l10n.chatBodyGreetingNamed(displayName)
+            : 'Ready to\nchat.');
 
     const suggestions = <String>[
       'Explain binary search step by step',
@@ -680,6 +712,14 @@ class _EmptyState extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (isTemporary) ...[
+                      const LiquidGlassIconBadge(
+                        icon: LucideIcons.eyeOff,
+                        tone: GlassIconTone.neutral,
+                        size: 38,
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                     Semantics(
                       header: true,
                       child: Text(
@@ -704,7 +744,9 @@ class _EmptyState extends ConsumerWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '$activeLabel is active. Tap open water to play with the shark.',
+                      isTemporary
+                          ? l10n.temporaryChatEmptyHint
+                          : '$activeLabel is active. Tap open water to play with the shark.',
                       style: TextStyle(
                         fontSize: 13.4,
                         height: 1.44,
@@ -1014,6 +1056,40 @@ class _ToolGroup extends ConsumerWidget {
                   ),
                 ),
               ),
+      ),
+    );
+  }
+}
+
+class _TemporaryEmptyMarker extends StatelessWidget {
+  const _TemporaryEmptyMarker({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: colors.onSurface.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(LucideIcons.eyeOff, size: 13, color: colors.onSurfaceVariant),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colors.onSurface,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }

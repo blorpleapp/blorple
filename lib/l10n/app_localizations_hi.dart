@@ -1639,4 +1639,49 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => 'उपयोग देखने के लिए ब्रिज अपडेट करें';
+
+  @override
+  String get replyVersionPrevious => 'पिछला संस्करण';
+
+  @override
+  String get replyVersionNext => 'अगला संस्करण';
+
+  @override
+  String replyVersionCounter(int current, int total) {
+    return 'संस्करण $current / $total';
+  }
+
+  @override
+  String get replyRegenerate => 'फिर से बनाएँ';
+
+  @override
+  String get replyDeleteVersion => 'यह संस्करण हटाएँ';
+
+  @override
+  String get replyMoreActions => 'जवाब के अन्य विकल्प';
+
+  @override
+  String get temporaryChat => 'अस्थायी चैट';
+
+  @override
+  String get temporaryChatBadge => 'अस्थायी';
+
+  @override
+  String get temporaryChatTurnOff => 'अस्थायी चैट बंद करें';
+
+  @override
+  String get temporaryChatEmptyHint => 'इतिहास या मेमोरी में सहेजा नहीं जाता।';
+
+  @override
+  String get temporaryChatKeep => 'चैट सहेजें';
+
+  @override
+  String get temporaryChatLeaveTitle => 'अस्थायी चैट छोड़ें?';
+
+  @override
+  String get temporaryChatLeaveBody =>
+      'यह चैट सहेजी नहीं गई है। इसे इतिहास में रखें या हटा दें?';
+
+  @override
+  String get temporaryChatDelete => 'हटाएँ';
 }
