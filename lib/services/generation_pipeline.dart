@@ -48,8 +48,8 @@ class AgentLoopLimitError implements Exception {
 /// a full generation that heats the phone.
 class _ToolRepeatGuard {
   static const _nudge =
-      'You already have this exact result. Do not call the tool again. '
-      'Answer the user now with what you have.';
+      'You already have this result. Use it only if it helps, do not repeat it '
+      'and do not call a tool. Answer this in plain words:';
 
   String? _lastCalls;
   String? _lastRound;
@@ -68,12 +68,17 @@ class _ToolRepeatGuard {
   bool isStuck(List<ParsedToolCall> calls) =>
       _nudged && _keyOf(calls) == _lastCalls;
 
-  /// Records a finished round. Returns the message to add when it changed
-  /// nothing compared with the round before it.
-  ChatRequestMessage? record(
+  /// Records a finished round. When it changed nothing compared with the round
+  /// before it, rewrites [messages] for a closing reply. The first [asked] turns
+  /// are the conversation up to the question; after them only the results stay.
+  /// A small model copies its own earlier calls, and answers whatever comes
+  /// last, so the calls go and the question moves to the end.
+  void record(
     List<ParsedToolCall> calls,
     List<ToolExecutionResult> results,
-  ) {
+    List<ChatRequestMessage> messages, {
+    required int asked,
+  }) {
     final callKey = _keyOf(calls);
     // Not `modelContent`: that carries the call id, which is new every time.
     final roundKey = jsonEncode([
@@ -83,9 +88,17 @@ class _ToolRepeatGuard {
     _nudged = roundKey == _lastRound;
     _lastCalls = callKey;
     _lastRound = roundKey;
-    return _nudged
-        ? const ChatRequestMessage(role: 'user', content: _nudge)
-        : null;
+    if (!_nudged) return;
+    final gathered = messages
+        .sublist(asked, messages.length - results.length)
+        .where((m) => m.role != 'assistant')
+        .toList();
+    final question = messages[asked - 1];
+    messages
+      ..length = asked - 1
+      ..addAll(gathered)
+      ..add(const ChatRequestMessage(role: 'user', content: _nudge))
+      ..add(question);
   }
 }
 
@@ -1673,8 +1686,12 @@ class GenerationPipeline {
           ),
         );
       }
-      final nudge = repeatGuard.record(calls, roundResults);
-      if (nudge != null) messages.add(nudge);
+      repeatGuard.record(
+        calls,
+        roundResults,
+        messages,
+        asked: initialRequest.messages.length,
+      );
     }
     throw AgentLoopLimitError(options.maxToolRounds);
   }
@@ -1885,8 +1902,12 @@ class GenerationPipeline {
           ),
         );
       }
-      final nudge = repeatGuard.record(calls, roundResults);
-      if (nudge != null) messages.add(nudge);
+      repeatGuard.record(
+        calls,
+        roundResults,
+        messages,
+        asked: initialRequest.messages.length,
+      );
     }
     throw AgentLoopLimitError(options.maxToolRounds);
   }
