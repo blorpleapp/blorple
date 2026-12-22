@@ -1,10 +1,15 @@
+import '../../../core/providers.dart';
 import '../../../design_system/design_system.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../services/device_model_fit_service.dart';
+import '../../settings/presentation/screens/providers_settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
 import '../providers/model_browser_provider.dart';
 import '../domain/hf_model.dart';
+import 'widgets/model_fit_badge.dart';
 
 class ModelBrowserScreen extends ConsumerStatefulWidget {
   const ModelBrowserScreen({super.key});
@@ -15,6 +20,8 @@ class ModelBrowserScreen extends ConsumerStatefulWidget {
 
 class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
   final TextEditingController _searchController = TextEditingController();
+  bool _fitsPhoneOnly = false;
+  bool _sortByFit = false;
 
   @override
   void dispose() {
@@ -26,10 +33,48 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
     ref.read(modelBrowserProvider.notifier).searchModels(query);
   }
 
+  void _openProviders() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ProvidersSettingsScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(modelBrowserProvider);
+    final profile = ref.watch(deviceHardwareProfileProvider).asData?.value;
+    final fitService = const DeviceModelFitService();
+    final abiSupport = fitService.abiRuntimeSupport(profile);
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+
+    var entries = <(HFModel, PreDownloadFitResult)>[
+      for (final model in state.models)
+        (
+          model,
+          fitService.estimatePreDownloadFit(
+            profile: profile,
+            sizeBytes: model.sizeBytes,
+            modelName: model.name,
+          ),
+        ),
+    ];
+    if (_fitsPhoneOnly) {
+      entries = entries.where((pair) => pair.$2.fitsPhone).toList();
+    }
+    if (_sortByFit) {
+      entries.sort(
+        (a, b) => fitService.comparePreDownloadFit(
+          aFit: a.$2,
+          aSizeBytes: a.$1.sizeBytes,
+          bFit: b.$2,
+          bSizeBytes: b.$1.sizeBytes,
+          profile: profile,
+        ),
+      );
+    }
 
     final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
 
@@ -49,6 +94,14 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
         padding: EdgeInsets.only(top: topInset),
         child: Column(
           children: [
+            if (!abiSupport.supportsAnyLocalRuntime)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: UnsupportedAbiBanner(
+                  support: abiSupport,
+                  onOpenProviders: _openProviders,
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: TextField(
@@ -80,11 +133,31 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Row(
                 children: [
+                  FilterChip(
+                    label: Text(l10n.modelFitFilterChip),
+                    selected: _fitsPhoneOnly,
+                    onSelected: (selected) =>
+                        setState(() => _fitsPhoneOnly = selected),
+                    selectedColor:
+                        theme.colorScheme.onSurface.withValues(alpha: 0.12),
+                    checkmarkColor: theme.colorScheme.onSurface,
+                  ),
+                  const SizedBox(width: 8),
                   _buildSortChip(theme, 'Downloads', 'downloads'),
                   const SizedBox(width: 8),
                   _buildSortChip(theme, 'Likes', 'likes'),
                   const SizedBox(width: 8),
                   _buildSortChip(theme, 'Recent', 'lastModified'),
+                  const SizedBox(width: 8),
+                  FilterChip(
+                    label: Text(l10n.modelFitSortOption),
+                    selected: _sortByFit,
+                    onSelected: (selected) =>
+                        setState(() => _sortByFit = selected),
+                    selectedColor:
+                        theme.colorScheme.onSurface.withValues(alpha: 0.12),
+                    checkmarkColor: theme.colorScheme.onSurface,
+                  ),
                 ],
               ),
             ),
@@ -99,13 +172,18 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
                             style: TextStyle(color: theme.colorScheme.error),
                           ),
                         )
-                      : state.models.isEmpty
+                      : entries.isEmpty
                           ? const Center(child: Text('No models found.'))
                           : ListView.builder(
-                              itemCount: state.models.length,
+                              itemCount: entries.length,
                               itemBuilder: (context, index) {
-                                final model = state.models[index];
-                                return _buildModelCard(context, model, theme);
+                                final (model, fit) = entries[index];
+                                return _buildModelCard(
+                                  context,
+                                  model,
+                                  fit,
+                                  theme,
+                                );
                               },
                             ),
             ),
@@ -117,18 +195,19 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
 
   Widget _buildSortChip(ThemeData theme, String label, String sortKey) {
     final currentSort = ref.watch(modelBrowserProvider).sort;
-    final isSelected = currentSort == sortKey;
+    final isSelected = !_sortByFit && currentSort == sortKey;
 
     return FilterChip(
       label: Text(label),
       selected: isSelected,
       onSelected: (selected) {
         if (selected) {
+          setState(() => _sortByFit = false);
           ref.read(modelBrowserProvider.notifier).setSort(sortKey);
         }
       },
-      selectedColor: theme.colorScheme.primaryContainer,
-      checkmarkColor: theme.colorScheme.primary,
+      selectedColor: theme.colorScheme.onSurface.withValues(alpha: 0.12),
+      checkmarkColor: theme.colorScheme.onSurface,
     );
   }
 
@@ -154,7 +233,12 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
     );
   }
 
-  Widget _buildModelCard(BuildContext context, HFModel model, ThemeData theme) {
+  Widget _buildModelCard(
+    BuildContext context,
+    HFModel model,
+    PreDownloadFitResult fit,
+    ThemeData theme,
+  ) {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       elevation: 0,
@@ -185,7 +269,10 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (model.isGated)
+                  const SizedBox(width: 8),
+                  ModelFitBadge(fit: fit),
+                  if (model.isGated) ...[
+                    const SizedBox(width: 6),
                     Tooltip(
                       message:
                           'Gated model · accept terms on Hugging Face and add a token in Settings',
@@ -195,6 +282,7 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                  ],
                 ],
               ),
               const SizedBox(height: 4),

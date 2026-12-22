@@ -1612,4 +1612,149 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => '使用量を見るにはブリッジを更新してください';
+
+  @override
+  String get modelFitFilterChip => 'この端末に合う';
+
+  @override
+  String get modelFitSortOption => 'この端末に合う順';
+
+  @override
+  String get modelFitBadgeFits => '適合（推定）';
+
+  @override
+  String get modelFitBadgeTight => 'ぎりぎり（推定）';
+
+  @override
+  String get modelFitBadgeTooLarge => '大きすぎ（推定）';
+
+  @override
+  String get modelFitBadgeUnknown => '不明';
+
+  @override
+  String get modelFitEstimateNote => 'ファイルサイズと端末のRAMに基づく推定です。';
+
+  @override
+  String get storageTitle => 'ストレージ';
+
+  @override
+  String get storageFreeSpace => '空き容量';
+
+  @override
+  String get storageFreeSpaceUnknown => '不明';
+
+  @override
+  String get storageModelsUsed => 'モデル';
+
+  @override
+  String get storageLeftoversSection => '残っている途中ダウンロード';
+
+  @override
+  String get storageInstalledSection => 'インストール済みモデル';
+
+  @override
+  String get storageNoModels => '保存されたモデルはありません';
+
+  @override
+  String get storageQuantUnknown => '量子化不明';
+
+  @override
+  String get storageVerified => '検証済み';
+
+  @override
+  String get storageHashAvailable => '未検証';
+
+  @override
+  String get storageNoHashKnown => 'ハッシュ不明';
+
+  @override
+  String get storageChecksumMismatch => 'チェックサム不一致';
+
+  @override
+  String get storageVerifyFile => 'ファイルを検証';
+
+  @override
+  String get storageVerifying => '検証中…';
+
+  @override
+  String get storageVerifyPassed => 'SHA-256を検証しました';
+
+  @override
+  String get storageVerifyFailed => 'SHA-256が一致しません — ファイルが不完全か破損している可能性があります';
+
+  @override
+  String get storageVerifyNoHash => 'このファイルの信頼できるSHA-256ハッシュは不明です';
+
+  @override
+  String storageVerifyError(String error) {
+    return '検証に失敗しました: $error';
+  }
+
+  @override
+  String storageDeleteModelTitle(String name) {
+    return '$nameを削除しますか？';
+  }
+
+  @override
+  String storageDeleteModelBody(String size) {
+    return '端末ストレージから$sizeを削除します。';
+  }
+
+  @override
+  String get storageDeleteLeftoverTitle => '途中ファイルを削除しますか？';
+
+  @override
+  String storageDeleteLeftoverBody(String name, String size) {
+    return '残っているファイル $name（$size）を削除します。';
+  }
+
+  @override
+  String get storageDeleteAllLeftovers => 'すべて整理';
+
+  @override
+  String get storageDeleteAllLeftoversTitle => '残っている途中ファイルをすべて削除しますか？';
+
+  @override
+  String storageDeleteAllLeftoversBody(int count, String size) {
+    return '$count件の途中ファイル（$size）を削除します。';
+  }
+
+  @override
+  String get storageDeleteAction => '削除';
+
+  @override
+  String storageDeletedMessage(String name) {
+    return '$nameを削除しました';
+  }
+
+  @override
+  String get abiUnsupportedTitle => '端末内モデルは利用できません';
+
+  @override
+  String abiUnsupportedBody(String abi) {
+    return 'この端末（$abi）にはローカルモデル実行環境がありません。代わりにOllamaやOpenAI互換サーバーなどのリモートプロバイダーをご利用ください。';
+  }
+
+  @override
+  String get abiCactusUnsupportedTitle => 'Cactus実行環境は利用できません';
+
+  @override
+  String abiCactusUnsupportedBody(String abi) {
+    return 'この端末（$abi）にはCactus実行環境が含まれていません。GGUFモデルをダウンロードするか、リモートプロバイダーをご利用ください。';
+  }
+
+  @override
+  String get abiOpenProvidersAction => 'プロバイダーを開く';
+
+  @override
+  String get ollamaTreatAsVisionTitle => 'ビジョンモデルとして扱う';
+
+  @override
+  String get ollamaVisionSetByYou => '手動設定';
+
+  @override
+  String get ollamaVisionSetByYouNotice => 'あなたがビジョンを有効にしました（Ollamaによる未検証）。';
+
+  @override
+  String get ollamaVisionBadge => 'ビジョン · 手動設定';
 }

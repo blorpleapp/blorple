@@ -1653,4 +1653,154 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => 'Actualiza el puente para ver el uso';
+
+  @override
+  String get modelFitFilterChip => 'Cabe en tu teléfono';
+
+  @override
+  String get modelFitSortOption => 'Cabe en tu teléfono';
+
+  @override
+  String get modelFitBadgeFits => 'Cabe (est.)';
+
+  @override
+  String get modelFitBadgeTight => 'Justo (est.)';
+
+  @override
+  String get modelFitBadgeTooLarge => 'Muy grande (est.)';
+
+  @override
+  String get modelFitBadgeUnknown => 'Desconocido';
+
+  @override
+  String get modelFitEstimateNote =>
+      'Estimación según el tamaño del archivo y la RAM del teléfono.';
+
+  @override
+  String get storageTitle => 'Almacenamiento';
+
+  @override
+  String get storageFreeSpace => 'Espacio libre';
+
+  @override
+  String get storageFreeSpaceUnknown => 'Desconocido';
+
+  @override
+  String get storageModelsUsed => 'Modelos';
+
+  @override
+  String get storageLeftoversSection => 'Descargas parciales sobrantes';
+
+  @override
+  String get storageInstalledSection => 'Modelos instalados';
+
+  @override
+  String get storageNoModels => 'No hay modelos guardados';
+
+  @override
+  String get storageQuantUnknown => 'Cuantización desconocida';
+
+  @override
+  String get storageVerified => 'Verificado';
+
+  @override
+  String get storageHashAvailable => 'Sin comprobar';
+
+  @override
+  String get storageNoHashKnown => 'Sin hash conocido';
+
+  @override
+  String get storageChecksumMismatch => 'Suma de comprobación distinta';
+
+  @override
+  String get storageVerifyFile => 'Verificar archivo';
+
+  @override
+  String get storageVerifying => 'Verificando…';
+
+  @override
+  String get storageVerifyPassed => 'SHA-256 verificado';
+
+  @override
+  String get storageVerifyFailed =>
+      'El SHA-256 no coincide: el archivo puede estar incompleto o dañado';
+
+  @override
+  String get storageVerifyNoHash =>
+      'No se conoce un hash SHA-256 de confianza para este archivo';
+
+  @override
+  String storageVerifyError(String error) {
+    return 'Error al verificar: $error';
+  }
+
+  @override
+  String storageDeleteModelTitle(String name) {
+    return '¿Eliminar $name?';
+  }
+
+  @override
+  String storageDeleteModelBody(String size) {
+    return 'Libera $size del almacenamiento del dispositivo.';
+  }
+
+  @override
+  String get storageDeleteLeftoverTitle => '¿Eliminar archivo parcial?';
+
+  @override
+  String storageDeleteLeftoverBody(String name, String size) {
+    return 'Elimina el archivo sobrante $name ($size).';
+  }
+
+  @override
+  String get storageDeleteAllLeftovers => 'Limpiar todo';
+
+  @override
+  String get storageDeleteAllLeftoversTitle =>
+      '¿Eliminar todos los archivos parciales sobrantes?';
+
+  @override
+  String storageDeleteAllLeftoversBody(int count, String size) {
+    return 'Elimina $count archivos parciales sobrantes ($size).';
+  }
+
+  @override
+  String get storageDeleteAction => 'Eliminar';
+
+  @override
+  String storageDeletedMessage(String name) {
+    return '$name eliminado';
+  }
+
+  @override
+  String get abiUnsupportedTitle => 'Modelos en el dispositivo no disponibles';
+
+  @override
+  String abiUnsupportedBody(String abi) {
+    return 'Este teléfono ($abi) no incluye un motor de modelos local. Usa un proveedor remoto como Ollama o un servidor compatible con OpenAI.';
+  }
+
+  @override
+  String get abiCactusUnsupportedTitle => 'Motor Cactus no disponible';
+
+  @override
+  String abiCactusUnsupportedBody(String abi) {
+    return 'Este dispositivo ($abi) no incluye el motor Cactus. Descarga un modelo GGUF o usa un proveedor remoto.';
+  }
+
+  @override
+  String get abiOpenProvidersAction => 'Abrir proveedores';
+
+  @override
+  String get ollamaTreatAsVisionTitle => 'Tratar como modelo de visión';
+
+  @override
+  String get ollamaVisionSetByYou => 'Configurado por ti';
+
+  @override
+  String get ollamaVisionSetByYouNotice =>
+      'Visión activada por ti (no verificada por Ollama).';
+
+  @override
+  String get ollamaVisionBadge => 'Visión · Configurado por ti';
 }

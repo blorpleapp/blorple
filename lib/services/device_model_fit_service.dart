@@ -21,6 +21,125 @@ enum ModelFitDecision {
   block,
 }
 
+/// On-device model runtime families packaged in Android APKs.
+enum LocalModelRuntimeKind { gguf, liteRtLm, cactus }
+
+/// Native on-device runtime availability for a device's CPU ABI.
+///
+/// - `arm64-v8a` / `arm64` / `aarch64`: both llama.cpp and Cactus are present.
+/// - Android `x86_64` / `android_x64`: llama.cpp (GGUF) is present; Cactus is missing.
+/// - 32-bit `armeabi-v7a` / `armeabi` / `x86`: no native model runtime is present.
+class DeviceAbiRuntimeSupport {
+  final String primaryAbi;
+  final bool supportsLlamaCpp;
+  final bool supportsCactus;
+
+  const DeviceAbiRuntimeSupport({
+    required this.primaryAbi,
+    required this.supportsLlamaCpp,
+    required this.supportsCactus,
+  });
+
+  bool get supportsAnyLocalRuntime => supportsLlamaCpp || supportsCactus;
+
+  bool supportsRuntime(LocalModelRuntimeKind runtime) => switch (runtime) {
+        LocalModelRuntimeKind.gguf ||
+        LocalModelRuntimeKind.liteRtLm =>
+          supportsLlamaCpp,
+        LocalModelRuntimeKind.cactus => supportsCactus,
+      };
+
+  factory DeviceAbiRuntimeSupport.fromCpuArchitecture(String cpuArchitecture) {
+    final tokens = cpuArchitecture
+        .split(',')
+        .map((part) => part.trim().toLowerCase())
+        .where((part) => part.isNotEmpty)
+        .toList(growable: false);
+    final primary = tokens.isEmpty ? 'unknown' : tokens.first;
+
+    bool hasToken(bool Function(String token) test) => tokens.any(test);
+
+    if (hasToken((t) => t.contains('arm64') || t.contains('aarch64'))) {
+      return DeviceAbiRuntimeSupport(
+        primaryAbi: primary,
+        supportsLlamaCpp: true,
+        supportsCactus: true,
+      );
+    }
+
+    if (hasToken((t) => t == 'x86_64' || t == 'android_x64')) {
+      return DeviceAbiRuntimeSupport(
+        primaryAbi: primary,
+        supportsLlamaCpp: true,
+        supportsCactus: false,
+      );
+    }
+
+    if (hasToken(
+      (t) =>
+          t.contains('armeabi') ||
+          t == 'armv7' ||
+          t == 'android_arm' ||
+          t == 'x86' ||
+          t == 'android_ia32' ||
+          t == 'ia32',
+    )) {
+      return DeviceAbiRuntimeSupport(
+        primaryAbi: primary,
+        supportsLlamaCpp: false,
+        supportsCactus: false,
+      );
+    }
+
+    return DeviceAbiRuntimeSupport(
+      primaryAbi: primary,
+      supportsLlamaCpp: true,
+      supportsCactus: true,
+    );
+  }
+}
+
+/// Pre-download estimate for catalog and Hugging Face listings.
+enum PreDownloadFitStatus {
+  /// Estimated runtime RAM fits within device budget.
+  fits,
+
+  /// Tight or high-risk estimated fit; may stutter or fail under load.
+  tight,
+
+  /// Estimated runtime RAM exceeds physical RAM or variant is incompatible.
+  tooLarge,
+
+  /// Model file size or device RAM is unknown; never assumed to fit.
+  unknown,
+}
+
+/// Result of estimating whether a downloadable model fits on the current phone.
+class PreDownloadFitResult {
+  final PreDownloadFitStatus status;
+  final double? estimatedRamGb;
+  final double? safeBudgetGb;
+  final bool isIncompatibleFormat;
+
+  const PreDownloadFitResult({
+    required this.status,
+    this.estimatedRamGb,
+    this.safeBudgetGb,
+    this.isIncompatibleFormat = false,
+  });
+
+  /// True only when both size and device RAM are known and the model fits.
+  bool get fitsPhone => status == PreDownloadFitStatus.fits;
+
+  /// Sort priority: fits (0), tight (1), too large (2), unknown (3).
+  int get sortRank => switch (status) {
+        PreDownloadFitStatus.fits => 0,
+        PreDownloadFitStatus.tight => 1,
+        PreDownloadFitStatus.tooLarge => 2,
+        PreDownloadFitStatus.unknown => 3,
+      };
+}
+
 /// One dynamically recommended model tailored to the user's device hardware.
 class DynamicModelSuggestion {
   /// Installed local model id (when [isInstalled] is true) or catalog model id.
@@ -249,6 +368,139 @@ class DeviceModelFitService {
     }
 
     return suggestions;
+  }
+
+  /// Checks which native on-device runtimes are supported on [profile]'s ABI.
+  DeviceAbiRuntimeSupport abiRuntimeSupport(DeviceHardwareProfile? profile) {
+    if (profile == null) {
+      return const DeviceAbiRuntimeSupport(
+        primaryAbi: 'unknown',
+        supportsLlamaCpp: true,
+        supportsCactus: true,
+      );
+    }
+    return DeviceAbiRuntimeSupport.fromCpuArchitecture(profile.cpuArchitecture);
+  }
+
+  /// Pre-download estimate for Model Store and Hugging Face entries.
+  ///
+  /// Uses the same runtime RAM estimator as [evaluate]. When either the model
+  /// size or the device RAM is unknown, returns [PreDownloadFitStatus.unknown]
+  /// and never claims the model fits.
+  PreDownloadFitResult estimatePreDownloadFit({
+    required DeviceHardwareProfile? profile,
+    required int? sizeBytes,
+    int projectorBytes = 0,
+    int contextSize = 4096,
+    String? modelName,
+    String? filePath,
+    KvCacheType cacheTypeK = KvCacheType.q8_0,
+    KvCacheType cacheTypeV = KvCacheType.q8_0,
+  }) {
+    if (filePath != null &&
+        LlamaCppInferenceService.incompatibleLiteRtBundleReason(filePath) !=
+            null) {
+      return const PreDownloadFitResult(
+        status: PreDownloadFitStatus.tooLarge,
+        isIncompatibleFormat: true,
+      );
+    }
+    if (profile == null || sizeBytes == null || sizeBytes <= 0) {
+      return const PreDownloadFitResult(status: PreDownloadFitStatus.unknown);
+    }
+    final totalRam = profile.totalRamGB;
+    final availableRam = profile.availableRamGB;
+    final hasRam = (totalRam != null && totalRam > 0) ||
+        (availableRam != null && availableRam > 0);
+    if (!hasRam) {
+      return const PreDownloadFitResult(status: PreDownloadFitStatus.unknown);
+    }
+
+    final assessment = evaluate(
+      profile: profile,
+      modelName: modelName ?? filePath ?? 'Model',
+      modelBytes: sizeBytes,
+      filePath: filePath,
+      projectorBytes: projectorBytes,
+      contextSize: contextSize,
+      cacheTypeK: cacheTypeK,
+      cacheTypeV: cacheTypeV,
+    );
+    final estGb = assessment.memoryEstimate?.totalGb;
+    final safeBudget = _safeTotalRamBudgetGb(profile);
+
+    if (assessment.isIncompatibleFormat) {
+      return PreDownloadFitResult(
+        status: PreDownloadFitStatus.tooLarge,
+        estimatedRamGb: estGb,
+        safeBudgetGb: safeBudget,
+        isIncompatibleFormat: true,
+      );
+    }
+
+    if (totalRam == null && availableRam != null && estGb != null) {
+      if (estGb >= availableRam * 1.15) {
+        return PreDownloadFitResult(
+          status: PreDownloadFitStatus.tooLarge,
+          estimatedRamGb: estGb,
+          safeBudgetGb: safeBudget,
+        );
+      }
+      if (estGb > safeBudget * 1.05) {
+        return PreDownloadFitResult(
+          status: PreDownloadFitStatus.tight,
+          estimatedRamGb: estGb,
+          safeBudgetGb: safeBudget,
+        );
+      }
+    }
+
+    return switch (assessment.decision) {
+      ModelFitDecision.safe => PreDownloadFitResult(
+          status: PreDownloadFitStatus.fits,
+          estimatedRamGb: estGb,
+          safeBudgetGb: safeBudget,
+        ),
+      ModelFitDecision.warn => PreDownloadFitResult(
+          status: PreDownloadFitStatus.tight,
+          estimatedRamGb: estGb,
+          safeBudgetGb: safeBudget,
+        ),
+      ModelFitDecision.block => PreDownloadFitResult(
+          status: PreDownloadFitStatus.tooLarge,
+          estimatedRamGb: estGb,
+          safeBudgetGb: safeBudget,
+        ),
+    };
+  }
+
+  /// Comparator that sorts models best-fit first and unknown last.
+  int comparePreDownloadFit({
+    required PreDownloadFitResult aFit,
+    required int? aSizeBytes,
+    required PreDownloadFitResult bFit,
+    required int? bSizeBytes,
+    DeviceHardwareProfile? profile,
+  }) {
+    final rankCmp = aFit.sortRank.compareTo(bFit.sortRank);
+    if (rankCmp != 0) return rankCmp;
+    if (aFit.status == PreDownloadFitStatus.fits &&
+        profile != null &&
+        aSizeBytes != null &&
+        bSizeBytes != null) {
+      final targetBytes =
+          (dynamicWeightCeilingGb(profile) * 0.72 * _gib).round();
+      final aDist = (aSizeBytes - targetBytes).abs();
+      final bDist = (bSizeBytes - targetBytes).abs();
+      final distCmp = aDist.compareTo(bDist);
+      if (distCmp != 0) return distCmp;
+    }
+    if (aSizeBytes != null && bSizeBytes != null) {
+      return aSizeBytes.compareTo(bSizeBytes);
+    }
+    if (aSizeBytes != null) return -1;
+    if (bSizeBytes != null) return 1;
+    return 0;
   }
 
   /// Evaluates a model before loading, running, or downloading.

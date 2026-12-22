@@ -11,12 +11,14 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/utils/url_validator.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../services/device_model_fit_service.dart';
 import '../../../../services/device_spec_service.dart';
 import '../../../../services/gguf_starter_catalog.dart';
 import '../../../../services/model_recommendation_engine.dart';
 import '../../../../services/remote_provider_registry.dart';
 import '../../../code/domain/code_models.dart';
 import '../../../code/providers/code_providers.dart';
+import '../../../model_browser/presentation/widgets/model_fit_badge.dart';
 import '../../../onboarding/domain/first_model_ranking.dart';
 import '../../../settings/presentation/screens/providers_settings_screen.dart';
 import '../providers/chat_provider.dart';
@@ -411,6 +413,28 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final preset = ref.watch(performancePresetProvider);
+    final profile = ref.watch(deviceHardwareProfileProvider).asData?.value;
+    final abiSupport = const DeviceModelFitService().abiRuntimeSupport(profile);
+    if (!abiSupport.supportsLlamaCpp) {
+      return Column(
+        key: const ValueKey('setup_starter_unsupported_abi'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          UnsupportedAbiBanner(
+            support: abiSupport,
+            onOpenProviders: () {
+              final navigator = Navigator.of(context, rootNavigator: true);
+              Navigator.of(context).pop();
+              navigator.push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ProvidersSettingsScreen(),
+                ),
+              );
+            },
+          ),
+        ],
+      );
+    }
     final options = _starterOptions ?? const <FirstModelOption>[];
     final fallbackCatalog = preset.isLite
         ? ggufStarterStoreModels(liteOnly: true)
