@@ -82,6 +82,48 @@ class HtmlPreviewServer {
   }
 }
 
+/// Shows [document] with no way back into the app: no JavaScript channel is
+/// ever added, and links do not leave the page.
+WebViewController _previewController(String document,
+        {required bool offline}) =>
+    WebViewController()
+      ..setJavaScriptMode(
+        offline ? JavaScriptMode.disabled : JavaScriptMode.unrestricted,
+      )
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onNavigationRequest: (request) => request.url.startsWith('about:') ||
+                  request.url.startsWith('data:')
+              ? NavigationDecision.navigate
+              : NavigationDecision.prevent,
+        ),
+      )
+      ..loadHtmlString(document);
+
+/// The page in place, inside a message.
+class HtmlInlinePreview extends StatefulWidget {
+  const HtmlInlinePreview({super.key, required this.html});
+
+  final String html;
+
+  @override
+  State<HtmlInlinePreview> createState() => _HtmlInlinePreviewState();
+}
+
+class _HtmlInlinePreviewState extends State<HtmlInlinePreview> {
+  final bool _offline = NetworkPolicyService().isStrictOfflineMode;
+  late final WebViewController _web = _previewController(
+    htmlPreviewDocument(widget.html, offline: _offline),
+    offline: _offline,
+  );
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 320,
+        child: WebViewWidget(controller: _web),
+      );
+}
+
 enum _PreviewAction { reload, browser, share, copy }
 
 class HtmlPreviewPage extends StatefulWidget {
@@ -98,20 +140,8 @@ class _HtmlPreviewPageState extends State<HtmlPreviewPage> {
   late final String _document =
       htmlPreviewDocument(widget.html, offline: _offline);
 
-  // No JavaScript channel is ever added: the page cannot call into the app.
-  late final WebViewController _web = WebViewController()
-    ..setJavaScriptMode(
-      _offline ? JavaScriptMode.disabled : JavaScriptMode.unrestricted,
-    )
-    ..setNavigationDelegate(
-      NavigationDelegate(
-        onNavigationRequest: (request) =>
-            request.url.startsWith('about:') || request.url.startsWith('data:')
-                ? NavigationDecision.navigate
-                : NavigationDecision.prevent,
-      ),
-    )
-    ..loadHtmlString(_document);
+  late final WebViewController _web =
+      _previewController(_document, offline: _offline);
 
   bool _showCode = false;
 

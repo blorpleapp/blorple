@@ -1427,4 +1427,70 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get hidePassword => 'छिपाएँ';
+
+  @override
+  String get connectorsSheetTitle => 'कनेक्टर';
+
+  @override
+  String get connectorsAdd => 'जोड़ें';
+
+  @override
+  String get connectorsOffline => 'सख़्त ऑफ़लाइन चालू है।';
+
+  @override
+  String get connectorOther => 'कोई और MCP सर्वर';
+
+  @override
+  String get connectorSignIn => 'साइन इन करें';
+
+  @override
+  String get connectorSignOut => 'साइन आउट करें';
+
+  @override
+  String get connectorConnect => 'कनेक्ट करें';
+
+  @override
+  String get connectorDismiss => 'हटाएं';
+
+  @override
+  String get connectorGetToken => 'टोकन लें';
+
+  @override
+  String get connectorReads => 'बिना पूछे पढ़ें';
+
+  @override
+  String connectorNeedsSignIn(String name) {
+    return '$name में साइन इन करना होगा';
+  }
+
+  @override
+  String connectorNotConnected(String name) {
+    return '$name कनेक्ट नहीं है';
+  }
+
+  @override
+  String connectorToolCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count टूल',
+      one: '1 टूल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connectorsConnectService => 'सेवा कनेक्ट करें';
+
+  @override
+  String get connectorFolders => 'फ़ोन के फ़ोल्डर';
+
+  @override
+  String get connectorFolderAdd => 'फ़ोन फ़ोल्डर';
+
+  @override
+  String get connectorFolderRemove => 'फ़ोल्डर हटाएँ';
+
+  @override
+  String get connectorFolderMissing => 'नहीं मिला';
 }

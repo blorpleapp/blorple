@@ -75,6 +75,30 @@ class OpenAiCompatibleInferenceService implements InferenceService {
     }
   }
 
+  /// Reported windows by selection id. Shared, because the model list and the
+  /// chat use different instances.
+  static final Map<String, int> _windows = {};
+
+  /// The window of [modelId]: what the user entered, else what the server
+  /// reported, else null.
+  int? contextWindowFor(String modelId) =>
+      config.contextLength ?? _windows[modelId];
+
+  /// Servers name this differently: OpenRouter and Together, Groq, vLLM,
+  /// Mistral.
+  static int? _windowIn(Map item) {
+    for (final key in const [
+      'context_length',
+      'context_window',
+      'max_model_len',
+      'max_context_length',
+    ]) {
+      final value = item[key];
+      if (value is num && value >= 512) return value.toInt();
+    }
+    return null;
+  }
+
   @override
   Future<List<LLMModel>> listModels() async {
     final response = await _network
@@ -100,6 +124,10 @@ class OpenAiCompatibleInferenceService implements InferenceService {
       final id = item['id'];
       if (id is! String || id.isEmpty) {
         throw const RemoteProviderError('Remote model entry has no ID.');
+      }
+      final window = _windowIn(item);
+      if (window != null) {
+        _windows[RemoteProviderConfig.encodeSelection(config.id, id)] = window;
       }
       return LLMModel(
         id: RemoteProviderConfig.encodeSelection(config.id, id),

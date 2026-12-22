@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:http/http.dart' as http;
 
 import '../core/constants/app_constants.dart';
 import 'app_secret_service.dart';
+import 'mcp_oauth_service.dart';
 import 'network_gateway.dart';
 import 'network_policy_service.dart';
 import 'storage_service.dart';
@@ -37,12 +39,16 @@ class McpToolDescriptor {
   final String description;
   final Map<String, dynamic> inputSchema;
 
+  /// The server says this tool only reads. A hint, not a guarantee.
+  final bool readOnly;
+
   const McpToolDescriptor({
     required this.serverId,
     required this.serverName,
     required this.toolName,
     required this.description,
     required this.inputSchema,
+    this.readOnly = false,
   });
 
   static String sanitizeSlug(String raw) {
@@ -64,6 +70,7 @@ class McpToolDescriptor {
         'toolName': toolName,
         'description': description,
         'inputSchema': inputSchema,
+        if (readOnly) 'readOnly': true,
       };
 
   factory McpToolDescriptor.fromJson(
@@ -81,6 +88,7 @@ class McpToolDescriptor {
       inputSchema: rawSchema is Map
           ? Map<String, dynamic>.from(rawSchema)
           : const {'type': 'object', 'properties': <String, dynamic>{}},
+      readOnly: json['readOnly'] == true,
     );
   }
 }
@@ -99,6 +107,9 @@ class McpToolServerConfig {
   final List<McpToolDescriptor> cachedTools;
   final List<String> pinnedTools;
 
+  /// Tools the server marks as read-only run without asking first.
+  final bool readsWithoutAsking;
+
   const McpToolServerConfig({
     required this.id,
     required this.name,
@@ -108,6 +119,7 @@ class McpToolServerConfig {
     this.enabled = true,
     this.cachedTools = const [],
     this.pinnedTools = const [],
+    this.readsWithoutAsking = false,
   });
 
   /// Registered tool IDs (`mcp__<server>__<tool>`) pinned on this server.
@@ -142,6 +154,7 @@ class McpToolServerConfig {
     bool? enabled,
     List<McpToolDescriptor>? cachedTools,
     List<String>? pinnedTools,
+    bool? readsWithoutAsking,
   }) =>
       McpToolServerConfig(
         id: id,
@@ -152,6 +165,7 @@ class McpToolServerConfig {
         enabled: enabled ?? this.enabled,
         cachedTools: cachedTools ?? this.cachedTools,
         pinnedTools: pinnedTools ?? this.pinnedTools,
+        readsWithoutAsking: readsWithoutAsking ?? this.readsWithoutAsking,
       );
 
   Map<String, dynamic> toJson() => {
@@ -163,6 +177,7 @@ class McpToolServerConfig {
         'enabled': enabled,
         'cachedTools': [for (final tool in cachedTools) tool.toJson()],
         if (pinnedTools.isNotEmpty) 'pinnedTools': pinnedTools,
+        if (readsWithoutAsking) 'readsWithoutAsking': true,
       };
 
   factory McpToolServerConfig.fromJson(Map<String, dynamic> json) {
@@ -200,13 +215,18 @@ class McpToolServerConfig {
       enabled: json['enabled'] as bool? ?? true,
       cachedTools: tools,
       pinnedTools: pinned,
+      readsWithoutAsking: json['readsWithoutAsking'] == true,
     );
   }
 }
 
 class McpClientException implements Exception {
   final String message;
-  const McpClientException(this.message);
+
+  /// The server wants the user to sign in, or to sign in again.
+  final bool needsSignIn;
+
+  const McpClientException(this.message, {this.needsSignIn = false});
 
   @override
   String toString() => message;
@@ -316,24 +336,51 @@ class McpToolClient {
     _initialized = true;
   }
 
-  Future<List<McpToolDescriptor>> listTools() async {
-    if (config.transport == McpTransportMode.sse) {
-      return _listToolsViaSse();
-    }
+  /// Connects, and says whether the server only speaks the legacy transport.
+  /// Falling back is decided here, before any tool runs: repeating a failed
+  /// call over the other transport could do the same thing twice.
+  Future<bool> _useSse(Future<void> Function() probeSse) async {
+    if (config.transport == McpTransportMode.sse) return true;
     try {
       await initialize();
+      return false;
+    } catch (error) {
+      if (config.transport != McpTransportMode.auto ||
+          (error is McpClientException && error.needsSignIn)) {
+        rethrow;
+      }
+      try {
+        await probeSse();
+        return true;
+      } on McpClientException catch (sseError) {
+        if (sseError.needsSignIn) rethrow;
+        throw error;
+      } catch (_) {
+        throw error;
+      }
+    }
+  }
+
+  Future<List<McpToolDescriptor>> listTools() async {
+    List<McpToolDescriptor>? legacy;
+    if (await _useSse(() async => legacy = await _listToolsViaSse())) {
+      return legacy ?? await _listToolsViaSse();
+    }
+    final tools = <McpToolDescriptor>[];
+    String? cursor;
+    // Servers with many tools send them in pages.
+    for (var page = 0; page < 20; page++) {
       final result = await _rpcStreamable(
         'tools/list',
-        const {},
+        {if (cursor != null) 'cursor': cursor},
         infoSent: 'MCP tools/list discovery',
       );
-      return _parseToolsList(result);
-    } catch (error) {
-      if (config.transport == McpTransportMode.auto) {
-        return _listToolsViaSse();
-      }
-      rethrow;
+      tools.addAll(_parseToolsList(result));
+      final next = result['nextCursor'];
+      if (next is! String || next.isEmpty || next == cursor) break;
+      cursor = next;
     }
+    return tools;
   }
 
   Future<String> callTool(
@@ -341,23 +388,14 @@ class McpToolClient {
     Map<String, dynamic> arguments,
   ) async {
     Map<String, dynamic> result;
-    if (config.transport == McpTransportMode.sse) {
+    if (await _useSse(_listToolsViaSse)) {
       result = await _callToolViaSse(toolName, arguments);
     } else {
-      try {
-        await initialize();
-        result = await _rpcStreamable(
-          'tools/call',
-          {'name': toolName, 'arguments': arguments},
-          infoSent: 'MCP tool call "$toolName"',
-        );
-      } catch (error) {
-        if (config.transport == McpTransportMode.auto) {
-          result = await _callToolViaSse(toolName, arguments);
-        } else {
-          rethrow;
-        }
-      }
+      result = await _rpcStreamable(
+        'tools/call',
+        {'name': toolName, 'arguments': arguments},
+        infoSent: 'MCP tool call "$toolName"',
+      );
     }
 
     if (result['isError'] == true) {
@@ -390,6 +428,7 @@ class McpToolClient {
     final session = response.headers['mcp-session-id'];
     if (session != null && session.isNotEmpty) _sessionId = session;
 
+    if (response.statusCode == 401) throw _signInNeeded();
     if (response.statusCode >= 400) {
       throw McpClientException(
         'MCP server returned HTTP ${response.statusCode}: '
@@ -467,6 +506,7 @@ class McpToolClient {
       final sseReq = http.Request('GET', baseUri)
         ..headers.addAll(_headers(acceptSseOnly: true));
       final streamed = await client.send(sseReq).timeout(timeout);
+      if (streamed.statusCode == 401) throw _signInNeeded();
       if (streamed.statusCode >= 400) {
         throw McpClientException(
           'SSE endpoint returned HTTP ${streamed.statusCode}.',
@@ -588,6 +628,11 @@ class McpToolClient {
     }
   }
 
+  McpClientException _signInNeeded() => McpClientException(
+        '${config.name} needs you to sign in.',
+        needsSignIn: true,
+      );
+
   List<McpToolDescriptor> _parseToolsList(Map<String, dynamic> result) {
     final rawTools = result['tools'];
     if (rawTools is! List) return const [];
@@ -609,6 +654,8 @@ class McpToolClient {
           toolName: name,
           description: desc,
           inputSchema: schema,
+          readOnly: item['annotations'] is Map &&
+              (item['annotations'] as Map)['readOnlyHint'] == true,
         ),
       );
     }
@@ -692,14 +739,34 @@ class McpToolRegistry {
   final StorageService _storage;
   final AppSecretService _secrets;
   final NetworkGateway _gateway;
+  final McpOAuthService oauth;
+
+  /// Servers that refused a call until the user signs in again.
+  final ValueNotifier<Set<String>> signInNeeded = ValueNotifier(const {});
 
   McpToolRegistry({
     required StorageService storage,
     required AppSecretService secrets,
     NetworkGateway? gateway,
+    McpOAuthService? oauth,
   })  : _storage = storage,
         _secrets = secrets,
-        _gateway = gateway ?? NetworkGateway();
+        _gateway = gateway ?? NetworkGateway(),
+        oauth = oauth ?? McpOAuthService(gateway: gateway);
+
+  /// What to send [server]: the token the user typed, else their sign-in.
+  Future<String?> _credential(McpToolServerConfig server) async {
+    final typed = await readAuthToken(server.id);
+    if (typed != null && typed.isNotEmpty) return typed;
+    return oauth.accessToken(server.id, server.url);
+  }
+
+  void markSignIn(String serverId, {required bool needed}) {
+    if (signInNeeded.value.contains(serverId) == needed) return;
+    signInNeeded.value = needed
+        ? {...signInNeeded.value, serverId}
+        : ({...signInNeeded.value}..remove(serverId));
+  }
 
   List<McpToolServerConfig> listServers() {
     final raw = _storage.getSetting(AppConstants.mcpToolServersKey);
@@ -736,7 +803,9 @@ class McpToolRegistry {
     final next = listServers().where((s) => s.id != serverId).toList();
     await saveServers(next);
     await saveAuthToken(serverId, '');
+    markSignIn(serverId, needed: false);
     if (toolService != null) syncIntoToolService(toolService);
+    await oauth.signOut(serverId);
   }
 
   Future<McpToolServerConfig> upsertServer(
@@ -768,7 +837,7 @@ class McpToolRegistry {
     ToolCallingService? toolService,
     http.Client? httpClient,
   }) async {
-    final token = authToken ?? await readAuthToken(config.id);
+    final token = authToken ?? await _credential(config);
     final client = McpToolClient(
       config: config,
       authToken: token,
@@ -776,6 +845,7 @@ class McpToolRegistry {
       httpClient: httpClient,
     );
     final tools = await client.listTools();
+    markSignIn(config.id, needed: false);
     final updated = config.copyWith(cachedTools: tools);
     await upsertServer(
       updated,
@@ -786,10 +856,10 @@ class McpToolRegistry {
   }
 
   /// Returns all registered MCP tool IDs across enabled servers.
-  Set<String> enabledToolIds() {
+  Set<String> enabledToolIds({Set<String> except = const {}}) {
     final ids = <String>{};
     for (final server in listServers()) {
-      if (!server.enabled) continue;
+      if (!server.enabled || except.contains(server.id)) continue;
       for (final tool in server.cachedTools) {
         ids.add(tool.registeredName);
       }
@@ -821,7 +891,8 @@ class McpToolRegistry {
             description: '[MCP: ${server.name}] ${descriptor.description}',
             parameters: descriptor.inputSchema,
             requiresNetwork: true,
-            requiresConfirmation: true,
+            requiresConfirmation:
+                !(server.readsWithoutAsking && descriptor.readOnly),
             riskLevel: ToolRiskLevel.medium,
             networkScope: 'mcp-tool-call',
             networkHost: host,
@@ -829,13 +900,17 @@ class McpToolRegistry {
                 'Calls "${descriptor.toolName}" on MCP server ${server.name} ($host).',
             timeout: const Duration(seconds: 30),
             handler: (args) async {
-              final token = await readAuthToken(server.id);
               final client = McpToolClient(
                 config: server,
-                authToken: token,
+                authToken: await _credential(server),
                 gateway: _gateway,
               );
-              return client.callTool(descriptor.toolName, args);
+              try {
+                return await client.callTool(descriptor.toolName, args);
+              } on McpClientException catch (error) {
+                if (error.needsSignIn) markSignIn(server.id, needed: true);
+                rethrow;
+              }
             },
           ),
         );

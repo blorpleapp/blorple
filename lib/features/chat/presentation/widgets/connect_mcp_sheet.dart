@@ -1,14 +1,15 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../services/connector_presets.dart';
 import '../../../../services/mcp_client_service.dart';
 import '../../../../services/network_policy_service.dart';
 import '../../../settings/presentation/widgets/mcp_connectors_section.dart';
+import '../providers/connector_provider.dart';
 
 /// Returns true when [text] (trimmed) is a single HTTPS URL (or loopback HTTP
 /// URL) whose path ends in `/mcp` or `/sse` (optionally with a trailing slash
@@ -40,20 +41,27 @@ bool looksLikeMcpServerUrl(String text) {
 Future<bool> showConnectMcpServerSheet(
   BuildContext context, {
   String? initialUrl,
+  ConnectorPreset? preset,
 }) async {
   final connected = await showGlassSheet<bool>(
     context: context,
     isScrollControlled: true,
     density: GlassDensity.regular,
-    builder: (_) => _ConnectMcpServerSheet(initialUrl: initialUrl),
+    builder: (_) => _ConnectMcpServerSheet(
+      initialUrl: initialUrl,
+      preset: preset,
+    ),
   );
   return connected == true;
 }
 
 class _ConnectMcpServerSheet extends ConsumerStatefulWidget {
-  const _ConnectMcpServerSheet({this.initialUrl});
+  const _ConnectMcpServerSheet({this.initialUrl, this.preset});
 
   final String? initialUrl;
+
+  /// A known service that needs an access token.
+  final ConnectorPreset? preset;
 
   @override
   ConsumerState<_ConnectMcpServerSheet> createState() =>
@@ -66,6 +74,7 @@ class _ConnectMcpServerSheetState
   late final TextEditingController _nameCtrl;
   late final TextEditingController _tokenCtrl;
 
+  late final ConnectorController _controller;
   bool _connecting = false;
   String? _errorMessage;
   McpToolServerConfig? _connectedServer;
@@ -73,13 +82,17 @@ class _ConnectMcpServerSheetState
   @override
   void initState() {
     super.initState();
-    _urlCtrl = TextEditingController(text: widget.initialUrl ?? '');
-    _nameCtrl = TextEditingController();
+    _controller = ref.read(connectorControllerProvider.notifier);
+    _urlCtrl = TextEditingController(
+      text: widget.initialUrl ?? widget.preset?.url ?? '',
+    );
+    _nameCtrl = TextEditingController(text: widget.preset?.name ?? '');
     _tokenCtrl = TextEditingController();
   }
 
   @override
   void dispose() {
+    _controller.cancel();
     _urlCtrl.dispose();
     _nameCtrl.dispose();
     _tokenCtrl.dispose();
@@ -106,7 +119,7 @@ class _ConnectMcpServerSheetState
     final draft = buildMcpServerDraftConfig(
       rawUrl: trimmedUrl,
       rawName: _nameCtrl.text,
-      existing: existing,
+      existing: existing ?? widget.preset?.toConfig(),
       fallbackName: existing?.name,
       enabled: true,
     );
@@ -117,10 +130,9 @@ class _ConnectMcpServerSheetState
     });
 
     try {
-      final synced = await registry.discoverAndSync(
+      final synced = await _controller.connect(
         draft,
-        authToken: trimmedToken.isEmpty ? null : trimmedToken,
-        toolService: tryReadToolCallingService(ref),
+        token: trimmedToken.isEmpty ? null : trimmedToken,
       );
       if (!mounted) return;
       setState(() {
@@ -131,7 +143,7 @@ class _ConnectMcpServerSheetState
       if (!mounted) return;
       setState(() {
         _connecting = false;
-        _errorMessage = _shortConnectError(error);
+        _errorMessage = connectorErrorText(error);
       });
     }
   }
@@ -154,7 +166,7 @@ class _ConnectMcpServerSheetState
         children: [
           LiquidGlassSheetTile(
             title: connected.name,
-            icon: LucideIcons.plugZap,
+            leading: BrandLogo(asset: ConnectorPreset.logoFor(connected)),
             iconTone: GlassIconTone.neutral,
             badge: toolCountLabel,
             badgeTone: GlassIconTone.neutral,
@@ -181,6 +193,17 @@ class _ConnectMcpServerSheetState
             if (!_connecting) _connect();
           },
         ),
+        if (widget.preset?.tokenPage case final page?) ...[
+          const SizedBox(height: 12),
+          LiquidGlassPrimaryButton(
+            label: AppLocalizations.of(context).connectorGetToken,
+            icon: LucideIcons.externalLink,
+            secondary: true,
+            onPressed: () => ref
+                .read(externalNavigationServiceProvider)
+                .openHttpUrl(Uri.parse(page), trigger: 'connector_token_page'),
+          ),
+        ],
         if (_connecting) ...[
           const SizedBox(height: 12),
           ClipRRect(
@@ -203,27 +226,4 @@ class _ConnectMcpServerSheetState
       ],
     );
   }
-}
-
-String _shortConnectError(Object error) {
-  if (error is TimeoutException) return 'Connection timed out.';
-  if (error is McpClientException) return _clipError(error.message);
-  var text = error.toString().trim();
-  for (final prefix in const [
-    'Exception: ',
-    'ClientException: ',
-    'SocketException: ',
-  ]) {
-    if (text.startsWith(prefix)) {
-      text = text.substring(prefix.length).trim();
-    }
-  }
-  if (text.isEmpty) return 'Could not connect to server.';
-  return _clipError(text);
-}
-
-String _clipError(String text) {
-  final singleLine = text.replaceAll(RegExp(r'\s+'), ' ').trim();
-  if (singleLine.length <= 140) return singleLine;
-  return '${singleLine.substring(0, 137)}…';
 }

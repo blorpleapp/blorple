@@ -13,6 +13,7 @@ import '../../../../core/avatar/pixel_orb_engine.dart';
 import '../../../../core/avatar/pixel_orb_seed.dart';
 import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
+import '../../../../services/connector_presets.dart';
 import '../../../../services/local_app_connector_service.dart';
 import '../../domain/models/tool_call_record.dart';
 import 'activity_trace.dart';
@@ -823,6 +824,13 @@ class _ToolStepIconState extends State<_ToolStepIcon> {
       );
     }
 
+    if (record.toolName.startsWith('mcp__') && !record.isError) {
+      return BrandLogo(
+        asset: ConnectorPreset.logoForTool(record.toolName),
+        size: widget.size,
+      );
+    }
+
     // 3. Internal tool flat vector badge (or fallback when uninstalled)
     final iconData = _vectorIconFor(record);
     final tint = record.isError ? colors.error : colors.onSurface;
@@ -870,6 +878,12 @@ class _ToolStepIconState extends State<_ToolStepIcon> {
       case 'set_alarm':
       case 'set_timer':
         return LucideIcons.alarmClock;
+      case 'folder_search':
+        return LucideIcons.folderSearch;
+      case 'folder_read':
+        return LucideIcons.fileText;
+      case 'folder_write':
+        return LucideIcons.filePen;
       case 'search_contacts':
         return LucideIcons.users;
       case 'draft_email':

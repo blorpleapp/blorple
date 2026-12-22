@@ -5,7 +5,7 @@ import 'package:pocketllm_lite/features/chat/presentation/widgets/composer_plus_
 Future<PlusSheetResult?> _open(
   WidgetTester tester, {
   bool generating = false,
-  String tile = 'MCP server',
+  String tile = 'Connectors',
 }) async {
   PlusSheetResult? result;
   await tester.pumpWidget(

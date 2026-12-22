@@ -2663,6 +2663,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide'**
   String get hidePassword;
+
+  /// No description provided for @connectorsSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connectors'**
+  String get connectorsSheetTitle;
+
+  /// No description provided for @connectorsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get connectorsAdd;
+
+  /// No description provided for @connectorsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict Offline is on.'**
+  String get connectorsOffline;
+
+  /// No description provided for @connectorOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another MCP server'**
+  String get connectorOther;
+
+  /// No description provided for @connectorSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get connectorSignIn;
+
+  /// No description provided for @connectorSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get connectorSignOut;
+
+  /// No description provided for @connectorConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get connectorConnect;
+
+  /// No description provided for @connectorDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get connectorDismiss;
+
+  /// No description provided for @connectorGetToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a token'**
+  String get connectorGetToken;
+
+  /// No description provided for @connectorReads.
+  ///
+  /// In en, this message translates to:
+  /// **'Read without asking'**
+  String get connectorReads;
+
+  /// No description provided for @connectorNeedsSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} needs you to sign in'**
+  String connectorNeedsSignIn(String name);
+
+  /// No description provided for @connectorNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not connected'**
+  String connectorNotConnected(String name);
+
+  /// No description provided for @connectorToolCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tool} other{{count} tools}}'**
+  String connectorToolCount(int count);
+
+  /// No description provided for @connectorsConnectService.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a service'**
+  String get connectorsConnectService;
+
+  /// No description provided for @connectorFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone folders'**
+  String get connectorFolders;
+
+  /// No description provided for @connectorFolderAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone folder'**
+  String get connectorFolderAdd;
+
+  /// No description provided for @connectorFolderRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove folder'**
+  String get connectorFolderRemove;
+
+  /// No description provided for @connectorFolderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found'**
+  String get connectorFolderMissing;
 }
 
 class _AppLocalizationsDelegate

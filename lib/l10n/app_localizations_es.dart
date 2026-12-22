@@ -1440,4 +1440,71 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get hidePassword => 'Ocultar';
+
+  @override
+  String get connectorsSheetTitle => 'Conectores';
+
+  @override
+  String get connectorsAdd => 'Añadir';
+
+  @override
+  String get connectorsOffline =>
+      'El modo sin conexión estricto está activado.';
+
+  @override
+  String get connectorOther => 'Otro servidor MCP';
+
+  @override
+  String get connectorSignIn => 'Iniciar sesión';
+
+  @override
+  String get connectorSignOut => 'Cerrar sesión';
+
+  @override
+  String get connectorConnect => 'Conectar';
+
+  @override
+  String get connectorDismiss => 'Descartar';
+
+  @override
+  String get connectorGetToken => 'Obtener un token';
+
+  @override
+  String get connectorReads => 'Leer sin preguntar';
+
+  @override
+  String connectorNeedsSignIn(String name) {
+    return '$name necesita que inicies sesión';
+  }
+
+  @override
+  String connectorNotConnected(String name) {
+    return '$name no está conectado';
+  }
+
+  @override
+  String connectorToolCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count herramientas',
+      one: '1 herramienta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connectorsConnectService => 'Conectar un servicio';
+
+  @override
+  String get connectorFolders => 'Carpetas del teléfono';
+
+  @override
+  String get connectorFolderAdd => 'Carpeta del teléfono';
+
+  @override
+  String get connectorFolderRemove => 'Quitar carpeta';
+
+  @override
+  String get connectorFolderMissing => 'No encontrada';
 }

@@ -41,6 +41,10 @@ class AppConstants {
   static const String pinnedChatsKey = 'pinned_chats';
   static const String archivedChatsKey = 'archived_chats';
   static const String chatTagsKey = 'chat_tags';
+  static const String chatGptReasoningLevelKey = 'chatgpt_reasoning_level';
+
+  /// Chat id to the MCP servers switched off in that chat.
+  static const String chatConnectorsOffKey = 'chat_connectors_off';
   static const String messageTemplatesKey = 'message_templates';
   static const String chatDraftsKey = 'chat_drafts';
   static const String starredMessagesKey = 'starred_messages';

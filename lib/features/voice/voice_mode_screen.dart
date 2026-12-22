@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 
 import '../chat/presentation/providers/audio_provider.dart';
 import '../chat/presentation/providers/chat_provider.dart';
+import '../chat/presentation/providers/models_provider.dart';
 import 'voice_session.dart';
 
 /// Hands-free voice conversation screen with a reactive layered gradient panel,
@@ -134,8 +135,14 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen>
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final model = ref.watch(chatProvider.select((s) => s.selectedModel));
-    final modelShort =
-        model.trim().isEmpty ? 'Local Model' : model.split('/').last;
+    final known = (ref.watch(unifiedModelsProvider).value ?? const [])
+        .where((m) => m.id == model)
+        .firstOrNull;
+    // A server's model id starts with an internal key; never show that.
+    final modelShort = known?.name ??
+        (model.trim().isEmpty
+            ? 'Local Model'
+            : model.split('/').last.split('::').last);
     final sttAvailable = ref.watch(sttProvider.select((s) => s.isAvailable));
 
     return Scaffold(
@@ -157,27 +164,29 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen>
                       context.pop();
                     },
                   ),
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        _formatTimer(_elapsedSeconds),
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          fontFamily: 'CascadiaMono',
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                          color: colors.onSurface,
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _formatTimer(_elapsedSeconds),
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            fontFamily: 'CascadiaMono',
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            color: colors.onSurface,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _phaseLabel(modelShort),
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
+                        const SizedBox(height: 2),
+                        Text(
+                          _phaseLabel(modelShort),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   _CircleActionButton(
                     icon: _speakerOn

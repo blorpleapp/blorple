@@ -204,7 +204,7 @@ class _ProvidersSettingsScreenState
           : const JsonEncoder.withIndent('  ').convert(existing.customHeaders),
     );
     final contextLength = TextEditingController(
-      text: (existing?.contextLength ?? 8192).toString(),
+      text: existing?.contextLength?.toString() ?? '',
     );
     var supportsVision = existing?.supportsVision ?? false;
     var supportsTools = existing?.supportsTools ?? false;
@@ -268,7 +268,7 @@ class _ProvidersSettingsScreenState
                         controller: contextLength,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: 'Context length',
+                          labelText: 'Context length (optional)',
                           border: border,
                         ),
                       ),
@@ -337,8 +337,10 @@ class _ProvidersSettingsScreenState
                           : Map<String, String>.from(
                               jsonDecode(headers.text) as Map,
                             );
-                      final parsedContext = int.tryParse(contextLength.text);
-                      if (parsedContext == null || parsedContext < 512) {
+                      final typedContext = contextLength.text.trim();
+                      final parsedContext = int.tryParse(typedContext);
+                      if (typedContext.isNotEmpty &&
+                          (parsedContext == null || parsedContext < 512)) {
                         throw const FormatException(
                           'Context length must be at least 512.',
                         );

@@ -35,12 +35,23 @@ class ChatGptResponsesInferenceService
   ChatGptResponsesInferenceService({
     required ChatGptAuthService authService,
     NetworkGateway? network,
+    this.reasoningLevel,
   })  : _auth = authService,
         _network = network ?? NetworkGateway();
 
   final ChatGptAuthService _auth;
   final NetworkGateway _network;
   InferenceMetrics _lastMetrics = const InferenceMetrics();
+
+  /// The level the user picked, or null to leave it to the model.
+  final String? Function()? reasoningLevel;
+
+  /// Offered when the model list does not say what a model supports.
+  static const fallbackReasoningLevels = ['low', 'medium', 'high'];
+
+  /// Window sizes from the model list, by selection id. Empty when OpenAI
+  /// does not report them.
+  final Map<String, int> reportedWindows = {};
 
   static bool isChatGptPlanModel(String modelId) =>
       modelId.startsWith(modelIdPrefix);
@@ -113,6 +124,12 @@ class ChatGptResponsesInferenceService
           ((item['slug'] as String?) ?? (item['id'] as String?) ?? '').trim();
       if (rawId.isEmpty) continue;
       final displayName = (item['display_name'] as String?)?.trim();
+      final window = item['context_window'];
+      if (window is int && window > 0) {
+        reportedWindows[encodeModelId(rawId)] = window;
+      }
+      final levels = item['supported_reasoning_levels'];
+      final defaultLevel = item['default_reasoning_level'];
       out.add(
         LLMModel(
           id: encodeModelId(rawId),
@@ -123,6 +140,15 @@ class ChatGptResponsesInferenceService
           isDownloaded: false,
           supportsVision: true,
           supportsToolCalling: true,
+          reasoningLevels: [
+            if (levels is List)
+              for (final level in levels)
+                if (level is String)
+                  level
+                else if (level is Map && level['effort'] is String)
+                  level['effort'] as String,
+          ],
+          defaultReasoning: defaultLevel is String ? defaultLevel : null,
         ),
       );
     }
@@ -194,7 +220,10 @@ class ChatGptResponsesInferenceService
       throw const NetworkPolicyError('Refused non-OpenAI endpoint.');
     }
     final headers = await _authHeaders();
-    final body = buildResponsesPayload(request);
+    var body = buildResponsesPayload(
+      request,
+      reasoningEffort: reasoningLevel?.call(),
+    );
 
     final stopwatch = Stopwatch()..start();
     var promptTokens = 0;
@@ -230,8 +259,20 @@ class ChatGptResponsesInferenceService
     }
 
     if (response.statusCode != 200) {
-      final errBody = await response.stream.bytesToString();
-      throw InferenceError(describeHttpError(response.statusCode, errBody));
+      var errBody = await response.stream.bytesToString();
+      // Not every model takes every level. Answer without it rather than fail.
+      if (response.statusCode == 400 &&
+          body.containsKey('reasoning') &&
+          errBody.contains('reasoning')) {
+        body = {...body}..remove('reasoning');
+        response = await open();
+        errBody = response.statusCode == 200
+            ? ''
+            : await response.stream.bytesToString();
+      }
+      if (response.statusCode != 200) {
+        throw InferenceError(describeHttpError(response.statusCode, errBody));
+      }
     }
     var completed = false;
 

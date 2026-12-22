@@ -107,3 +107,15 @@ blocked versions. The discontinued package was not identified in this pass
 (`flutter pub outdated` output not captured); that is a follow-up. There is no
 Flutter equivalent of `npm audit` in the toolchain, so Dart dependency
 vulnerabilities are not machine-checked here.
+
+## 5. Service logos
+
+`assets/connector_logos/` holds the logos shown next to connectors and on the
+backup screens, unmodified apart from sizing attributes. They are trademarks of
+their owners and only identify the service being connected.
+
+| Files | Source |
+|---|---|
+| `airtable`, `atlassian`, `github`, `huggingface`, `linear`, `notion`, `sentry`, `supabase`, `todoist` | [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0) |
+| `context7` | [upstash/context7](https://github.com/upstash/context7) |
+| `obsidian` | [obsidian.md](https://obsidian.md) |

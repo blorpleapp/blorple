@@ -895,6 +895,89 @@ void main() {
       expect(combined, contains('Thinking briefly.'));
     });
 
+    test('sends the picked reasoning level, and answers without it if refused',
+        () async {
+      final storage = _MemStorage();
+      final secrets = _MemSecrets();
+      await secrets.writeChatGptTokensJson(
+        jsonEncode({
+          'access_token': 'tok_valid_123',
+          'client_id': 'client_99',
+          'expires_at': DateTime.now()
+              .toUtc()
+              .add(const Duration(hours: 1))
+              .toIso8601String(),
+        }),
+      );
+      final bodies = <Map<String, dynamic>>[];
+      final mockHttp = MockClient.streaming((request, bodyStream) async {
+        if (request.url.path == '/v1/models') {
+          return http.StreamedResponse(
+            Stream.value(utf8.encode(jsonEncode({
+              'models': [
+                {
+                  'slug': 'm',
+                  'context_window': 272000,
+                  'supported_reasoning_levels': [
+                    {'effort': 'low'},
+                    {'effort': 'xhigh'},
+                  ],
+                  'default_reasoning_level': 'low',
+                },
+              ],
+            }))),
+            200,
+          );
+        }
+        final body = jsonDecode(utf8.decode(await bodyStream.toBytes()))
+            as Map<String, dynamic>;
+        bodies.add(body);
+        final refused = body.containsKey('reasoning');
+        return http.StreamedResponse(
+          Stream.value(utf8.encode(refused
+              ? '{"error":{"message":"Unsupported value: reasoning.effort"}}'
+              : 'data: {"type":"response.output_text.delta","delta":"Hi"}\n\n'
+                  'data: {"type":"response.completed","response":{}}\n\n')),
+          refused ? 400 : 200,
+        );
+      });
+      final policy = NetworkPolicyService.test()..init(storage);
+      final gateway = NetworkGateway(policy: policy, client: mockHttp);
+      String? level = 'high';
+      final service = ChatGptResponsesInferenceService(
+        authService: ChatGptAuthService(
+          storage: storage,
+          secrets: secrets,
+          policy: policy,
+          network: gateway,
+          awaitDns: _noDns,
+        ),
+        network: gateway,
+        reasoningLevel: () => level,
+      );
+
+      final model = (await service.listModels()).single;
+      expect(model.reasoningLevels, ['low', 'xhigh']);
+      expect(model.defaultReasoning, 'low');
+      expect(service.reportedWindows[model.id], 272000);
+
+      Future<String> ask() => service
+          .chatStream(ChatRequest(
+            modelId: model.id,
+            messages: const [ChatRequestMessage(role: 'user', content: 'Hi')],
+          ))
+          .map((t) => t.text)
+          .join();
+      expect(await ask(), 'Hi');
+      expect(bodies, hasLength(2));
+      expect((bodies.first['reasoning'] as Map)['effort'], 'high');
+      expect(bodies.last.containsKey('reasoning'), isFalse);
+
+      level = null;
+      expect(await ask(), 'Hi');
+      expect(bodies, hasLength(3));
+    });
+
     test('blocks /v1/responses when Strict Offline Mode is enabled', () async {
       final storage = _MemStorage();
       await storage.saveSetting(AppConstants.strictOfflineModeKey, true);

@@ -1382,4 +1382,69 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hidePassword => '隐藏';
+
+  @override
+  String get connectorsSheetTitle => '连接器';
+
+  @override
+  String get connectorsAdd => '添加';
+
+  @override
+  String get connectorsOffline => '严格离线模式已开启。';
+
+  @override
+  String get connectorOther => '其他 MCP 服务器';
+
+  @override
+  String get connectorSignIn => '登录';
+
+  @override
+  String get connectorSignOut => '退出登录';
+
+  @override
+  String get connectorConnect => '连接';
+
+  @override
+  String get connectorDismiss => '忽略';
+
+  @override
+  String get connectorGetToken => '获取令牌';
+
+  @override
+  String get connectorReads => '读取时不询问';
+
+  @override
+  String connectorNeedsSignIn(String name) {
+    return '$name 需要你登录';
+  }
+
+  @override
+  String connectorNotConnected(String name) {
+    return '$name 未连接';
+  }
+
+  @override
+  String connectorToolCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个工具',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connectorsConnectService => '连接服务';
+
+  @override
+  String get connectorFolders => '手机文件夹';
+
+  @override
+  String get connectorFolderAdd => '手机文件夹';
+
+  @override
+  String get connectorFolderRemove => '移除文件夹';
+
+  @override
+  String get connectorFolderMissing => '未找到';
 }

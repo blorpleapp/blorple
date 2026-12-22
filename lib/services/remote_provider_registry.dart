@@ -9,7 +9,10 @@ class RemoteProviderConfig {
   final String apiKey;
   final String modelId;
   final Map<String, String> customHeaders;
-  final int contextLength;
+
+  /// How many tokens the model reads at once. Null when neither the user nor
+  /// the server said, so the app never shows a guess as a fact.
+  final int? contextLength;
   final bool supportsVision;
   final bool supportsTools;
   final bool streaming;
@@ -21,11 +24,15 @@ class RemoteProviderConfig {
     this.apiKey = '',
     required this.modelId,
     this.customHeaders = const {},
-    this.contextLength = 8192,
+    this.contextLength,
     this.supportsVision = false,
     this.supportsTools = false,
     this.streaming = true,
   });
+
+  /// How much history to send when the real window is unknown. Kept small
+  /// because a prompt that is too long fails.
+  static const int unknownWindowBudget = 8192;
 
   String get selectionId => encodeSelection(id, modelId);
 
@@ -49,6 +56,7 @@ class RemoteProviderConfig {
         'modelId': modelId,
         'customHeaders': customHeaders,
         'contextLength': contextLength,
+        'contextLengthKnown': contextLength != null,
         'supportsVision': supportsVision,
         'supportsTools': supportsTools,
         'streaming': streaming,
@@ -64,7 +72,11 @@ class RemoteProviderConfig {
       customHeaders: Map<String, String>.from(
         json['customHeaders'] as Map? ?? const {},
       ),
-      contextLength: json['contextLength'] as int? ?? 8192,
+      // Before 1.0.69 every provider was saved with 8192, known or not.
+      contextLength: json['contextLengthKnown'] == null &&
+              json['contextLength'] == unknownWindowBudget
+          ? null
+          : json['contextLength'] as int?,
       supportsVision: json['supportsVision'] as bool? ?? false,
       supportsTools: json['supportsTools'] as bool? ?? false,
       streaming: json['streaming'] as bool? ?? true,

@@ -44,6 +44,7 @@ lib/features/<feature>/     the screens themselves
 | --- | --- | --- |
 | AppIcon, AppIcons, AppIconSpec | `icons/` | The one way to draw an icon. `AppIcons` lists every icon; each has a Material icon and optionally an animated PulsoIcon key. |
 | AppBanner | `components/app_banner.dart` | Info, success, warning and error notices. |
+| BrandLogo | `components/brand_logo.dart` | Another company's bundled logo, untinted, on a light tile. |
 | AppCard | `components/app_card.dart` | Filled, outlined or tonal card. |
 | AppGroup + AppListTile | `components/app_group.dart, app_list_tile.dart` | Settings-style grouped rows with a tonal icon circle. |
 | AppInfoChip | `components/app_chip.dart` | Small read-only label with an icon. |

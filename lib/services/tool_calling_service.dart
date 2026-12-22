@@ -1,6 +1,7 @@
 import 'dart:convert';
 import '../core/build_config.dart';
 import 'inference_service.dart' show ToolSchema;
+import 'folder_connector_service.dart';
 import 'intent_action_service.dart';
 import 'json_schema_validator.dart';
 import 'local_app_connector_service.dart';
@@ -119,6 +120,7 @@ class ToolCallingService {
   final DeviceSpecService _deviceSpecs;
   final DeviceTelemetryService _telemetry;
   final LocalAppConnectorService _connectors;
+  final FolderConnectorService _folders;
   final AppSecretService _secrets;
   final DeviceToolActionService _deviceActions;
   final IntentActionService _intents;
@@ -138,6 +140,7 @@ class ToolCallingService {
     DeviceSpecService? deviceSpecs,
     DeviceTelemetryService? telemetry,
     LocalAppConnectorService? connectors,
+    FolderConnectorService? folders,
     AppSecretService? secrets,
     DeviceToolActionService? deviceActions,
     IntentActionService? intents,
@@ -154,6 +157,7 @@ class ToolCallingService {
         _deviceSpecs = deviceSpecs ?? DeviceSpecService(),
         _telemetry = telemetry ?? DeviceTelemetryService(),
         _connectors = connectors ?? LocalAppConnectorService(),
+        _folders = folders ?? FolderConnectorService(),
         _secrets = secrets ?? const AppSecretService(),
         _deviceActions = deviceActions ?? PlatformDeviceToolActionService(),
         _ragSearchHandler = ragSearchHandler,
@@ -174,6 +178,82 @@ class ToolCallingService {
     _registerIntentTools();
     _registerConnectorTools();
     _registerWorkspaceTools();
+    _registerFolderTools();
+  }
+
+  /// Text files in folders the user picked on this phone.
+  void _registerFolderTools() {
+    registerTool(
+      ToolDefinition(
+        name: 'folder_search',
+        description:
+            "Search the user's own notes and text files in the folders they connected, by words in the name or text. Leave query empty for the newest files. Input: {\"query\": \"trip budget\"}",
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'query': {'type': 'string', 'maxLength': 200},
+          },
+        },
+        filesystemScope: 'user-picked-folder:read',
+        timeout: const Duration(seconds: 30),
+        handler: (args) async => jsonEncode(
+          await _folders.search((args['query'] as String? ?? '').trim()),
+        ),
+      ),
+    );
+    registerTool(
+      ToolDefinition(
+        name: 'folder_read',
+        description:
+            'Read one text file from a connected folder. Use a path from folder_search. Input: {"path": "Vault/Trips/japan.md"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'path': {'type': 'string', 'minLength': 1},
+            'offset': {'type': 'integer', 'minimum': 0},
+          },
+          'required': ['path'],
+        },
+        filesystemScope: 'user-picked-folder:read',
+        timeout: const Duration(seconds: 30),
+        handler: (args) async => jsonEncode(
+          await _folders.read(
+            args['path'] as String,
+            offset: (args['offset'] as num?)?.toInt() ?? 0,
+          ),
+        ),
+      ),
+    );
+    registerTool(
+      ToolDefinition(
+        name: 'folder_write',
+        description:
+            'Save a text file in a connected folder. mode is create (new file), append (add to the end) or replace (rewrite the whole file). Input: {"path": "Vault/ideas.md", "content": "# Ideas", "mode": "create"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'path': {'type': 'string', 'minLength': 1},
+            'content': {'type': 'string'},
+            'mode': {
+              'type': 'string',
+              'enum': ['create', 'append', 'replace'],
+            },
+          },
+          'required': ['path', 'content'],
+        },
+        requiresConfirmation: true,
+        riskLevel: ToolRiskLevel.medium,
+        filesystemScope: 'user-picked-folder:write',
+        timeout: const Duration(seconds: 30),
+        handler: (args) async => jsonEncode(
+          await _folders.write(
+            args['path'] as String,
+            args['content'] as String,
+            mode: args['mode'] as String? ?? 'create',
+          ),
+        ),
+      ),
+    );
   }
 
   /// Tools that add something to the person's own workspace. Each one shows an

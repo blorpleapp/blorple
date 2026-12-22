@@ -246,7 +246,7 @@ class _PlusSheet extends StatelessWidget {
               Expanded(
                 child: _ActionTile(
                   icon: AppIcons.hubOutlined,
-                  label: 'MCP server',
+                  label: 'Connectors',
                   enabled: !isGenerating,
                   onTap: () => _pick(context, PlusAction.connectMcp),
                 ),

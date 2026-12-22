@@ -131,6 +131,21 @@ class ReleaseTourRegistry {
             tip: 'Open Settings, then Supabase backup.',
             onBeforeEnter: onCloseSidebar,
           ),
+          ReleaseTourStep(
+            targetKey: composerKey,
+            title: 'Connect your services',
+            description:
+                'Tap +, then Connectors, to sign in to Notion, Linear, Jira and more, or to pick a folder on this phone such as an Obsidian vault.',
+            tip: 'Each connector has a switch for the open chat.',
+            spotlightRadius: 28,
+          ),
+          ReleaseTourStep(
+            targetKey: modelPickerKey ?? composerKey,
+            title: 'Choose how hard ChatGPT thinks',
+            description:
+                'Pick a ChatGPT model here and the reasoning pill appears next to the message box.',
+            spotlightRadius: 24,
+          ),
         ],
       ),
       '1.0.68': ReleaseTourDefinition(

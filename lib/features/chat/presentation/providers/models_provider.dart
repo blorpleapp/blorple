@@ -359,6 +359,8 @@ Future<List<UnifiedModel>> _discoverChatGptPlanModels(
           engine: 'chatgpt_plan',
           leavesDevice: true,
           supportsVision: m.supportsVision,
+          reasoningLevels: m.reasoningLevels,
+          defaultReasoning: m.defaultReasoning,
         ),
     ];
   } catch (_) {
