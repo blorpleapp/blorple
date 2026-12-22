@@ -41,6 +41,10 @@ class ModelDownloadService {
   final ProcessKeepAlive _keepAlive;
   final BackgroundDownloadPlatform _background;
   final Map<String, CancelToken> _managedTokens = {};
+  final Set<String> _activePartialPaths = {};
+
+  /// Canonical paths of partial files currently being written in this process.
+  Set<String> get activePartialPaths => Set.unmodifiable(_activePartialPaths);
 
   ModelDownloadService({
     Dio? dio,
@@ -234,6 +238,8 @@ class ModelDownloadService {
         Directory(p.join(modelsRoot.path, '.stage-$modelId'));
     final partialFile =
         File(p.join(downloadDirectory.path, '$modelId.zip.part'));
+    final canonicalPartial = p.canonicalize(partialFile.path);
+    _activePartialPaths.add(canonicalPartial);
     try {
       await downloadDirectory.create(recursive: true);
       if (task != null) {
@@ -454,6 +460,7 @@ class ModelDownloadService {
     } finally {
       await lease.release();
       _managedTokens.remove(taskId);
+      _activePartialPaths.remove(canonicalPartial);
       try {
         if (await stagingDirectory.exists()) {
           await stagingDirectory.delete(recursive: true);
@@ -600,6 +607,8 @@ class ModelDownloadService {
     var lastUpdateBytes = 0;
     final partialPath = '$targetFilePath.partial';
     final partialFile = File(partialPath);
+    final canonicalPartial = p.canonicalize(partialPath);
+    _activePartialPaths.add(canonicalPartial);
 
     Future<Response<dynamic>> transfer({
       required Map<String, String>? requestHeaders,
@@ -828,6 +837,7 @@ class ModelDownloadService {
       if (gated != null) throw Exception(gated);
       rethrow;
     } finally {
+      _activePartialPaths.remove(canonicalPartial);
       await lease.release();
     }
   }

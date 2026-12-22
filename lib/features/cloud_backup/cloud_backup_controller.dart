@@ -19,6 +19,7 @@ import '../../services/network_gateway.dart';
 import '../../services/rag_service.dart';
 import '../../services/reply_run_log.dart';
 import '../chat/presentation/providers/chat_provider.dart';
+import '../chat/presentation/providers/models_provider.dart';
 import '../code/providers/code_providers.dart';
 import '../profile/presentation/providers/profile_provider.dart';
 import '../settings/presentation/providers/appearance_provider.dart';
@@ -662,7 +663,8 @@ class CloudBackupController extends Notifier<CloudBackupState> {
         ..invalidate(themeProvider)
         ..invalidate(appLocaleProvider)
         ..invalidate(codeDevicesProvider)
-        ..invalidate(agentDefaultsProvider);
+        ..invalidate(agentDefaultsProvider)
+        ..invalidate(unifiedModelsProvider);
     }
     if (touched.contains('blorple_automations')) {
       try {

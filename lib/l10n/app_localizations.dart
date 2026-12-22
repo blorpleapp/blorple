@@ -2993,6 +2993,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update the bridge to see usage'**
   String get usageUpdateBridge;
+
+  /// No description provided for @modelFitFilterChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits your phone'**
+  String get modelFitFilterChip;
+
+  /// No description provided for @modelFitSortOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits your phone'**
+  String get modelFitSortOption;
+
+  /// No description provided for @modelFitBadgeFits.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits (est.)'**
+  String get modelFitBadgeFits;
+
+  /// No description provided for @modelFitBadgeTight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tight (est.)'**
+  String get modelFitBadgeTight;
+
+  /// No description provided for @modelFitBadgeTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Too large (est.)'**
+  String get modelFitBadgeTooLarge;
+
+  /// No description provided for @modelFitBadgeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get modelFitBadgeUnknown;
+
+  /// No description provided for @modelFitEstimateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate based on file size and phone RAM.'**
+  String get modelFitEstimateNote;
+
+  /// No description provided for @storageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get storageTitle;
+
+  /// No description provided for @storageFreeSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Free space'**
+  String get storageFreeSpace;
+
+  /// No description provided for @storageFreeSpaceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get storageFreeSpaceUnknown;
+
+  /// No description provided for @storageModelsUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Models'**
+  String get storageModelsUsed;
+
+  /// No description provided for @storageLeftoversSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Leftover partial downloads'**
+  String get storageLeftoversSection;
+
+  /// No description provided for @storageInstalledSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed models'**
+  String get storageInstalledSection;
+
+  /// No description provided for @storageNoModels.
+  ///
+  /// In en, this message translates to:
+  /// **'No models stored'**
+  String get storageNoModels;
+
+  /// No description provided for @storageQuantUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown quant'**
+  String get storageQuantUnknown;
+
+  /// No description provided for @storageVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get storageVerified;
+
+  /// No description provided for @storageHashAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked'**
+  String get storageHashAvailable;
+
+  /// No description provided for @storageNoHashKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'No hash known'**
+  String get storageNoHashKnown;
+
+  /// No description provided for @storageChecksumMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Checksum mismatch'**
+  String get storageChecksumMismatch;
+
+  /// No description provided for @storageVerifyFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify file'**
+  String get storageVerifyFile;
+
+  /// No description provided for @storageVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying…'**
+  String get storageVerifying;
+
+  /// No description provided for @storageVerifyPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA-256 verified'**
+  String get storageVerifyPassed;
+
+  /// No description provided for @storageVerifyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA-256 mismatch — file may be incomplete or corrupted'**
+  String get storageVerifyFailed;
+
+  /// No description provided for @storageVerifyNoHash.
+  ///
+  /// In en, this message translates to:
+  /// **'No trusted SHA-256 hash is known for this file'**
+  String get storageVerifyNoHash;
+
+  /// No description provided for @storageVerifyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification failed: {error}'**
+  String storageVerifyError(String error);
+
+  /// No description provided for @storageDeleteModelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String storageDeleteModelTitle(String name);
+
+  /// No description provided for @storageDeleteModelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes {size} from device storage.'**
+  String storageDeleteModelBody(String size);
+
+  /// No description provided for @storageDeleteLeftoverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete partial file?'**
+  String get storageDeleteLeftoverTitle;
+
+  /// No description provided for @storageDeleteLeftoverBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes leftover file {name} ({size}).'**
+  String storageDeleteLeftoverBody(String name, String size);
+
+  /// No description provided for @storageDeleteAllLeftovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean up all'**
+  String get storageDeleteAllLeftovers;
+
+  /// No description provided for @storageDeleteAllLeftoversTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all leftover partials?'**
+  String get storageDeleteAllLeftoversTitle;
+
+  /// No description provided for @storageDeleteAllLeftoversBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes {count} leftover partial files ({size}).'**
+  String storageDeleteAllLeftoversBody(int count, String size);
+
+  /// No description provided for @storageDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get storageDeleteAction;
+
+  /// No description provided for @storageDeletedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String storageDeletedMessage(String name);
+
+  /// No description provided for @abiUnsupportedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device models unavailable'**
+  String get abiUnsupportedTitle;
+
+  /// No description provided for @abiUnsupportedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone ({abi}) has no on-device model runtime. Use a remote provider such as Ollama or an OpenAI-compatible server instead.'**
+  String abiUnsupportedBody(String abi);
+
+  /// No description provided for @abiCactusUnsupportedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cactus runtime unavailable'**
+  String get abiCactusUnsupportedTitle;
+
+  /// No description provided for @abiCactusUnsupportedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device ({abi}) does not include the Cactus runtime. Download a GGUF model or use a remote provider instead.'**
+  String abiCactusUnsupportedBody(String abi);
+
+  /// No description provided for @abiOpenProvidersAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Providers'**
+  String get abiOpenProvidersAction;
+
+  /// No description provided for @ollamaTreatAsVisionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Treat as vision model'**
+  String get ollamaTreatAsVisionTitle;
+
+  /// No description provided for @ollamaVisionSetByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by you'**
+  String get ollamaVisionSetByYou;
+
+  /// No description provided for @ollamaVisionSetByYouNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Vision enabled by you (not verified by Ollama).'**
+  String get ollamaVisionSetByYouNotice;
+
+  /// No description provided for @ollamaVisionBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Vision · Set by you'**
+  String get ollamaVisionBadge;
 }
 
 class _AppLocalizationsDelegate

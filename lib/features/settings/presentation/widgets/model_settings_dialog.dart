@@ -6,11 +6,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../../services/ollama_service.dart';
+import '../../../chat/presentation/providers/models_provider.dart';
 
 class ModelSettingsDialog extends ConsumerStatefulWidget {
   final String modelName;
 
-  const ModelSettingsDialog({super.key, required this.modelName});
+  /// True when configuring a remote Ollama model, which enables the
+  /// user-asserted "Treat as vision model" override. On-device models always
+  /// follow their local manifest truth.
+  final bool isOllamaModel;
+
+  const ModelSettingsDialog({
+    super.key,
+    required this.modelName,
+    this.isOllamaModel = false,
+  });
 
   @override
   ConsumerState<ModelSettingsDialog> createState() =>
@@ -22,6 +34,7 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
   double _temperature = 0.7;
   double _topP = 0.9;
   int _topK = 40;
+  bool _treatAsVisionModel = false;
   bool _isLoading = true;
 
   @override
@@ -49,6 +62,8 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
           _temperature = (settings['temperature'] as num?)?.toDouble() ?? 0.7;
           _topP = (settings['topP'] as num?)?.toDouble() ?? 0.9;
           _topK = (settings['topK'] as num?)?.toInt() ?? 40;
+          _treatAsVisionModel = widget.isOllamaModel &&
+              settings[OllamaVisionOverride.settingField] == true;
           _isLoading = false;
         });
       }
@@ -61,14 +76,26 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
     final storage = ref.read(storageServiceProvider);
     final key = '${AppConstants.modelSettingsPrefixKey}${widget.modelName}';
 
-    final settings = {
-      'systemPrompt': _systemPromptController.text,
-      'temperature': _temperature,
-      'topP': _topP,
-      'topK': _topK,
-    };
+    final existing = storage.getSetting(key);
+    final settings = existing is Map
+        ? Map<String, dynamic>.from(existing)
+        : <String, dynamic>{};
+    settings['systemPrompt'] = _systemPromptController.text;
+    settings['temperature'] = _temperature;
+    settings['topP'] = _topP;
+    settings['topK'] = _topK;
+    if (widget.isOllamaModel) {
+      if (_treatAsVisionModel) {
+        settings[OllamaVisionOverride.settingField] = true;
+      } else {
+        settings.remove(OllamaVisionOverride.settingField);
+      }
+    }
 
     await storage.saveSetting(key, settings);
+    if (widget.isOllamaModel) {
+      ref.invalidate(unifiedModelsProvider);
+    }
 
     if (mounted) {
       HapticFeedback.mediumImpact();
@@ -173,6 +200,53 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
               ),
             ),
             const SizedBox(height: 12),
+            if (widget.isOllamaModel) ...[
+              LiquidGlassToggleListTile(
+                contentPadding: EdgeInsets.zero,
+                style: LiquidGlassToggleStyle.compact.copyWith(
+                  activeColor: theme.colorScheme.onSurface,
+                  thumbColor: theme.colorScheme.surface,
+                  glyphOnColor: theme.colorScheme.surface,
+                ),
+                title: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        AppLocalizations.of(context).ollamaTreatAsVisionTitle,
+                      ),
+                    ),
+                    if (_treatAsVisionModel) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          AppLocalizations.of(context).ollamaVisionSetByYou,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                value: _treatAsVisionModel,
+                onChanged: (val) {
+                  HapticFeedback.selectionClick();
+                  setState(() => _treatAsVisionModel = val);
+                },
+              ),
+              const SizedBox(height: 4),
+            ],
             Theme(
               data: theme.copyWith(dividerColor: Colors.transparent),
               child: ExpansionTile(
