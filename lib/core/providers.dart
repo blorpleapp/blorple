@@ -32,6 +32,7 @@ import '../services/background_task_service.dart';
 import '../services/audio_recording_service.dart';
 import '../services/audio_transcription_service.dart';
 import '../services/model_download_service.dart';
+import '../services/model_storage_service.dart';
 import '../services/model_store_service.dart';
 import '../services/network_gateway.dart';
 import '../services/network_policy_service.dart';
@@ -75,9 +76,14 @@ final audioTranscriptionServiceProvider = Provider<AudioTranscriptionService>((
   );
 });
 
+final modelStorageServiceProvider = Provider<ModelStorageService>((ref) {
+  return ModelStorageService.instance;
+});
+
 final modelDownloadServiceProvider = Provider<ModelDownloadService>((ref) {
   return ModelDownloadService(
     tasks: ref.watch(backgroundTaskServiceProvider),
+    storage: ref.watch(modelStorageServiceProvider),
   );
 });
 

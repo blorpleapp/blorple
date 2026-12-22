@@ -1659,4 +1659,193 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ragSaveChanges => '保存';
+
+  @override
+  String get replyVersionPrevious => '上一版本';
+
+  @override
+  String get replyVersionNext => '下一版本';
+
+  @override
+  String replyVersionCounter(int current, int total) {
+    return '第 $current / $total 个版本';
+  }
+
+  @override
+  String get replyRegenerate => '重新生成';
+
+  @override
+  String get replyDeleteVersion => '删除此版本';
+
+  @override
+  String get replyMoreActions => '更多回复操作';
+
+  @override
+  String get temporaryChat => '临时聊天';
+
+  @override
+  String get temporaryChatBadge => '临时';
+
+  @override
+  String get temporaryChatTurnOff => '退出临时聊天';
+
+  @override
+  String get temporaryChatEmptyHint => '不会保存到历史记录或记忆中。';
+
+  @override
+  String get temporaryChatKeep => '保留聊天';
+
+  @override
+  String get temporaryChatLeaveTitle => '离开临时聊天？';
+
+  @override
+  String get temporaryChatLeaveBody => '此聊天尚未保存。要保留到历史记录还是删除？';
+
+  @override
+  String get temporaryChatDelete => '删除';
+
+  @override
+  String get modelFitFilterChip => '适合此手机';
+
+  @override
+  String get modelFitSortOption => '适合此手机';
+
+  @override
+  String get modelFitBadgeFits => '适合（估算）';
+
+  @override
+  String get modelFitBadgeTight => '偏紧（估算）';
+
+  @override
+  String get modelFitBadgeTooLarge => '过大（估算）';
+
+  @override
+  String get modelFitBadgeUnknown => '未知';
+
+  @override
+  String get modelFitEstimateNote => '根据文件大小和手机内存估算。';
+
+  @override
+  String get storageTitle => '存储空间';
+
+  @override
+  String get storageFreeSpace => '可用空间';
+
+  @override
+  String get storageFreeSpaceUnknown => '未知';
+
+  @override
+  String get storageModelsUsed => '模型';
+
+  @override
+  String get storageLeftoversSection => '残留的未完成下载';
+
+  @override
+  String get storageInstalledSection => '已安装模型';
+
+  @override
+  String get storageNoModels => '未存储模型';
+
+  @override
+  String get storageQuantUnknown => '未知量化';
+
+  @override
+  String get storageVerified => '已校验';
+
+  @override
+  String get storageHashAvailable => '未校验';
+
+  @override
+  String get storageNoHashKnown => '无已知哈希';
+
+  @override
+  String get storageChecksumMismatch => '校验和不匹配';
+
+  @override
+  String get storageVerifyFile => '校验文件';
+
+  @override
+  String get storageVerifying => '校验中…';
+
+  @override
+  String get storageVerifyPassed => 'SHA-256 校验通过';
+
+  @override
+  String get storageVerifyFailed => 'SHA-256 不匹配 — 文件可能不完整或已损坏';
+
+  @override
+  String get storageVerifyNoHash => '此文件没有已知的可信 SHA-256 哈希';
+
+  @override
+  String storageVerifyError(String error) {
+    return '校验失败：$error';
+  }
+
+  @override
+  String storageDeleteModelTitle(String name) {
+    return '删除 $name？';
+  }
+
+  @override
+  String storageDeleteModelBody(String size) {
+    return '将从设备存储中移除 $size。';
+  }
+
+  @override
+  String get storageDeleteLeftoverTitle => '删除残留文件？';
+
+  @override
+  String storageDeleteLeftoverBody(String name, String size) {
+    return '将移除残留文件 $name（$size）。';
+  }
+
+  @override
+  String get storageDeleteAllLeftovers => '全部清理';
+
+  @override
+  String get storageDeleteAllLeftoversTitle => '删除所有残留的未完成文件？';
+
+  @override
+  String storageDeleteAllLeftoversBody(int count, String size) {
+    return '将移除 $count 个残留文件（$size）。';
+  }
+
+  @override
+  String get storageDeleteAction => '删除';
+
+  @override
+  String storageDeletedMessage(String name) {
+    return '已删除 $name';
+  }
+
+  @override
+  String get abiUnsupportedTitle => '不支持本地模型';
+
+  @override
+  String abiUnsupportedBody(String abi) {
+    return '此手机（$abi）不包含本地模型运行时。请改用 Ollama 或 OpenAI 兼容服务器等远程提供商。';
+  }
+
+  @override
+  String get abiCactusUnsupportedTitle => 'Cactus 运行时不可用';
+
+  @override
+  String abiCactusUnsupportedBody(String abi) {
+    return '此设备（$abi）不包含 Cactus 运行时。请改用 GGUF 模型或远程提供商。';
+  }
+
+  @override
+  String get abiOpenProvidersAction => '打开提供商';
+
+  @override
+  String get ollamaTreatAsVisionTitle => '视为视觉模型';
+
+  @override
+  String get ollamaVisionSetByYou => '由你设置';
+
+  @override
+  String get ollamaVisionSetByYouNotice => '视觉功能由你开启（未经 Ollama 验证）。';
+
+  @override
+  String get ollamaVisionBadge => '视觉 · 由你设置';
 }

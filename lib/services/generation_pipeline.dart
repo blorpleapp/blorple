@@ -379,6 +379,11 @@ class GenerationOptions {
   /// arguments a call needs, and their results are cut to fit its window.
   final bool onDevice;
 
+  /// When true, the chat lives only in memory: reading existing memory stays
+  /// allowed (without persisting usage timestamps), while memory extraction,
+  /// rolling-summary writes, and background compaction are disabled.
+  final bool isTemporary;
+
   /// Optional callback fired once per turn with the selected/deferred tools
   /// and estimated token savings.
   final void Function(ToolSelectionResult selection)? onToolSelection;
@@ -415,6 +420,7 @@ class GenerationOptions {
     this.pinnedTools = const {},
     this.maxOnDemandMcpTools,
     this.onDevice = false,
+    this.isTemporary = false,
     this.onToolSelection,
     this.cancellationToken,
     this.onCompactionEvent,
@@ -809,8 +815,10 @@ class GenerationPipeline {
       );
       memories =
           selected.map((result) => result.memory).toList(growable: false);
-      for (final memory in memories) {
-        await _memoryService.markUsed(memory.id);
+      if (!options.isTemporary) {
+        for (final memory in memories) {
+          await _memoryService.markUsed(memory.id);
+        }
       }
     }
 
@@ -929,7 +937,8 @@ class GenerationPipeline {
           ),
         )
         .toList(growable: false);
-    final conversationId = options.conversationId?.trim();
+    final conversationId =
+        options.isTemporary ? null : options.conversationId?.trim();
     final hasConversationId =
         conversationId != null && conversationId.isNotEmpty;
     final startRevision =
@@ -1387,7 +1396,11 @@ class GenerationPipeline {
     ChatRequest request,
     GenerationOptions options,
   ) {
-    if (!options.enableMemory || !options.enableMemoryExtraction) return null;
+    if (options.isTemporary ||
+        !options.enableMemory ||
+        !options.enableMemoryExtraction) {
+      return null;
+    }
     final userMessages = request.messages
         .where((message) => message.role == 'user')
         .toList(growable: false);
@@ -1404,6 +1417,7 @@ class GenerationPipeline {
     required GenerationOptions options,
     required String replyText,
   }) {
+    if (options.isTemporary) return;
     if (_foregroundRequestsInFlight > 0) return;
     if (options.cancellationToken?.isCancelled == true) return;
     final rawPlan = prepared._backgroundCompactionPlan;

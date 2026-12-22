@@ -19,6 +19,7 @@ Future<void> showReportResponseDialog(
   required String response,
   required String modelName,
   String? prompt,
+  bool disableLocalSave = false,
 }) {
   return showGlassSheet<void>(
     context: context,
@@ -29,7 +30,9 @@ Future<void> showReportResponseDialog(
       response: response,
       modelName: modelName,
       prompt: prompt,
+      disableLocalSave: disableLocalSave,
       onSave: (report) {
+        if (disableLocalSave) return;
         ref
             .read(storageServiceProvider)
             .logActivity('AI response report', report.toLogSummary());
@@ -42,12 +45,14 @@ class _ReportSheet extends StatefulWidget {
   final String response;
   final String modelName;
   final String? prompt;
+  final bool disableLocalSave;
   final void Function(ResponseReport report) onSave;
 
   const _ReportSheet({
     required this.response,
     required this.modelName,
     required this.prompt,
+    this.disableLocalSave = false,
     required this.onSave,
   });
 
@@ -155,20 +160,22 @@ class _ReportSheetState extends State<_ReportSheet> {
                     );
                   },
                 ),
-                const SizedBox(height: 10),
-                PocketActionButton(
-                  label: 'Save on this device',
-                  variant: PocketButtonVariant.secondary,
-                  onPressed: () {
-                    widget.onSave(_build());
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Saved on this device only'),
-                      ),
-                    );
-                  },
-                ),
+                if (!widget.disableLocalSave) ...[
+                  const SizedBox(height: 10),
+                  PocketActionButton(
+                    label: 'Save on this device',
+                    variant: PocketButtonVariant.secondary,
+                    onPressed: () {
+                      widget.onSave(_build());
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Saved on this device only'),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ],
             ),
           ],

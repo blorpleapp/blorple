@@ -1,3 +1,5 @@
+import 'dart:math';
+
 class HFModel {
   final String id;
   final String author;
@@ -12,6 +14,9 @@ class HFModel {
   final String? license;
   final String? licenseUrl;
 
+  /// Estimated download size, or null when the Hub gives no GGUF metadata.
+  final int? sizeBytes;
+
   const HFModel({
     required this.id,
     required this.author,
@@ -25,6 +30,7 @@ class HFModel {
     required this.isGated,
     this.license,
     this.licenseUrl,
+    this.sizeBytes,
   });
 
   /// Parses the Hugging Face Hub `gated` field, which may be `false`, `null`,
@@ -70,7 +76,45 @@ class HFModel {
       licenseUrl: license == null
           ? null
           : 'https://huggingface.co/$fullId/blob/main/LICENSE',
+      sizeBytes: estimateGgufBytes(json['gguf'], name: name),
     );
+  }
+
+  /// Bytes per parameter of a Q4_K_M file, the size most phones use.
+  static const double _q4BytesPerParameter = 0.65;
+
+  /// `gguf.total` counts parameters, not bytes. `totalFileSize` is one file of
+  /// the repository, often its largest, so the smaller of the two is used.
+  ///
+  /// The Hub sometimes describes a small helper file (an image projector)
+  /// instead of the model. When [name] states far more parameters than the
+  /// metadata, the size stays unknown so a 35B model never looks small.
+  static int? estimateGgufBytes(Object? gguf, {String name = ''}) {
+    if (gguf is! Map) return null;
+    final parameters = gguf['total'];
+    final fileSize = gguf['totalFileSize'];
+    if (parameters is num && parameters < _statedParameters(name) * 0.5) {
+      return null;
+    }
+    final sizes = [
+      if (parameters is num && parameters > 0)
+        (parameters * _q4BytesPerParameter).round(),
+      if (fileSize is num && fileSize > 0) fileSize.toInt(),
+    ];
+    return sizes.isEmpty ? null : sizes.reduce((a, b) => a < b ? a : b);
+  }
+
+  /// The largest parameter count written in a model name, such as `35B` or
+  /// `270M`. Zero when the name states none.
+  static double _statedParameters(String name) {
+    var largest = 0.0;
+    for (final match in RegExp(r'(?<![\w.])(\d+(?:\.\d+)?)([bm])(?![a-z0-9])',
+            caseSensitive: false)
+        .allMatches(name)) {
+      final scale = match.group(2)!.toLowerCase() == 'b' ? 1e9 : 1e6;
+      largest = max(largest, double.parse(match.group(1)!) * scale);
+    }
+    return largest;
   }
 
   bool get isLiteRtLm {

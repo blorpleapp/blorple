@@ -61,17 +61,29 @@ class HuggingFaceService {
     final token = await getToken();
 
     // Build URL query parameters
-    final Map<String, String> queryParams = {
+    final Map<String, dynamic> queryParams = {
       'sort': sort,
       'direction': '-1',
       'limit': limit.toString(),
+      // `gguf` holds the model size and is only sent when asked for, and
+      // asking for one field drops the default ones.
+      'expand[]': const [
+        'author',
+        'downloads',
+        'gated',
+        'gguf',
+        'lastModified',
+        'likes',
+        'pipeline_tag',
+        'tags',
+      ],
     };
-    if (library != null && library.isNotEmpty && library != 'all') {
-      queryParams['library'] = library;
-    }
-    if (filter != null && filter.isNotEmpty) {
-      queryParams['filter'] = filter;
-    }
+    // The Hub ignores a `library` parameter: libraries are filter tags too.
+    final filters = [
+      if (library != null && library.isNotEmpty && library != 'all') library,
+      if (filter != null && filter.isNotEmpty) filter,
+    ];
+    if (filters.isNotEmpty) queryParams['filter'] = filters;
     if (author != null && author.isNotEmpty) {
       queryParams['author'] = author;
     }
@@ -145,6 +157,7 @@ class HuggingFaceService {
         description: description,
         license: baseModel.license,
         licenseUrl: baseModel.licenseUrl,
+        sizeBytes: baseModel.sizeBytes,
       );
     } else if (isGatedAccessStatusCode(response.statusCode)) {
       throw Exception(

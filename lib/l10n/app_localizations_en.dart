@@ -1708,4 +1708,198 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ragSaveChanges => 'Save';
+
+  @override
+  String get replyVersionPrevious => 'Previous version';
+
+  @override
+  String get replyVersionNext => 'Next version';
+
+  @override
+  String replyVersionCounter(int current, int total) {
+    return 'Version $current of $total';
+  }
+
+  @override
+  String get replyRegenerate => 'Regenerate';
+
+  @override
+  String get replyDeleteVersion => 'Delete this version';
+
+  @override
+  String get replyMoreActions => 'More reply actions';
+
+  @override
+  String get temporaryChat => 'Temporary chat';
+
+  @override
+  String get temporaryChatBadge => 'Temporary';
+
+  @override
+  String get temporaryChatTurnOff => 'Exit temporary chat';
+
+  @override
+  String get temporaryChatEmptyHint => 'Not saved to history or memory.';
+
+  @override
+  String get temporaryChatKeep => 'Keep chat';
+
+  @override
+  String get temporaryChatLeaveTitle => 'Leave temporary chat?';
+
+  @override
+  String get temporaryChatLeaveBody =>
+      'This chat is not saved. Keep it in your history or delete it?';
+
+  @override
+  String get temporaryChatDelete => 'Delete';
+
+  @override
+  String get modelFitFilterChip => 'Fits your phone';
+
+  @override
+  String get modelFitSortOption => 'Fits your phone';
+
+  @override
+  String get modelFitBadgeFits => 'Fits (est.)';
+
+  @override
+  String get modelFitBadgeTight => 'Tight (est.)';
+
+  @override
+  String get modelFitBadgeTooLarge => 'Too large (est.)';
+
+  @override
+  String get modelFitBadgeUnknown => 'Unknown';
+
+  @override
+  String get modelFitEstimateNote =>
+      'Estimate based on file size and phone RAM.';
+
+  @override
+  String get storageTitle => 'Storage';
+
+  @override
+  String get storageFreeSpace => 'Free space';
+
+  @override
+  String get storageFreeSpaceUnknown => 'Unknown';
+
+  @override
+  String get storageModelsUsed => 'Models';
+
+  @override
+  String get storageLeftoversSection => 'Leftover partial downloads';
+
+  @override
+  String get storageInstalledSection => 'Installed models';
+
+  @override
+  String get storageNoModels => 'No models stored';
+
+  @override
+  String get storageQuantUnknown => 'Unknown quant';
+
+  @override
+  String get storageVerified => 'Verified';
+
+  @override
+  String get storageHashAvailable => 'Not checked';
+
+  @override
+  String get storageNoHashKnown => 'No hash known';
+
+  @override
+  String get storageChecksumMismatch => 'Checksum mismatch';
+
+  @override
+  String get storageVerifyFile => 'Verify file';
+
+  @override
+  String get storageVerifying => 'Verifying…';
+
+  @override
+  String get storageVerifyPassed => 'SHA-256 verified';
+
+  @override
+  String get storageVerifyFailed =>
+      'SHA-256 mismatch — file may be incomplete or corrupted';
+
+  @override
+  String get storageVerifyNoHash =>
+      'No trusted SHA-256 hash is known for this file';
+
+  @override
+  String storageVerifyError(String error) {
+    return 'Verification failed: $error';
+  }
+
+  @override
+  String storageDeleteModelTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String storageDeleteModelBody(String size) {
+    return 'Removes $size from device storage.';
+  }
+
+  @override
+  String get storageDeleteLeftoverTitle => 'Delete partial file?';
+
+  @override
+  String storageDeleteLeftoverBody(String name, String size) {
+    return 'Removes leftover file $name ($size).';
+  }
+
+  @override
+  String get storageDeleteAllLeftovers => 'Clean up all';
+
+  @override
+  String get storageDeleteAllLeftoversTitle => 'Delete all leftover partials?';
+
+  @override
+  String storageDeleteAllLeftoversBody(int count, String size) {
+    return 'Removes $count leftover partial files ($size).';
+  }
+
+  @override
+  String get storageDeleteAction => 'Delete';
+
+  @override
+  String storageDeletedMessage(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String get abiUnsupportedTitle => 'On-device models unavailable';
+
+  @override
+  String abiUnsupportedBody(String abi) {
+    return 'This phone ($abi) has no on-device model runtime. Use a remote provider such as Ollama or an OpenAI-compatible server instead.';
+  }
+
+  @override
+  String get abiCactusUnsupportedTitle => 'Cactus runtime unavailable';
+
+  @override
+  String abiCactusUnsupportedBody(String abi) {
+    return 'This device ($abi) does not include the Cactus runtime. Download a GGUF model or use a remote provider instead.';
+  }
+
+  @override
+  String get abiOpenProvidersAction => 'Open Providers';
+
+  @override
+  String get ollamaTreatAsVisionTitle => 'Treat as vision model';
+
+  @override
+  String get ollamaVisionSetByYou => 'Set by you';
+
+  @override
+  String get ollamaVisionSetByYouNotice =>
+      'Vision enabled by you (not verified by Ollama).';
+
+  @override
+  String get ollamaVisionBadge => 'Vision · Set by you';
 }

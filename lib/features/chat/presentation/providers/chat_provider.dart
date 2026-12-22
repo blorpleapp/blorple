@@ -18,7 +18,8 @@ import '../../../../services/chat_diagnostics.dart';
 import '../../../../services/connector_presets.dart';
 import '../../../../services/context_budget_manager.dart';
 import '../../../../services/folder_connector_service.dart';
-import '../../../../services/context_compactor.dart' show CompactionStatus;
+import '../../../../services/context_compactor.dart'
+    show CompactionCheckpoint, CompactionStatus;
 import '../../../../services/device_model_fit_service.dart';
 import '../../../../services/llama_cpp_inference_service.dart';
 import '../../../../services/memory_estimator.dart';
@@ -196,6 +197,10 @@ class ChatState {
   final String activeKvCacheType;
   final String activeComputeDevice;
   final ModelFitAssessment? modelFitAlert;
+
+  /// Why a new version of a reply could not be written. The earlier version is
+  /// back in the chat, so this is shown once and not stored.
+  final String? replyNotice;
   final int lastToolTokensSaved;
   final int? lastSelectedToolTokens;
 
@@ -207,6 +212,9 @@ class ChatState {
 
   /// A service the last message asked about that is not connected yet.
   final String? connectorHintId;
+
+  /// When true, this chat lives only in memory and writes nothing to storage.
+  final bool isTemporary;
 
   ChatState({
     required this.messages,
@@ -238,18 +246,20 @@ class ChatState {
     this.activeKvCacheType = 'q8_0',
     this.activeComputeDevice = 'auto',
     this.modelFitAlert,
+    this.replyNotice,
     this.lastToolTokensSaved = 0,
     this.lastSelectedToolTokens,
     this.offToolId,
     this.offConnectors = const {},
     this.connectorHintId,
+    this.isTemporary = false,
   });
 
   ChatState copyWith({
     List<ChatMessage>? messages,
     bool? isGenerating,
     bool? isModelLoading,
-    String? currentSessionId,
+    Object? currentSessionId = _chatStateUnset,
     Object? currentProjectId = _chatStateUnset,
     String? selectedModel,
     Object? systemPrompt = _chatStateUnset,
@@ -275,17 +285,21 @@ class ChatState {
     String? activeKvCacheType,
     String? activeComputeDevice,
     Object? modelFitAlert = _chatStateUnset,
+    Object? replyNotice = _chatStateUnset,
     int? lastToolTokensSaved,
     Object? lastSelectedToolTokens = _chatStateUnset,
     Object? offToolId = _chatStateUnset,
     Set<String>? offConnectors,
     Object? connectorHintId = _chatStateUnset,
+    bool? isTemporary,
   }) {
     return ChatState(
       messages: messages ?? this.messages,
       isGenerating: isGenerating ?? this.isGenerating,
       isModelLoading: isModelLoading ?? this.isModelLoading,
-      currentSessionId: currentSessionId ?? this.currentSessionId,
+      currentSessionId: identical(currentSessionId, _chatStateUnset)
+          ? this.currentSessionId
+          : currentSessionId as String?,
       currentProjectId: identical(currentProjectId, _chatStateUnset)
           ? this.currentProjectId
           : currentProjectId as String?,
@@ -324,6 +338,9 @@ class ChatState {
       modelFitAlert: identical(modelFitAlert, _chatStateUnset)
           ? this.modelFitAlert
           : modelFitAlert as ModelFitAssessment?,
+      replyNotice: identical(replyNotice, _chatStateUnset)
+          ? this.replyNotice
+          : replyNotice as String?,
       lastToolTokensSaved: lastToolTokensSaved ?? this.lastToolTokensSaved,
       offToolId: identical(offToolId, _chatStateUnset)
           ? this.offToolId
@@ -335,6 +352,7 @@ class ChatState {
       lastSelectedToolTokens: identical(lastSelectedToolTokens, _chatStateUnset)
           ? this.lastSelectedToolTokens
           : lastSelectedToolTokens as int?,
+      isTemporary: isTemporary ?? this.isTemporary,
     );
   }
 }
@@ -360,6 +378,11 @@ class ChatNotifier extends Notifier<ChatState> {
   GenerationCancellationToken? _activeCancellation;
   ThermalWatcher? _thermalWatcher;
   bool _thermalStopped = false;
+  ({
+    ChatMessage replacing,
+    List<ChatMessage> originalMessages,
+    String? previousModelId,
+  })? _activeRegenContext;
 
   /// Completes when the reply started last has fully stopped.
   Future<void> _lastReply = Future.value();
@@ -417,6 +440,8 @@ class ChatNotifier extends Notifier<ChatState> {
       contextFullReason: null,
     );
   }
+
+  void clearReplyNotice() => state = state.copyWith(replyNotice: null);
 
   void clearCompactionNotice() {
     state = state.copyWith(lastCompactionNotice: null);
@@ -495,7 +520,7 @@ class ChatNotifier extends Notifier<ChatState> {
     on ? off.remove(serverId) : off.add(serverId);
     state = state.copyWith(offConnectors: off);
     final id = state.currentSessionId;
-    if (id != null) await _saveOffConnectors(id);
+    if (!state.isTemporary && id != null) await _saveOffConnectors(id);
   }
 
   Map<String, dynamic> _savedOffConnectors() {
@@ -506,6 +531,7 @@ class ChatNotifier extends Notifier<ChatState> {
   }
 
   Future<void> _saveOffConnectors(String chatId) async {
+    if (state.isTemporary) return;
     final all = _savedOffConnectors();
     if (state.offConnectors.isEmpty) {
       if (all.remove(chatId) == null) return;
@@ -587,7 +613,9 @@ class ChatNotifier extends Notifier<ChatState> {
   }
 
   void loadSession(ChatSession session) {
-    if (session.id != state.currentSessionId) _leaveReply();
+    if (session.id != state.currentSessionId || state.isTemporary) {
+      _leaveReply();
+    }
     state = state.copyWith(
       messages: session.messages,
       currentSessionId: session.id,
@@ -607,6 +635,7 @@ class ChatNotifier extends Notifier<ChatState> {
       connectorHintId: null,
       lastToolTokensSaved: 0,
       lastSelectedToolTokens: null,
+      isTemporary: false,
     );
   }
 
@@ -617,7 +646,9 @@ class ChatNotifier extends Notifier<ChatState> {
     final cancellation = _activeCancellation;
     if (cancellation == null) return;
     final left = state;
+    final regen = _activeRegenContext;
     _activeCancellation = null;
+    _activeRegenContext = null;
     for (final entry in _pendingConfirmations.values) {
       if (!entry.completer.isCompleted) entry.completer.complete(false);
     }
@@ -627,52 +658,61 @@ class ChatNotifier extends Notifier<ChatState> {
     _thermalWatcher = null;
     if (!left.isGenerating) return;
 
-    final storage = ref.read(storageServiceProvider);
-    final id = left.currentSessionId;
-    final text = left.streamingContent.trim();
-    // A chat that was just deleted must not come back.
-    if (id != null &&
-        storage.getChatSession(id) != null &&
-        (text.isNotEmpty || left.activeToolCalls.isNotEmpty)) {
-      final thinking = left.streamingThinkingContent.trim();
-      unawaited(
-        _saveSession(
-          left.copyWith(
-            messages: [
-              ...left.messages,
-              ChatMessage(
-                role: 'assistant',
-                content: text,
-                timestamp: DateTime.now(),
-                thinkingContent: thinking.isEmpty ? null : thinking,
-                avatarSeed: activeAvatarSeed,
-                toolCalls: left.activeToolCalls.isEmpty
-                    ? null
-                    : [
-                        for (final call in left.activeToolCalls)
-                          (call.status == ToolCallStatus.running ||
-                                      call.status ==
-                                          ToolCallStatus.awaitingConfirmation
-                                  ? call.copyWith(
-                                      status: ToolCallStatus.cancelled,
-                                      humanSummary:
-                                          ToolCallRecord.buildHumanSummary(
-                                        call.toolName,
-                                        call.arguments,
-                                        status: ToolCallStatus.cancelled,
-                                        appName: call.appName,
-                                      ),
-                                    )
-                                  : call)
-                              .encode(),
-                      ],
-              ),
-            ],
-          ),
-        ),
-      );
+    if (!left.isTemporary) {
+      final storage = ref.read(storageServiceProvider);
+      final id = left.currentSessionId;
+      final text = left.streamingContent.trim();
+      // A chat that was just deleted must not come back.
+      if (id != null && storage.getChatSession(id) != null) {
+        if (text.isNotEmpty || left.activeToolCalls.isNotEmpty) {
+          final thinking = left.streamingThinkingContent.trim();
+          final partial = ChatMessage(
+            role: 'assistant',
+            content: text,
+            timestamp: DateTime.now(),
+            thinkingContent: thinking.isEmpty ? null : thinking,
+            avatarSeed: activeAvatarSeed,
+            toolCalls: left.activeToolCalls.isEmpty
+                ? null
+                : [
+                    for (final call in left.activeToolCalls)
+                      (call.status == ToolCallStatus.running ||
+                                  call.status ==
+                                      ToolCallStatus.awaitingConfirmation
+                              ? call.copyWith(
+                                  status: ToolCallStatus.cancelled,
+                                  humanSummary:
+                                      ToolCallRecord.buildHumanSummary(
+                                    call.toolName,
+                                    call.arguments,
+                                    status: ToolCallStatus.cancelled,
+                                    appName: call.appName,
+                                  ),
+                                )
+                              : call)
+                          .encode(),
+                  ],
+          );
+          final savedMessage = regen == null
+              ? partial
+              : regen.replacing.withAddedVersion(
+                  partial,
+                  previousModelId: regen.previousModelId,
+                  newModelId: left.selectedModel,
+                );
+          unawaited(
+            _saveSession(
+              left.copyWith(messages: [...left.messages, savedMessage]),
+            ),
+          );
+        } else if (regen != null) {
+          unawaited(
+            _saveSession(left.copyWith(messages: regen.originalMessages)),
+          );
+        }
+      }
+      unawaited(InterruptedReplyStore(storage).clear());
     }
-    unawaited(InterruptedReplyStore(storage).clear());
     state = left.copyWith(
       isGenerating: false,
       isModelLoading: false,
@@ -684,11 +724,11 @@ class ChatNotifier extends Notifier<ChatState> {
     );
   }
 
-  void newChat({String? projectId}) {
+  void newChat({String? projectId, bool temporary = false}) {
     _leaveReply();
     // Load default model if available
     final storage = ref.read(storageServiceProvider);
-    final project = projectId != null && projectId.isNotEmpty
+    final project = !temporary && projectId != null && projectId.isNotEmpty
         ? storage.getProject(projectId)
         : null;
     ChatPersona? projectPersona;
@@ -747,7 +787,49 @@ class ChatNotifier extends Notifier<ChatState> {
       activeContextLength: state.activeContextLength,
       activeKvCacheType: state.activeKvCacheType,
       activeComputeDevice: state.activeComputeDevice,
+      isTemporary: temporary,
     );
+  }
+
+  /// Toggles temporary mode on an empty chat (before the first message).
+  /// Returns true when the mode changed or already matched [temporary].
+  bool setTemporaryMode(bool temporary) {
+    if (state.messages.isNotEmpty || state.isGenerating) return false;
+    if (state.isTemporary == temporary) return true;
+    state = state.copyWith(
+      isTemporary: temporary,
+      currentSessionId: temporary ? null : state.currentSessionId,
+      currentProjectId: temporary ? null : state.currentProjectId,
+    );
+    return true;
+  }
+
+  /// Drops an in-memory temporary chat without writing anything to storage.
+  void discardTemporaryChat() {
+    newChat(temporary: false);
+  }
+
+  /// Converts the current temporary chat into a normal saved chat.
+  Future<ChatSession?> keepTemporaryChat() async {
+    if (!state.isTemporary) {
+      final id = state.currentSessionId;
+      return id == null
+          ? null
+          : ref.read(storageServiceProvider).getChatSession(id);
+    }
+    final id = state.currentSessionId ?? const Uuid().v4();
+    state = state.copyWith(
+      isTemporary: false,
+      currentSessionId: id,
+    );
+    if (state.offConnectors.isNotEmpty) {
+      await _saveOffConnectors(id);
+    }
+    if (state.messages.isNotEmpty) {
+      await _saveSession();
+      return ref.read(storageServiceProvider).getChatSession(id);
+    }
+    return null;
   }
 
   /// Keeps the token counts an API provider reported for the reply just
@@ -798,6 +880,7 @@ class ChatNotifier extends Notifier<ChatState> {
   }
 
   void setCurrentChatProject(String? projectId) {
+    if (state.isTemporary) return;
     final normalized =
         projectId != null && projectId.trim().isNotEmpty ? projectId : null;
     state = state.copyWith(currentProjectId: normalized);
@@ -863,6 +946,67 @@ class ChatNotifier extends Notifier<ChatState> {
   void _invalidateBackgroundCompaction(String? sessionId) {
     if (sessionId == null || !ref.exists(generationPipelineProvider)) return;
     ref.read(generationPipelineProvider).invalidateConversation(sessionId);
+  }
+
+  /// Cancels any in-flight background compaction and clears a stored rolling
+  /// summary when it covered [messageIndex] (or all messages when omitted).
+  Future<void> _invalidateCompactionForMessage(
+    String? sessionId, {
+    int? messageIndex,
+  }) async {
+    _invalidateBackgroundCompaction(sessionId);
+    if (sessionId == null || state.isTemporary) return;
+    final storage = ref.read(storageServiceProvider);
+    final key = '${AppConstants.rollingSummaryPrefixKey}$sessionId';
+    final raw = storage.getSetting(key);
+    if (raw == null) return;
+    final checkpoint = CompactionCheckpoint.fromRaw(raw);
+    if (checkpoint == null ||
+        messageIndex == null ||
+        checkpoint.compactedMessageCount == 0 ||
+        messageIndex < checkpoint.compactedMessageCount) {
+      await storage.deleteSetting(key);
+    }
+  }
+
+  Future<void> switchMessageVersion(
+    ChatMessage message,
+    int targetIndex,
+  ) async {
+    if (state.isGenerating) return;
+    final index = state.messages.indexOf(message);
+    if (index == -1) return;
+    final updated = message.switchToVersion(
+      targetIndex,
+      activeModelId: state.selectedModel,
+    );
+    if (updated == message) return;
+    final messages = List<ChatMessage>.of(state.messages);
+    messages[index] = updated;
+    await _invalidateCompactionForMessage(
+      state.currentSessionId,
+      messageIndex: index,
+    );
+    state = state.copyWith(messages: messages);
+    await _saveSession();
+  }
+
+  Future<void> deleteMessageVersion(ChatMessage message) async {
+    if (state.isGenerating) return;
+    final index = state.messages.indexOf(message);
+    if (index == -1 || !message.hasMultipleVersions) return;
+    final updated = message.deleteActiveVersion(
+      activeModelId: state.selectedModel,
+    );
+    if (updated == message) return;
+    final messages = List<ChatMessage>.of(state.messages);
+    messages[index] = updated;
+    await _invalidateCompactionForMessage(
+      state.currentSessionId,
+      messageIndex: index,
+    );
+    state = state.copyWith(messages: messages);
+    await _saveSession();
   }
 
   void deleteMessage(ChatMessage message) {
@@ -940,18 +1084,28 @@ class ChatNotifier extends Notifier<ChatState> {
 
   Future<void> regenerateMessage(ChatMessage assistantMessage) async {
     if (state.isGenerating) return;
-    _invalidateBackgroundCompaction(state.currentSessionId);
-
     final index = state.messages.indexOf(assistantMessage);
     if (index == -1 || index == 0) return;
 
+    await _invalidateCompactionForMessage(
+      state.currentSessionId,
+      messageIndex: index,
+    );
+
+    final originalMessages = List<ChatMessage>.of(state.messages);
     final updatedMessages = state.messages.take(index).toList();
-    await _generateAssistantResponse(updatedMessages);
+    await _generateAssistantResponse(
+      updatedMessages,
+      replacingMessage: assistantMessage,
+      originalMessages: originalMessages,
+    );
   }
 
   Future<void> _generateAssistantResponse(
     List<ChatMessage> baseMessages, {
     String? userInput,
+    ChatMessage? replacingMessage,
+    List<ChatMessage>? originalMessages,
   }) async {
     final attemptStart = DateTime.now();
     // This reply owns the open chat only while its token is the active one.
@@ -963,6 +1117,7 @@ class ChatNotifier extends Notifier<ChatState> {
     }
 
     final origin = state;
+    final isTemporary = origin.isTemporary;
     final selectedModel = state.selectedModel;
     final localState = ref.read(modelManagerProvider);
     final isLocalModel = localState.models.containsKey(selectedModel) &&
@@ -973,7 +1128,33 @@ class ChatNotifier extends Notifier<ChatState> {
         : PerformancePreset.standard;
     String? lastThermalState;
 
-    final conversationId = state.currentSessionId ?? const Uuid().v4();
+    final conversationId =
+        isTemporary ? null : (state.currentSessionId ?? const Uuid().v4());
+
+    ChatMessage wrapAssistantMessage(ChatMessage reply) {
+      if (replacingMessage == null) return reply;
+      return replacingMessage.withAddedVersion(
+        reply,
+        previousModelId: origin.selectedModel,
+        newModelId: selectedModel,
+      );
+    }
+
+    List<ChatMessage> restoredMessages(List<ChatMessage> fallback) {
+      if (replacingMessage != null && originalMessages != null) {
+        return originalMessages;
+      }
+      return fallback;
+    }
+
+    _activeRegenContext = replacingMessage != null && originalMessages != null
+        ? (
+            replacing: replacingMessage,
+            originalMessages: originalMessages,
+            previousModelId: origin.selectedModel,
+          )
+        : null;
+
     if (isLocalModel) {
       // Lite pre-flight thermal guard: if the phone is already hot, do not
       // load the model or start a reply. Standard mode is unchanged and
@@ -991,30 +1172,38 @@ class ChatNotifier extends Notifier<ChatState> {
       );
       if (live() && preFlight.blocked) {
         emit(state.copyWith(
-          messages: [
+          replyNotice: replacingMessage == null
+              ? null
+              : preFlight.message ?? thermalStopMessage,
+          messages: restoredMessages([
             ...baseMessages,
             ChatMessage(
               role: 'assistant',
               content: '🌡️ ${preFlight.message ?? thermalStopMessage}',
               timestamp: DateTime.now(),
             ),
-          ],
+          ]),
           currentSessionId: conversationId,
         ));
-        await _saveSession();
-        unawaited(
-          _recordChatDiagnostic(
-            selectedModel: selectedModel,
-            isLocalModel: isLocalModel,
-            preset: preset,
-            conversationId: conversationId,
-            baseMessages: baseMessages,
-            completionText: '',
-            totalTimeMs: DateTime.now().difference(attemptStart).inMilliseconds,
-            outcome: ChatDiagnosticOutcome.thermalStop,
-            thermalState: lastThermalState,
-          ),
-        );
+        _activeCancellation = null;
+        _activeRegenContext = null;
+        if (!isTemporary) {
+          await _saveSession();
+          unawaited(
+            _recordChatDiagnostic(
+              selectedModel: selectedModel,
+              isLocalModel: isLocalModel,
+              preset: preset,
+              conversationId: conversationId!,
+              baseMessages: baseMessages,
+              completionText: '',
+              totalTimeMs:
+                  DateTime.now().difference(attemptStart).inMilliseconds,
+              outcome: ChatDiagnosticOutcome.thermalStop,
+              thermalState: lastThermalState,
+            ),
+          );
+        }
         return;
       }
     }
@@ -1089,26 +1278,30 @@ class ChatNotifier extends Notifier<ChatState> {
           );
           if (live() && assessment.isBlocked) {
             emit(state.copyWith(
-              messages: baseMessages,
+              messages: restoredMessages(baseMessages),
               currentSessionId: conversationId,
               modelFitAlert: assessment,
             ));
-            await _saveSession();
-            unawaited(
-              _recordChatDiagnostic(
-                selectedModel: selectedModel,
-                isLocalModel: isLocalModel,
-                preset: preset,
-                conversationId: conversationId,
-                baseMessages: baseMessages,
-                completionText: '',
-                totalTimeMs:
-                    DateTime.now().difference(attemptStart).inMilliseconds,
-                outcome: ChatDiagnosticOutcome.error,
-                errorType: 'ModelFitBlocked',
-                thermalState: lastThermalState,
-              ),
-            );
+            _activeCancellation = null;
+            _activeRegenContext = null;
+            if (!isTemporary) {
+              await _saveSession();
+              unawaited(
+                _recordChatDiagnostic(
+                  selectedModel: selectedModel,
+                  isLocalModel: isLocalModel,
+                  preset: preset,
+                  conversationId: conversationId!,
+                  baseMessages: baseMessages,
+                  completionText: '',
+                  totalTimeMs:
+                      DateTime.now().difference(attemptStart).inMilliseconds,
+                  outcome: ChatDiagnosticOutcome.error,
+                  errorType: 'ModelFitBlocked',
+                  thermalState: lastThermalState,
+                ),
+              );
+            }
             return;
           }
         }
@@ -1119,19 +1312,25 @@ class ChatNotifier extends Notifier<ChatState> {
 
     if (!live()) {
       // The person opened another chat first: keep the question in its own.
-      await _saveSession(
-        origin.copyWith(
-          messages: baseMessages,
-          currentSessionId: conversationId,
-        ),
-      );
+      if (!isTemporary) {
+        await _saveSession(
+          origin.copyWith(
+            messages: restoredMessages(baseMessages),
+            currentSessionId: conversationId,
+          ),
+        );
+      }
       return;
     }
-    if (state.currentSessionId != conversationId &&
+    if (!isTemporary &&
+        conversationId != null &&
+        state.currentSessionId != conversationId &&
         state.offConnectors.isNotEmpty) {
       unawaited(_saveOffConnectors(conversationId));
     }
-    final replyStore = InterruptedReplyStore(ref.read(storageServiceProvider));
+    final replyStore = isTemporary
+        ? null
+        : InterruptedReplyStore(ref.read(storageServiceProvider));
     emit(state.copyWith(
       messages: baseMessages,
       currentSessionId: conversationId,
@@ -1149,7 +1348,11 @@ class ChatNotifier extends Notifier<ChatState> {
     ));
 
     // Save the question now, before the model starts, so it survives a crash.
-    await _saveSession();
+    // Skip during regeneration so the previous reply stays intact on disk
+    // until the new version finishes.
+    if (!isTemporary && replacingMessage == null) {
+      await _saveSession();
+    }
 
     // An on-device reply keeps the app alive if the person switches apps.
     final replyLease = isLocalModel
@@ -1490,11 +1693,14 @@ class ChatNotifier extends Notifier<ChatState> {
             options: GenerationOptions(
               enableTools: turnUsesTools,
               enableMemory: !intent.chitChat,
-              enableMemoryExtraction: storage.getSetting(
-                    AppConstants.autoMemoryExtractionKey,
-                    defaultValue: false,
-                  ) ==
-                  true,
+              enableMemoryExtraction: !isTemporary &&
+                  storage.getSetting(
+                        AppConstants.autoMemoryExtractionKey,
+                        defaultValue: false,
+                      ) ==
+                      true,
+              enableBackgroundCompaction: !isTemporary,
+              isTemporary: isTemporary,
               allowedTools: allowedTools,
               // The tools for an on-device model are already chosen above.
               onDemandTools: onDemandTools && !isLocalModel,
@@ -1515,7 +1721,7 @@ class ChatNotifier extends Notifier<ChatState> {
                   ? preset.effectiveContextLength(state.activeContextLength)
                   : null,
               performancePreset: preset,
-              conversationId: conversationId,
+              conversationId: isTemporary ? null : conversationId,
               projectMemory: !intent.chitChat ? activeProject?.memory : null,
               documentContext: documentContext,
               runtimeContext: runtimeContext,
@@ -1778,9 +1984,11 @@ class ChatNotifier extends Notifier<ChatState> {
           lastUiUpdateTime = now;
         }
 
-        if (lastDiskSaveTime == null ||
-            now.difference(lastDiskSaveTime) >=
-                const Duration(milliseconds: 450)) {
+        if (replyStore != null &&
+            conversationId != null &&
+            (lastDiskSaveTime == null ||
+                now.difference(lastDiskSaveTime) >=
+                    const Duration(milliseconds: 450))) {
           lastDiskSaveTime = now;
           unawaited(
             replyStore.save(
@@ -1822,63 +2030,109 @@ class ChatNotifier extends Notifier<ChatState> {
 
       await _recordProviderContext(state.selectedModel);
 
-      final assistantMessage = ChatMessage(
-        role: 'assistant',
-        content: finalMainContent,
-        timestamp: DateTime.now(),
-        thinkingContent: finalThinking.isNotEmpty ? finalThinking : null,
-        citations:
-            !ragAttempted ? null : [for (final c in replyCitations) c.encode()],
-        avatarSeed: activeAvatarSeed,
-        toolCalls: state.activeToolCalls.isEmpty
-            ? null
-            : [for (final r in state.activeToolCalls) r.encode()],
-        tokensPerSecond: finalTps > 0 ? finalTps : null,
-      );
+      if (replacingMessage != null &&
+          originalMessages != null &&
+          finalMainContent.isEmpty &&
+          finalThinking.isEmpty &&
+          state.activeToolCalls.isEmpty) {
+        emit(state.copyWith(
+          messages: originalMessages,
+          streamingContent: '',
+          streamingThinkingContent: '',
+          activeToolCalls: const [],
+          lastTps: finalTps,
+          lastTtftMs: timeToFirstTokenMs ?? elapsed,
+        ));
+      } else {
+        final assistantMessage = wrapAssistantMessage(
+          ChatMessage(
+            role: 'assistant',
+            content: finalMainContent,
+            timestamp: DateTime.now(),
+            thinkingContent: finalThinking.isNotEmpty ? finalThinking : null,
+            citations: !ragAttempted
+                ? null
+                : [for (final c in replyCitations) c.encode()],
+            avatarSeed: activeAvatarSeed,
+            toolCalls: state.activeToolCalls.isEmpty
+                ? null
+                : [for (final r in state.activeToolCalls) r.encode()],
+            tokensPerSecond: finalTps > 0 ? finalTps : null,
+          ),
+        );
 
-      emit(state.copyWith(
-        messages: [...state.messages, assistantMessage],
-        streamingContent: '',
-        streamingThinkingContent: '',
-        activeToolCalls: const [],
-        lastTps: finalTps,
-        lastTtftMs: timeToFirstTokenMs ?? elapsed,
-      ));
+        emit(state.copyWith(
+          messages: [...state.messages, assistantMessage],
+          streamingContent: '',
+          streamingThinkingContent: '',
+          activeToolCalls: const [],
+          lastTps: finalTps,
+          lastTtftMs: timeToFirstTokenMs ?? elapsed,
+        ));
+      }
     } on GenerationCancelledError {
       diagnosticOutcome = live() && _thermalStopped
           ? ChatDiagnosticOutcome.thermalStop
           : ChatDiagnosticOutcome.cancelled;
       // User cancellation does not create a message. A stop caused by heat
-      // does, so the person knows why the reply ended.
+      // does, so the person knows why the reply ended. When regenerating,
+      // restore the previous active version if nothing was written.
       if (live() && _thermalStopped) {
-        emit(state.copyWith(messages: [
-          ...state.messages,
-          ChatMessage(
-            role: 'assistant',
-            content: '🌡️ $thermalStopMessage',
-            timestamp: DateTime.now(),
-          ),
-        ]));
+        if (replacingMessage != null &&
+            originalMessages != null &&
+            buffer.toString().trim().isEmpty) {
+          emit(state.copyWith(
+            messages: originalMessages,
+            replyNotice: thermalStopMessage,
+          ));
+        } else {
+          emit(state.copyWith(messages: [
+            ...state.messages,
+            wrapAssistantMessage(
+              ChatMessage(
+                role: 'assistant',
+                content: '🌡️ $thermalStopMessage',
+                timestamp: DateTime.now(),
+              ),
+            ),
+          ]));
+        }
+      } else if (live() &&
+          replacingMessage != null &&
+          originalMessages != null) {
+        emit(state.copyWith(messages: originalMessages));
       }
     } on ReplyBudgetExceededError catch (e) {
       diagnosticOutcome = ChatDiagnosticOutcome.budgetStop;
       // Not the throttled streaming state: that can miss the last words.
       final partial = parseThinking(buffer.toString());
       final text = partial.mainContent.trim();
-      emit(state.copyWith(messages: [
-        ...state.messages,
-        ChatMessage(
-          role: 'assistant',
-          content: [if (text.isNotEmpty) text, '⏱️ ${e.message}'].join('\n\n'),
-          timestamp: DateTime.now(),
-          thinkingContent:
-              partial.thinking.isNotEmpty ? partial.thinking : null,
-          avatarSeed: activeAvatarSeed,
-          toolCalls: state.activeToolCalls.isEmpty
-              ? null
-              : [for (final r in state.activeToolCalls) r.encode()],
-        ),
-      ]));
+      if (replacingMessage != null &&
+          originalMessages != null &&
+          text.isEmpty) {
+        emit(state.copyWith(
+          messages: originalMessages,
+          replyNotice: e.message,
+        ));
+      } else {
+        emit(state.copyWith(messages: [
+          ...state.messages,
+          wrapAssistantMessage(
+            ChatMessage(
+              role: 'assistant',
+              content:
+                  [if (text.isNotEmpty) text, '⏱️ ${e.message}'].join('\n\n'),
+              timestamp: DateTime.now(),
+              thinkingContent:
+                  partial.thinking.isNotEmpty ? partial.thinking : null,
+              avatarSeed: activeAvatarSeed,
+              toolCalls: state.activeToolCalls.isEmpty
+                  ? null
+                  : [for (final r in state.activeToolCalls) r.encode()],
+            ),
+          ),
+        ]));
+      }
     } on ContextExhaustedError catch (e) {
       diagnosticOutcome = ChatDiagnosticOutcome.error;
       diagnosticError = e;
@@ -1888,21 +2142,26 @@ class ChatNotifier extends Notifier<ChatState> {
           ? state.streamingContent
           : parseThinking(e.partialOutput).mainContent;
       final streamedThinking = state.streamingThinkingContent.trim();
-      final nextMessages = [...state.messages];
+      final List<ChatMessage> nextMessages;
       if (streamedPartial.isNotEmpty) {
-        nextMessages.add(
-          ChatMessage(
-            role: 'assistant',
-            content: streamedPartial,
-            timestamp: DateTime.now(),
-            thinkingContent:
-                streamedThinking.isNotEmpty ? streamedThinking : null,
-            avatarSeed: activeAvatarSeed,
-            toolCalls: state.activeToolCalls.isEmpty
-                ? null
-                : [for (final r in state.activeToolCalls) r.encode()],
+        nextMessages = [
+          ...state.messages,
+          wrapAssistantMessage(
+            ChatMessage(
+              role: 'assistant',
+              content: streamedPartial,
+              timestamp: DateTime.now(),
+              thinkingContent:
+                  streamedThinking.isNotEmpty ? streamedThinking : null,
+              avatarSeed: activeAvatarSeed,
+              toolCalls: state.activeToolCalls.isEmpty
+                  ? null
+                  : [for (final r in state.activeToolCalls) r.encode()],
+            ),
           ),
-        );
+        ];
+      } else {
+        nextMessages = restoredMessages(state.messages);
       }
       emit(state.copyWith(
         messages: nextMessages,
@@ -1913,6 +2172,7 @@ class ChatNotifier extends Notifier<ChatState> {
       diagnosticOutcome = ChatDiagnosticOutcome.error;
       diagnosticError = e;
       emit(state.copyWith(
+        messages: restoredMessages(state.messages),
         contextFullPrompt: true,
         contextFullReason: e.message,
       ));
@@ -1948,15 +2208,23 @@ class ChatNotifier extends Notifier<ChatState> {
           // Best-effort hardware recommendation popup.
         }
       }
-      final errorMessage = ChatMessage(
-        role: 'assistant',
-        content: '⚠️ ${friendlyInferenceError(e)}',
-        timestamp: DateTime.now(),
-      );
-      emit(state.copyWith(
-        messages: [...state.messages, errorMessage],
-        modelFitAlert: fitAlert,
-      ));
+      if (replacingMessage != null && originalMessages != null) {
+        emit(state.copyWith(
+          messages: originalMessages,
+          modelFitAlert: fitAlert,
+          replyNotice: fitAlert == null ? friendlyInferenceError(e) : null,
+        ));
+      } else {
+        final errorMessage = ChatMessage(
+          role: 'assistant',
+          content: '⚠️ ${friendlyInferenceError(e)}',
+          timestamp: DateTime.now(),
+        );
+        emit(state.copyWith(
+          messages: [...state.messages, errorMessage],
+          modelFitAlert: fitAlert,
+        ));
+      }
     } finally {
       replyDone.complete();
       unawaited(replyLease?.release());
@@ -1974,34 +2242,41 @@ class ChatNotifier extends Notifier<ChatState> {
           activeToolCalls: const [],
         );
         _activeCancellation = null;
-        unawaited(replyStore.clear());
+        _activeRegenContext = null;
+        if (replyStore != null) {
+          unawaited(replyStore.clear());
+        }
         _thermalWatcher?.stop();
         _thermalWatcher = null;
-        _saveSession();
+        if (!isTemporary) {
+          _saveSession();
+        }
       }
-      unawaited(
-        _recordChatDiagnostic(
-          selectedModel: selectedModel,
-          isLocalModel: isLocalModel,
-          preset: preset,
-          conversationId: conversationId,
-          baseMessages: baseMessages,
-          systemPrompt: resolvedSystemPromptForDiag,
-          documentContext: documentContextForDiag,
-          completionText: buffer.toString(),
-          timeToFirstTokenMs: recordedTtftMs,
-          tokensPerSecond: recordedTps,
-          totalTimeMs: DateTime.now().difference(attemptStart).inMilliseconds,
-          outcome: diagnosticOutcome,
-          error: diagnosticError,
-          turnsCompactedOrDropped: turnsCompactedOrDropped,
-          compactionMode: compactionMode,
-          compactionDurationMs: compactionDurationMs,
-          toolCallsCount: toolCallsCount,
-          toolSteps: toolSteps,
-          thermalState: lastThermalState,
-        ),
-      );
+      if (!isTemporary && conversationId != null) {
+        unawaited(
+          _recordChatDiagnostic(
+            selectedModel: selectedModel,
+            isLocalModel: isLocalModel,
+            preset: preset,
+            conversationId: conversationId,
+            baseMessages: baseMessages,
+            systemPrompt: resolvedSystemPromptForDiag,
+            documentContext: documentContextForDiag,
+            completionText: buffer.toString(),
+            timeToFirstTokenMs: recordedTtftMs,
+            tokensPerSecond: recordedTps,
+            totalTimeMs: DateTime.now().difference(attemptStart).inMilliseconds,
+            outcome: diagnosticOutcome,
+            error: diagnosticError,
+            turnsCompactedOrDropped: turnsCompactedOrDropped,
+            compactionMode: compactionMode,
+            compactionDurationMs: compactionDurationMs,
+            toolCallsCount: toolCallsCount,
+            toolSteps: toolSteps,
+            thermalState: lastThermalState,
+          ),
+        );
+      }
     }
   }
 
@@ -2335,7 +2610,7 @@ class ChatNotifier extends Notifier<ChatState> {
   /// Saves [snapshot], or the open chat when left out.
   Future<void> _saveSession([ChatState? snapshot]) async {
     final chat = snapshot ?? state;
-    if (chat.messages.isEmpty) return;
+    if (chat.isTemporary || chat.messages.isEmpty) return;
 
     final storage = ref.read(storageServiceProvider);
     final id = chat.currentSessionId ?? const Uuid().v4();
