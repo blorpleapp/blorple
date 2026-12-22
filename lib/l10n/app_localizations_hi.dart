@@ -1641,6 +1641,195 @@ class AppLocalizationsHi extends AppLocalizations {
   String get usageUpdateBridge => 'उपयोग देखने के लिए ब्रिज अपडेट करें';
 
   @override
+  String get replySettingsTitle => 'उत्तर सेटिंग्स';
+
+  @override
+  String get replySettingsAdvanced => 'उन्नत';
+
+  @override
+  String get replySettingsReset => 'रीसेट';
+
+  @override
+  String get replySettingsMinP => 'Min-P';
+
+  @override
+  String get replySettingsTopK => 'Top-K';
+
+  @override
+  String get replySettingsRepeatPenalty => 'दोहराव दंड';
+
+  @override
+  String get replySettingsPresencePenalty => 'उपस्थिति दंड';
+
+  @override
+  String get replySettingsFrequencyPenalty => 'आवृत्ति दंड';
+
+  @override
+  String get replySettingsSeed => 'सीड';
+
+  @override
+  String get replySettingsMaxTokens => 'अधिकतम टोकन';
+
+  @override
+  String get replySettingsUnsupported =>
+      'इस मॉडल की सैंपलिंग सेटिंग्स मॉडल स्वयं प्रबंधित करता है।';
+
+  @override
+  String get replySettingsApply => 'लागू करें';
+
+  @override
+  String get chatTemplateLabel => 'चैट टेम्पलेट';
+
+  @override
+  String get chatTemplateFromFile => 'फ़ाइल से';
+
+  @override
+  String get chatTemplateChatMl => 'ChatML';
+
+  @override
+  String get chatTemplateLlama3 => 'Llama 3';
+
+  @override
+  String get chatTemplateMistral => 'Mistral';
+
+  @override
+  String get chatTemplateGemma => 'Gemma';
+
+  @override
+  String get chatTemplatePhi => 'Phi';
+
+  @override
+  String get chatTemplateAlpaca => 'Alpaca';
+
+  @override
+  String get chatTemplatePlain => 'सादा पूर्णता';
+
+  @override
+  String get chatTemplateOverrideWarning =>
+      'गलत टेम्पलेट से उत्तर खराब हो सकते हैं।';
+
+  @override
+  String get lorebooksTitle => 'लोरबुक';
+
+  @override
+  String get lorebooksEmpty => 'अभी कोई लोरबुक नहीं है';
+
+  @override
+  String get lorebooksCreate => 'लोरबुक बनाएँ';
+
+  @override
+  String get lorebooksImport => 'लोरबुक आयात करें';
+
+  @override
+  String get lorebooksEdit => 'लोरबुक संपादित करें';
+
+  @override
+  String get lorebooksDelete => 'लोरबुक हटाएँ';
+
+  @override
+  String get lorebooksDeleteTitle => 'लोरबुक हटाएँ?';
+
+  @override
+  String lorebooksDeleteMessage(String name) {
+    return '\"$name\" और उसकी सभी प्रविष्टियाँ हटाएँ?';
+  }
+
+  @override
+  String get lorebooksNameLabel => 'नाम';
+
+  @override
+  String get lorebooksScanDepth => 'स्कैन गहराई';
+
+  @override
+  String get lorebooksBudgetPercent => 'टोकन बजट';
+
+  @override
+  String get lorebooksRecursive => 'पुनरावर्ती स्कैन';
+
+  @override
+  String lorebooksEntryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टियाँ',
+      one: '1 प्रविष्टि',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lorebooksEntriesEmpty => 'अभी कोई प्रविष्टि नहीं है';
+
+  @override
+  String get lorebooksAddEntry => 'प्रविष्टि जोड़ें';
+
+  @override
+  String get lorebooksEditEntry => 'प्रविष्टि संपादित करें';
+
+  @override
+  String get lorebooksDeleteEntryTitle => 'प्रविष्टि हटाएँ?';
+
+  @override
+  String get lorebooksDeleteEntryMessage =>
+      'क्या इस लोरबुक प्रविष्टि को हटाना है?';
+
+  @override
+  String get lorebooksEntryKeys => 'कुंजियाँ';
+
+  @override
+  String get lorebooksEntryContent => 'पाठ';
+
+  @override
+  String get lorebooksEntryConstant => 'हमेशा चालू';
+
+  @override
+  String get lorebooksEntryOrder => 'क्रम';
+
+  @override
+  String get lorebooksEntryTitle => 'शीर्षक';
+
+  @override
+  String get lorebooksEntrySecondaryKeys => 'द्वितीयक कुंजियाँ';
+
+  @override
+  String get lorebooksEntrySelectiveLogic => 'द्वितीयक तर्क';
+
+  @override
+  String get lorebooksEntryCaseSensitive => 'अक्षर-संवेदी';
+
+  @override
+  String get lorebooksEntryMatchWholeWords => 'पूरे शब्द मिलाएँ';
+
+  @override
+  String get lorebooksLogicAndAny => 'AND ANY';
+
+  @override
+  String get lorebooksLogicAndAll => 'AND ALL';
+
+  @override
+  String get lorebooksLogicNotAny => 'NOT ANY';
+
+  @override
+  String get lorebooksLogicNotAll => 'NOT ALL';
+
+  @override
+  String lorebooksImported(String name) {
+    return '\"$name\" आयात किया गया';
+  }
+
+  @override
+  String get lorebooksLinkedSection => 'जुड़ी हुई लोरबुक';
+
+  @override
+  String get lorebooksManage => 'लोरबुक प्रबंधित करें';
+
+  @override
+  String get lorebooksSave => 'सहेजें';
+
+  @override
+  String get lorebooksDeleteAction => 'हटाएँ';
+
+  @override
   String get ragSearchOptionsTitle => 'खोज विकल्प';
 
   @override

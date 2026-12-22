@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'chat_template_presets.dart';
 import 'chatgpt_auth_service.dart';
 import 'chatgpt_responses_inference_service.dart';
 import 'error_log_service.dart';
@@ -29,6 +30,7 @@ class InferenceServiceFactory {
 
   final int? Function()? savedContextLength;
   final String? Function()? chatGptReasoningLevel;
+  final ChatTemplatePreset Function(String modelId)? chatTemplateForModel;
 
   InferenceServiceFactory({
     required this.ollamaService,
@@ -38,6 +40,7 @@ class InferenceServiceFactory {
     this.agentChat,
     this.savedContextLength,
     this.chatGptReasoningLevel,
+    this.chatTemplateForModel,
   }) : remoteProviderRegistry =
             remoteProviderRegistry ?? const RemoteProviderRegistry();
 
@@ -54,6 +57,7 @@ class InferenceServiceFactory {
   LlamaCppInferenceService llamaCpp() {
     return _llamaService ??= LlamaCppInferenceService(
       errorLogService: errorLogService,
+      chatTemplateResolver: chatTemplateForModel,
     );
   }
 

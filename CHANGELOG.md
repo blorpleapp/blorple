@@ -32,6 +32,9 @@ We use a specific versioning pattern:
 - **Usage in Code mode.** Open the three dots, then Usage, to see how much of your Claude Code, Codex and Antigravity limits is left and when they reset, and the tokens each model used today, this week or this month. Token counts also cover OpenCode, Gemini CLI, Qwen Code and pi. Needs bridge 1.4.0 (`blorple update`).
 - HTML in a reply previews in place, with a button for full screen.
 - **Report a bug** opens a form. Describe the problem, then open a prefilled GitHub issue or share it with the error log attached.
+- **Reply settings for one chat.** Set the temperature, length and other sampling values for a single chat from its menu. You only see the settings the model's engine can use.
+- **Chat template for GGUF models.** If a model answers with odd symbols or never stops, choose another template in its settings.
+- **Lorebooks.** Write facts about a world or a project once, and Blorple adds them when their keywords come up. You can import SillyTavern lorebooks and the ones inside character cards.
 - **Better questions for document search.** In Knowledge Base you can let the model reword your question, or write a sample answer to search with, before Blorple looks in your documents. Your own words are always searched too. Both are off by default because they make the reply start later.
 - **Reranking.** The model can sort the passages it found, so the best ones come first. Off by default. If it takes longer than 15 seconds, the normal order is kept.
 - **Memories in document search.** Choose whether Blorple searches your documents, your saved memories or both. A memory is labelled as a memory, not as a document.

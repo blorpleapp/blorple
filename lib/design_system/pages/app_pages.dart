@@ -125,6 +125,12 @@ const appPages = <AppPageInfo>[
     summary: 'Which runtime to use for which model.',
   ),
   AppPageInfo(
+    title: 'Lorebooks',
+    route: '/settings/lorebooks',
+    group: 'Models',
+    summary: 'Facts added to a chat when their keywords come up.',
+  ),
+  AppPageInfo(
     title: 'Model comparison',
     route: '/settings/model-comparison',
     group: 'Models',

@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 enum ChatMenuAction {
   temporaryChat,
   keepTemporaryChat,
+  replySettings,
+  lorebooks,
   contextWindow,
   moveToProject,
   chatSettings,
@@ -60,6 +62,16 @@ class ChatOverflowMenu extends StatelessWidget {
             label: l10n.temporaryChatKeep,
             icon: LucideIcons.bookmarkPlus,
           ),
+        GlassMenuItem(
+          value: ChatMenuAction.replySettings,
+          label: l10n.replySettingsTitle,
+          icon: LucideIcons.slidersHorizontal,
+        ),
+        GlassMenuItem(
+          value: ChatMenuAction.lorebooks,
+          label: l10n.lorebooksTitle,
+          icon: LucideIcons.bookOpen,
+        ),
         const GlassMenuItem(
           value: ChatMenuAction.contextWindow,
           label: 'Context',

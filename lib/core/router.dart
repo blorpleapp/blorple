@@ -36,6 +36,7 @@ import '../features/settings/presentation/screens/diagnostics_screen.dart';
 import '../features/chat/presentation/screens/persona_management_screen.dart';
 import '../features/chat/presentation/screens/skill_management_screen.dart';
 import '../features/chat/presentation/screens/skill_details_screen.dart';
+import '../features/lorebooks/presentation/lorebooks_screen.dart';
 import '../features/settings/presentation/screens/network_audit_log_screen.dart';
 import '../features/settings/presentation/screens/privacy_network_screen.dart';
 import '../features/chat/presentation/screens/model_comparison_screen.dart';
@@ -273,6 +274,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'personas',
             builder: (context, state) => const PersonaManagementScreen(),
+          ),
+          GoRoute(
+            path: 'lorebooks',
+            builder: (context, state) => const LorebooksScreen(),
           ),
           GoRoute(
             path: 'privacy-network',

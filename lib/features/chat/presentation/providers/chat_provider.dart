@@ -15,6 +15,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/providers.dart';
 import '../../../../services/reply_run_log.dart';
 import '../../../../services/chat_diagnostics.dart';
+import '../../../../services/chat_template_presets.dart';
 import '../../../../services/connector_presets.dart';
 import '../../../../services/context_budget_manager.dart';
 import '../../../../services/folder_connector_service.dart';
@@ -30,7 +31,10 @@ import '../../../../services/search/search_module.dart'
     show contentExtractorIds, searchProviderCatalog;
 import '../../domain/models/chat_message.dart';
 import '../../domain/models/chat_session.dart';
+import '../../domain/models/sampler_settings.dart';
 import '../../domain/models/text_file_attachment.dart';
+import '../../../lorebooks/domain/lorebook.dart';
+import '../../../lorebooks/services/lorebook_trigger_engine.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/presets/performance_preset.dart';
 import '../../../../services/inference_service.dart';
@@ -179,6 +183,9 @@ class ChatState {
   final double temperature;
   final double topP;
   final int topK;
+  final SamplerSettings samplerOverrides;
+  final Map<String, bool> lorebookOverrides;
+  final int lastLorebookTokens;
   final String streamingContent;
   final String streamingThinkingContent;
   final bool useRag;
@@ -228,6 +235,9 @@ class ChatState {
     this.temperature = 0.7,
     this.topP = 0.9,
     this.topK = 40,
+    this.samplerOverrides = SamplerSettings.empty,
+    this.lorebookOverrides = const {},
+    this.lastLorebookTokens = 0,
     this.streamingContent = '',
     this.streamingThinkingContent = '',
     this.useRag = false,
@@ -267,6 +277,9 @@ class ChatState {
     double? temperature,
     double? topP,
     int? topK,
+    SamplerSettings? samplerOverrides,
+    Map<String, bool>? lorebookOverrides,
+    int? lastLorebookTokens,
     String? streamingContent,
     String? streamingThinkingContent,
     bool? useRag,
@@ -313,6 +326,9 @@ class ChatState {
       temperature: temperature ?? this.temperature,
       topP: topP ?? this.topP,
       topK: topK ?? this.topK,
+      samplerOverrides: samplerOverrides ?? this.samplerOverrides,
+      lorebookOverrides: lorebookOverrides ?? this.lorebookOverrides,
+      lastLorebookTokens: lastLorebookTokens ?? this.lastLorebookTokens,
       streamingContent: streamingContent ?? this.streamingContent,
       streamingThinkingContent:
           streamingThinkingContent ?? this.streamingThinkingContent,
@@ -603,12 +619,123 @@ class ChatNotifier extends Notifier<ChatState> {
     double? topP,
     int? topK,
   }) {
+    final nextOverrides = state.samplerOverrides.copyWith(
+      temperature: temperature ?? state.samplerOverrides.temperature,
+      topP: topP ?? state.samplerOverrides.topP,
+      topK: topK ?? state.samplerOverrides.topK,
+    );
     state = state.copyWith(
       systemPrompt: systemPrompt,
       systemPromptId: systemPromptId,
       temperature: temperature,
       topP: topP,
       topK: topK,
+      samplerOverrides: nextOverrides,
+    );
+  }
+
+  /// Model-level sampler defaults stored under `model_settings_<modelId>`.
+  SamplerSettings modelSamplerSettings(String modelId) {
+    final storage = ref.read(storageServiceProvider);
+    final raw =
+        storage.getSetting('${AppConstants.modelSettingsPrefixKey}$modelId');
+    if (raw is! Map) return SamplerSettings.empty;
+    return SamplerSettings(
+      temperature: (raw['temperature'] as num?)?.toDouble(),
+      topP: (raw['topP'] as num?)?.toDouble(),
+      topK: (raw['topK'] as num?)?.toInt(),
+    );
+  }
+
+  ChatPersona? _activePersona() {
+    final id = state.activePersonaId;
+    if (id == null) return null;
+    for (final persona in ref.read(storageServiceProvider).getPersonas()) {
+      if (persona.id == id) return persona;
+    }
+    return null;
+  }
+
+  /// Persona-level sampler defaults (temperature when non-default / custom).
+  SamplerSettings personaSamplerSettings() {
+    final persona = _activePersona();
+    if (persona == null) return SamplerSettings.empty;
+    if (persona.id == 'general_assistant' &&
+        (persona.temperature - SamplerSettings.defaultTemperature).abs() <
+            1e-6) {
+      return SamplerSettings.empty;
+    }
+    return SamplerSettings(temperature: persona.temperature);
+  }
+
+  /// Explicit overrides across chat → persona → model (no system defaults).
+  SamplerSettings explicitSamplerForCurrentChat() => state.samplerOverrides
+      .mergeFallback(personaSamplerSettings())
+      .mergeFallback(modelSamplerSettings(state.selectedModel));
+
+  /// Effective resolved sampler across chat → persona → model → defaults.
+  SamplerSettings effectiveSamplerForCurrentChat() => SamplerSettings.resolve(
+        chat: state.samplerOverrides,
+        persona: personaSamplerSettings(),
+        model: modelSamplerSettings(state.selectedModel),
+      );
+
+  /// Updates per-chat sampler overrides and saves the active session.
+  Future<void> updateSamplerOverrides(SamplerSettings overrides) async {
+    final resolved = SamplerSettings.resolve(
+      chat: overrides,
+      persona: personaSamplerSettings(),
+      model: modelSamplerSettings(state.selectedModel),
+    );
+    state = state.copyWith(
+      samplerOverrides: overrides,
+      temperature: resolved.temperature ?? SamplerSettings.defaultTemperature,
+      topP: resolved.topP ?? SamplerSettings.defaultTopP,
+      topK: resolved.topK ?? SamplerSettings.defaultTopK,
+    );
+    await _saveSession();
+  }
+
+  /// Clears per-chat sampler overrides back to persona/model/app defaults.
+  Future<void> resetSamplerOverrides() =>
+      updateSamplerOverrides(SamplerSettings.empty);
+
+  /// Switches a lorebook on or off for the open chat only and saves.
+  Future<void> setLorebookOverride(String bookId, bool enabled) async {
+    final next = Map<String, bool>.from(state.lorebookOverrides)
+      ..[bookId] = enabled;
+    final eval = evaluateLorebooksForMessages(
+      state.messages,
+      overrides: next,
+    );
+    state = state.copyWith(
+      lorebookOverrides: next,
+      lastLorebookTokens: eval.totalTokens,
+    );
+    await _saveSession();
+  }
+
+  /// Evaluates active lorebooks (persona-linked + chat overrides) for [messages].
+  LorebookTriggerResult evaluateLorebooksForMessages(
+    List<ChatMessage> messages, {
+    int? contextWindow,
+    Map<String, bool>? overrides,
+  }) {
+    final storage = ref.read(storageServiceProvider);
+    final allBooks = storage.getLorebooks();
+    if (allBooks.isEmpty) return LorebookTriggerResult.empty;
+    final persona = _activePersona();
+    final activeBooks = resolveActiveLorebooks(
+      allBooks: allBooks,
+      personaBookIds: persona?.lorebookIds ?? const [],
+      chatOverrides: overrides ?? state.lorebookOverrides,
+    );
+    if (activeBooks.isEmpty) return LorebookTriggerResult.empty;
+    final window = contextWindow ?? state.activeContextLength;
+    return const LorebookTriggerEngine().evaluate(
+      books: activeBooks,
+      recentMessages: [for (final m in messages) m.content],
+      contextWindowTokens: window,
     );
   }
 
@@ -616,6 +743,10 @@ class ChatNotifier extends Notifier<ChatState> {
     if (session.id != state.currentSessionId || state.isTemporary) {
       _leaveReply();
     }
+    final overrides = session.samplerSettings;
+    final loreOverrides = Map<String, bool>.from(
+      session.lorebookOverrides ?? const <String, bool>{},
+    );
     state = state.copyWith(
       messages: session.messages,
       currentSessionId: session.id,
@@ -626,6 +757,9 @@ class ChatNotifier extends Notifier<ChatState> {
       temperature: session.temperature ?? 0.7,
       topP: session.topP ?? 0.9,
       topK: session.topK ?? 40,
+      samplerOverrides: overrides,
+      lorebookOverrides: loreOverrides,
+      lastLorebookTokens: 0,
       offConnectors: {
         for (final id
             in (_savedOffConnectors()[session.id] as List?) ?? const [])
@@ -1243,9 +1377,8 @@ class ChatNotifier extends Notifier<ChatState> {
           state.selectedModel,
         );
         if (location != null) {
-          final alreadyLoaded = llama.hasLoadedModel &&
-              llama.loadedPreset == preset &&
-              llama.loadedModelId?.toLowerCase() == location.id.toLowerCase();
+          final alreadyLoaded =
+              llama.isLoadedAndCurrent(location.id, preset: preset);
           modelAlreadyLoaded = alreadyLoaded;
           if (alreadyLoaded) {
             ref
@@ -1499,16 +1632,33 @@ class ChatNotifier extends Notifier<ChatState> {
             );
       resolvedSystemPromptForDiag = resolvedSystemPrompt;
 
+      final lorebookEval = evaluateLorebooksForMessages(
+        baseMessages,
+        contextWindow: isLocalModel
+            ? preset.effectiveContextLength(state.activeContextLength)
+            : state.activeContextLength,
+      );
+      final lorebookContext =
+          lorebookEval.isEmpty ? null : lorebookEval.formattedContext;
+      emit(state.copyWith(lastLorebookTokens: lorebookEval.totalTokens));
+
+      final explicitSampler = explicitSamplerForCurrentChat();
+      final resolvedSampler = effectiveSamplerForCurrentChat();
+
       final request = ChatRequest(
         modelId: state.selectedModel,
         messages: messages,
         systemPrompt: resolvedSystemPrompt,
-        temperature: state.temperature,
-        topP: state.topP,
-        topK: state.topK,
+        temperature:
+            resolvedSampler.temperature ?? SamplerSettings.defaultTemperature,
+        topP: resolvedSampler.topP ?? SamplerSettings.defaultTopP,
+        topK: resolvedSampler.topK ?? SamplerSettings.defaultTopK,
         // Reasoning models often spend several hundred tokens thinking before
         // they answer; the 512 default ended many replies mid-thought.
-        maxTokens: preset.effectiveMaxOutputTokens(chatReplyMaxTokens),
+        maxTokens: preset.effectiveMaxOutputTokens(
+          resolvedSampler.maxTokens ?? chatReplyMaxTokens,
+        ),
+        sampler: explicitSampler,
         webGrounding: webGrounding,
         groundingRegion: groundingRegion,
         // Reasoning models think only when the request needs it, and within
@@ -1723,6 +1873,7 @@ class ChatNotifier extends Notifier<ChatState> {
               performancePreset: preset,
               conversationId: isTemporary ? null : conversationId,
               projectMemory: !intent.chitChat ? activeProject?.memory : null,
+              lorebookContext: lorebookContext,
               documentContext: documentContext,
               runtimeContext: runtimeContext,
               maxSearchCallsPerTurn: searchBudget,
@@ -2368,6 +2519,13 @@ class ChatNotifier extends Notifier<ChatState> {
         modelId: selectedModel,
       );
 
+      final chatTemplateId = backend == 'llama.cpp'
+          ? ChatTemplatePreset.readForModel(
+              ref.read(storageServiceProvider),
+              selectedModel,
+            ).id
+          : null;
+
       final entry = ChatDiagnosticEntry(
         timestampUtc: DateTime.now().toUtc(),
         appVersion: appVersion,
@@ -2392,6 +2550,7 @@ class ChatNotifier extends Notifier<ChatState> {
         toolCallsCount: toolCallsCount,
         toolSteps: toolSteps,
         thermalState: effectiveThermal,
+        chatTemplate: chatTemplateId,
       );
       await store.record(entry);
       await ReplyRunLog.record(
@@ -2641,6 +2800,7 @@ class ChatNotifier extends Notifier<ChatState> {
       }
     }
 
+    final sampler = chat.samplerOverrides;
     final session = ChatSession(
       id: id,
       title: title,
@@ -2649,9 +2809,18 @@ class ChatNotifier extends Notifier<ChatState> {
       createdAt: DateTime.now(),
       systemPrompt: chat.systemPrompt,
       systemPromptId: chat.systemPromptId,
-      temperature: chat.temperature,
-      topP: chat.topP,
-      topK: chat.topK,
+      temperature: sampler.temperature,
+      topP: sampler.topP,
+      topK: sampler.topK,
+      minP: sampler.minP,
+      repeatPenalty: sampler.repeatPenalty,
+      presencePenalty: sampler.presencePenalty,
+      frequencyPenalty: sampler.frequencyPenalty,
+      seed: sampler.seed,
+      maxTokens: sampler.maxTokens,
+      lorebookOverrides: chat.lorebookOverrides.isEmpty
+          ? null
+          : Map<String, bool>.from(chat.lorebookOverrides),
       projectId: chat.currentProjectId,
     );
 

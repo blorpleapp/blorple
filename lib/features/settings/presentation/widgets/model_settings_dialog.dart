@@ -7,6 +7,9 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../providers/model_manager_provider.dart';
+import '../../../../services/chat_template_presets.dart';
+import '../../../../services/inference_service_factory.dart';
 import '../../../../services/ollama_service.dart';
 import '../../../chat/presentation/providers/models_provider.dart';
 
@@ -34,6 +37,8 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
   double _temperature = 0.7;
   double _topP = 0.9;
   int _topK = 40;
+  ChatTemplatePreset _chatTemplate = ChatTemplatePreset.fromFile;
+  bool _isLlamaCppGguf = false;
   bool _treatAsVisionModel = false;
   bool _isLoading = true;
 
@@ -55,6 +60,29 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
     final key = '${AppConstants.modelSettingsPrefixKey}${widget.modelName}';
     final settings = storage.getSetting(key);
 
+    var isGguf = false;
+    if (!InferenceServiceFactory.isCloudSelection(widget.modelName)) {
+      try {
+        final location = await ref
+            .read(inferenceServiceFactoryProvider)
+            .llamaCpp()
+            .findLocation(widget.modelName);
+        if (location != null && !location.isLiteRtLm) {
+          isGguf = true;
+        }
+      } catch (_) {
+        // Fall back to model manager inspection.
+      }
+      if (!isGguf) {
+        try {
+          final local = ref.read(modelManagerProvider).models[widget.modelName];
+          if (local?.localPath?.toLowerCase().endsWith('.gguf') == true) {
+            isGguf = true;
+          }
+        } catch (_) {}
+      }
+    }
+
     if (settings != null && settings is Map) {
       if (mounted) {
         setState(() {
@@ -62,28 +90,54 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
           _temperature = (settings['temperature'] as num?)?.toDouble() ?? 0.7;
           _topP = (settings['topP'] as num?)?.toDouble() ?? 0.9;
           _topK = (settings['topK'] as num?)?.toInt() ?? 40;
+          _chatTemplate = ChatTemplatePreset.fromId(settings['chatTemplate']);
+          _isLlamaCppGguf = isGguf;
           _treatAsVisionModel = widget.isOllamaModel &&
               settings[OllamaVisionOverride.settingField] == true;
           _isLoading = false;
         });
       }
     } else {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() {
+          _isLlamaCppGguf = isGguf;
+          _isLoading = false;
+        });
+      }
     }
+  }
+
+  String _templateLabel(AppLocalizations l10n, ChatTemplatePreset preset) {
+    return switch (preset) {
+      ChatTemplatePreset.fromFile => l10n.chatTemplateFromFile,
+      ChatTemplatePreset.chatml => l10n.chatTemplateChatMl,
+      ChatTemplatePreset.llama3 => l10n.chatTemplateLlama3,
+      ChatTemplatePreset.mistral => l10n.chatTemplateMistral,
+      ChatTemplatePreset.gemma => l10n.chatTemplateGemma,
+      ChatTemplatePreset.phi => l10n.chatTemplatePhi,
+      ChatTemplatePreset.alpaca => l10n.chatTemplateAlpaca,
+      ChatTemplatePreset.plain => l10n.chatTemplatePlain,
+    };
   }
 
   Future<void> _saveSettings() async {
     final storage = ref.read(storageServiceProvider);
     final key = '${AppConstants.modelSettingsPrefixKey}${widget.modelName}';
-
     final existing = storage.getSetting(key);
-    final settings = existing is Map
-        ? Map<String, dynamic>.from(existing)
-        : <String, dynamic>{};
-    settings['systemPrompt'] = _systemPromptController.text;
-    settings['temperature'] = _temperature;
-    settings['topP'] = _topP;
-    settings['topK'] = _topK;
+    final settings = <String, dynamic>{
+      if (existing is Map) ...Map<String, dynamic>.from(existing),
+      'systemPrompt': _systemPromptController.text,
+      'temperature': _temperature,
+      'topP': _topP,
+      'topK': _topK,
+    };
+    if (_isLlamaCppGguf) {
+      if (_chatTemplate.isOverride) {
+        settings['chatTemplate'] = _chatTemplate.id;
+      } else {
+        settings.remove('chatTemplate');
+      }
+    }
     if (widget.isOllamaModel) {
       if (_treatAsVisionModel) {
         settings[OllamaVisionOverride.settingField] = true;
@@ -165,6 +219,7 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
     }
 
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return GlassDialog.alert(
       title: Text('Settings: ${widget.modelName}'),
@@ -199,6 +254,42 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
                 ),
               ),
             ),
+            if (_isLlamaCppGguf) ...[
+              const SizedBox(height: 14),
+              PocketGlassSelectRow(
+                label: l10n.chatTemplateLabel,
+                value: _templateLabel(l10n, _chatTemplate),
+                onTap: () async {
+                  final picked =
+                      await PocketGlassPickerSheet.show<ChatTemplatePreset>(
+                    context: context,
+                    title: l10n.chatTemplateLabel,
+                    selectedValue: _chatTemplate,
+                    items: [
+                      for (final preset in ChatTemplatePreset.values)
+                        PocketPickerItem<ChatTemplatePreset>(
+                          value: preset,
+                          title: _templateLabel(l10n, preset),
+                          icon: Icons.code_rounded,
+                        ),
+                    ],
+                  );
+                  if (picked != null && mounted) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _chatTemplate = picked);
+                  }
+                },
+              ),
+              if (_chatTemplate.isOverride) ...[
+                const SizedBox(height: 6),
+                Text(
+                  l10n.chatTemplateOverrideWarning,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+              ],
+            ],
             const SizedBox(height: 12),
             if (widget.isOllamaModel) ...[
               LiquidGlassToggleListTile(

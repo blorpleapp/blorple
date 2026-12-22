@@ -11,6 +11,7 @@ import '../services/generation_pipeline.dart';
 import '../services/storage_rolling_summary_repository.dart';
 import '../services/remote_provider_registry.dart';
 import '../services/chat_diagnostics.dart';
+import '../services/chat_template_presets.dart';
 import '../services/chatgpt_auth_service.dart';
 import '../services/openai_server_service.dart';
 import '../services/openai_compatible_inference_service.dart';
@@ -196,6 +197,10 @@ final inferenceServiceFactoryProvider = Provider<InferenceServiceFactory>((
       return saved is int ? saved : null;
     },
     chatGptReasoningLevel: () => ref.read(chatGptReasoningProvider),
+    chatTemplateForModel: (modelId) => ChatTemplatePreset.readForModel(
+      ref.read(storageServiceProvider),
+      modelId,
+    ),
   );
 });
 

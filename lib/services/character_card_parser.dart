@@ -5,6 +5,8 @@ import 'package:uuid/uuid.dart';
 
 import '../core/avatar/avatar_identity_service.dart';
 import '../features/chat/domain/models/chat_persona.dart';
+import '../features/lorebooks/domain/lorebook.dart';
+import '../features/lorebooks/services/lorebook_importer.dart';
 
 /// Parsed result of a Character Card V1/V2 (PNG `chara` chunk or JSON file).
 class ParsedCharacterCard {
@@ -15,6 +17,13 @@ class ParsedCharacterCard {
   final String? firstMessage;
   final List<String> tags;
 
+  /// Optional lorebook parsed from a V2 card's `character_book`.
+  final Lorebook? lorebook;
+
+  /// Error message if `character_book` was present but rejected (e.g. over size
+  /// or entry limits).
+  final String? lorebookError;
+
   const ParsedCharacterCard({
     required this.name,
     required this.systemPrompt,
@@ -22,10 +31,13 @@ class ParsedCharacterCard {
     this.description,
     this.firstMessage,
     this.tags = const [],
+    this.lorebook,
+    this.lorebookError,
   });
 
   /// Converts into a [ChatPersona] with a freshly minted PixelOrb seed via
-  /// [AvatarIdentityService] (never derived from the name).
+  /// [AvatarIdentityService] (never derived from the name). Links [lorebook]
+  /// when present.
   ChatPersona toPersona({
     double temperature = 0.75,
     Iterable<String> existingSeeds = const [],
@@ -39,6 +51,7 @@ class ParsedCharacterCard {
       avatarIcon: '🤖',
       temperature: temperature,
       avatarSeed: seed,
+      lorebookIds: lorebook == null ? const [] : [lorebook!.id],
     );
   }
 }
@@ -165,6 +178,26 @@ class CharacterCardParser {
     // Replace SillyTavern {{char}} macro with the character's name.
     combined = combined.replaceAll('{{char}}', name);
 
+    Lorebook? lorebook;
+    String? lorebookError;
+    final rawBook = data['character_book'] ?? decoded['character_book'];
+    if (rawBook is Map) {
+      final bookMap = Map<String, dynamic>.from(rawBook);
+      final rawEntries = bookMap['entries'];
+      final hasEntries = (rawEntries is List && rawEntries.isNotEmpty) ||
+          (rawEntries is Map && rawEntries.isNotEmpty);
+      if (hasEntries) {
+        try {
+          lorebook = const LorebookImporter().parseCharacterBook(
+            bookMap,
+            fallbackName: '$name Lorebook',
+          );
+        } on LorebookImportException catch (e) {
+          lorebookError = e.message;
+        }
+      }
+    }
+
     return ParsedCharacterCard(
       name: name.length > 60 ? name.substring(0, 60).trim() : name,
       systemPrompt: combined,
@@ -173,6 +206,8 @@ class CharacterCardParser {
       firstMessage:
           firstMes.isEmpty ? null : firstMes.replaceAll('{{char}}', name),
       tags: tags,
+      lorebook: lorebook,
+      lorebookError: lorebookError,
     );
   }
 

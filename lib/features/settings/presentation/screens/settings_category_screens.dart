@@ -11,6 +11,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/widgets/update_dialog.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/update_service.dart';
 import '../../../chat/presentation/providers/models_provider.dart';
 import '../../../chat/presentation/providers/prompt_enhancer_provider.dart';
@@ -64,6 +65,14 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push('/settings/skills');
+                },
+              ),
+              _GlassSettingsTile(
+                title: AppLocalizations.of(context).lorebooksTitle,
+                icon: AppIcons.bookOutlined,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  context.push('/settings/lorebooks');
                 },
               ),
               _GlassSettingsTile(

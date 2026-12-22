@@ -1,5 +1,6 @@
 import 'package:hive_ce/hive_ce.dart';
 import 'chat_message.dart';
+import 'sampler_settings.dart';
 
 part 'chat_session.g.dart';
 
@@ -38,6 +39,29 @@ class ChatSession {
   @HiveField(10)
   final String? projectId;
 
+  @HiveField(11)
+  final double? minP;
+
+  @HiveField(12)
+  final double? repeatPenalty;
+
+  @HiveField(13)
+  final double? presencePenalty;
+
+  @HiveField(14)
+  final double? frequencyPenalty;
+
+  @HiveField(15)
+  final int? seed;
+
+  @HiveField(16)
+  final int? maxTokens;
+
+  /// Per-chat lorebook toggles (`bookId -> true/false`). Books not listed
+  /// inherit their state from the active persona's linked lorebooks.
+  @HiveField(17)
+  final Map<String, bool>? lorebookOverrides;
+
   ChatSession({
     required this.id,
     required this.title,
@@ -50,7 +74,26 @@ class ChatSession {
     this.topK,
     this.systemPromptId,
     this.projectId,
+    this.minP,
+    this.repeatPenalty,
+    this.presencePenalty,
+    this.frequencyPenalty,
+    this.seed,
+    this.maxTokens,
+    this.lorebookOverrides,
   });
+
+  SamplerSettings get samplerSettings => SamplerSettings(
+        temperature: temperature,
+        topP: topP,
+        topK: topK,
+        minP: minP,
+        repeatPenalty: repeatPenalty,
+        presencePenalty: presencePenalty,
+        frequencyPenalty: frequencyPenalty,
+        seed: seed,
+        maxTokens: maxTokens,
+      );
 
   ChatSession copyWith({
     String? id,
@@ -59,11 +102,18 @@ class ChatSession {
     List<ChatMessage>? messages,
     DateTime? createdAt,
     Object? systemPrompt = _chatSessionUnset,
-    double? temperature,
-    double? topP,
-    int? topK,
+    Object? temperature = _chatSessionUnset,
+    Object? topP = _chatSessionUnset,
+    Object? topK = _chatSessionUnset,
     Object? systemPromptId = _chatSessionUnset,
     Object? projectId = _chatSessionUnset,
+    Object? minP = _chatSessionUnset,
+    Object? repeatPenalty = _chatSessionUnset,
+    Object? presencePenalty = _chatSessionUnset,
+    Object? frequencyPenalty = _chatSessionUnset,
+    Object? seed = _chatSessionUnset,
+    Object? maxTokens = _chatSessionUnset,
+    Object? lorebookOverrides = _chatSessionUnset,
   }) {
     return ChatSession(
       id: id ?? this.id,
@@ -74,15 +124,34 @@ class ChatSession {
       systemPrompt: identical(systemPrompt, _chatSessionUnset)
           ? this.systemPrompt
           : systemPrompt as String?,
-      temperature: temperature ?? this.temperature,
-      topP: topP ?? this.topP,
-      topK: topK ?? this.topK,
+      temperature: identical(temperature, _chatSessionUnset)
+          ? this.temperature
+          : temperature as double?,
+      topP: identical(topP, _chatSessionUnset) ? this.topP : topP as double?,
+      topK: identical(topK, _chatSessionUnset) ? this.topK : topK as int?,
       systemPromptId: identical(systemPromptId, _chatSessionUnset)
           ? this.systemPromptId
           : systemPromptId as String?,
       projectId: identical(projectId, _chatSessionUnset)
           ? this.projectId
           : projectId as String?,
+      minP: identical(minP, _chatSessionUnset) ? this.minP : minP as double?,
+      repeatPenalty: identical(repeatPenalty, _chatSessionUnset)
+          ? this.repeatPenalty
+          : repeatPenalty as double?,
+      presencePenalty: identical(presencePenalty, _chatSessionUnset)
+          ? this.presencePenalty
+          : presencePenalty as double?,
+      frequencyPenalty: identical(frequencyPenalty, _chatSessionUnset)
+          ? this.frequencyPenalty
+          : frequencyPenalty as double?,
+      seed: identical(seed, _chatSessionUnset) ? this.seed : seed as int?,
+      maxTokens: identical(maxTokens, _chatSessionUnset)
+          ? this.maxTokens
+          : maxTokens as int?,
+      lorebookOverrides: identical(lorebookOverrides, _chatSessionUnset)
+          ? this.lorebookOverrides
+          : lorebookOverrides as Map<String, bool>?,
     );
   }
 }

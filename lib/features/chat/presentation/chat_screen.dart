@@ -29,11 +29,13 @@ import 'widgets/active_persona_orb.dart';
 import 'widgets/chat_body.dart';
 import 'widgets/chat_input.dart';
 import '../../projects/presentation/widgets/project_sheets.dart';
+import '../../lorebooks/presentation/chat_lorebooks_sheet.dart';
 import 'widgets/chat_overflow_menu.dart';
 import 'widgets/increase_context_sheet.dart';
 import 'widgets/model_picker_chip.dart';
 import 'widgets/model_setup_sheet.dart';
 import 'widgets/pocket_glass_sidebar.dart';
+import 'widgets/reply_settings_sheet.dart';
 import '../../code/presentation/widgets/agent_consent_sheet.dart';
 import '../../code/providers/code_providers.dart';
 import '../../code/services/agent_chat_inference_service.dart';
@@ -458,8 +460,23 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                       await ref
                                           .read(chatProvider.notifier)
                                           .keepTemporaryChat();
+                                    case ChatMenuAction.replySettings:
+                                      showReplySettingsSheet(context);
+                                    case ChatMenuAction.lorebooks:
+                                      showChatLorebooksSheet(context);
                                     case ChatMenuAction.contextWindow:
                                       final chatState = ref.read(chatProvider);
+                                      final lorebookTokens =
+                                          chatState.lastLorebookTokens > 0
+                                              ? chatState.lastLorebookTokens
+                                              : ref
+                                                  .read(chatProvider.notifier)
+                                                  .evaluateLorebooksForMessages(
+                                                    chatState.messages,
+                                                    contextWindow: chatState
+                                                        .activeContextLength,
+                                                  )
+                                                  .totalTokens;
                                       showIncreaseContextSheet(
                                         context,
                                         toolTokensSaved:
@@ -470,6 +487,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                           toolSchemaTokens: chatState
                                                   .lastSelectedToolTokens ??
                                               (chatState.useTools ? 420 : 0),
+                                          lorebookTokens: lorebookTokens,
                                         ),
                                       );
                                     case ChatMenuAction.moveToProject:

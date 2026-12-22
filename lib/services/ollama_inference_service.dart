@@ -37,14 +37,23 @@ class OllamaInferenceService
     var completionCharacters = 0;
     OllamaGenerationStats? measuredStats;
 
+    final sampler = request.sampler;
     final stream = _ollamaService.generateChatStream(
       request.modelId,
       request.messages.map((message) => message.toOllamaJson()).toList(),
       system: request.systemPrompt,
       options: {
-        'temperature': request.temperature,
-        'top_p': request.topP,
-        'top_k': request.topK,
+        'temperature': sampler?.temperature ?? request.temperature,
+        'top_p': sampler?.topP ?? request.topP,
+        'top_k': sampler?.topK ?? request.topK,
+        if (sampler?.minP case final value?) 'min_p': value,
+        if (sampler?.repeatPenalty case final value?) 'repeat_penalty': value,
+        if (sampler?.presencePenalty case final value?)
+          'presence_penalty': value,
+        if (sampler?.frequencyPenalty case final value?)
+          'frequency_penalty': value,
+        if (sampler?.seed case final value?) 'seed': value,
+        if (sampler?.maxTokens case final value?) 'num_predict': value,
         if (savedContextLength?.call() case final size?) 'num_ctx': size,
       },
       onComplete: (stats) => measuredStats = stats,

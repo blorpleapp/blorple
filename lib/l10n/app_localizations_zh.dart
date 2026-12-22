@@ -1594,6 +1594,192 @@ class AppLocalizationsZh extends AppLocalizations {
   String get usageUpdateBridge => '更新桥接程序以查看用量';
 
   @override
+  String get replySettingsTitle => '回复设置';
+
+  @override
+  String get replySettingsAdvanced => '高级';
+
+  @override
+  String get replySettingsReset => '重置';
+
+  @override
+  String get replySettingsMinP => 'Min-P';
+
+  @override
+  String get replySettingsTopK => 'Top-K';
+
+  @override
+  String get replySettingsRepeatPenalty => '重复惩罚';
+
+  @override
+  String get replySettingsPresencePenalty => '存在惩罚';
+
+  @override
+  String get replySettingsFrequencyPenalty => '频率惩罚';
+
+  @override
+  String get replySettingsSeed => '随机种子';
+
+  @override
+  String get replySettingsMaxTokens => '最大 token 数';
+
+  @override
+  String get replySettingsUnsupported => '此模型会自动管理采样参数。';
+
+  @override
+  String get replySettingsApply => '应用';
+
+  @override
+  String get chatTemplateLabel => '对话模板';
+
+  @override
+  String get chatTemplateFromFile => '使用文件自带';
+
+  @override
+  String get chatTemplateChatMl => 'ChatML';
+
+  @override
+  String get chatTemplateLlama3 => 'Llama 3';
+
+  @override
+  String get chatTemplateMistral => 'Mistral';
+
+  @override
+  String get chatTemplateGemma => 'Gemma';
+
+  @override
+  String get chatTemplatePhi => 'Phi';
+
+  @override
+  String get chatTemplateAlpaca => 'Alpaca';
+
+  @override
+  String get chatTemplatePlain => '纯文本续写';
+
+  @override
+  String get chatTemplateOverrideWarning => '模板不匹配会降低回复质量。';
+
+  @override
+  String get lorebooksTitle => '设定集';
+
+  @override
+  String get lorebooksEmpty => '还没有设定集';
+
+  @override
+  String get lorebooksCreate => '新建设定集';
+
+  @override
+  String get lorebooksImport => '导入设定集';
+
+  @override
+  String get lorebooksEdit => '编辑设定集';
+
+  @override
+  String get lorebooksDelete => '删除设定集';
+
+  @override
+  String get lorebooksDeleteTitle => '删除设定集？';
+
+  @override
+  String lorebooksDeleteMessage(String name) {
+    return '删除“$name”及其所有条目？';
+  }
+
+  @override
+  String get lorebooksNameLabel => '名称';
+
+  @override
+  String get lorebooksScanDepth => '扫描深度';
+
+  @override
+  String get lorebooksBudgetPercent => 'Token 预算';
+
+  @override
+  String get lorebooksRecursive => '递归扫描';
+
+  @override
+  String lorebooksEntryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个条目',
+      one: '1 个条目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lorebooksEntriesEmpty => '还没有条目';
+
+  @override
+  String get lorebooksAddEntry => '添加条目';
+
+  @override
+  String get lorebooksEditEntry => '编辑条目';
+
+  @override
+  String get lorebooksDeleteEntryTitle => '删除条目？';
+
+  @override
+  String get lorebooksDeleteEntryMessage => '移除此设定集条目？';
+
+  @override
+  String get lorebooksEntryKeys => '关键词';
+
+  @override
+  String get lorebooksEntryContent => '正文';
+
+  @override
+  String get lorebooksEntryConstant => '始终启用';
+
+  @override
+  String get lorebooksEntryOrder => '顺序';
+
+  @override
+  String get lorebooksEntryTitle => '标题';
+
+  @override
+  String get lorebooksEntrySecondaryKeys => '次要关键词';
+
+  @override
+  String get lorebooksEntrySelectiveLogic => '次要条件';
+
+  @override
+  String get lorebooksEntryCaseSensitive => '区分大小写';
+
+  @override
+  String get lorebooksEntryMatchWholeWords => '全词匹配';
+
+  @override
+  String get lorebooksLogicAndAny => 'AND ANY';
+
+  @override
+  String get lorebooksLogicAndAll => 'AND ALL';
+
+  @override
+  String get lorebooksLogicNotAny => 'NOT ANY';
+
+  @override
+  String get lorebooksLogicNotAll => 'NOT ALL';
+
+  @override
+  String lorebooksImported(String name) {
+    return '已导入“$name”';
+  }
+
+  @override
+  String get lorebooksLinkedSection => '关联设定集';
+
+  @override
+  String get lorebooksManage => '管理设定集';
+
+  @override
+  String get lorebooksSave => '保存';
+
+  @override
+  String get lorebooksDeleteAction => '删除';
+
+  @override
   String get ragSearchOptionsTitle => '搜索选项';
 
   @override

@@ -1641,6 +1641,193 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usageUpdateBridge => 'Update the bridge to see usage';
 
   @override
+  String get replySettingsTitle => 'Reply settings';
+
+  @override
+  String get replySettingsAdvanced => 'Advanced';
+
+  @override
+  String get replySettingsReset => 'Reset';
+
+  @override
+  String get replySettingsMinP => 'Min-P';
+
+  @override
+  String get replySettingsTopK => 'Top-K';
+
+  @override
+  String get replySettingsRepeatPenalty => 'Repeat penalty';
+
+  @override
+  String get replySettingsPresencePenalty => 'Presence penalty';
+
+  @override
+  String get replySettingsFrequencyPenalty => 'Frequency penalty';
+
+  @override
+  String get replySettingsSeed => 'Seed';
+
+  @override
+  String get replySettingsMaxTokens => 'Max tokens';
+
+  @override
+  String get replySettingsUnsupported =>
+      'Sampling settings are managed by this model.';
+
+  @override
+  String get replySettingsApply => 'Apply';
+
+  @override
+  String get chatTemplateLabel => 'Chat template';
+
+  @override
+  String get chatTemplateFromFile => 'From the file';
+
+  @override
+  String get chatTemplateChatMl => 'ChatML';
+
+  @override
+  String get chatTemplateLlama3 => 'Llama 3';
+
+  @override
+  String get chatTemplateMistral => 'Mistral';
+
+  @override
+  String get chatTemplateGemma => 'Gemma';
+
+  @override
+  String get chatTemplatePhi => 'Phi';
+
+  @override
+  String get chatTemplateAlpaca => 'Alpaca';
+
+  @override
+  String get chatTemplatePlain => 'Plain completion';
+
+  @override
+  String get chatTemplateOverrideWarning => 'Wrong template, worse replies.';
+
+  @override
+  String get lorebooksTitle => 'Lorebooks';
+
+  @override
+  String get lorebooksEmpty => 'No lorebooks yet';
+
+  @override
+  String get lorebooksCreate => 'Create lorebook';
+
+  @override
+  String get lorebooksImport => 'Import lorebook';
+
+  @override
+  String get lorebooksEdit => 'Edit lorebook';
+
+  @override
+  String get lorebooksDelete => 'Delete lorebook';
+
+  @override
+  String get lorebooksDeleteTitle => 'Delete lorebook?';
+
+  @override
+  String lorebooksDeleteMessage(String name) {
+    return 'Delete \"$name\" and all of its entries?';
+  }
+
+  @override
+  String get lorebooksNameLabel => 'Name';
+
+  @override
+  String get lorebooksScanDepth => 'Scan depth';
+
+  @override
+  String get lorebooksBudgetPercent => 'Token budget';
+
+  @override
+  String get lorebooksRecursive => 'Recursive scan';
+
+  @override
+  String lorebooksEntryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lorebooksEntriesEmpty => 'No entries yet';
+
+  @override
+  String get lorebooksAddEntry => 'Add entry';
+
+  @override
+  String get lorebooksEditEntry => 'Edit entry';
+
+  @override
+  String get lorebooksDeleteEntryTitle => 'Delete entry?';
+
+  @override
+  String get lorebooksDeleteEntryMessage => 'Remove this lorebook entry?';
+
+  @override
+  String get lorebooksEntryKeys => 'Keys';
+
+  @override
+  String get lorebooksEntryContent => 'Text';
+
+  @override
+  String get lorebooksEntryConstant => 'Always on';
+
+  @override
+  String get lorebooksEntryOrder => 'Order';
+
+  @override
+  String get lorebooksEntryTitle => 'Title';
+
+  @override
+  String get lorebooksEntrySecondaryKeys => 'Secondary keys';
+
+  @override
+  String get lorebooksEntrySelectiveLogic => 'Secondary logic';
+
+  @override
+  String get lorebooksEntryCaseSensitive => 'Case sensitive';
+
+  @override
+  String get lorebooksEntryMatchWholeWords => 'Match whole words';
+
+  @override
+  String get lorebooksLogicAndAny => 'AND ANY';
+
+  @override
+  String get lorebooksLogicAndAll => 'AND ALL';
+
+  @override
+  String get lorebooksLogicNotAny => 'NOT ANY';
+
+  @override
+  String get lorebooksLogicNotAll => 'NOT ALL';
+
+  @override
+  String lorebooksImported(String name) {
+    return 'Imported \"$name\"';
+  }
+
+  @override
+  String get lorebooksLinkedSection => 'Linked lorebooks';
+
+  @override
+  String get lorebooksManage => 'Manage lorebooks';
+
+  @override
+  String get lorebooksSave => 'Save';
+
+  @override
+  String get lorebooksDeleteAction => 'Delete';
+
+  @override
   String get ragSearchOptionsTitle => 'Search options';
 
   @override

@@ -163,11 +163,21 @@ class _IncreaseContextSheetState extends ConsumerState<_IncreaseContextSheet> {
     _initialContext = current;
     _selectedContext =
         widget.reason != null && !_lite ? _nextPresetAbove(current) : current;
+    final lorebookTokens = chat.lastLorebookTokens > 0
+        ? chat.lastLorebookTokens
+        : ref
+            .read(chatProvider.notifier)
+            .evaluateLorebooksForMessages(
+              chat.messages,
+              contextWindow: current,
+            )
+            .totalTokens;
     _items = widget.liveItems ??
         buildLiveContextBlocks(
           systemPrompt: chat.systemPrompt,
           messages: chat.messages,
           toolSchemaTokens: chat.lastSelectedToolTokens ?? 0,
+          lorebookTokens: lorebookTokens,
         );
     _selectedKvType =
         RuntimeMemoryEstimator.parseKvType(chat.activeKvCacheType);

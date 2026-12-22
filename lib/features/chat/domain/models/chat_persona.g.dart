@@ -24,13 +24,15 @@ class ChatPersonaAdapter extends TypeAdapter<ChatPersona> {
       avatarIcon: fields[4] == null ? '🤖' : fields[4] as String,
       modelId: fields[5] as String?,
       avatarSeed: fields[6] as String?,
+      lorebookIds: (fields[7] as List?)?.whereType<String>().toList() ??
+          const <String>[],
     );
   }
 
   @override
   void write(BinaryWriter writer, ChatPersona obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(8)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -44,7 +46,9 @@ class ChatPersonaAdapter extends TypeAdapter<ChatPersona> {
       ..writeByte(5)
       ..write(obj.modelId)
       ..writeByte(6)
-      ..write(obj.avatarSeed);
+      ..write(obj.avatarSeed)
+      ..writeByte(7)
+      ..write(obj.lorebookIds);
   }
 
   @override
