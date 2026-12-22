@@ -1509,6 +1509,56 @@ class AppLocalizationsEs extends AppLocalizations {
   String get connectorFolderMissing => 'No encontrada';
 
   @override
+  String get mcpProgramTitle => 'Programa en tu dispositivo';
+
+  @override
+  String get mcpProgramCommand => 'Comando o configuración JSON';
+
+  @override
+  String get mcpProgramName => 'Nombre';
+
+  @override
+  String get mcpProgramVariables => 'Variables';
+
+  @override
+  String get mcpProgramDevice => 'Dispositivo';
+
+  @override
+  String get mcpProgramReview => 'Revisar';
+
+  @override
+  String get mcpProgramRemove => 'Quitar';
+
+  @override
+  String get mcpProgramBack => 'Atrás';
+
+  @override
+  String get mcpProgramRun => 'Aprobar y ejecutar';
+
+  @override
+  String get mcpProgramStarting => 'Iniciando…';
+
+  @override
+  String get mcpProgramDone => 'Listo';
+
+  @override
+  String get mcpProgramPair => 'Conectar un dispositivo';
+
+  @override
+  String get mcpProgramNeedsDevice =>
+      'Necesita Termux o un ordenador conectado en Code.';
+
+  @override
+  String mcpProgramRunTitle(String device) {
+    return '¿Ejecutar esto en $device?';
+  }
+
+  @override
+  String mcpProgramWarning(String device) {
+    return 'Puede leer archivos y conectarse a Internet con tu usuario en $device. Ejecuta solo programas de confianza.';
+  }
+
+  @override
   String get usageTitle => 'Uso';
 
   @override

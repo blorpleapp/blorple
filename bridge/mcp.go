@@ -28,6 +28,7 @@ const (
 	mcpMaxServers     = 8
 	mcpMaxMessage     = 4 * 1024 * 1024
 	mcpCallTimeout    = 60 * time.Second
+	mcpStartTimeout   = 3 * time.Minute // the first start may install packages
 	mcpIdleStop       = 10 * time.Minute
 	mcpStderrTailSize = 4 * 1024
 )
@@ -489,6 +490,10 @@ func (m *McpManager) Put(spec mcpServerSpec) (map[string]any, error) {
 	if !exists && len(m.specs) >= mcpMaxServers {
 		return nil, fmt.Errorf("at most %d local MCP servers", mcpMaxServers)
 	}
+	if spec.Env == nil {
+		// The app keeps no values, so leaving them out means no change.
+		spec.Env = previous.Env
+	}
 	m.specs[spec.ID] = spec
 	if err := m.save(); err != nil {
 		if exists {
@@ -624,7 +629,11 @@ func (s *BridgeServer) handleMcpRPC(w http.ResponseWriter, r *http.Request, id s
 		w.WriteHeader(http.StatusAccepted)
 		return
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), mcpCallTimeout)
+	timeout := mcpCallTimeout
+	if request.Method == "initialize" {
+		timeout = mcpStartTimeout
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), timeout)
 	defer cancel()
 	var answer mcpMessage
 	if request.Method == "initialize" {

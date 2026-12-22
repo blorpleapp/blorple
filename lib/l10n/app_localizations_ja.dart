@@ -1469,6 +1469,55 @@ class AppLocalizationsJa extends AppLocalizations {
   String get connectorFolderMissing => '見つかりません';
 
   @override
+  String get mcpProgramTitle => 'デバイス上のプログラム';
+
+  @override
+  String get mcpProgramCommand => 'コマンドまたはJSON設定';
+
+  @override
+  String get mcpProgramName => '名前';
+
+  @override
+  String get mcpProgramVariables => '環境変数';
+
+  @override
+  String get mcpProgramDevice => 'デバイス';
+
+  @override
+  String get mcpProgramReview => '確認';
+
+  @override
+  String get mcpProgramRemove => '削除';
+
+  @override
+  String get mcpProgramBack => '戻る';
+
+  @override
+  String get mcpProgramRun => '許可して実行';
+
+  @override
+  String get mcpProgramStarting => '起動中…';
+
+  @override
+  String get mcpProgramDone => '完了';
+
+  @override
+  String get mcpProgramPair => 'デバイスを接続';
+
+  @override
+  String get mcpProgramNeedsDevice => 'CodeでTermuxまたはパソコンを接続してください。';
+
+  @override
+  String mcpProgramRunTitle(String device) {
+    return '$deviceで実行しますか?';
+  }
+
+  @override
+  String mcpProgramWarning(String device) {
+    return '$device上であなたのユーザーとしてファイルを読み、通信できます。信頼できるプログラムだけを実行してください。';
+  }
+
+  @override
   String get usageTitle => '使用量';
 
   @override

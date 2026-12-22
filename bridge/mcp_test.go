@@ -144,6 +144,14 @@ func TestMcpStdioRelay(t *testing.T) {
 		t.Fatalf("list must name variables and hide values: %v", text)
 	}
 
+	edited := fakeSpec("new")
+	delete(edited, "env")
+	doAuthReq(t, http.MethodPut, base, token, edited).Body.Close()
+	_, reply = rpc(11, "tools/list", nil)
+	if text := fmt.Sprint(reply["result"]); !strings.Contains(text, "args:[new]") || !strings.Contains(text, "FAKE_KEY=secret-value") {
+		t.Fatal("an edit without values must restart the server and keep them")
+	}
+
 	process := bridge.mcp.processes["fake"]
 	doAuthReq(t, http.MethodDelete, base, token, nil).Body.Close()
 	if process.alive() {

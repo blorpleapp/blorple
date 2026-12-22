@@ -14,6 +14,7 @@ import '../../../../services/network_policy_service.dart';
 import '../providers/chat_provider.dart';
 import '../providers/connector_provider.dart';
 import 'connect_mcp_sheet.dart';
+import 'program_mcp_sheet.dart';
 
 /// Lists connected services and the ones that can be added. With [forChat],
 /// each connected service has a switch for the open chat only. Completes with
@@ -128,6 +129,11 @@ class _ConnectorPickerSheetState extends ConsumerState<ConnectorPickerSheet> {
     if (await showConnectMcpServerSheet(context, preset: preset)) {
       widget.onConnected();
     }
+    if (mounted) setState(() => _error = null);
+  }
+
+  Future<void> _openProgramForm() async {
+    if (await showProgramMcpSheet(context)) widget.onConnected();
     if (mounted) setState(() => _error = null);
   }
 
@@ -325,6 +331,13 @@ class _ConnectorPickerSheetState extends ConsumerState<ConnectorPickerSheet> {
           leading: const BrandLogo(asset: 'assets/search_logos/mcp.png'),
           iconTone: GlassIconTone.neutral,
           onTap: busyId != null ? null : _openForm,
+        ),
+        LiquidGlassSheetTile(
+          key: const ValueKey('connector-add-program'),
+          title: l10n.mcpProgramTitle,
+          icon: LucideIcons.squareTerminal,
+          iconTone: GlassIconTone.neutral,
+          onTap: offline || busyId != null ? null : _openProgramForm,
         ),
       ],
     );

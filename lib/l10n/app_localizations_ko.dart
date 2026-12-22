@@ -1468,6 +1468,55 @@ class AppLocalizationsKo extends AppLocalizations {
   String get connectorFolderMissing => '찾을 수 없음';
 
   @override
+  String get mcpProgramTitle => '기기의 프로그램';
+
+  @override
+  String get mcpProgramCommand => '명령어 또는 JSON 설정';
+
+  @override
+  String get mcpProgramName => '이름';
+
+  @override
+  String get mcpProgramVariables => '환경 변수';
+
+  @override
+  String get mcpProgramDevice => '기기';
+
+  @override
+  String get mcpProgramReview => '검토';
+
+  @override
+  String get mcpProgramRemove => '제거';
+
+  @override
+  String get mcpProgramBack => '뒤로';
+
+  @override
+  String get mcpProgramRun => '승인하고 실행';
+
+  @override
+  String get mcpProgramStarting => '시작하는 중…';
+
+  @override
+  String get mcpProgramDone => '완료';
+
+  @override
+  String get mcpProgramPair => '기기 연결';
+
+  @override
+  String get mcpProgramNeedsDevice => 'Code에서 Termux나 컴퓨터를 연결해야 합니다.';
+
+  @override
+  String mcpProgramRunTitle(String device) {
+    return '$device에서 실행할까요?';
+  }
+
+  @override
+  String mcpProgramWarning(String device) {
+    return '$device에서 내 사용자 권한으로 파일을 읽고 인터넷에 접속할 수 있습니다. 신뢰하는 프로그램만 실행하세요.';
+  }
+
+  @override
   String get usageTitle => '사용량';
 
   @override

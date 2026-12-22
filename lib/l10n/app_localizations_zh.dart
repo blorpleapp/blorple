@@ -1449,6 +1449,55 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connectorFolderMissing => '未找到';
 
   @override
+  String get mcpProgramTitle => '设备上的程序';
+
+  @override
+  String get mcpProgramCommand => '命令或 JSON 配置';
+
+  @override
+  String get mcpProgramName => '名称';
+
+  @override
+  String get mcpProgramVariables => '环境变量';
+
+  @override
+  String get mcpProgramDevice => '设备';
+
+  @override
+  String get mcpProgramReview => '检查';
+
+  @override
+  String get mcpProgramRemove => '移除';
+
+  @override
+  String get mcpProgramBack => '返回';
+
+  @override
+  String get mcpProgramRun => '批准并运行';
+
+  @override
+  String get mcpProgramStarting => '正在启动…';
+
+  @override
+  String get mcpProgramDone => '完成';
+
+  @override
+  String get mcpProgramPair => '连接设备';
+
+  @override
+  String get mcpProgramNeedsDevice => '需要先在 Code 中连接 Termux 或电脑。';
+
+  @override
+  String mcpProgramRunTitle(String device) {
+    return '在 $device 上运行？';
+  }
+
+  @override
+  String mcpProgramWarning(String device) {
+    return '它能以你在 $device 上的用户身份读取文件并联网。只运行你信任的程序。';
+  }
+
+  @override
   String get usageTitle => '用量';
 
   @override

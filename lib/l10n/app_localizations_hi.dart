@@ -1495,6 +1495,56 @@ class AppLocalizationsHi extends AppLocalizations {
   String get connectorFolderMissing => 'नहीं मिला';
 
   @override
+  String get mcpProgramTitle => 'डिवाइस पर प्रोग्राम';
+
+  @override
+  String get mcpProgramCommand => 'कमांड या JSON कॉन्फ़िग';
+
+  @override
+  String get mcpProgramName => 'नाम';
+
+  @override
+  String get mcpProgramVariables => 'वेरिएबल';
+
+  @override
+  String get mcpProgramDevice => 'डिवाइस';
+
+  @override
+  String get mcpProgramReview => 'जाँचें';
+
+  @override
+  String get mcpProgramRemove => 'हटाएँ';
+
+  @override
+  String get mcpProgramBack => 'वापस';
+
+  @override
+  String get mcpProgramRun => 'मंज़ूर करके चलाएँ';
+
+  @override
+  String get mcpProgramStarting => 'शुरू हो रहा है…';
+
+  @override
+  String get mcpProgramDone => 'हो गया';
+
+  @override
+  String get mcpProgramPair => 'डिवाइस कनेक्ट करें';
+
+  @override
+  String get mcpProgramNeedsDevice =>
+      'इसके लिए Code में Termux या कंप्यूटर कनेक्ट होना चाहिए।';
+
+  @override
+  String mcpProgramRunTitle(String device) {
+    return 'इसे $device पर चलाएँ?';
+  }
+
+  @override
+  String mcpProgramWarning(String device) {
+    return 'यह $device पर आपके यूज़र के तौर पर फ़ाइलें पढ़ सकता है और ऑनलाइन जा सकता है। सिर्फ़ भरोसेमंद प्रोग्राम चलाएँ।';
+  }
+
+  @override
   String get usageTitle => 'उपयोग';
 
   @override
