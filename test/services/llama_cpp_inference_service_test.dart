@@ -257,6 +257,96 @@ void main() {
     });
   });
 
+  group('connector tool schemas', () {
+    Map<String, dynamic> convert(Map<String, dynamic> parameters) =>
+        LlamaCppInferenceService.toLlamaToolDefinition(
+          ToolSchema(name: 't', description: 'd', parameters: parameters),
+        ).toJsonSchema();
+
+    test('a list of referenced parts takes any value', () {
+      final props = convert({
+        r'$defs': {
+          'text': {'type': 'object'},
+        },
+        'type': 'object',
+        'properties': {
+          'rich_text': {
+            'type': 'array',
+            'items': {r'$ref': r'#/$defs/text'},
+          },
+          'parent': {
+            'description': 'Where it goes',
+            'oneOf': [
+              {'type': 'string', 'format': 'uuid'},
+              {r'$ref': r'#/$defs/text'},
+            ],
+          },
+          'tags': {'type': 'array'},
+        },
+        'required': ['rich_text'],
+      })['properties'] as Map;
+      expect(props['rich_text']['type'], 'array');
+      expect(props['parent']['description'], 'Where it goes');
+      expect(props['parent']['anyOf'], hasLength(2));
+      expect(props['tags']['type'], 'array');
+    });
+
+    test('a schema the runtime still rejects keeps its argument names', () {
+      final schema = convert({
+        'type': 'object',
+        'properties': {
+          'page': {
+            'type': 'object',
+            'description': 'The page',
+            'not': {'type': 'null'},
+          },
+          'anything': true,
+        },
+        'required': ['page', 'missing'],
+      });
+      expect((schema['properties'] as Map).keys, ['page', 'anything']);
+      expect(schema['properties']['page']['description'], 'The page');
+      expect(schema['required'], ['page']);
+    });
+  });
+
+  group('turns for strict chat templates', () {
+    List<String> shape(List<ChatRequestMessage> messages) => [
+          for (final m in LlamaCppInferenceService.alternatingTurns(messages))
+            '${m.role}:${m.content}',
+        ];
+    ChatRequestMessage msg(String role, String content) =>
+        ChatRequestMessage(role: role, content: content);
+
+    test('joins a tool result and the nudge that follows it', () {
+      expect(
+        shape([
+          msg('system', 's'),
+          msg('user', 'q'),
+          msg('assistant', 'call'),
+          msg('user', 'result'),
+          msg('user', 'nudge'),
+        ]),
+        ['system:s', 'user:q', 'assistant:call', 'user:result\n\nnudge'],
+      );
+    });
+
+    test('joins the system prompt and a rolling summary', () {
+      expect(
+        shape([msg('system', 's'), msg('system', 'summary'), msg('user', 'q')]),
+        ['system:s\n\nsummary', 'user:q'],
+      );
+    });
+
+    test('keeps pictures from joined messages', () {
+      final joined = LlamaCppInferenceService.alternatingTurns([
+        const ChatRequestMessage(role: 'user', content: 'a', images: ['one']),
+        const ChatRequestMessage(role: 'user', content: 'b', images: ['two']),
+      ]);
+      expect(joined.single.images, ['one', 'two']);
+    });
+  });
+
   group('chat GenerationParams min-P sampling', () {
     test('sets minP 0.05 for GGUF and keeps default 0.0 for LiteRT-LM', () {
       const defaults = GenerationParams();

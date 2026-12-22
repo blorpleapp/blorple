@@ -134,6 +134,55 @@ class ToolSelector {
     'your',
   };
 
+  /// Words that name an action, not the thing it acts on.
+  static const Set<String> _actionWords = {
+    'add',
+    'all',
+    'create',
+    'data',
+    'delete',
+    'fetch',
+    'find',
+    'list',
+    'make',
+    'mcp',
+    'move',
+    'name',
+    'new',
+    'query',
+    'read',
+    'remove',
+    'search',
+    'set',
+    'show',
+    'tell',
+    'tool',
+    'update',
+    'write',
+  };
+
+  static Set<String> _topicWords(String text) => {
+        for (final term in _tokenizeForSearch(text))
+          term.length > 3 && term.endsWith('s')
+              ? term.substring(0, term.length - 1)
+              : term,
+      }.difference(_actionWords);
+
+  /// Whether [message] names something in [name] (a service, a page, an
+  /// issue), or at least two things in [description].
+  ///
+  /// A small model calls whatever it is offered, so on-device models are only
+  /// offered connector tools and skills the conversation asks for.
+  static bool isAskedFor(
+    String message, {
+    required String name,
+    String description = '',
+  }) {
+    final words = _topicWords(message);
+    return words.any(_topicWords(name).contains) ||
+        words.where(_topicWords(description).contains).length > 1;
+  }
+
   static bool isMcpTool(String name) => name.startsWith(mcpPrefix);
 
   /// Meta-tool definition exposed when permitted MCP tools were deferred.

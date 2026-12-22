@@ -356,6 +356,11 @@ class InferenceError extends InferenceException {
   const InferenceError(super.message, [super.cause]);
 }
 
+/// The model loaded, then failed while writing a reply.
+class LocalGenerationError extends InferenceError {
+  const LocalGenerationError(super.message, [super.cause]);
+}
+
 /// Thrown when a preemptible background inference call is cancelled so a
 /// foreground operation can use the runtime.
 class InferenceCancelledError extends InferenceException {

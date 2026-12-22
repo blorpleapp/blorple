@@ -124,7 +124,12 @@ class DeviceTelemetrySnapshot {
 
   /// Ephemeral runtime header attached to the latest user turn so system
   /// prompts stay static for on-device KV prefix caching.
-  String formatRuntimeContext({required bool strictOffline}) {
+  /// Without [deviceStatus] only the date and time are given: a small model
+  /// works the phone's name and battery into answers that have no use for them.
+  String formatRuntimeContext({
+    required bool strictOffline,
+    bool deviceStatus = true,
+  }) {
     final shortTime = time24.length >= 5 ? time24.substring(0, 5) : time24;
     final tzLabel = timezoneName.isEmpty
         ? 'UTC$utcOffset'
@@ -152,12 +157,12 @@ class DeviceTelemetrySnapshot {
     return '[RUNTIME_CONTEXT]\n'
         'date: $isoDate ($weekday)\n'
         'time: $shortTime $tzLabel\n'
-        'device: $deviceLine\n'
-        'battery: $batPart\n'
-        'thermal: $thermalStatus\n'
-        'ram: $ramLine\n'
-        'storage: $storageLine\n'
-        'network: $networkTransport (strict_offline=$strictOffline)\n'
+        '${deviceStatus ? 'device: $deviceLine\n'
+            'battery: $batPart\n'
+            'thermal: $thermalStatus\n'
+            'ram: $ramLine\n'
+            'storage: $storageLine\n'
+            'network: $networkTransport (strict_offline=$strictOffline)\n' : ''}'
         '[/RUNTIME_CONTEXT]';
   }
 

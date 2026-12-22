@@ -288,7 +288,8 @@ Future<void> tapLive(WidgetTester tester, Finder finder) =>
 /// Lets real storage and the key derivation finish between frames, for a
 /// moment or until [finder] shows something.
 Future<void> settle(WidgetTester tester, {Finder? finder}) async {
-  for (var i = 0; i < 150; i++) {
+  // A loaded machine can take far longer than a few seconds to derive the key.
+  for (var i = 0; i < 1500; i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );

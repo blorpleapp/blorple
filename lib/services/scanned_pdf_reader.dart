@@ -35,7 +35,7 @@ class MethodChannelPdfPageRenderPlatform implements PdfPageRenderPlatform {
 }
 
 /// Reads the text of a scanned PDF by rendering each page and running the
-/// on-device OCR on it. Used only when a PDF has no selectable text.
+/// on-device OCR on it. Used for the pages of a PDF with no selectable text.
 ///
 /// Everything stays on the phone. Pages are rendered one at a time and each
 /// temporary image is deleted right after it is read.
@@ -62,8 +62,12 @@ class ScannedPdfReader {
 
   /// Returns the text of each page in order. A page with no recognizable text
   /// is an empty string. [onProgress] receives (pagesDone, pagesTotal).
+  ///
+  /// With [only] (0-based page numbers), just those pages are read, and the
+  /// texts come back in that order.
   Future<List<String>> readPages(
     String pdfPath, {
+    List<int>? only,
     void Function(int done, int total)? onProgress,
   }) async {
     if (!_isSupported()) {
@@ -74,9 +78,12 @@ class ScannedPdfReader {
     try {
       final total = await _renderer.pageCount(pdfPath);
       if (total <= 0) throw const OcrError('The PDF has no pages.');
-      final pages = total > maxPages ? maxPages : total;
+      final pages = [
+        for (final page in only ?? List.generate(total, (page) => page))
+          if (page < total) page,
+      ].take(maxPages).toList();
       final texts = <String>[];
-      for (var page = 0; page < pages; page++) {
+      for (final page in pages) {
         final imagePath =
             await _renderer.renderPage(pdfPath, page, renderWidth);
         try {
@@ -86,7 +93,7 @@ class ScannedPdfReader {
           final file = File(imagePath);
           if (await file.exists()) await file.delete();
         }
-        onProgress?.call(page + 1, pages);
+        onProgress?.call(texts.length, pages.length);
       }
       return texts;
     } on PlatformException catch (error) {

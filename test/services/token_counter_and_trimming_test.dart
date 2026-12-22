@@ -692,13 +692,14 @@ void main() {
 
       expect(llama.lastDroppedTurns, greaterThan(0));
       final sent = engine.lastMessages!;
-      // System prompt is index 0, rolling summary stays at index 1.
+      // One system message holds the prompt and the rolling summary, and the
+      // chat after it starts with the person's turn.
       expect(sent[0].role, LlamaChatRole.system);
-      expect(sent[1].role, LlamaChatRole.system);
-      expect(sent[1].content, summary.content);
+      expect(sent[0].content, 'System prompt.\n\n${summary.content}');
+      expect(sent[1].role, LlamaChatRole.user);
       expect(sent.last.content, messages.last.content);
       // Dropped turns + kept chat turns == total chat turns (excluding summary).
-      final keptChatCount = sent.length - 2; // minus systemPrompt and summary
+      final keptChatCount = sent.length - 1; // minus the system message
       expect(llama.lastDroppedTurns + keptChatCount, messages.length - 1);
     });
 

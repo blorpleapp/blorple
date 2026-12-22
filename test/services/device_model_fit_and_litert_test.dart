@@ -118,6 +118,21 @@ void main() {
       }
     });
 
+    test('a failed reply is not reported as a failed start', () {
+      String headline(Object error) => service
+          .fromRuntimeError(
+            profile: flagshipPhone,
+            modelName: 'Gemma',
+            error: error,
+          )
+          .headline;
+
+      expect(headline(const LocalGenerationError('x', 'bad template')),
+          'The Model Could Not Reply');
+      expect(
+          headline(const InferenceError('x')), 'Local Model Failed to Start');
+    });
+
     test('dynamically suggests larger capable models on 12 GB flagship', () {
       final budgetPicks = service.suggestModelsForDevice(profile: budgetPhone);
       final flagshipPicks =

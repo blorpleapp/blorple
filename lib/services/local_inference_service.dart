@@ -239,7 +239,7 @@ class LocalInferenceService
         await _logLocalError(error, stackTrace, 'Local inference failed');
       }
       if (error is InferenceException) rethrow;
-      throw InferenceError('Local inference failed.', error);
+      throw LocalGenerationError('Local inference failed.', error);
     } finally {
       _isGenerating = false;
       endGeneration(generationDone);

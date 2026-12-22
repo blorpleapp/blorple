@@ -222,6 +222,18 @@ class _ChunkedToolAndProseInference extends _FakeInference {
   }
 }
 
+/// Calls the same tool for as long as it is offered one.
+class _LoopingInference extends _FakeInference {
+  @override
+  Stream<ChatToken> chatStream(ChatRequest request) async* {
+    yield ChatToken(
+      text: request.tools.isEmpty
+          ? 'Hello there.'
+          : '{"tool":"calculator","arguments":{"expression":"3*4"}}',
+    );
+  }
+}
+
 void main() {
   test('complete resolves a backend, streams it, and reports measured output',
       () async {
@@ -797,5 +809,31 @@ void main() {
       GenerationToolEventType.call,
       GenerationToolEventType.result,
     ]);
+  });
+
+  test('a model stuck on one tool is asked for an answer without tools',
+      () async {
+    final backend = _LoopingInference();
+    final pipeline = GenerationPipeline(
+      resolveInference: (_) async => backend,
+      toolService: ToolCallingService(),
+    );
+
+    final reply = await pipeline
+        .stream(
+          const ChatRequest(
+            modelId: 'verified-model',
+            messages: [ChatRequestMessage(role: 'user', content: 'Say hello')],
+          ),
+          options: const GenerationOptions(
+            enableTools: true,
+            allowedTools: {'calculator'},
+            maxToolRounds: 2,
+          ),
+        )
+        .map((t) => t.text)
+        .join();
+
+    expect(reply, endsWith('Hello there.'));
   });
 }

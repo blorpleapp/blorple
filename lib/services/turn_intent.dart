@@ -94,7 +94,10 @@ class TurnIntentClassifier {
       caseSensitive: false,
     ),
     'create_calendar_event': RegExp(
-      r'\b(calendar|schedule|book|add (an? )?(event|meeting|appointment)|set up a meeting)\b',
+      r'\b(calendar|schedule|add (an? )?(event|meeting|appointment)|set up a meeting|'
+      // "Book a dentist appointment", not "a book about the sea".
+      r'book (it|this|me|us|in)|book ((an?|the|my) )?(\w+ )?'
+      r'(appointment|call|dentist|doctor|event|meeting|room|session|slot|table|time|visit))\b',
       caseSensitive: false,
     ),
     'create_automation': RegExp(

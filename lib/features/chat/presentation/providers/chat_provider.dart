@@ -46,6 +46,7 @@ import '../../../../services/thermal_guard.dart';
 import '../../../../services/tiny_tool_router_service.dart';
 import '../../../../services/tool_calling_service.dart';
 import '../../../../services/tool_permission_store.dart';
+import '../../../../services/tool_selector.dart';
 import 'thermal_provider.dart';
 import '../../../../services/inference_error_messages.dart';
 import 'reported_context_provider.dart';
@@ -1328,6 +1329,9 @@ class ChatNotifier extends Notifier<ChatState> {
           final snap = await ref.read(deviceTelemetryServiceProvider).collect();
           runtimeContext = snap.formatRuntimeContext(
             strictOffline: strictOffline,
+            deviceStatus: !isLocalModel ||
+                intent.tools.contains('system_info') ||
+                intent.tools.contains('device_telemetry'),
           );
         } catch (_) {
           // Non-fatal: generation proceeds cleanly if telemetry fails.
@@ -1403,7 +1407,36 @@ class ChatNotifier extends Notifier<ChatState> {
       // SKILL.md skills exist, expose `load_skill` for progressive disclosure.
       // Connected MCP server tools are also available on non-chitchat turns
       // (always gated by ToolPermissionStore & Strict Offline).
-      final hasEnabledSkills = allSkills.any((skill) => skill.isEnabled);
+      // On-device models are offered connectors and skills only when a recent
+      // message asks for them: a small model calls whatever it is given.
+      final recentAsk = request.messages
+          .where((message) => message.role == 'user')
+          .map((message) => message.content)
+          .toList()
+          .reversed
+          .take(3)
+          .join('\n');
+      final hasEnabledSkills = allSkills.any(
+        (skill) =>
+            skill.isEnabled &&
+            (!isLocalModel ||
+                ToolSelector.isAskedFor(
+                  recentAsk,
+                  name: '${skill.id} ${skill.title}',
+                  description: skill.description,
+                )),
+      );
+      final askedMcpTools = <String>{
+        for (final server in mcpRegistry.listServers())
+          for (final tool in server.cachedTools)
+            if (!isLocalModel ||
+                pinnedMcpToolIds.contains(tool.registeredName) ||
+                ToolSelector.isAskedFor(
+                  recentAsk,
+                  name: '${server.name} ${tool.toolName}',
+                ))
+              tool.registeredName,
+      };
       final allowedTools = <String>{
         for (final id in permittedTools)
           if (intent.tools.contains(id) ||
@@ -1414,7 +1447,7 @@ class ChatNotifier extends Notifier<ChatState> {
                   hasEnabledSkills &&
                   !intent.chitChat &&
                   effectiveUseTools) ||
-              ((id.startsWith('mcp__') ||
+              ((askedMcpTools.contains(id) ||
                       FolderConnectorService.toolIds.contains(id)) &&
                   !intent.chitChat &&
                   effectiveUseTools))

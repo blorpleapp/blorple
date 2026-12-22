@@ -39,6 +39,19 @@ void main() {
         contains('set_timer'));
     expect(classifier.classify('remind me to call mom at 6pm').tools,
         contains('reminders'));
+    for (final (message, books) in [
+      ('Tell me about a book set at sea', false),
+      ('Which book should I read next', false),
+      ('Book a dentist appointment on Friday', true),
+      ('book a table for two', true),
+      ('Can you book it?', true),
+    ]) {
+      expect(
+        classifier.classify(message).tools.contains('create_calendar_event'),
+        books,
+        reason: message,
+      );
+    }
     expect(classifier.classify("what's on my calendar tomorrow").tools,
         contains('list_calendar_events'));
     expect(classifier.classify('what is my battery level').tools,
