@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'context_budget_manager.dart';
+import 'generation_pipeline.dart' show AgentLoopLimitError;
 import 'inference_service.dart';
 
 /// Turns an error from the inference pipeline into a message a person can act
@@ -14,6 +15,10 @@ String friendlyInferenceError(Object error) {
             'Tap "Raise context" to expand the context window and reload.'
         : 'The conversation reached this model\'s active context limit.\n\n'
             'Tap "Raise context" to expand the window and reload, or start a new chat.';
+  }
+  if (error is AgentLoopLimitError) {
+    return 'The model kept using tools without writing an answer.\n\n'
+        'Ask for one thing at a time, or pick a larger model.';
   }
   if (error is ContextWindowError) {
     return 'That prompt or conversation exceeds this model\'s context limit.\n\n'

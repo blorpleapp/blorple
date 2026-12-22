@@ -32,6 +32,8 @@ We use a specific versioning pattern:
 - **Report a bug** opens a form. Describe the problem, then open a prefilled GitHub issue or share it with the error log attached.
 
 ### Changed
+- A reply from an on-device model stops after five minutes of work or about 4,000 tokens, so a stuck model cannot keep heating the phone. What it wrote stays, and "continue" picks it up. Lite mode stops sooner; Code mode gets more room.
+- Diagnostics lists each tool a reply used, with its result and time.
 - On-device models are offered connectors and skills only when your recent messages ask for them. Small models used to call them for ordinary questions.
 - The context window of an online model is read from its server, or shown as unknown. It used to say 8192 for every model. You can still enter it yourself.
 - The error log now shows filters, controls and diagnostic labels in the selected app language. Recorded messages and exported logs stay unchanged.
