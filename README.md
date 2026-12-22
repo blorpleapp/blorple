@@ -128,6 +128,7 @@ or per persona. Anything that acts outside the app shows a confirmation first.
 | Web search, read web page, Wikipedia, arXiv | Search and read the web (see Connections) | network |
 | On-demand skills | Load a `SKILL.md` skill when asked | nothing |
 | MCP tool servers | Tools from remote MCP servers you add (Streamable HTTP or SSE); tokens are stored encrypted | network |
+| MCP programs | Servers that run as a command, started on a device connected in Code after you approve the exact command ([how it works](docs/MCP_PROGRAMS.md)) | connected device |
 | Fast tool router | Optional tiny function-calling model that picks tools before the chat model answers | nothing |
 
 ## Connections
