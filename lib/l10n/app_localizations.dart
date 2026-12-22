@@ -2772,6 +2772,96 @@ abstract class AppLocalizations {
   /// **'Not found'**
   String get connectorFolderMissing;
 
+  /// No description provided for @mcpProgramTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Program on your device'**
+  String get mcpProgramTitle;
+
+  /// No description provided for @mcpProgramCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'Command or JSON config'**
+  String get mcpProgramCommand;
+
+  /// No description provided for @mcpProgramName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get mcpProgramName;
+
+  /// No description provided for @mcpProgramVariables.
+  ///
+  /// In en, this message translates to:
+  /// **'Variables'**
+  String get mcpProgramVariables;
+
+  /// No description provided for @mcpProgramDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get mcpProgramDevice;
+
+  /// No description provided for @mcpProgramReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get mcpProgramReview;
+
+  /// No description provided for @mcpProgramRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get mcpProgramRemove;
+
+  /// No description provided for @mcpProgramBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get mcpProgramBack;
+
+  /// No description provided for @mcpProgramRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve and run'**
+  String get mcpProgramRun;
+
+  /// No description provided for @mcpProgramStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting…'**
+  String get mcpProgramStarting;
+
+  /// No description provided for @mcpProgramDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get mcpProgramDone;
+
+  /// No description provided for @mcpProgramPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a device'**
+  String get mcpProgramPair;
+
+  /// No description provided for @mcpProgramNeedsDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs Termux or a computer connected in Code.'**
+  String get mcpProgramNeedsDevice;
+
+  /// No description provided for @mcpProgramRunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run this on {device}?'**
+  String mcpProgramRunTitle(String device);
+
+  /// No description provided for @mcpProgramWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'It can read files and go online as your user on {device}. Run only programs you trust.'**
+  String mcpProgramWarning(String device);
+
   /// No description provided for @usageTitle.
   ///
   /// In en, this message translates to:

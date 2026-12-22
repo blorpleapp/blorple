@@ -18,6 +18,7 @@ We use a specific versioning pattern:
 ## [Unreleased]
 
 ### Added
+- **MCP programs.** Servers that run as a command, such as `npx` ones, now work through a device connected in Code. You see the exact command before it runs, its keys stay on that device, and a tool that changed after you approved it does not run.
 - **Connect a device.** When the local API server is open to your network, a QR code opens the chat page on another device with the key filled in. The address, the key and settings for common clients are one tap to copy.
 - **Allowed devices.** List the addresses or ranges that may use the local API server. Everyone else is turned away and shown under recent devices.
 - **Reply versions.** Write a reply again and the earlier one stays. Swipe or use the arrows to go between them, and delete the ones you do not want. The model continues from the version you see.
