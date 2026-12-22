@@ -191,6 +191,31 @@ void main() {
     });
   });
 
+  test('tool steps survive a round trip and never carry a server name', () {
+    final entry = ChatDiagnosticEntry(
+      timestampUtc: DateTime.utc(2026, 12, 22),
+      appVersion: '1.0.69',
+      modelName: 'gemma',
+      backend: 'llama.cpp',
+      promptTokens: 1,
+      completionTokens: 1,
+      totalTimeMs: 1,
+      outcome: ChatDiagnosticOutcome.budgetStop,
+      historyMessageCount: 1,
+      toolCallsCount: 2,
+      toolSteps: [
+        ChatDiagnosticEntry.toolStep('calculator',
+            success: true, blocked: false, durationMs: 12),
+        ChatDiagnosticEntry.toolStep('mcp__my_work__search',
+            success: false, blocked: true),
+        'free text with /a/path',
+      ],
+    );
+    final back = ChatDiagnosticEntry.tryFromJson(entry.toJson())!;
+    expect(back.toolSteps, ['calculator ok 12 ms', 'connector blocked']);
+    expect(back.outcome, ChatDiagnosticOutcome.budgetStop);
+  });
+
   group('ChatDiagnosticsStore ring buffer & persistence', () {
     test('keeps only newest 20 entries in newest-first order and clear empties',
         () async {

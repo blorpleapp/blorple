@@ -1172,6 +1172,7 @@ class ChatNotifier extends Notifier<ChatState> {
     var turnsCompactedOrDropped = 0;
     String? compactionMode;
     var toolCallsCount = 0;
+    final toolSteps = <String>[];
     final previousReply = _lastReply;
     final replyDone = Completer<void>();
     _lastReply = replyDone.future;
@@ -1498,6 +1499,11 @@ class ChatNotifier extends Notifier<ChatState> {
               // The tools for an on-device model are already chosen above.
               onDemandTools: onDemandTools && !isLocalModel,
               onDevice: isLocalModel,
+              replyBudget: !isLocalModel
+                  ? null
+                  : preset.isLite
+                      ? ReplyBudget.lite
+                      : ReplyBudget.standard,
               pinnedTools: pinnedMcpToolIds,
               onToolSelection: (selection) {
                 emit(state.copyWith(
@@ -1661,6 +1667,12 @@ class ChatNotifier extends Notifier<ChatState> {
                 } else {
                   final res = event.result;
                   final isSuccess = res?.success == true;
+                  toolSteps.add(ChatDiagnosticEntry.toolStep(
+                    event.call.name,
+                    success: isSuccess,
+                    blocked: res?.blockedByPolicy == true,
+                    durationMs: res?.durationMs,
+                  ));
                   final errorText = res?.error;
                   final status = isSuccess
                       ? ToolCallStatus.success
@@ -1848,6 +1860,25 @@ class ChatNotifier extends Notifier<ChatState> {
           ),
         ]));
       }
+    } on ReplyBudgetExceededError catch (e) {
+      diagnosticOutcome = ChatDiagnosticOutcome.budgetStop;
+      // Not the throttled streaming state: that can miss the last words.
+      final partial = parseThinking(buffer.toString());
+      final text = partial.mainContent.trim();
+      emit(state.copyWith(messages: [
+        ...state.messages,
+        ChatMessage(
+          role: 'assistant',
+          content: [if (text.isNotEmpty) text, '⏱️ ${e.message}'].join('\n\n'),
+          timestamp: DateTime.now(),
+          thinkingContent:
+              partial.thinking.isNotEmpty ? partial.thinking : null,
+          avatarSeed: activeAvatarSeed,
+          toolCalls: state.activeToolCalls.isEmpty
+              ? null
+              : [for (final r in state.activeToolCalls) r.encode()],
+        ),
+      ]));
     } on ContextExhaustedError catch (e) {
       diagnosticOutcome = ChatDiagnosticOutcome.error;
       diagnosticError = e;
@@ -1967,6 +1998,7 @@ class ChatNotifier extends Notifier<ChatState> {
           compactionMode: compactionMode,
           compactionDurationMs: compactionDurationMs,
           toolCallsCount: toolCallsCount,
+          toolSteps: toolSteps,
           thermalState: lastThermalState,
         ),
       );
@@ -1993,6 +2025,7 @@ class ChatNotifier extends Notifier<ChatState> {
     String? compactionMode,
     int? compactionDurationMs,
     int toolCallsCount = 0,
+    List<String> toolSteps = const [],
     String? thermalState,
   }) async {
     try {
@@ -2082,6 +2115,7 @@ class ChatNotifier extends Notifier<ChatState> {
         compactionMode: compactionMode,
         compactionDurationMs: compactionDurationMs,
         toolCallsCount: toolCallsCount,
+        toolSteps: toolSteps,
         thermalState: effectiveThermal,
       );
       await store.record(entry);

@@ -1,0 +1,83 @@
+name: Dependency scan
+
+# Checks every locked dependency against the OSV database once a week. New
+# findings open one issue, or update it while it is still open. The scanner
+# sends package names and versions to osv.dev, nothing else.
+#
+# Accepted findings go in osv-scanner.toml with a reason and an end date.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - pubspec.lock
+      - webapp/package-lock.json
+      - webapp/bun.lock
+      - bridge/go.mod
+      - osv-scanner.toml
+      - .github/workflows/dependency-scan.yml
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install osv-scanner
+        env:
+          VERSION: v2.8.1
+          SHA256: 57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f
+        run: |
+          curl -fsSL -o osv-scanner "https://github.com/google/osv-scanner/releases/download/$VERSION/osv-scanner_linux_amd64"
+          echo "$SHA256  osv-scanner" | sha256sum -c -
+          chmod +x osv-scanner
+
+      - name: Scan the lockfiles
+        id: scan
+        run: |
+          code=0
+          ./osv-scanner scan source --config=osv-scanner.toml \
+            --lockfile=pubspec.lock \
+            --lockfile=webapp/package-lock.json \
+            --lockfile=webapp/bun.lock \
+            --lockfile=bridge/go.mod \
+            --format=markdown --output-file=report.md || code=$?
+          # 0: nothing found. 1: findings. Anything else: the scan failed.
+          if [ "$code" -gt 1 ]; then exit "$code"; fi
+          echo "found=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -eq 0 ]; then echo "No known vulnerabilities." > report.md; fi
+          cat report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependency-scan
+          path: report.md
+
+      - name: Open or update the issue
+        if: steps.scan.outputs.found == '1' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Dependency scan found known vulnerabilities
+        run: |
+          {
+            echo "Update the package, or accept the finding in \`osv-scanner.toml\` with a reason and an end date."
+            echo
+            head -c 60000 report.md
+          } > body.md
+          number=$(gh issue list --state open --label "area: qa" --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file body.md
+          else
+            gh issue create --title "$TITLE" --label "area: qa" --body-file body.md
+          fi

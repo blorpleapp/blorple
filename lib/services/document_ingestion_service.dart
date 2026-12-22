@@ -1,12 +1,12 @@
 import 'embedding_service.dart';
 import 'local_ocr_service.dart';
+import 'pdfium_text_backend.dart';
 import 'scanned_pdf_reader.dart';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path/path.dart' as p;
-import 'package:syncfusion_flutter_pdf/pdf.dart';
 import 'package:uuid/uuid.dart';
 
 import '../features/rag/domain/document.dart';
@@ -24,38 +24,11 @@ class DocumentParseError implements Exception {
 
 /// Extracts the text of each page of a PDF.
 ///
-/// Kept behind an interface so the PDF engine can be replaced (for example by
-/// a permissively licensed PDFium binding) without touching chunking,
-/// citations or retrieval. Implementations must return one string per page, in
+/// Kept behind an interface so the PDF engine can be replaced without touching
+/// chunking, citations or retrieval. Implementations must return one string per page, in
 /// page order, and throw on malformed or encrypted input.
 abstract class PdfTextBackend {
   List<String> extractPages(List<int> bytes);
-}
-
-/// Default backend: Syncfusion Flutter PDF.
-///
-/// Its license (Syncfusion Community or commercial) is separate from this
-/// project's MIT license; see `docs/DEPENDENCY_LICENSING.md`.
-class SyncfusionPdfTextBackend implements PdfTextBackend {
-  const SyncfusionPdfTextBackend();
-
-  @override
-  List<String> extractPages(List<int> bytes) {
-    final document = PdfDocument(inputBytes: bytes);
-    try {
-      final extractor = PdfTextExtractor(document);
-      return List.generate(
-        document.pages.count,
-        (index) => extractor.extractText(
-          startPageIndex: index,
-          endPageIndex: index,
-        ),
-        growable: false,
-      );
-    } finally {
-      document.dispose();
-    }
-  }
 }
 
 class _ExtractedPage {
@@ -97,7 +70,7 @@ class DocumentIngestionService {
   DocumentIngestionService({
     Uuid uuid = const Uuid(),
     ContextBudgetManager? tokenizer,
-    PdfTextBackend pdfBackend = const SyncfusionPdfTextBackend(),
+    PdfTextBackend pdfBackend = const PdfiumTextBackend(),
     ScannedPdfReader? scannedPdfReader,
   })  : _uuid = uuid,
         _tokenizer = tokenizer ?? ContextBudgetManager(),

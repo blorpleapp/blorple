@@ -234,7 +234,140 @@ class _LoopingInference extends _FakeInference {
   }
 }
 
+/// Writes one chunk every [gap] and never stops on its own.
+class _EndlessInference extends _FakeInference {
+  _EndlessInference({this.gap = Duration.zero});
+  final Duration gap;
+  bool closed = false;
+
+  @override
+  Stream<ChatToken> chatStream(ChatRequest request) async* {
+    try {
+      while (true) {
+        await Future<void>.delayed(gap);
+        yield const ChatToken(text: 'word ');
+      }
+    } finally {
+      closed = true;
+    }
+  }
+}
+
+/// Calls a different tool step each round, with slow approvals around it.
+class _SteppingInference extends _FakeInference {
+  int round = 0;
+
+  @override
+  Stream<ChatToken> chatStream(ChatRequest request) async* {
+    round++;
+    yield ChatToken(
+      text: '{"tool":"calculator","arguments":{"expression":"$round+1"}}',
+    );
+  }
+}
+
 void main() {
+  group('reply budget', () {
+    const ask = ChatRequest(
+      modelId: 'verified-model',
+      messages: [ChatRequestMessage(role: 'user', content: 'hello')],
+    );
+
+    Future<(String, Object?)> run(
+      InferenceService backend,
+      GenerationOptions options,
+    ) async {
+      final text = StringBuffer();
+      try {
+        await for (final t in GenerationPipeline(
+          resolveInference: (_) async => backend,
+          toolService: ToolCallingService(),
+        ).stream(ask, options: options)) {
+          text.write(t.text);
+        }
+        return (text.toString(), null);
+      } catch (e) {
+        return (text.toString(), e);
+      }
+    }
+
+    test('stops at the token limit, keeps the text and frees the model',
+        () async {
+      final backend = _EndlessInference();
+      final (text, error) = await run(
+        backend,
+        const GenerationOptions(
+          replyBudget: ReplyBudget(
+            generationTime: Duration(minutes: 1),
+            outputTokens: 10,
+          ),
+        ),
+      );
+      expect(error, isA<ReplyBudgetExceededError>());
+      expect(text, 'word ' * 10);
+      expect(backend.closed, isTrue);
+    });
+
+    test('stops a model that writes nothing', () async {
+      final silent = _EndlessInference(gap: const Duration(milliseconds: 400));
+      final (text, error) = await run(
+        silent,
+        const GenerationOptions(
+          replyBudget: ReplyBudget(
+            generationTime: Duration(milliseconds: 50),
+            outputTokens: 1000,
+          ),
+        ),
+      );
+      expect(error, isA<ReplyBudgetExceededError>());
+      expect(text, isEmpty);
+    });
+
+    test('adds up tokens over tool rounds', () async {
+      final backend = _SteppingInference();
+      final (_, error) = await run(
+        backend,
+        const GenerationOptions(
+          enableTools: true,
+          allowedTools: {'calculator'},
+          maxToolRounds: 50,
+          replyBudget: ReplyBudget(
+            generationTime: Duration(minutes: 1),
+            outputTokens: 40,
+          ),
+        ),
+      );
+      expect(error, isA<ReplyBudgetExceededError>());
+      expect(backend.round, inInclusiveRange(2, 5));
+    });
+
+    test('time spent in tools does not count', () async {
+      final backend = _SteppingInference();
+      final (_, error) = await run(
+        backend,
+        GenerationOptions(
+          enableTools: true,
+          allowedTools: const {'calculator'},
+          maxToolRounds: 2,
+          replyBudget: const ReplyBudget(
+            generationTime: Duration(milliseconds: 250),
+            outputTokens: 100000,
+          ),
+          onToolEvent: (_) =>
+              Future<void>.delayed(const Duration(milliseconds: 100)),
+        ),
+      );
+      expect(error, isA<AgentLoopLimitError>());
+    });
+
+    test('no budget means no limit', () async {
+      final (text, error) =
+          await run(_FakeInference(), const GenerationOptions());
+      expect(error, isNull);
+      expect(text, 'real output');
+    });
+  });
+
   test('complete resolves a backend, streams it, and reports measured output',
       () async {
     final backend = _FakeInference();

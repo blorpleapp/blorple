@@ -2115,6 +2115,7 @@ class CodeSessionsNotifier extends Notifier<CodeSessionsState> {
           enableTools: hasBridge,
           allowedTools: hasBridge ? codeBridgeToolNames : const <String>{},
           maxToolRounds: 8,
+          replyBudget: resolvedIsLocal ? ReplyBudget.code : null,
           contextLength: resolvedIsLocal ? chatState.activeContextLength : null,
           conversationId: 'code_${updatedSession.id}',
           runtimeContext: runtimePrompt,
@@ -2315,7 +2316,16 @@ class CodeSessionsNotifier extends Notifier<CodeSessionsState> {
               updatedSession;
       final errMsg = ChatMessage(
         role: 'assistant',
-        content: e is InferenceException ? e.message : 'Error: $e',
+        // A reply that hit its limit keeps what it wrote.
+        content: e is ReplyBudgetExceededError
+            ? [
+                if (state.streamingContent.trim().isNotEmpty)
+                  state.streamingContent.trim(),
+                '⏱️ ${e.message}',
+              ].join('\n\n')
+            : e is InferenceException
+                ? e.message
+                : 'Error: $e',
         timestamp: DateTime.now(),
         toolCalls: state.activeToolCalls.isNotEmpty
             ? [for (final r in _settledToolCalls()) r.encode()]

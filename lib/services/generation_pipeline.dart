@@ -35,6 +35,105 @@ class GenerationCancelledError implements Exception {
   String toString() => 'Generation was cancelled.';
 }
 
+/// How much work the model may do for one question, added up over every pass.
+/// [maxToolRounds] alone does not stop a phone from heating: each round is a
+/// full generation. Approvals and tool runs do not count.
+class ReplyBudget {
+  final Duration generationTime;
+  final int outputTokens;
+
+  const ReplyBudget({required this.generationTime, required this.outputTokens});
+
+  static const standard = ReplyBudget(
+    generationTime: Duration(minutes: 5),
+    outputTokens: 4096,
+  );
+  static const lite = ReplyBudget(
+    generationTime: Duration(minutes: 3),
+    outputTokens: 1024,
+  );
+
+  /// Code mode takes more steps, and each may write a file.
+  static const code = ReplyBudget(
+    generationTime: Duration(minutes: 10),
+    outputTokens: 12288,
+  );
+}
+
+/// The model used up its [ReplyBudget]. What it wrote so far was streamed.
+class ReplyBudgetExceededError extends InferenceException {
+  final Duration elapsed;
+  final int outputTokens;
+
+  ReplyBudgetExceededError({
+    required this.elapsed,
+    required this.outputTokens,
+    required bool timedOut,
+  }) : super(
+          timedOut
+              ? 'Stopped after ${elapsed.inMinutes} '
+                  '${elapsed.inMinutes == 1 ? 'minute' : 'minutes'} to keep '
+                  'your phone cool. Send "continue" to go on.'
+              : 'Stopped at the length limit for one reply. Send "continue" '
+                  'to go on.',
+        );
+}
+
+/// Counts the time and tokens of one reply across its passes.
+class _ReplyBudgetMeter {
+  _ReplyBudgetMeter(this.budget);
+
+  final ReplyBudget? budget;
+  final Stopwatch _clock = Stopwatch();
+  int _tokens = 0;
+
+  ReplyBudgetExceededError _exceeded({required bool timedOut}) =>
+      ReplyBudgetExceededError(
+        elapsed: timedOut ? budget!.generationTime : _clock.elapsed,
+        outputTokens: _tokens,
+        timedOut: timedOut,
+      );
+
+  /// Passes [source] through and throws once the budget is used up, also while
+  /// the model is still reading the prompt and has written nothing.
+  Stream<ChatToken> guard(Stream<ChatToken> source) {
+    final limit = budget;
+    return limit == null ? source : _guard(source, limit);
+  }
+
+  Stream<ChatToken> _guard(Stream<ChatToken> source, ReplyBudget limit) async* {
+    final iterator = StreamIterator(source);
+    try {
+      while (true) {
+        final left = limit.generationTime - _clock.elapsed;
+        if (left <= Duration.zero) throw _exceeded(timedOut: true);
+        _clock.start();
+        final bool more;
+        try {
+          more = await iterator
+              .moveNext()
+              .timeout(left, onTimeout: () => throw _exceeded(timedOut: true));
+        } finally {
+          _clock.stop();
+        }
+        if (!more) return;
+        final token = iterator.current;
+        // A runtime may put several tokens in one chunk.
+        _tokens += math.max(1, (token.text.length / 4).round());
+        yield token;
+        if (_tokens >= limit.outputTokens) throw _exceeded(timedOut: false);
+      }
+    } finally {
+      // Frees the runtime. A generator that is still busy ends at its next
+      // token, so do not hold the reply back for it.
+      await iterator.cancel().timeout(
+            const Duration(seconds: 5),
+            onTimeout: () {},
+          );
+    }
+  }
+}
+
 class AgentLoopLimitError implements Exception {
   final int limit;
   const AgentLoopLimitError(this.limit);
@@ -222,6 +321,9 @@ class GenerationOptions {
   final bool enableMemoryExtraction;
   final Set<String>? allowedTools;
   final int maxToolRounds;
+
+  /// Limit on the whole reply. Null for a remote model: it heats nothing here.
+  final ReplyBudget? replyBudget;
   final int? contextLength;
   final String? conversationId;
   final String? basePolicy;
@@ -294,6 +396,7 @@ class GenerationOptions {
     this.enableMemoryExtraction = false,
     this.allowedTools,
     this.maxToolRounds = 5,
+    this.replyBudget,
     this.contextLength,
     this.conversationId,
     this.basePolicy,
@@ -1160,7 +1263,8 @@ class GenerationPipeline {
       await _ensureLocalModelLoaded(service, request.modelId, options);
       prepared = await _prepareWithService(request, service, options);
       if (!options.effectiveEnableTools) {
-        await for (final token in service.chatStream(prepared.request)) {
+        await for (final token in _ReplyBudgetMeter(options.replyBudget)
+            .guard(service.chatStream(prepared.request))) {
           options.cancellationToken?.throwIfCancelled();
           replyBuffer.write(token.text);
           yield token;
@@ -1213,7 +1317,11 @@ class GenerationPipeline {
               toolSelection: prepared.toolSelection,
             )
           : _AgentOutput(
-              await _collect(service.chatStream(prepared.request), options),
+              await _collect(
+                _ReplyBudgetMeter(options.replyBudget)
+                    .guard(service.chatStream(prepared.request)),
+                options,
+              ),
               const [],
             );
       final metrics = await service.getMetrics();
@@ -1595,6 +1703,7 @@ class GenerationPipeline {
     searchCallsUsed += preflight.searchCallsUsed;
     final routedBySidecar = preflight.results.isNotEmpty;
     final repeatGuard = _ToolRepeatGuard(preflight.results);
+    final budget = _ReplyBudgetMeter(options.replyBudget);
     for (var round = 0; round <= options.maxToolRounds; round++) {
       options.cancellationToken?.throwIfCancelled();
       final roundBuffer = StringBuffer();
@@ -1603,7 +1712,7 @@ class GenerationPipeline {
       var activeCloseTag = '';
       var streamingProse = false;
 
-      await for (final token in service.chatStream(
+      await for (final token in budget.guard(service.chatStream(
         ChatRequest(
           modelId: initialRequest.modelId,
           messages: messages,
@@ -1622,7 +1731,7 @@ class GenerationPipeline {
           requireToolCall:
               !routedBySidecar && initialRequest.requireToolCall && round == 0,
         ),
-      )) {
+      ))) {
         options.cancellationToken?.throwIfCancelled();
         final chunk = token.text;
         if (chunk.isEmpty) continue;
@@ -1879,10 +1988,11 @@ class GenerationPipeline {
     searchCallsUsed += preflight.searchCallsUsed;
     final routedBySidecar = preflight.results.isNotEmpty;
     final repeatGuard = _ToolRepeatGuard(preflight.results);
+    final budget = _ReplyBudgetMeter(options.replyBudget);
     for (var round = 0; round <= options.maxToolRounds; round++) {
       options.cancellationToken?.throwIfCancelled();
       final response = await _collect(
-        service.chatStream(
+        budget.guard(service.chatStream(
           ChatRequest(
             modelId: initialRequest.modelId,
             messages: messages,
@@ -1902,7 +2012,7 @@ class GenerationPipeline {
                 initialRequest.requireToolCall &&
                 round == 0,
           ),
-        ),
+        )),
         options,
       );
       final calls = toolService.parseToolCalls(response);
