@@ -1,4 +1,7 @@
 class DocumentChunk {
+  static const String sourceTypeDocument = 'document';
+  static const String sourceTypeMemory = 'memory';
+
   final String id;
   final String documentId;
   final String content;
@@ -12,6 +15,28 @@ class DocumentChunk {
     required this.index,
     this.metadata = const {},
   });
+
+  String get sourceType =>
+      (metadata['sourceType'] as String?) ?? sourceTypeDocument;
+
+  bool get isMemory => sourceType == sourceTypeMemory;
+
+  String? get headingPath {
+    final raw = metadata['headingPath'];
+    return raw is String && raw.isNotEmpty ? raw : null;
+  }
+
+  String? get rowRange {
+    final raw = metadata['rowRange'];
+    return raw is String && raw.isNotEmpty ? raw : null;
+  }
+
+  double? get ocrConfidence {
+    final raw = metadata['ocrConfidence'];
+    return raw is num && raw.isFinite ? raw.toDouble() : null;
+  }
+
+  bool get needsReview => metadata['needsReview'] == true;
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -51,10 +76,52 @@ class IngestedDocument {
     this.metadata = const {},
   });
 
+  String get sourceType =>
+      (metadata['sourceType'] as String?) ?? DocumentChunk.sourceTypeDocument;
+
+  bool get isMemory => sourceType == DocumentChunk.sourceTypeMemory;
+
   String? get projectId {
     final raw = metadata['projectId'];
     return raw is String && raw.isNotEmpty ? raw : null;
   }
+
+  String? get sourcePath {
+    final raw = metadata['sourcePath'];
+    return raw is String && raw.isNotEmpty ? raw : null;
+  }
+
+  int get schemaVersion => (metadata['schemaVersion'] as num?)?.toInt() ?? 1;
+
+  int get chunkMetadataVersion =>
+      (metadata['chunkMetadataVersion'] as num?)?.toInt() ?? 1;
+
+  bool get needsMetadataReindex => !isMemory && chunkMetadataVersion < 2;
+
+  /// Per-page OCR confidence scores (1-based page number -> 0.0..1.0).
+  /// Only contains pages where native OCR reported a confidence score.
+  Map<int, double> get ocrPageConfidences {
+    final raw = metadata['ocrPageConfidences'];
+    if (raw is! Map) return const {};
+    final parsed = <int, double>{};
+    for (final entry in raw.entries) {
+      final page = int.tryParse(entry.key.toString());
+      final value = entry.value;
+      if (page != null && value is num && value.isFinite) {
+        parsed[page] = value.toDouble();
+      }
+    }
+    return parsed;
+  }
+
+  /// 1-based page numbers flagged as low-confidence OCR needing review.
+  List<int> get ocrNeedsReviewPages {
+    final raw = metadata['ocrNeedsReviewPages'];
+    if (raw is! List) return const [];
+    return raw.whereType<num>().map((n) => n.toInt()).toList(growable: false);
+  }
+
+  bool get hasPagesNeedingReview => ocrNeedsReviewPages.isNotEmpty;
 
   IngestedDocument copyWith({
     String? id,

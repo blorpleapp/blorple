@@ -1830,6 +1830,75 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lorebooksDeleteAction => 'हटाएँ';
 
   @override
+  String get ragSearchOptionsTitle => 'खोज विकल्प';
+
+  @override
+  String get ragSearchSourcesLabel => 'खोज स्रोत';
+
+  @override
+  String get ragSourceDocuments => 'दस्तावेज़';
+
+  @override
+  String get ragSourceMemories => 'स्मृतियाँ';
+
+  @override
+  String get ragSourceBoth => 'दोनों';
+
+  @override
+  String get ragQueryRewriteTitle => 'क्वेरी पुनर्लेखन';
+
+  @override
+  String get ragHydeTitle => 'काल्पनिक उत्तर (HyDE)';
+
+  @override
+  String get ragListwiseRerankTitle => 'सूची-आधारित पुनर्रैंकिंग';
+
+  @override
+  String get ragReindexDocuments => 'दस्तावेज़ फिर से इंडेक्स करें';
+
+  @override
+  String get ragReindexDocument => 'फिर से इंडेक्स करें';
+
+  @override
+  String ragReindexDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दस्तावेज़ फिर से इंडेक्स हुए',
+      one: '1 दस्तावेज़ फिर से इंडेक्स हुआ',
+      zero: 'सभी दस्तावेज़ अद्यतन हैं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragNeedsReview => 'समीक्षा आवश्यक';
+
+  @override
+  String get ragOcrConfidenceSection => 'पृष्ठ OCR विश्वास स्तर';
+
+  @override
+  String ragOcrPageConfidence(int page, int percent) {
+    return 'पृष्ठ $page: $percent%';
+  }
+
+  @override
+  String get ragOcrConfidenceUnavailable =>
+      'प्रति-पृष्ठ OCR विश्वास स्तर उपलब्ध नहीं था।';
+
+  @override
+  String get ragIndexingCancelled => 'दस्तावेज़ इंडेक्सिंग रद्द की गई।';
+
+  @override
+  String get ragCancelIndexing => 'रद्द करें';
+
+  @override
+  String get ragEditMemoryTitle => 'स्मृति संपादित करें';
+
+  @override
+  String get ragSaveChanges => 'सहेजें';
+
+  @override
   String get replyVersionPrevious => 'पिछला संस्करण';
 
   @override
@@ -1873,4 +1942,154 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get temporaryChatDelete => 'हटाएँ';
+
+  @override
+  String get modelFitFilterChip => 'आपके फ़ोन के लिए उपयुक्त';
+
+  @override
+  String get modelFitSortOption => 'आपके फ़ोन के लिए उपयुक्त';
+
+  @override
+  String get modelFitBadgeFits => 'उपयुक्त (अनुमान)';
+
+  @override
+  String get modelFitBadgeTight => 'कसा हुआ (अनुमान)';
+
+  @override
+  String get modelFitBadgeTooLarge => 'बहुत बड़ा (अनुमान)';
+
+  @override
+  String get modelFitBadgeUnknown => 'अज्ञात';
+
+  @override
+  String get modelFitEstimateNote =>
+      'फ़ाइल के आकार और फ़ोन की RAM के आधार पर अनुमान।';
+
+  @override
+  String get storageTitle => 'स्टोरेज';
+
+  @override
+  String get storageFreeSpace => 'खाली स्थान';
+
+  @override
+  String get storageFreeSpaceUnknown => 'अज्ञात';
+
+  @override
+  String get storageModelsUsed => 'मॉडल';
+
+  @override
+  String get storageLeftoversSection => 'बचे हुए अधूरे डाउनलोड';
+
+  @override
+  String get storageInstalledSection => 'इंस्टॉल किए गए मॉडल';
+
+  @override
+  String get storageNoModels => 'कोई मॉडल संग्रहीत नहीं है';
+
+  @override
+  String get storageQuantUnknown => 'अज्ञात क्वांटाइज़ेशन';
+
+  @override
+  String get storageVerified => 'सत्यापित';
+
+  @override
+  String get storageHashAvailable => 'जाँचा नहीं गया';
+
+  @override
+  String get storageNoHashKnown => 'कोई हैश ज्ञात नहीं';
+
+  @override
+  String get storageChecksumMismatch => 'चेकसम मेल नहीं खाता';
+
+  @override
+  String get storageVerifyFile => 'फ़ाइल सत्यापित करें';
+
+  @override
+  String get storageVerifying => 'सत्यापित किया जा रहा है…';
+
+  @override
+  String get storageVerifyPassed => 'SHA-256 सत्यापित';
+
+  @override
+  String get storageVerifyFailed =>
+      'SHA-256 मेल नहीं खाया — फ़ाइल अधूरी या ख़राब हो सकती है';
+
+  @override
+  String get storageVerifyNoHash =>
+      'इस फ़ाइल के लिए कोई विश्वसनीय SHA-256 हैश ज्ञात नहीं है';
+
+  @override
+  String storageVerifyError(String error) {
+    return 'सत्यापन विफल रहा: $error';
+  }
+
+  @override
+  String storageDeleteModelTitle(String name) {
+    return '$name हटाएँ?';
+  }
+
+  @override
+  String storageDeleteModelBody(String size) {
+    return 'डिवाइस स्टोरेज से $size हटाता है।';
+  }
+
+  @override
+  String get storageDeleteLeftoverTitle => 'अधूरी फ़ाइल हटाएँ?';
+
+  @override
+  String storageDeleteLeftoverBody(String name, String size) {
+    return 'बची हुई फ़ाइल $name ($size) हटाता है।';
+  }
+
+  @override
+  String get storageDeleteAllLeftovers => 'सब साफ़ करें';
+
+  @override
+  String get storageDeleteAllLeftoversTitle =>
+      'सभी बची हुई अधूरी फ़ाइलें हटाएँ?';
+
+  @override
+  String storageDeleteAllLeftoversBody(int count, String size) {
+    return '$count बची हुई अधूरी फ़ाइलें ($size) हटाता है।';
+  }
+
+  @override
+  String get storageDeleteAction => 'हटाएँ';
+
+  @override
+  String storageDeletedMessage(String name) {
+    return '$name हटाया गया';
+  }
+
+  @override
+  String get abiUnsupportedTitle => 'ऑन-डिवाइस मॉडल उपलब्ध नहीं';
+
+  @override
+  String abiUnsupportedBody(String abi) {
+    return 'इस फ़ोन ($abi) में ऑन-डिवाइस मॉडल रनटाइम नहीं है। इसके बजाय Ollama या OpenAI-संगत सर्वर जैसे रिमोट प्रोवाइडर का उपयोग करें।';
+  }
+
+  @override
+  String get abiCactusUnsupportedTitle => 'Cactus रनटाइम उपलब्ध नहीं';
+
+  @override
+  String abiCactusUnsupportedBody(String abi) {
+    return 'इस डिवाइस ($abi) में Cactus रनटाइम शामिल नहीं है। इसके बजाय GGUF मॉडल डाउनलोड करें या रिमोट प्रोवाइडर का उपयोग करें।';
+  }
+
+  @override
+  String get abiOpenProvidersAction => 'प्रोवाइडर खोलें';
+
+  @override
+  String get ollamaTreatAsVisionTitle => 'विज़न मॉडल मानें';
+
+  @override
+  String get ollamaVisionSetByYou => 'आपके द्वारा सेट';
+
+  @override
+  String get ollamaVisionSetByYouNotice =>
+      'विज़न आपके द्वारा सक्षम किया गया है (Ollama द्वारा सत्यापित नहीं)।';
+
+  @override
+  String get ollamaVisionBadge => 'विज़न · आपके द्वारा सेट';
 }

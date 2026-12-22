@@ -167,6 +167,24 @@ class UserMemoryEntry {
   }
 }
 
+enum MemoryChangeType { upsert, delete }
+
+class MemoryChangeEvent {
+  final MemoryChangeType type;
+  final String memoryId;
+  final UserMemoryEntry? entry;
+
+  MemoryChangeEvent.upsert(UserMemoryEntry this.entry)
+      : type = MemoryChangeType.upsert,
+        memoryId = entry.id;
+
+  const MemoryChangeEvent.delete(this.memoryId)
+      : type = MemoryChangeType.delete,
+        entry = null;
+}
+
+typedef MemoryChangeListener = FutureOr<void> Function(MemoryChangeEvent event);
+
 class LocalMemoryService {
   static final LocalMemoryService _instance = LocalMemoryService._internal();
   factory LocalMemoryService() => _instance;
@@ -174,6 +192,27 @@ class LocalMemoryService {
 
   StorageService? _storage;
   final List<UserMemoryEntry> _memories = [];
+  final List<MemoryChangeListener> _listeners = [];
+
+  void addChangeListener(MemoryChangeListener listener) {
+    if (!_listeners.contains(listener)) {
+      _listeners.add(listener);
+    }
+  }
+
+  void removeChangeListener(MemoryChangeListener listener) {
+    _listeners.remove(listener);
+  }
+
+  Future<void> _notify(MemoryChangeEvent event) async {
+    for (final listener in List<MemoryChangeListener>.of(_listeners)) {
+      try {
+        await listener(event);
+      } catch (_) {
+        // Vector-index sync errors must never break local memory persistence.
+      }
+    }
+  }
 
   Future<void> init(StorageService storage) async {
     _storage = storage;
@@ -231,12 +270,14 @@ class LocalMemoryService {
               _normalize(memory.fact) == normalized) ||
           semanticDuplicate(memory),
     );
+    UserMemoryEntry savedEntry;
+    String? supersededId;
     if (index >= 0) {
       final current = _memories[index];
       if (_normalize(current.fact) == normalized ||
           current.id == entry.id ||
           semanticDuplicate(current)) {
-        _memories[index] = current.copyWith(
+        savedEntry = current.copyWith(
           fact: entry.fact,
           confidence: entry.confidence > current.confidence
               ? entry.confidence
@@ -245,36 +286,100 @@ class LocalMemoryService {
           memoryKey: entry.memoryKey,
           updatedAt: DateTime.now(),
         );
+        _memories[index] = savedEntry;
       } else {
         final now = DateTime.now();
+        supersededId = current.id;
         _memories[index] = current.copyWith(
           enabled: false,
           updatedAt: now,
           supersededAt: now,
           supersededById: entry.id,
         );
-        _memories.add(entry);
+        savedEntry = entry;
+        _memories.add(savedEntry);
       }
     } else {
-      _memories.add(entry);
+      savedEntry = entry;
+      _memories.add(savedEntry);
     }
     await _persist();
+    if (supersededId != null) {
+      await _notify(MemoryChangeEvent.delete(supersededId));
+    }
+    if (savedEntry.enabled && savedEntry.supersededAt == null) {
+      await _notify(MemoryChangeEvent.upsert(savedEntry));
+    } else {
+      await _notify(MemoryChangeEvent.delete(savedEntry.id));
+    }
+    return true;
+  }
+
+  /// Updates an existing memory's fact (and optionally category) in place and
+  /// notifies listeners so indexed search records stay in sync.
+  Future<bool> editMemory(
+    String id, {
+    required String fact,
+    MemoryType? type,
+    List<double>? embedding,
+  }) async {
+    final trimmed = fact.trim();
+    if (trimmed.isEmpty || isSensitive(trimmed)) return false;
+    final index = _memories.indexWhere((memory) => memory.id == id);
+    if (index < 0) return false;
+    final current = _memories[index];
+    final updated = UserMemoryEntry(
+      id: current.id,
+      type: type ?? current.type,
+      subject: current.subject,
+      fact: trimmed,
+      confidence: current.confidence,
+      sourceMessageId: current.sourceMessageId,
+      sensitive: current.sensitive,
+      pinned: current.pinned,
+      enabled: current.enabled,
+      createdAt: current.createdAt,
+      updatedAt: DateTime.now(),
+      lastUsedAt: current.lastUsedAt,
+      // Drop stale embedding if fact changed and caller did not supply a new one.
+      embedding: embedding ??
+          (_normalize(current.fact) == _normalize(trimmed)
+              ? current.embedding
+              : null),
+      memoryKey: current.memoryKey,
+      supersededAt: current.supersededAt,
+      supersededById: current.supersededById,
+    );
+    _memories[index] = updated;
+    await _persist();
+    if (updated.enabled && updated.supersededAt == null) {
+      await _notify(MemoryChangeEvent.upsert(updated));
+    } else {
+      await _notify(MemoryChangeEvent.delete(updated.id));
+    }
     return true;
   }
 
   Future<void> deleteMemory(String id) async {
     _memories.removeWhere((memory) => memory.id == id);
     await _persist();
+    await _notify(MemoryChangeEvent.delete(id));
   }
 
   Future<void> toggleMemory(String id, bool enabled) async {
     final index = _memories.indexWhere((memory) => memory.id == id);
     if (index < 0) return;
-    _memories[index] = _memories[index].copyWith(
+    final updated = _memories[index].copyWith(
       enabled: enabled,
       updatedAt: DateTime.now(),
     );
+    _memories[index] = updated;
     await _persist();
+    if (updated.enabled && updated.supersededAt == null) {
+      await _notify(MemoryChangeEvent.upsert(updated));
+    } else {
+      await _notify(MemoryChangeEvent.delete(id));
+    }
   }
 
   Future<void> markUsed(String id) async {

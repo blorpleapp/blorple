@@ -479,6 +479,7 @@ class CloudSettings extends CloudCollection {
       AppConstants.promptEnhancerModelKey,
       AppConstants.ragRetrievalModeKey,
       AppConstants.ragEmbeddingModelKey,
+      AppConstants.ragSourceFilterKey,
       AppConstants.audioLanguageKey,
       AppConstants.traceStyleKey,
       AppConstants.neuralTtsModelIdKey,
@@ -503,6 +504,9 @@ class CloudSettings extends CloudCollection {
       AppConstants.autoMemoryExtractionKey,
       AppConstants.runtimeContextEnabledKey,
       AppConstants.onDemandToolsEnabledKey,
+      AppConstants.ragQueryRewriteEnabledKey,
+      AppConstants.ragHydeEnabledKey,
+      AppConstants.ragRerankingEnabledKey,
       AppConstants.healthPersonaSeededKey,
     ])
       key: (value) => value is bool,

@@ -21,6 +21,7 @@ import '../providers/models_provider.dart';
 import '../../domain/models/text_file_attachment.dart';
 import '../../domain/models/chat_message.dart';
 import '../../../../services/inference_service_factory.dart';
+import '../../../../services/ollama_service.dart';
 import 'chat_reasoning_chip.dart';
 import 'composer_dictation.dart';
 import 'composer_improve.dart';
@@ -417,10 +418,26 @@ class _ChatInputState extends ConsumerState<ChatInput> {
     }
 
     final remote = RemoteProviderConfig.decodeSelection(selectedModel);
-    if (remote == null) return false;
-    final config =
-        await ref.read(remoteProviderRegistryProvider).find(remote.providerId);
-    return config?.supportsVision == true && config?.modelId == remote.modelId;
+    if (remote != null) {
+      final config = await ref
+          .read(remoteProviderRegistryProvider)
+          .find(remote.providerId);
+      return config?.supportsVision == true &&
+          config?.modelId == remote.modelId;
+    }
+
+    if (InferenceServiceFactory.isCloudSelection(selectedModel)) {
+      return ref.read(unifiedModelsProvider).asData?.value.any(
+                (model) => model.id == selectedModel && model.supportsVision,
+              ) ==
+          true;
+    }
+
+    // Remote Ollama model: fail-closed unless explicitly asserted by the user.
+    return OllamaVisionOverride.isEnabled(
+      ref.read(storageServiceProvider),
+      selectedModel,
+    );
   }
 
   late final ComposerImprove _improve = ComposerImprove(_controller)
@@ -549,6 +566,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
 
   Future<void> _showPlusSheet({
     required bool supportsImageInput,
+    required bool visionUserAsserted,
     required bool isGenerating,
     required bool hasEnhancer,
   }) async {
@@ -556,6 +574,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
     final result = await showComposerPlusSheet(
       context: context,
       supportsImageInput: supportsImageInput,
+      visionUserAsserted: visionUserAsserted,
       isGenerating: isGenerating,
       hasEnhancer: hasEnhancer,
       isEnhancing: _isEnhancing,
@@ -653,12 +672,17 @@ class _ChatInputState extends ConsumerState<ChatInput> {
     final selectedModelId = ref.watch(
       chatProvider.select((state) => state.selectedModel),
     );
-    final supportsImageInput =
-        ref.watch(unifiedModelsProvider).asData?.value.any(
-                  (model) =>
-                      model.id == selectedModelId && model.supportsVision,
-                ) ==
-            true;
+    final unifiedModels = ref.watch(unifiedModelsProvider).asData?.value ??
+        const <UnifiedModel>[];
+    UnifiedModel? selectedUnified;
+    for (final model in unifiedModels) {
+      if (model.id == selectedModelId) {
+        selectedUnified = model;
+        break;
+      }
+    }
+    final supportsImageInput = selectedUnified?.supportsVision == true;
+    final visionUserAsserted = selectedUnified?.visionUserAsserted == true;
     final editingMessage = ref.watch(editingMessageProvider);
     final isListening = ref.watch(sttProvider.select((s) => s.isListening));
     final mediaQuery = MediaQuery.of(context);
@@ -847,6 +871,18 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                               ),
                             // Attachment tray: image thumbnails and file
                             // cards above the text field.
+                            if (_selectedImages.isNotEmpty &&
+                                visionUserAsserted)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: Text(
+                                  AppLocalizations.of(context)
+                                      .ollamaVisionSetByYouNotice,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
                             if (_selectedImages.isNotEmpty ||
                                 _selectedFiles.isNotEmpty)
                               Padding(
@@ -1030,6 +1066,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                             AppLocalizations.of(context).chatInputMoreActions,
                         onTap: () => _showPlusSheet(
                           supportsImageInput: supportsImageInput,
+                          visionUserAsserted: visionUserAsserted,
                           isGenerating: isGenerating,
                           hasEnhancer: enhancerConfigured,
                         ),

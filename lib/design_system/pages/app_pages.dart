@@ -113,6 +113,12 @@ const appPages = <AppPageInfo>[
     summary: 'Installed files, import, load and unload.',
   ),
   AppPageInfo(
+    title: 'Storage',
+    route: '/settings/storage',
+    group: 'Models',
+    summary: 'Installed models and leftovers by size, delete and check files.',
+  ),
+  AppPageInfo(
     title: 'Model help',
     route: '/settings/model-help',
     group: 'Models',

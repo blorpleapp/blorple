@@ -33,6 +33,7 @@ import '../services/background_task_service.dart';
 import '../services/audio_recording_service.dart';
 import '../services/audio_transcription_service.dart';
 import '../services/model_download_service.dart';
+import '../services/model_storage_service.dart';
 import '../services/model_store_service.dart';
 import '../services/network_gateway.dart';
 import '../services/network_policy_service.dart';
@@ -76,9 +77,14 @@ final audioTranscriptionServiceProvider = Provider<AudioTranscriptionService>((
   );
 });
 
+final modelStorageServiceProvider = Provider<ModelStorageService>((ref) {
+  return ModelStorageService.instance;
+});
+
 final modelDownloadServiceProvider = Provider<ModelDownloadService>((ref) {
   return ModelDownloadService(
     tasks: ref.watch(backgroundTaskServiceProvider),
+    storage: ref.watch(modelStorageServiceProvider),
   );
 });
 
@@ -333,7 +339,8 @@ final Provider<ToolCallingService> toolCallingServiceProvider =
     },
     ragSearchHandler: (query) async {
       final preset = ref.read(performancePresetProvider);
-      final projectId = ref.read(chatProvider).currentProjectId;
+      final chat = ref.read(chatProvider);
+      final projectId = chat.currentProjectId;
       final project = projectId == null ? null : storage.getProject(projectId);
       final retrieved = await rag.retrieveContext(
         query,
@@ -342,6 +349,7 @@ final Provider<ToolCallingService> toolCallingServiceProvider =
         filterDocIds: project == null || project.documentIds.isEmpty
             ? null
             : project.documentIds.toSet(),
+        chatModelId: chat.selectedModel,
       );
       if (retrieved.isEmpty) {
         return 'No matching excerpts found in local Knowledge Base.';

@@ -1780,6 +1780,73 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lorebooksDeleteAction => '删除';
 
   @override
+  String get ragSearchOptionsTitle => '搜索选项';
+
+  @override
+  String get ragSearchSourcesLabel => '搜索来源';
+
+  @override
+  String get ragSourceDocuments => '文档';
+
+  @override
+  String get ragSourceMemories => '记忆';
+
+  @override
+  String get ragSourceBoth => '全部';
+
+  @override
+  String get ragQueryRewriteTitle => '查询改写';
+
+  @override
+  String get ragHydeTitle => '假设回答 (HyDE)';
+
+  @override
+  String get ragListwiseRerankTitle => '列表重排';
+
+  @override
+  String get ragReindexDocuments => '重新索引文档';
+
+  @override
+  String get ragReindexDocument => '重新索引';
+
+  @override
+  String ragReindexDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已重新索引 $count 份文档',
+      zero: '所有文档均为最新',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragNeedsReview => '需要复核';
+
+  @override
+  String get ragOcrConfidenceSection => '每页 OCR 置信度';
+
+  @override
+  String ragOcrPageConfidence(int page, int percent) {
+    return '第 $page 页：$percent%';
+  }
+
+  @override
+  String get ragOcrConfidenceUnavailable => '未报告每页 OCR 置信度。';
+
+  @override
+  String get ragIndexingCancelled => '已取消文档索引。';
+
+  @override
+  String get ragCancelIndexing => '取消';
+
+  @override
+  String get ragEditMemoryTitle => '编辑记忆条目';
+
+  @override
+  String get ragSaveChanges => '保存';
+
+  @override
   String get replyVersionPrevious => '上一版本';
 
   @override
@@ -1822,4 +1889,149 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get temporaryChatDelete => '删除';
+
+  @override
+  String get modelFitFilterChip => '适合此手机';
+
+  @override
+  String get modelFitSortOption => '适合此手机';
+
+  @override
+  String get modelFitBadgeFits => '适合（估算）';
+
+  @override
+  String get modelFitBadgeTight => '偏紧（估算）';
+
+  @override
+  String get modelFitBadgeTooLarge => '过大（估算）';
+
+  @override
+  String get modelFitBadgeUnknown => '未知';
+
+  @override
+  String get modelFitEstimateNote => '根据文件大小和手机内存估算。';
+
+  @override
+  String get storageTitle => '存储空间';
+
+  @override
+  String get storageFreeSpace => '可用空间';
+
+  @override
+  String get storageFreeSpaceUnknown => '未知';
+
+  @override
+  String get storageModelsUsed => '模型';
+
+  @override
+  String get storageLeftoversSection => '残留的未完成下载';
+
+  @override
+  String get storageInstalledSection => '已安装模型';
+
+  @override
+  String get storageNoModels => '未存储模型';
+
+  @override
+  String get storageQuantUnknown => '未知量化';
+
+  @override
+  String get storageVerified => '已校验';
+
+  @override
+  String get storageHashAvailable => '未校验';
+
+  @override
+  String get storageNoHashKnown => '无已知哈希';
+
+  @override
+  String get storageChecksumMismatch => '校验和不匹配';
+
+  @override
+  String get storageVerifyFile => '校验文件';
+
+  @override
+  String get storageVerifying => '校验中…';
+
+  @override
+  String get storageVerifyPassed => 'SHA-256 校验通过';
+
+  @override
+  String get storageVerifyFailed => 'SHA-256 不匹配 — 文件可能不完整或已损坏';
+
+  @override
+  String get storageVerifyNoHash => '此文件没有已知的可信 SHA-256 哈希';
+
+  @override
+  String storageVerifyError(String error) {
+    return '校验失败：$error';
+  }
+
+  @override
+  String storageDeleteModelTitle(String name) {
+    return '删除 $name？';
+  }
+
+  @override
+  String storageDeleteModelBody(String size) {
+    return '将从设备存储中移除 $size。';
+  }
+
+  @override
+  String get storageDeleteLeftoverTitle => '删除残留文件？';
+
+  @override
+  String storageDeleteLeftoverBody(String name, String size) {
+    return '将移除残留文件 $name（$size）。';
+  }
+
+  @override
+  String get storageDeleteAllLeftovers => '全部清理';
+
+  @override
+  String get storageDeleteAllLeftoversTitle => '删除所有残留的未完成文件？';
+
+  @override
+  String storageDeleteAllLeftoversBody(int count, String size) {
+    return '将移除 $count 个残留文件（$size）。';
+  }
+
+  @override
+  String get storageDeleteAction => '删除';
+
+  @override
+  String storageDeletedMessage(String name) {
+    return '已删除 $name';
+  }
+
+  @override
+  String get abiUnsupportedTitle => '不支持本地模型';
+
+  @override
+  String abiUnsupportedBody(String abi) {
+    return '此手机（$abi）不包含本地模型运行时。请改用 Ollama 或 OpenAI 兼容服务器等远程提供商。';
+  }
+
+  @override
+  String get abiCactusUnsupportedTitle => 'Cactus 运行时不可用';
+
+  @override
+  String abiCactusUnsupportedBody(String abi) {
+    return '此设备（$abi）不包含 Cactus 运行时。请改用 GGUF 模型或远程提供商。';
+  }
+
+  @override
+  String get abiOpenProvidersAction => '打开提供商';
+
+  @override
+  String get ollamaTreatAsVisionTitle => '视为视觉模型';
+
+  @override
+  String get ollamaVisionSetByYou => '由你设置';
+
+  @override
+  String get ollamaVisionSetByYouNotice => '视觉功能由你开启（未经 Ollama 验证）。';
+
+  @override
+  String get ollamaVisionBadge => '视觉 · 由你设置';
 }

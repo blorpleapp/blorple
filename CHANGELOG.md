@@ -35,6 +35,16 @@ We use a specific versioning pattern:
 - **Reply settings for one chat.** Set the temperature, length and other sampling values for a single chat from its menu. You only see the settings the model's engine can use.
 - **Chat template for GGUF models.** If a model answers with odd symbols or never stops, choose another template in its settings.
 - **Lorebooks.** Write facts about a world or a project once, and Blorple adds them when their keywords come up. You can import SillyTavern lorebooks and the ones inside character cards.
+- **Better questions for document search.** In Knowledge Base you can let the model reword your question, or write a sample answer to search with, before Blorple looks in your documents. Your own words are always searched too. Both are off by default because they make the reply start later.
+- **Reranking.** The model can sort the passages it found, so the best ones come first. Off by default. If it takes longer than 15 seconds, the normal order is kept.
+- **Memories in document search.** Choose whether Blorple searches your documents, your saved memories or both. A memory is labelled as a memory, not as a document.
+- **Clearer sources.** A source in a Markdown file names its heading, and one in a CSV file names its rows. Re-index older documents in Knowledge Base to get this.
+- **Scanned pages that are hard to read.** Knowledge Base marks a scanned document when a page was hard to read, and shows how sure the text recognition was for each page.
+- **Faster indexing you can cancel.** Documents are indexed in groups when the server supports it. You see the progress and can cancel, and nothing half-finished stays behind.
+- **Fits your phone.** Models in the store show an estimate of whether they fit in your phone's memory before you download them. You can filter and sort by it. When the size is not known, the badge says Unknown.
+- **Storage screen.** Settings now lists every installed model with its size, the free space on the phone and leftover downloads. You can delete them there and check a model file against its published hash.
+- **A clear message on phones that cannot run models.** 32-bit phones are told before a download starts, and pointed to online models.
+- **Images for Ollama models.** Ollama does not say which models can read images. You can now switch it on for a model yourself.
 
 ### Changed
 - A reply from an on-device model stops after five minutes of work or about 4,000 tokens, so a stuck model cannot keep heating the phone. What it wrote stays, and "continue" picks it up. Lite mode stops sooner; Code mode gets more room.
@@ -46,6 +56,7 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- The Hugging Face search in the model store no longer lists models that Blorple cannot run.
 - On-device models with strict chat formats, such as Gemma, no longer fail with "Local inference failed" when they use a tool.
 - On-device models can reach a connected service. Asking a small model to find pages in Notion used to search for tools for minutes and then give up.
 - Asking an on-device model about the battery or memory no longer reads the phone's status over and over.

@@ -10,11 +10,22 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../providers/model_manager_provider.dart';
 import '../../../../services/chat_template_presets.dart';
 import '../../../../services/inference_service_factory.dart';
+import '../../../../services/ollama_service.dart';
+import '../../../chat/presentation/providers/models_provider.dart';
 
 class ModelSettingsDialog extends ConsumerStatefulWidget {
   final String modelName;
 
-  const ModelSettingsDialog({super.key, required this.modelName});
+  /// True when configuring a remote Ollama model, which enables the
+  /// user-asserted "Treat as vision model" override. On-device models always
+  /// follow their local manifest truth.
+  final bool isOllamaModel;
+
+  const ModelSettingsDialog({
+    super.key,
+    required this.modelName,
+    this.isOllamaModel = false,
+  });
 
   @override
   ConsumerState<ModelSettingsDialog> createState() =>
@@ -28,6 +39,7 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
   int _topK = 40;
   ChatTemplatePreset _chatTemplate = ChatTemplatePreset.fromFile;
   bool _isLlamaCppGguf = false;
+  bool _treatAsVisionModel = false;
   bool _isLoading = true;
 
   @override
@@ -80,6 +92,8 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
           _topK = (settings['topK'] as num?)?.toInt() ?? 40;
           _chatTemplate = ChatTemplatePreset.fromId(settings['chatTemplate']);
           _isLlamaCppGguf = isGguf;
+          _treatAsVisionModel = widget.isOllamaModel &&
+              settings[OllamaVisionOverride.settingField] == true;
           _isLoading = false;
         });
       }
@@ -124,8 +138,18 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
         settings.remove('chatTemplate');
       }
     }
+    if (widget.isOllamaModel) {
+      if (_treatAsVisionModel) {
+        settings[OllamaVisionOverride.settingField] = true;
+      } else {
+        settings.remove(OllamaVisionOverride.settingField);
+      }
+    }
 
     await storage.saveSetting(key, settings);
+    if (widget.isOllamaModel) {
+      ref.invalidate(unifiedModelsProvider);
+    }
 
     if (mounted) {
       HapticFeedback.mediumImpact();
@@ -267,6 +291,53 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
               ],
             ],
             const SizedBox(height: 12),
+            if (widget.isOllamaModel) ...[
+              LiquidGlassToggleListTile(
+                contentPadding: EdgeInsets.zero,
+                style: LiquidGlassToggleStyle.compact.copyWith(
+                  activeColor: theme.colorScheme.onSurface,
+                  thumbColor: theme.colorScheme.surface,
+                  glyphOnColor: theme.colorScheme.surface,
+                ),
+                title: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        AppLocalizations.of(context).ollamaTreatAsVisionTitle,
+                      ),
+                    ),
+                    if (_treatAsVisionModel) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          AppLocalizations.of(context).ollamaVisionSetByYou,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                value: _treatAsVisionModel,
+                onChanged: (val) {
+                  HapticFeedback.selectionClick();
+                  setState(() => _treatAsVisionModel = val);
+                },
+              ),
+              const SizedBox(height: 4),
+            ],
             Theme(
               data: theme.copyWith(dividerColor: Colors.transparent),
               child: ExpansionTile(

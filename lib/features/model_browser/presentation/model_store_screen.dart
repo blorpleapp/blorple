@@ -18,22 +18,26 @@ import '../../../core/providers.dart';
 import '../../../core/widgets/download_progress_button.dart';
 import '../../../core/widgets/model_fit_dialog.dart';
 import '../../../design_system/design_system.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../models/local_model.dart';
 import '../../../models/model_manifest.dart';
 import '../../../providers/model_manager_provider.dart';
 import '../../../services/device_model_fit_service.dart';
+import '../../../services/device_spec_service.dart';
 import '../../../services/image_studio_service.dart';
 import '../../../services/model_storage_service.dart';
 import '../../../services/neural_tts_service.dart';
 import '../../../services/offline_translator_service.dart';
 import '../../chat/presentation/providers/chat_provider.dart';
 import '../../chat/presentation/providers/models_provider.dart';
+import '../../settings/presentation/screens/providers_settings_screen.dart';
 import '../domain/hf_model.dart';
 import '../domain/model_store_model.dart';
 import '../domain/ollama_command.dart';
 import '../providers/model_browser_provider.dart';
 import '../providers/model_store_provider.dart';
 import 'widgets/company_logo_badge.dart';
+import 'widgets/model_fit_badge.dart';
 
 enum _StoreCategory {
   all,
@@ -82,6 +86,8 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
   Timer? _hfDebounce;
   _StoreCategory _category = _StoreCategory.all;
   bool _showSearch = false;
+  bool _fitsPhoneOnly = false;
+  bool _sortByFit = false;
 
   List<LocalImageModel> _installedImageModels = const [];
   List<LocalNeuralTtsModel> _installedTtsModels = const [];
@@ -278,11 +284,20 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
     );
   }
 
+  void _openProviders() {
+    HapticFeedback.lightImpact();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ProvidersSettingsScreen(),
+      ),
+    );
+  }
+
   void _showStoreOptionsSheet() {
     HapticFeedback.selectionClick();
     final hfState = ref.read(modelBrowserProvider);
     final managerState = ref.read(modelManagerProvider);
-    var selectedSort = hfState.sort;
+    var selectedSort = _sortByFit ? 'fit' : hfState.sort;
     var selectedFormat = hfState.formatFilter;
 
     showGlassSheet<void>(
@@ -292,6 +307,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
         builder: (ctx, setSheetState) {
           final theme = Theme.of(ctx);
           final colors = theme.colorScheme;
+          final l10n = AppLocalizations.of(ctx);
           return LiquidGlassSheetBody(
             title: 'Store Options',
             children: [
@@ -349,15 +365,26 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
               PocketGlassSegmentedControl<String>(
                 selected: selectedSort,
                 height: 42,
-                options: const [
-                  PocketSegmentOption(value: 'downloads', label: 'Popular'),
-                  PocketSegmentOption(value: 'likes', label: 'Likes'),
-                  PocketSegmentOption(value: 'lastModified', label: 'Recent'),
+                options: [
+                  const PocketSegmentOption(
+                      value: 'downloads', label: 'Popular'),
+                  const PocketSegmentOption(value: 'likes', label: 'Likes'),
+                  const PocketSegmentOption(
+                      value: 'lastModified', label: 'Recent'),
+                  PocketSegmentOption(
+                    value: 'fit',
+                    label: l10n.modelFitSortOption,
+                  ),
                 ],
                 onChanged: (next) {
                   HapticFeedback.selectionClick();
                   setSheetState(() => selectedSort = next);
-                  ref.read(modelBrowserProvider.notifier).setSort(next);
+                  if (next == 'fit') {
+                    setState(() => _sortByFit = true);
+                  } else {
+                    setState(() => _sortByFit = false);
+                    ref.read(modelBrowserProvider.notifier).setSort(next);
+                  }
                 },
               ),
               const SizedBox(height: 16),
@@ -420,6 +447,9 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
 
     final catalogAsync = ref.watch(modelStoreCatalogProvider);
     final hfState = ref.watch(modelBrowserProvider);
+    final profile = ref.watch(deviceHardwareProfileProvider).asData?.value;
+    final abiSupport = const DeviceModelFitService().abiRuntimeSupport(profile);
+    final l10n = AppLocalizations.of(context);
     final installedIds =
         ref.watch(installedStoreModelIdsProvider).asData?.value ?? <String>{};
     final managerState = ref.watch(modelManagerProvider);
@@ -526,6 +556,13 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                 child: Row(
                   children: [
                     _StoreFilterPill(
+                      label: l10n.modelFitFilterChip,
+                      selected: _fitsPhoneOnly,
+                      onTap: () =>
+                          setState(() => _fitsPhoneOnly = !_fitsPhoneOnly),
+                    ),
+                    const SizedBox(width: 8),
+                    _StoreFilterPill(
                       label: 'All',
                       selected: _category == _StoreCategory.all,
                       onTap: () => _selectCategory(_StoreCategory.all),
@@ -583,6 +620,15 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                 ),
               ),
 
+              if (!abiSupport.supportsAnyLocalRuntime)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  child: UnsupportedAbiBanner(
+                    support: abiSupport,
+                    onOpenProviders: _openProviders,
+                  ),
+                ),
+
               // Active Download Progress Strip
               ValueListenableBuilder<List<BackgroundTask>>(
                 valueListenable: taskService.tasks,
@@ -629,6 +675,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                           catalogAsync: catalogAsync,
                           hfState: hfState,
                           installed: installedIds,
+                          profile: profile,
                         ),
                 ),
               ),
@@ -1116,10 +1163,37 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
     required AsyncValue<List<ModelStoreModel>> catalogAsync,
     required ModelBrowserState hfState,
     required Set<String> installed,
+    required DeviceHardwareProfile? profile,
   }) {
     final query = _search.text.trim().toLowerCase();
     final catalogModels =
         catalogAsync.asData?.value ?? const <ModelStoreModel>[];
+    final fitService = const DeviceModelFitService();
+    final preset = ref.watch(performancePresetProvider);
+    final contextSize = preset.effectiveContextLength(
+      ref.watch(chatProvider.select((s) => s.activeContextLength)),
+    );
+
+    int? sizeBytesForEntry(_UnifiedStoreEntry entry) {
+      if (entry.catalog != null) {
+        final m = entry.catalog!;
+        if (m.sizeBytes != null && m.sizeBytes! > 0) {
+          return m.sizeBytes! + (m.companionSizeBytes ?? 0);
+        }
+        return m.sizeMb > 0 ? m.sizeMb * 1024 * 1024 : null;
+      }
+      return entry.hf!.sizeBytes;
+    }
+
+    PreDownloadFitResult fitForEntry(_UnifiedStoreEntry entry) {
+      return fitService.estimatePreDownloadFit(
+        profile: profile,
+        sizeBytes: sizeBytesForEntry(entry),
+        contextSize: contextSize,
+        modelName: entry.displayName,
+        filePath: entry.catalog?.archiveFilename,
+      );
+    }
 
     final filteredCatalog = catalogModels.where((m) {
       final matchesQuery = query.isEmpty ||
@@ -1170,19 +1244,42 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
       return true;
     }).toList(growable: false);
 
-    final items = <_UnifiedStoreEntry>[
-      for (final m in filteredCatalog) _UnifiedStoreEntry.catalog(m),
-      for (final hf in filteredHf) _UnifiedStoreEntry.hf(hf),
+    var pairedItems = <(_UnifiedStoreEntry, PreDownloadFitResult, int?)>[
+      for (final m in filteredCatalog)
+        () {
+          final entry = _UnifiedStoreEntry.catalog(m);
+          return (entry, fitForEntry(entry), sizeBytesForEntry(entry));
+        }(),
+      for (final hf in filteredHf)
+        () {
+          final entry = _UnifiedStoreEntry.hf(hf);
+          return (entry, fitForEntry(entry), sizeBytesForEntry(entry));
+        }(),
     ];
 
+    if (_fitsPhoneOnly) {
+      pairedItems = pairedItems.where((row) => row.$2.fitsPhone).toList();
+    }
+    if (_sortByFit) {
+      pairedItems.sort(
+        (a, b) => fitService.comparePreDownloadFit(
+          aFit: a.$2,
+          aSizeBytes: a.$3,
+          bFit: b.$2,
+          bSizeBytes: b.$3,
+          profile: profile,
+        ),
+      );
+    }
+
     final isInitialLoading =
-        items.isEmpty && (catalogAsync.isLoading || hfState.isLoading);
+        pairedItems.isEmpty && (catalogAsync.isLoading || hfState.isLoading);
 
     if (isInitialLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (items.isEmpty) {
+    if (pairedItems.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
@@ -1198,23 +1295,26 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
       );
     }
 
-    final leftItems = <_UnifiedStoreEntry>[];
-    final rightItems = <_UnifiedStoreEntry>[];
-    for (var i = 0; i < items.length; i++) {
+    final leftItems = <(_UnifiedStoreEntry, PreDownloadFitResult)>[];
+    final rightItems = <(_UnifiedStoreEntry, PreDownloadFitResult)>[];
+    for (var i = 0; i < pairedItems.length; i++) {
+      final pair = (pairedItems[i].$1, pairedItems[i].$2);
       if (i.isEven) {
-        leftItems.add(items[i]);
+        leftItems.add(pair);
       } else {
-        rightItems.add(items[i]);
+        rightItems.add(pair);
       }
     }
 
-    Widget buildCard(_UnifiedStoreEntry entry) {
+    Widget buildCard((_UnifiedStoreEntry, PreDownloadFitResult) pair) {
+      final (entry, fit) = pair;
       final isInstalled =
           entry.catalog != null && installed.contains(entry.catalog!.id);
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: _StoreProductTile(
           entry: entry,
+          fit: fit,
           installed: isInstalled,
           onInstalledChanged: () async {
             ref.invalidate(installedStoreModelIdsProvider);
@@ -1351,11 +1451,13 @@ class _StoreFilterPill extends StatelessWidget {
 class _StoreProductTile extends StatelessWidget {
   const _StoreProductTile({
     required this.entry,
+    required this.fit,
     required this.installed,
     required this.onInstalledChanged,
   });
 
   final _UnifiedStoreEntry entry;
+  final PreDownloadFitResult fit;
   final bool installed;
   final VoidCallback onInstalledChanged;
 
@@ -1485,6 +1587,8 @@ class _StoreProductTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
+              const SizedBox(height: 8),
+              ModelFitBadge(fit: fit),
             ],
           ),
         ),
@@ -1608,7 +1712,64 @@ class _ModelProductDetailPageState
     }
   }
 
+  void _openProviders() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const ProvidersSettingsScreen(),
+      ),
+    );
+  }
+
+  Future<bool> _guardAbiSupport(LocalModelRuntimeKind runtime) async {
+    try {
+      final profile =
+          await ref.read(deviceSpecServiceProvider).getHardwareProfile();
+      final support = const DeviceModelFitService().abiRuntimeSupport(profile);
+      if (support.supportsRuntime(runtime)) return true;
+      if (!mounted) return false;
+      final l10n = AppLocalizations.of(context);
+      final cactusOnly =
+          runtime == LocalModelRuntimeKind.cactus && support.supportsLlamaCpp;
+      await showGlassDialog<void>(
+        context: context,
+        builder: (dialogCtx) => GlassDialog.alert(
+          title: Text(
+            cactusOnly
+                ? l10n.abiCactusUnsupportedTitle
+                : l10n.abiUnsupportedTitle,
+          ),
+          content: Text(
+            cactusOnly
+                ? l10n.abiCactusUnsupportedBody(support.primaryAbi)
+                : l10n.abiUnsupportedBody(support.primaryAbi),
+          ),
+          actions: [
+            PocketActionButton(
+              label: l10n.cancel,
+              variant: PocketButtonVariant.secondary,
+              onPressed: () => Navigator.of(dialogCtx).pop(),
+            ),
+            PocketActionButton(
+              label: l10n.abiOpenProvidersAction,
+              onPressed: () {
+                Navigator.of(dialogCtx).pop();
+                if (mounted) _openProviders();
+              },
+            ),
+          ],
+        ),
+      );
+      return false;
+    } catch (_) {
+      return true;
+    }
+  }
+
   Future<void> _downloadCatalogModel(ModelStoreModel model) async {
+    final runtime = model.isGguf
+        ? LocalModelRuntimeKind.gguf
+        : LocalModelRuntimeKind.cactus;
+    if (!await _guardAbiSupport(runtime) || !mounted) return;
     final sizeBytes = model.sizeBytes != null
         ? model.sizeBytes! + (model.companionSizeBytes ?? 0)
         : model.sizeMb * 1024 * 1024;
@@ -1710,6 +1871,10 @@ class _ModelProductDetailPageState
   Future<void> _downloadHfFile(HFModel repo, HFModelFile file) async {
     final isAuxTts = repo.isSpeechOrTts;
     if (!isAuxTts) {
+      final runtime = file.filename.toLowerCase().endsWith('.litertlm')
+          ? LocalModelRuntimeKind.liteRtLm
+          : LocalModelRuntimeKind.gguf;
+      if (!await _guardAbiSupport(runtime) || !mounted) return;
       final allowed = await _guardDeviceFit(
         modelName: '${repo.name} (${file.type})',
         modelId: repo.id,
@@ -2062,12 +2227,41 @@ class _ModelProductDetailPageState
     ThemeData theme,
   ) {
     final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final profile = ref.watch(deviceHardwareProfileProvider).asData?.value;
+    final fitService = const DeviceModelFitService();
+    final abiSupport = fitService.abiRuntimeSupport(profile);
+    final requiredRuntime = model.isGguf
+        ? LocalModelRuntimeKind.gguf
+        : LocalModelRuntimeKind.cactus;
+    final abiSupported = abiSupport.supportsRuntime(requiredRuntime);
+    final sizeBytes = model.sizeBytes != null && model.sizeBytes! > 0
+        ? model.sizeBytes! + (model.companionSizeBytes ?? 0)
+        : (model.sizeMb > 0 ? model.sizeMb * 1024 * 1024 : null);
+    final preset = ref.watch(performancePresetProvider);
+    final fit = fitService.estimatePreDownloadFit(
+      profile: profile,
+      sizeBytes: sizeBytes,
+      contextSize: preset.effectiveContextLength(
+        ref.watch(chatProvider.select((s) => s.activeContextLength)),
+      ),
+      modelName: model.name,
+      filePath: model.archiveFilename,
+    );
     return Column(
       children: [
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
             children: [
+              if (!abiSupported) ...[
+                UnsupportedAbiBanner(
+                  support: abiSupport,
+                  cactusOnly: !model.isGguf,
+                  onOpenProviders: _openProviders,
+                ),
+                const SizedBox(height: 16),
+              ],
               Center(
                 child: CompanyLogoBadge(
                   modelName: model.name,
@@ -2093,7 +2287,9 @@ class _ModelProductDetailPageState
                   color: colors.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              Center(child: ModelFitBadge(fit: fit, compact: false)),
+              const SizedBox(height: 16),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -2212,6 +2408,14 @@ class _ModelProductDetailPageState
                 );
               }
 
+              if (!abiSupported) {
+                return LiquidGlassPrimaryButton(
+                  label: l10n.abiOpenProvidersAction,
+                  icon: LucideIcons.cpu,
+                  onPressed: _openProviders,
+                );
+              }
+
               return DownloadProgressButton(
                 isDownloading: downloading,
                 progress: effectiveProgress,
@@ -2236,9 +2440,17 @@ class _ModelProductDetailPageState
 
   Widget _buildHfDetailBody(HFModel baseModel, ThemeData theme) {
     final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
     final detailsAsync = ref.watch(modelDetailsProvider(baseModel.id));
     final filesAsync = ref.watch(modelFilesProvider(baseModel.id));
     final model = detailsAsync.asData?.value ?? baseModel;
+    final profile = ref.watch(deviceHardwareProfileProvider).asData?.value;
+    final fitService = const DeviceModelFitService();
+    final abiSupport = fitService.abiRuntimeSupport(profile);
+    final preset = ref.watch(performancePresetProvider);
+    final contextSize = preset.effectiveContextLength(
+      ref.watch(chatProvider.select((s) => s.activeContextLength)),
+    );
     final installedSet =
         ref.watch(installedStoreModelIdsProvider).asData?.value ?? <String>{};
     final localModels = ref.watch(modelManagerProvider).models;
@@ -2253,6 +2465,13 @@ class _ModelProductDetailPageState
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
             children: [
+              if (!abiSupport.supportsLlamaCpp) ...[
+                UnsupportedAbiBanner(
+                  support: abiSupport,
+                  onOpenProviders: _openProviders,
+                ),
+                const SizedBox(height: 16),
+              ],
               Center(
                 child: CompanyLogoBadge(
                   modelName: model.name,
@@ -2330,6 +2549,15 @@ class _ModelProductDetailPageState
                       for (var i = 0; i < files.length; i++) ...[
                         _HfVariantTile(
                           file: files[i],
+                          fit: fitService.estimatePreDownloadFit(
+                            profile: profile,
+                            sizeBytes: files[i].sizeBytes > 0
+                                ? files[i].sizeBytes
+                                : null,
+                            contextSize: contextSize,
+                            modelName: '${model.name} (${files[i].type})',
+                            filePath: files[i].filename,
+                          ),
                           selected: i == safeIdx,
                           installed: installedSet.contains(
                                 ModelStorageService.folderIdForFilename(
@@ -2457,17 +2685,25 @@ class _ModelProductDetailPageState
                               displayName:
                                   selectedFile.filename.split('/').last,
                             ))
-                  : DownloadProgressButton(
-                      isDownloading: _startingDownload,
-                      progress: _downloadProgress,
-                      idleLabel: 'Download ${selectedFile.type} ($sizeLabel)',
-                      downloadingLabel: _downloadLabel ?? 'Starting download…',
-                      onPressed: _startingDownload
-                          ? null
-                          : () => _downloadHfFile(model, selectedFile),
-                      onCancel:
-                          _startingDownload ? _cancelCurrentDownload : null,
-                    ),
+                  : !abiSupport.supportsLlamaCpp && !model.isSpeechOrTts
+                      ? LiquidGlassPrimaryButton(
+                          label: l10n.abiOpenProvidersAction,
+                          icon: LucideIcons.cpu,
+                          onPressed: _openProviders,
+                        )
+                      : DownloadProgressButton(
+                          isDownloading: _startingDownload,
+                          progress: _downloadProgress,
+                          idleLabel:
+                              'Download ${selectedFile.type} ($sizeLabel)',
+                          downloadingLabel:
+                              _downloadLabel ?? 'Starting download…',
+                          onPressed: _startingDownload
+                              ? null
+                              : () => _downloadHfFile(model, selectedFile),
+                          onCancel:
+                              _startingDownload ? _cancelCurrentDownload : null,
+                        ),
             );
           },
           orElse: () => const SizedBox.shrink(),
@@ -2513,6 +2749,7 @@ class _SpecPill extends StatelessWidget {
 class _HfVariantTile extends StatelessWidget {
   const _HfVariantTile({
     required this.file,
+    required this.fit,
     required this.selected,
     required this.installed,
     required this.onTap,
@@ -2520,6 +2757,7 @@ class _HfVariantTile extends StatelessWidget {
   });
 
   final HFModelFile file;
+  final PreDownloadFitResult fit;
   final bool selected;
   final bool installed;
   final VoidCallback onTap;
@@ -2574,11 +2812,21 @@ class _HfVariantTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
-                    Text(
-                      '${file.type} · $sizeText${installed ? ' · Installed' : ''}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            '${file.type} · $sizeText${installed ? ' · Installed' : ''}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        ModelFitBadge(fit: fit),
+                      ],
                     ),
                   ],
                 ),

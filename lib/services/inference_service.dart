@@ -337,6 +337,17 @@ abstract class InferenceService {
   Future<InferenceMetrics> getMetrics();
 }
 
+/// Optional capability for inference backends that accept a list of texts in
+/// one embedding request (e.g. Ollama `/api/embed` and OpenAI `/v1/embeddings`).
+/// Backends that do not implement this interface automatically fall back to
+/// sequential single-text calls in `EmbeddingService`.
+abstract interface class BatchEmbeddingSupport {
+  Future<List<List<double>>> generateEmbeddingsBatch(
+    List<String> texts,
+    String modelId,
+  );
+}
+
 class InferenceException implements Exception {
   final String message;
   final Object? cause;
