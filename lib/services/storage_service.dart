@@ -17,6 +17,7 @@ import '../features/chat/domain/models/text_file_attachment.dart';
 import '../features/chat/domain/models/chat_persona.dart';
 import '../features/chat/domain/models/skill.dart';
 import '../features/automations/domain/automation.dart';
+import '../features/lorebooks/domain/lorebook.dart';
 import '../features/projects/domain/project.dart';
 import '../core/constants/system_prompt_presets.dart';
 import 'pdf_export_service.dart';
@@ -30,12 +31,14 @@ class StorageService {
   late Box<Skill> _skillsBox;
   Box<Map>? _projectsBox;
   Box<Map>? _automationsBox;
+  Box<Map>? _lorebooksBox;
   late Box _settingsBox;
   late Box _activityLogBox;
 
   static final ValueNotifier<int> _emptyProjectsListenable =
       ValueNotifier<int>(0);
   final ValueNotifier<int> _automationsListenable = ValueNotifier<int>(0);
+  final ValueNotifier<int> _lorebooksListenable = ValueNotifier<int>(0);
 
   // Cache for sorted chat sessions
   List<ChatSession>? _cachedSessions;
@@ -87,6 +90,7 @@ class StorageService {
     _skillsBox = await Hive.openBox<Skill>(AppConstants.skillsBoxName);
     _projectsBox = await Hive.openBox<Map>(AppConstants.projectsBoxName);
     _automationsBox = await Hive.openBox<Map>(AppConstants.automationsBoxName);
+    _lorebooksBox = await Hive.openBox<Map>(AppConstants.lorebooksBoxName);
     _settingsBox = await Hive.openBox(AppConstants.settingsBoxName);
 
     // Seed initial skills if empty
@@ -579,6 +583,78 @@ class StorageService {
     }
   }
 
+  // Lorebooks
+  Listenable get lorebooksBoxListenable => _lorebooksListenable;
+
+  List<Lorebook> getLorebooks() {
+    final box = _lorebooksBox;
+    if (box == null || !box.isOpen) return const [];
+    final items = <Lorebook>[];
+    for (final raw in box.values) {
+      try {
+        items.add(Lorebook.fromJson(Map<String, dynamic>.from(raw)));
+      } catch (_) {
+        // Ignore malformed entries rather than crashing startup.
+      }
+    }
+    items.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    return items;
+  }
+
+  Lorebook? getLorebook(String id) {
+    final box = _lorebooksBox;
+    if (box == null || !box.isOpen) return null;
+    final raw = box.get(id);
+    if (raw == null) return null;
+    try {
+      return Lorebook.fromJson(Map<String, dynamic>.from(raw));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveLorebook(Lorebook book, {bool log = true}) async {
+    final box = _lorebooksBox;
+    if (box == null || !box.isOpen) return;
+    final isNew = !box.containsKey(book.id);
+    await box.put(book.id, book.toJson());
+    _lorebooksListenable.value++;
+    if (log) {
+      await logActivity(
+        isNew ? 'Lorebook Created' : 'Lorebook Updated',
+        '${isNew ? 'Created' : 'Updated'} lorebook "${book.name}" (ID: ${book.id})',
+      );
+    }
+  }
+
+  Future<void> deleteLorebook(String id, {bool log = true}) async {
+    final box = _lorebooksBox;
+    if (box == null || !box.isOpen) return;
+    final name = getLorebook(id)?.name ?? id;
+    await box.delete(id);
+    _lorebooksListenable.value++;
+    // Unlink from any persona that referenced this book.
+    for (final persona in _personaBox.values.toList()) {
+      if (persona.lorebookIds.contains(id)) {
+        await _personaBox.put(
+          persona.id,
+          persona.copyWith(
+            lorebookIds: persona.lorebookIds.where((b) => b != id).toList(),
+          ),
+        );
+      }
+    }
+    if (log) {
+      await logActivity(
+        'Lorebook Deleted',
+        'Deleted lorebook "$name" (ID: $id)',
+      );
+    }
+  }
+
+  Future<void> restoreLorebook(Map<String, dynamic> json) =>
+      saveLorebook(Lorebook.fromJson(json), log: false);
+
   // Search & Filter
   List<ChatSession> searchSessions({
     String query = '',
@@ -731,6 +807,7 @@ class StorageService {
         _skillsBox,
         if (_projectsBox case final box?) box,
         if (_automationsBox case final box?) box,
+        if (_lorebooksBox case final box?) box,
       ])
         box.watch().listen((_) => controller.add(null)),
       _settingsBox.watch().listen((event) {
@@ -1259,6 +1336,8 @@ class StorageService {
             'modelId': persona.modelId,
             // Only the seed travels, never a rendered image.
             if (persona.avatarSeed != null) 'avatarSeed': persona.avatarSeed,
+            if (persona.lorebookIds.isNotEmpty)
+              'lorebookIds': persona.lorebookIds,
           },
         )
         .toList(growable: false);
@@ -1280,6 +1359,8 @@ class StorageService {
     data['automations'] = getAutomations()
         .map((automation) => automation.toBackupJson())
         .toList(growable: false);
+    data['lorebooks'] =
+        getLorebooks().map((book) => book.toJson()).toList(growable: false);
     return data;
   }
 
@@ -1554,6 +1635,17 @@ class StorageService {
       'temperature': session.temperature,
       'topP': session.topP,
       'topK': session.topK,
+      if (session.minP != null) 'minP': session.minP,
+      if (session.repeatPenalty != null) 'repeatPenalty': session.repeatPenalty,
+      if (session.presencePenalty != null)
+        'presencePenalty': session.presencePenalty,
+      if (session.frequencyPenalty != null)
+        'frequencyPenalty': session.frequencyPenalty,
+      if (session.seed != null) 'seed': session.seed,
+      if (session.maxTokens != null) 'maxTokens': session.maxTokens,
+      if (session.lorebookOverrides != null &&
+          session.lorebookOverrides!.isNotEmpty)
+        'lorebookOverrides': session.lorebookOverrides,
       if (session.projectId != null) 'projectId': session.projectId,
     };
   }
@@ -1582,6 +1674,9 @@ class StorageService {
       if (message.isEdited != null) 'isEdited': message.isEdited,
       if (message.tokensPerSecond != null)
         'tokensPerSecond': message.tokensPerSecond,
+      if (message.versions != null && message.versions!.isNotEmpty)
+        'versions': message.versions,
+      if (message.activeVersion != null) 'activeVersion': message.activeVersion,
     };
   }
 
@@ -1606,6 +1701,7 @@ class StorageService {
       case AppConstants.profileAvatarImageKey:
       case AppConstants.ragRetrievalModeKey:
       case AppConstants.ragEmbeddingModelKey:
+      case AppConstants.ragSourceFilterKey:
       case AppConstants.audioLanguageKey:
         return value is String;
       case AppConstants.autoSaveChatsKey:
@@ -1621,6 +1717,9 @@ class StorageService {
       case AppConstants.autoMemoryExtractionKey:
       case AppConstants.runtimeContextEnabledKey:
       case AppConstants.onDemandToolsEnabledKey:
+      case AppConstants.ragQueryRewriteEnabledKey:
+      case AppConstants.ragHydeEnabledKey:
+      case AppConstants.ragRerankingEnabledKey:
         return value is bool;
       case AppConstants.userMsgColorKey:
       case AppConstants.aiMsgColorKey:
@@ -1686,6 +1785,10 @@ class StorageService {
       AppConstants.localNotesKey,
       AppConstants.ragRetrievalModeKey,
       AppConstants.ragEmbeddingModelKey,
+      AppConstants.ragQueryRewriteEnabledKey,
+      AppConstants.ragHydeEnabledKey,
+      AppConstants.ragRerankingEnabledKey,
+      AppConstants.ragSourceFilterKey,
       AppConstants.audioLanguageKey,
       AppConstants.runtimeContextEnabledKey,
       AppConstants.onDemandToolsEnabledKey,
@@ -1736,6 +1839,11 @@ class StorageService {
                   Automation.fromJson(Map<String, dynamic>.from(item as Map)),
             )
             .toList(growable: false);
+    final lorebooks = List<dynamic>.from(data['lorebooks'] as List? ?? const [])
+        .map(
+          (item) => Lorebook.fromJson(Map<String, dynamic>.from(item as Map)),
+        )
+        .toList(growable: false);
     final memories = List<dynamic>.from(
       data['memories'] as List? ?? const [],
     );
@@ -1783,6 +1891,10 @@ class StorageService {
     final automationSnapshot = automationsBox == null || !automationsBox.isOpen
         ? const <dynamic, Map>{}
         : Map<dynamic, Map>.from(automationsBox.toMap());
+    final lorebooksBox = _lorebooksBox;
+    final lorebookSnapshot = lorebooksBox == null || !lorebooksBox.isOpen
+        ? const <dynamic, Map>{}
+        : Map<dynamic, Map>.from(lorebooksBox.toMap());
     final settingsSnapshot = Map<dynamic, dynamic>.from(_settingsBox.toMap());
 
     try {
@@ -1798,6 +1910,11 @@ class StorageService {
       if (automationsBox != null && automationsBox.isOpen) {
         await automationsBox.putAll({
           for (final item in automations) item.id: item.toBackupJson(),
+        });
+      }
+      if (lorebooksBox != null && lorebooksBox.isOpen) {
+        await lorebooksBox.putAll({
+          for (final item in lorebooks) item.id: item.toJson(),
         });
       }
       await _settingsBox.putAll(safeSettings);
@@ -1819,22 +1936,28 @@ class StorageService {
         await automationsBox.clear();
         await automationsBox.putAll(automationSnapshot);
       }
+      if (lorebooksBox != null && lorebooksBox.isOpen) {
+        await lorebooksBox.clear();
+        await lorebooksBox.putAll(lorebookSnapshot);
+      }
       await _settingsBox.clear();
       await _settingsBox.putAll(settingsSnapshot);
       _invalidateCaches();
       _automationsListenable.value++;
+      _lorebooksListenable.value++;
       throw StateError(
           'Restore failed and existing data was rolled back: $error');
     }
 
     _invalidateCaches();
     _automationsListenable.value++;
+    _lorebooksListenable.value++;
     await logActivity(
       'Encrypted Backup Restored',
       'Restored ${chats.length} chats, ${prompts.length} prompts, '
           '${personas.length} personas, ${skills.length} skills, '
           '${projects.length} projects, ${automations.length} automations, '
-          'and ${memories.length} memories',
+          '${lorebooks.length} lorebooks, and ${memories.length} memories',
     );
     return {
       'chats': chats.length,
@@ -1844,6 +1967,7 @@ class StorageService {
       'skills': skills.length,
       'projects': projects.length,
       'automations': automations.length,
+      'lorebooks': lorebooks.length,
       'memories': memories.length,
     };
   }
@@ -1861,6 +1985,23 @@ class StorageService {
     int settingsImported = 0;
     int projectsImported = 0;
     int automationsImported = 0;
+    int lorebooksImported = 0;
+
+    if (data['lorebooks'] is List) {
+      for (final rawBook in data['lorebooks'] as List) {
+        try {
+          if (rawBook is Map) {
+            final book = Lorebook.fromJson(
+              Map<String, dynamic>.from(rawBook),
+            );
+            await saveLorebook(book, log: false);
+            lorebooksImported++;
+          }
+        } catch (e) {
+          debugPrint('Error importing lorebook: $e');
+        }
+      }
+    }
 
     if (data['projects'] is List) {
       for (final rawProject in data['projects'] as List) {
@@ -1969,10 +2110,20 @@ class StorageService {
       'settings': settingsImported,
       if (projectsImported > 0) 'projects': projectsImported,
       if (automationsImported > 0) 'automations': automationsImported,
+      if (lorebooksImported > 0) 'lorebooks': lorebooksImported,
     };
   }
 
   ChatSession chatSessionFromJson(Map<String, dynamic> json) {
+    final rawLorebookOverrides = json['lorebookOverrides'];
+    Map<String, bool>? lorebookOverrides;
+    if (rawLorebookOverrides is Map) {
+      lorebookOverrides = {
+        for (final entry in rawLorebookOverrides.entries)
+          if (entry.key is String && entry.value is bool)
+            entry.key as String: entry.value as bool,
+      };
+    }
     return ChatSession(
       id: json['id'],
       title: json['title'],
@@ -1983,9 +2134,16 @@ class StorageService {
       createdAt: DateTime.parse(json['createdAt']),
       systemPrompt: json['systemPrompt'],
       systemPromptId: json['systemPromptId'],
-      temperature: json['temperature']?.toDouble(),
-      topP: json['topP']?.toDouble(),
-      topK: json['topK']?.toInt(),
+      temperature: (json['temperature'] as num?)?.toDouble(),
+      topP: (json['topP'] as num?)?.toDouble(),
+      topK: (json['topK'] as num?)?.toInt(),
+      minP: (json['minP'] as num?)?.toDouble(),
+      repeatPenalty: (json['repeatPenalty'] as num?)?.toDouble(),
+      presencePenalty: (json['presencePenalty'] as num?)?.toDouble(),
+      frequencyPenalty: (json['frequencyPenalty'] as num?)?.toDouble(),
+      seed: (json['seed'] as num?)?.toInt(),
+      maxTokens: (json['maxTokens'] as num?)?.toInt(),
+      lorebookOverrides: lorebookOverrides,
       projectId: json['projectId'] is String &&
               (json['projectId'] as String).isNotEmpty
           ? json['projectId'] as String
@@ -2034,6 +2192,15 @@ class StorageService {
       tokensPerSecond: json['tokensPerSecond'] is num
           ? (json['tokensPerSecond'] as num).toDouble()
           : null,
+      versions: json['versions'] is List
+          ? [
+              for (final raw in json['versions'] as List)
+                if (raw is String && ReplyVersion.tryDecode(raw) != null) raw,
+            ]
+          : null,
+      activeVersion: json['activeVersion'] is num
+          ? (json['activeVersion'] as num).toInt()
+          : null,
     );
   }
 
@@ -2060,6 +2227,9 @@ class StorageService {
       avatarIcon: json['avatarIcon'] as String? ?? '🤖',
       modelId: json['modelId'] as String?,
       avatarSeed: _validSeedOrNull(json['avatarSeed']),
+      lorebookIds: json['lorebookIds'] is List
+          ? (json['lorebookIds'] as List).whereType<String>().toList()
+          : const <String>[],
     ));
   }
 

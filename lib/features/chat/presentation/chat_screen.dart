@@ -22,17 +22,20 @@ import '../../../services/storage_service.dart';
 import '../../media/presentation/screens/media_gallery_screen.dart';
 import '../../settings/presentation/providers/appearance_provider.dart';
 import 'dialogs/chat_settings_dialog.dart';
+import 'dialogs/temporary_chat_dialog.dart';
 import 'providers/chat_provider.dart';
 import 'providers/models_provider.dart';
 import 'widgets/active_persona_orb.dart';
 import 'widgets/chat_body.dart';
 import 'widgets/chat_input.dart';
 import '../../projects/presentation/widgets/project_sheets.dart';
+import '../../lorebooks/presentation/chat_lorebooks_sheet.dart';
 import 'widgets/chat_overflow_menu.dart';
 import 'widgets/increase_context_sheet.dart';
 import 'widgets/model_picker_chip.dart';
 import 'widgets/model_setup_sheet.dart';
 import 'widgets/pocket_glass_sidebar.dart';
+import 'widgets/reply_settings_sheet.dart';
 import '../../code/presentation/widgets/agent_consent_sheet.dart';
 import '../../code/providers/code_providers.dart';
 import '../../code/services/agent_chat_inference_service.dart';
@@ -136,6 +139,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<String?>(
+      chatProvider.select((s) => s.replyNotice),
+      (previous, next) {
+        if (next == null) return;
+        ref.read(chatProvider.notifier).clearReplyNotice();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(next),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      },
+    );
     ref.listen<ModelFitAssessment?>(
       chatProvider.select((s) => s.modelFitAlert),
       (previous, next) {
@@ -179,6 +195,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     );
     final hasConversation = ref.watch(
       chatProvider.select((s) => s.messages.isNotEmpty || s.isGenerating),
+    );
+    final hasMessages = ref.watch(
+      chatProvider.select((s) => s.messages.isNotEmpty),
+    );
+    final isTemporary = ref.watch(
+      chatProvider.select((s) => s.isTemporary),
     );
     final showAsciiAnimations = ref.watch(
       appearanceProvider.select((s) => s.asciiAnimations),
@@ -330,6 +352,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                                   firstUserLine,
                                                 )
                                               : null,
+                                          temporaryLabel: isTemporary
+                                              ? AppLocalizations.of(context)
+                                                  .temporaryChatBadge
+                                              : null,
                                           models: models,
                                           selectedId: selectedModel,
                                           activeLoadedId: activeLoadedId,
@@ -406,19 +432,51 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                               LiquidGlassSquareButton(
                                 icon: LucideIcons.squarePen,
                                 tooltip: 'New chat',
-                                onTap: () {
+                                onTap: () async {
                                   haptic();
+                                  if (!await confirmLeaveTemporaryChat(
+                                    context,
+                                    ref,
+                                  )) {
+                                    return;
+                                  }
                                   ref.read(chatProvider.notifier).newChat();
                                 },
                               ),
                               const SizedBox(width: 6),
                               ChatOverflowMenu(
                                 modelLoaded: activeLoadedId != null,
-                                onSelected: (action) {
+                                isTemporary: isTemporary,
+                                hasConversation: hasConversation,
+                                hasMessages: hasMessages,
+                                onSelected: (action) async {
                                   haptic();
                                   switch (action) {
+                                    case ChatMenuAction.temporaryChat:
+                                      ref
+                                          .read(chatProvider.notifier)
+                                          .setTemporaryMode(!isTemporary);
+                                    case ChatMenuAction.keepTemporaryChat:
+                                      await ref
+                                          .read(chatProvider.notifier)
+                                          .keepTemporaryChat();
+                                    case ChatMenuAction.replySettings:
+                                      showReplySettingsSheet(context);
+                                    case ChatMenuAction.lorebooks:
+                                      showChatLorebooksSheet(context);
                                     case ChatMenuAction.contextWindow:
                                       final chatState = ref.read(chatProvider);
+                                      final lorebookTokens =
+                                          chatState.lastLorebookTokens > 0
+                                              ? chatState.lastLorebookTokens
+                                              : ref
+                                                  .read(chatProvider.notifier)
+                                                  .evaluateLorebooksForMessages(
+                                                    chatState.messages,
+                                                    contextWindow: chatState
+                                                        .activeContextLength,
+                                                  )
+                                                  .totalTokens;
                                       showIncreaseContextSheet(
                                         context,
                                         toolTokensSaved:
@@ -429,6 +487,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                           toolSchemaTokens: chatState
                                                   .lastSelectedToolTokens ??
                                               (chatState.useTools ? 420 : 0),
+                                          lorebookTokens: lorebookTokens,
                                         ),
                                       );
                                     case ChatMenuAction.moveToProject:

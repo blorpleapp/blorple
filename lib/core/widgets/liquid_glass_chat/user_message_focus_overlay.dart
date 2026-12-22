@@ -16,6 +16,7 @@ class UserMessageFocusOverlay {
     required String messageText,
     required String formattedTime,
     required bool isStarred,
+    bool showStar = true,
     bool isEdited = false,
     Color? bubbleColor,
     Gradient? bubbleGradient,
@@ -41,6 +42,7 @@ class UserMessageFocusOverlay {
             initialText: messageText,
             formattedTime: formattedTime,
             initialStarred: isStarred,
+            showStar: showStar,
             isEdited: isEdited,
             bubbleColor: bubbleColor,
             bubbleGradient: bubbleGradient,
@@ -64,6 +66,7 @@ class _UserMessageFocusPage extends StatefulWidget {
     required this.initialText,
     required this.formattedTime,
     required this.initialStarred,
+    this.showStar = true,
     required this.isEdited,
     required this.bubbleColor,
     required this.bubbleGradient,
@@ -80,6 +83,7 @@ class _UserMessageFocusPage extends StatefulWidget {
   final String initialText;
   final String formattedTime;
   final bool initialStarred;
+  final bool showStar;
   final bool isEdited;
   final Color? bubbleColor;
   final Gradient? bubbleGradient;
@@ -313,25 +317,27 @@ class _UserMessageFocusPageState extends State<_UserMessageFocusPage> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    _FocusActionButton(
-                                      icon: _starred
-                                          ? Icons.star_rounded
-                                          : Icons.star_outline_rounded,
-                                      label: _starred ? 'Starred' : 'Star',
-                                      color: _starred
-                                          ? const Color(0xFFFBBF24)
-                                          : strongText,
-                                      onTap: () {
-                                        HapticFeedback.selectionClick();
-                                        setState(() => _starred = !_starred);
-                                        widget.onToggleStar(_starred);
-                                      },
-                                    ),
-                                    Container(
-                                      width: 1,
-                                      height: 14,
-                                      color: sepColor,
-                                    ),
+                                    if (widget.showStar) ...[
+                                      _FocusActionButton(
+                                        icon: _starred
+                                            ? Icons.star_rounded
+                                            : Icons.star_outline_rounded,
+                                        label: _starred ? 'Starred' : 'Star',
+                                        color: _starred
+                                            ? const Color(0xFFFBBF24)
+                                            : strongText,
+                                        onTap: () {
+                                          HapticFeedback.selectionClick();
+                                          setState(() => _starred = !_starred);
+                                          widget.onToggleStar(_starred);
+                                        },
+                                      ),
+                                      Container(
+                                        width: 1,
+                                        height: 14,
+                                        color: sepColor,
+                                      ),
+                                    ],
                                     _FocusActionButton(
                                       icon: Icons.copy_rounded,
                                       label: 'Copy',

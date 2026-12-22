@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
@@ -28,6 +29,10 @@ class ModelPickerChip extends StatelessWidget {
   /// Called when the user taps "Manage usage" for a ChatGPT plan model.
   final VoidCallback? onManageChatGptUsage;
 
+  /// When set, marks this chat as a temporary chat in the app bar for the
+  /// entire chat (both empty and active).
+  final String? temporaryLabel;
+
   const ModelPickerChip({
     super.key,
     required this.models,
@@ -37,6 +42,7 @@ class ModelPickerChip extends StatelessWidget {
     required this.onGetModels,
     this.title,
     this.onManageChatGptUsage,
+    this.temporaryLabel,
   });
 
   UnifiedModel? get _selected {
@@ -80,9 +86,19 @@ class ModelPickerChip extends StatelessWidget {
                       children: [
                         const _ModelBarStatusDot(ready: false),
                         const SizedBox(width: 8),
+                        if (temporaryLabel != null) ...[
+                          Icon(
+                            LucideIcons.eyeOff,
+                            size: 14,
+                            color: colors.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 5),
+                        ],
                         Flexible(
                           child: Text(
-                            'Set up a model',
+                            temporaryLabel != null
+                                ? '$temporaryLabel · Set up a model'
+                                : 'Set up a model',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleSmall?.copyWith(
@@ -110,8 +126,14 @@ class ModelPickerChip extends StatelessWidget {
 
     final loaded = selected.id == activeLoadedId;
     final chatTitle = title;
-    if (chatTitle != null) {
-      return _titled(context, chatTitle, selected, loaded);
+    if (chatTitle != null || temporaryLabel != null) {
+      return _titled(
+        context,
+        chatTitle ?? temporaryLabel!,
+        selected,
+        loaded,
+        temporaryBadge: temporaryLabel,
+      );
     }
     return Align(
       alignment: Alignment.centerLeft,
@@ -179,16 +201,21 @@ class ModelPickerChip extends StatelessWidget {
     BuildContext context,
     String chatTitle,
     UnifiedModel selected,
-    bool loaded,
-  ) {
+    bool loaded, {
+    String? temporaryBadge,
+  }) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final subLine = selected.isChatGptPlan
         ? '${selected.name} · Using ChatGPT plan'
         : selected.name;
+    final isTemporary = temporaryBadge != null;
+    final semanticTitle = isTemporary && chatTitle != temporaryBadge
+        ? '$temporaryBadge. $chatTitle'
+        : chatTitle;
     return Semantics(
       button: true,
-      label: '$chatTitle. Model: $subLine. Double tap to change model.',
+      label: '$semanticTitle. Model: $subLine. Double tap to change model.',
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -206,15 +233,60 @@ class ModelPickerChip extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  chatTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w600,
-                    height: 1.12,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isTemporary) ...[
+                      Container(
+                        key: const ValueKey('temporary_chat_appbar_badge'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.onSurface.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: colors.outlineVariant.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              LucideIcons.eyeOff,
+                              size: 11,
+                              color: colors.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              temporaryBadge,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: colors.onSurface,
+                                height: 1.1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (chatTitle != temporaryBadge) const SizedBox(width: 6),
+                    ],
+                    if (!isTemporary || chatTitle != temporaryBadge)
+                      Flexible(
+                        child: Text(
+                          chatTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w600,
+                            height: 1.12,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,

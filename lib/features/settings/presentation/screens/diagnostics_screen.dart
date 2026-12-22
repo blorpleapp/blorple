@@ -216,6 +216,7 @@ class _DiagnosticEntryCard extends StatelessWidget {
         _formatCompactionBadge(entry),
       if (entry.toolsRan)
         '${entry.toolCallsCount} ${entry.toolCallsCount == 1 ? 'tool' : 'tools'}',
+      if (entry.chatTemplate != null) 'Template ${entry.chatTemplate}',
       if (entry.thermalState != null) 'Thermal ${entry.thermalState}',
     ];
 

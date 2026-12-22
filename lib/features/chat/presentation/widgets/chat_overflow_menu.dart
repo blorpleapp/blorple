@@ -6,6 +6,10 @@ import 'package:flutter/material.dart';
 /// Secondary chat actions that used to be separate app-bar icons. Voice
 /// conversation lives on the composer's voice button, so it is not here.
 enum ChatMenuAction {
+  temporaryChat,
+  keepTemporaryChat,
+  replySettings,
+  lorebooks,
   contextWindow,
   moveToProject,
   chatSettings,
@@ -17,11 +21,24 @@ enum ChatMenuAction {
 class ChatOverflowMenu extends StatelessWidget {
   /// Whether a local model is currently held in memory (adds an unload item).
   final bool modelLoaded;
+
+  /// Whether the open chat is a temporary (in-memory) chat.
+  final bool isTemporary;
+
+  /// Whether the open chat already has messages or an active reply.
+  final bool hasConversation;
+
+  /// Whether the open chat has at least one message.
+  final bool hasMessages;
+
   final ValueChanged<ChatMenuAction> onSelected;
 
   const ChatOverflowMenu({
     super.key,
     required this.modelLoaded,
+    this.isTemporary = false,
+    this.hasConversation = false,
+    this.hasMessages = false,
     required this.onSelected,
   });
 
@@ -33,26 +50,50 @@ class ChatOverflowMenu extends StatelessWidget {
       tooltip: l10n.chatMenuMoreOptions,
       onSelected: onSelected,
       itemBuilder: (context) => [
+        if (!hasConversation)
+          GlassMenuItem(
+            value: ChatMenuAction.temporaryChat,
+            label: isTemporary ? l10n.temporaryChatTurnOff : l10n.temporaryChat,
+            icon: LucideIcons.eyeOff,
+          ),
+        if (isTemporary && hasMessages)
+          GlassMenuItem(
+            value: ChatMenuAction.keepTemporaryChat,
+            label: l10n.temporaryChatKeep,
+            icon: LucideIcons.bookmarkPlus,
+          ),
+        GlassMenuItem(
+          value: ChatMenuAction.replySettings,
+          label: l10n.replySettingsTitle,
+          icon: LucideIcons.slidersHorizontal,
+        ),
+        GlassMenuItem(
+          value: ChatMenuAction.lorebooks,
+          label: l10n.lorebooksTitle,
+          icon: LucideIcons.bookOpen,
+        ),
         const GlassMenuItem(
           value: ChatMenuAction.contextWindow,
           label: 'Context',
           icon: LucideIcons.gauge,
         ),
-        GlassMenuItem(
-          value: ChatMenuAction.moveToProject,
-          label: l10n.projectMoveChat,
-          icon: LucideIcons.folderInput,
-        ),
+        if (!isTemporary)
+          GlassMenuItem(
+            value: ChatMenuAction.moveToProject,
+            label: l10n.projectMoveChat,
+            icon: LucideIcons.folderInput,
+          ),
         GlassMenuItem(
           value: ChatMenuAction.chatSettings,
           label: l10n.chatMenuChatSettings,
           leading: const AppIcon(AppIcons.tuneSettings, size: 21),
         ),
-        GlassMenuItem(
-          value: ChatMenuAction.mediaGallery,
-          label: l10n.chatMenuMedia,
-          leading: const AppIcon(AppIcons.photo, size: 21),
-        ),
+        if (!isTemporary)
+          GlassMenuItem(
+            value: ChatMenuAction.mediaGallery,
+            label: l10n.chatMenuMedia,
+            leading: const AppIcon(AppIcons.photo, size: 21),
+          ),
         GlassMenuItem(
           value: ChatMenuAction.appSettings,
           label: l10n.settings,

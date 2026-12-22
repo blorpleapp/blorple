@@ -27,6 +27,8 @@ class AppConstants {
   static const String backgroundTasksBoxName = 'background_tasks_v1';
   static const String projectsBoxName = 'projects_v1';
   static const String automationsBoxName = 'automations_v1';
+  static const String lorebooksBoxName = 'lorebooks_v1';
+  static const String lorebookSyncPrefixKey = 'lorebook_v1_';
 
   // Keys
   static const String isFirstLaunchKey = 'is_first_launch';
@@ -92,6 +94,11 @@ class AppConstants {
   static const String localNotesKey = 'local_notes_v1';
   static const String ragRetrievalModeKey = 'rag_retrieval_mode_v1';
   static const String ragEmbeddingModelKey = 'rag_embedding_model_v1';
+  static const String ragQueryRewriteEnabledKey =
+      'rag_query_rewrite_enabled_v1';
+  static const String ragHydeEnabledKey = 'rag_hyde_enabled_v1';
+  static const String ragRerankingEnabledKey = 'rag_reranking_enabled_v1';
+  static const String ragSourceFilterKey = 'rag_source_filter_v1';
   static const String audioLanguageKey = 'audio_language_v1';
 
   // New Appearance Keys

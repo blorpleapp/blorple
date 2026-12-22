@@ -68,7 +68,9 @@ class _FakeEmbeddingService implements EmbeddingService {
   Future<List<List<double>>> generateEmbeddings(
     List<String> texts,
     String modelId, {
+    int batchSize = EmbeddingService.defaultBatchSize,
     void Function(int completed, int total)? onProgress,
+    IndexingCancellationToken? cancellationToken,
   }) async {
     return [for (final text in texts) await generateEmbedding(text, modelId)];
   }

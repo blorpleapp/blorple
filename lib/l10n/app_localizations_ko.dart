@@ -1650,4 +1650,447 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get connectDeviceNoNetwork => '먼저 Wi-Fi에 연결하세요';
+
+  @override
+  String get replySettingsTitle => '응답 설정';
+
+  @override
+  String get replySettingsAdvanced => '고급';
+
+  @override
+  String get replySettingsReset => '초기화';
+
+  @override
+  String get replySettingsMinP => 'Min-P';
+
+  @override
+  String get replySettingsTopK => 'Top-K';
+
+  @override
+  String get replySettingsRepeatPenalty => '반복 페널티';
+
+  @override
+  String get replySettingsPresencePenalty => '존재 페널티';
+
+  @override
+  String get replySettingsFrequencyPenalty => '빈도 페널티';
+
+  @override
+  String get replySettingsSeed => '시드';
+
+  @override
+  String get replySettingsMaxTokens => '최대 토큰';
+
+  @override
+  String get replySettingsUnsupported => '이 모델은 샘플링 설정을 자체적으로 관리합니다.';
+
+  @override
+  String get replySettingsApply => '적용';
+
+  @override
+  String get chatTemplateLabel => '채팅 템플릿';
+
+  @override
+  String get chatTemplateFromFile => '파일 기본값';
+
+  @override
+  String get chatTemplateChatMl => 'ChatML';
+
+  @override
+  String get chatTemplateLlama3 => 'Llama 3';
+
+  @override
+  String get chatTemplateMistral => 'Mistral';
+
+  @override
+  String get chatTemplateGemma => 'Gemma';
+
+  @override
+  String get chatTemplatePhi => 'Phi';
+
+  @override
+  String get chatTemplateAlpaca => 'Alpaca';
+
+  @override
+  String get chatTemplatePlain => '단순 완성';
+
+  @override
+  String get chatTemplateOverrideWarning => '잘못된 템플릿은 응답 품질을 떨어뜨립니다.';
+
+  @override
+  String get lorebooksTitle => '로어북';
+
+  @override
+  String get lorebooksEmpty => '아직 로어북이 없습니다';
+
+  @override
+  String get lorebooksCreate => '로어북 만들기';
+
+  @override
+  String get lorebooksImport => '로어북 가져오기';
+
+  @override
+  String get lorebooksEdit => '로어북 편집';
+
+  @override
+  String get lorebooksDelete => '로어북 삭제';
+
+  @override
+  String get lorebooksDeleteTitle => '로어북을 삭제할까요?';
+
+  @override
+  String lorebooksDeleteMessage(String name) {
+    return '\"$name\"과(와) 모든 항목을 삭제할까요?';
+  }
+
+  @override
+  String get lorebooksNameLabel => '이름';
+
+  @override
+  String get lorebooksScanDepth => '스캔 깊이';
+
+  @override
+  String get lorebooksBudgetPercent => '토큰 예산';
+
+  @override
+  String get lorebooksRecursive => '재귀 스캔';
+
+  @override
+  String lorebooksEntryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '항목 $count개',
+      one: '항목 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lorebooksEntriesEmpty => '아직 항목이 없습니다';
+
+  @override
+  String get lorebooksAddEntry => '항목 추가';
+
+  @override
+  String get lorebooksEditEntry => '항목 편집';
+
+  @override
+  String get lorebooksDeleteEntryTitle => '항목을 삭제할까요?';
+
+  @override
+  String get lorebooksDeleteEntryMessage => '이 로어북 항목을 삭제할까요?';
+
+  @override
+  String get lorebooksEntryKeys => '키';
+
+  @override
+  String get lorebooksEntryContent => '텍스트';
+
+  @override
+  String get lorebooksEntryConstant => '항상 켜기';
+
+  @override
+  String get lorebooksEntryOrder => '순서';
+
+  @override
+  String get lorebooksEntryTitle => '제목';
+
+  @override
+  String get lorebooksEntrySecondaryKeys => '보조 키';
+
+  @override
+  String get lorebooksEntrySelectiveLogic => '보조 조건';
+
+  @override
+  String get lorebooksEntryCaseSensitive => '대소문자 구분';
+
+  @override
+  String get lorebooksEntryMatchWholeWords => '전체 단어 일치';
+
+  @override
+  String get lorebooksLogicAndAny => 'AND ANY';
+
+  @override
+  String get lorebooksLogicAndAll => 'AND ALL';
+
+  @override
+  String get lorebooksLogicNotAny => 'NOT ANY';
+
+  @override
+  String get lorebooksLogicNotAll => 'NOT ALL';
+
+  @override
+  String lorebooksImported(String name) {
+    return '\"$name\"을(를) 가져왔습니다';
+  }
+
+  @override
+  String get lorebooksLinkedSection => '연결된 로어북';
+
+  @override
+  String get lorebooksManage => '로어북 관리';
+
+  @override
+  String get lorebooksSave => '저장';
+
+  @override
+  String get lorebooksDeleteAction => '삭제';
+
+  @override
+  String get ragSearchOptionsTitle => '검색 옵션';
+
+  @override
+  String get ragSearchSourcesLabel => '검색 소스';
+
+  @override
+  String get ragSourceDocuments => '문서';
+
+  @override
+  String get ragSourceMemories => '메모리';
+
+  @override
+  String get ragSourceBoth => '모두';
+
+  @override
+  String get ragQueryRewriteTitle => '쿼리 재작성';
+
+  @override
+  String get ragHydeTitle => '가상 답변 (HyDE)';
+
+  @override
+  String get ragListwiseRerankTitle => '목록 기반 재순위화';
+
+  @override
+  String get ragReindexDocuments => '문서 다시 인덱싱';
+
+  @override
+  String get ragReindexDocument => '다시 인덱싱';
+
+  @override
+  String ragReindexDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '문서 $count개를 다시 인덱싱했습니다',
+      zero: '모든 문서가 최신 상태입니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragNeedsReview => '검토 필요';
+
+  @override
+  String get ragOcrConfidenceSection => '페이지별 OCR 신뢰도';
+
+  @override
+  String ragOcrPageConfidence(int page, int percent) {
+    return '$page페이지: $percent%';
+  }
+
+  @override
+  String get ragOcrConfidenceUnavailable => '페이지별 OCR 신뢰도가 보고되지 않았습니다.';
+
+  @override
+  String get ragIndexingCancelled => '문서 인덱싱이 취소되었습니다.';
+
+  @override
+  String get ragCancelIndexing => '취소';
+
+  @override
+  String get ragEditMemoryTitle => '메모리 편집';
+
+  @override
+  String get ragSaveChanges => '저장';
+
+  @override
+  String get replyVersionPrevious => '이전 버전';
+
+  @override
+  String get replyVersionNext => '다음 버전';
+
+  @override
+  String replyVersionCounter(int current, int total) {
+    return '버전 $current / $total';
+  }
+
+  @override
+  String get replyRegenerate => '다시 생성';
+
+  @override
+  String get replyDeleteVersion => '이 버전 삭제';
+
+  @override
+  String get replyMoreActions => '답변 추가 작업';
+
+  @override
+  String get temporaryChat => '임시 채팅';
+
+  @override
+  String get temporaryChatBadge => '임시';
+
+  @override
+  String get temporaryChatTurnOff => '임시 채팅 종료';
+
+  @override
+  String get temporaryChatEmptyHint => '기록이나 메모리에 저장되지 않습니다.';
+
+  @override
+  String get temporaryChatKeep => '채팅 저장';
+
+  @override
+  String get temporaryChatLeaveTitle => '임시 채팅을 나갈까요?';
+
+  @override
+  String get temporaryChatLeaveBody => '이 채팅은 저장되지 않았습니다. 기록에 남길지 삭제할지 선택하세요.';
+
+  @override
+  String get temporaryChatDelete => '삭제';
+
+  @override
+  String get modelFitFilterChip => '내 기기에 맞음';
+
+  @override
+  String get modelFitSortOption => '내 기기에 맞음';
+
+  @override
+  String get modelFitBadgeFits => '적합 (추정)';
+
+  @override
+  String get modelFitBadgeTight => '여유 적음 (추정)';
+
+  @override
+  String get modelFitBadgeTooLarge => '너무 큼 (추정)';
+
+  @override
+  String get modelFitBadgeUnknown => '알 수 없음';
+
+  @override
+  String get modelFitEstimateNote => '파일 크기와 기기 RAM을 기반으로 한 추정치입니다.';
+
+  @override
+  String get storageTitle => '저장소';
+
+  @override
+  String get storageFreeSpace => '여유 공간';
+
+  @override
+  String get storageFreeSpaceUnknown => '알 수 없음';
+
+  @override
+  String get storageModelsUsed => '모델';
+
+  @override
+  String get storageLeftoversSection => '남아 있는 미완료 다운로드';
+
+  @override
+  String get storageInstalledSection => '설치된 모델';
+
+  @override
+  String get storageNoModels => '저장된 모델 없음';
+
+  @override
+  String get storageQuantUnknown => '양자화 알 수 없음';
+
+  @override
+  String get storageVerified => '검증됨';
+
+  @override
+  String get storageHashAvailable => '미확인';
+
+  @override
+  String get storageNoHashKnown => '해시 알 수 없음';
+
+  @override
+  String get storageChecksumMismatch => '체크섬 불일치';
+
+  @override
+  String get storageVerifyFile => '파일 검증';
+
+  @override
+  String get storageVerifying => '검증 중…';
+
+  @override
+  String get storageVerifyPassed => 'SHA-256 검증 완료';
+
+  @override
+  String get storageVerifyFailed => 'SHA-256 불일치 — 파일이 불완전하거나 손상되었을 수 있습니다';
+
+  @override
+  String get storageVerifyNoHash => '이 파일에 대해 알려진 신뢰할 수 있는 SHA-256 해시가 없습니다';
+
+  @override
+  String storageVerifyError(String error) {
+    return '검증 실패: $error';
+  }
+
+  @override
+  String storageDeleteModelTitle(String name) {
+    return '$name을(를) 삭제할까요?';
+  }
+
+  @override
+  String storageDeleteModelBody(String size) {
+    return '기기 저장소에서 $size를 제거합니다.';
+  }
+
+  @override
+  String get storageDeleteLeftoverTitle => '미완료 파일을 삭제할까요?';
+
+  @override
+  String storageDeleteLeftoverBody(String name, String size) {
+    return '남아 있는 파일 $name($size)을(를) 제거합니다.';
+  }
+
+  @override
+  String get storageDeleteAllLeftovers => '모두 정리';
+
+  @override
+  String get storageDeleteAllLeftoversTitle => '남아 있는 미완료 파일을 모두 삭제할까요?';
+
+  @override
+  String storageDeleteAllLeftoversBody(int count, String size) {
+    return '남아 있는 미완료 파일 $count개($size)를 제거합니다.';
+  }
+
+  @override
+  String get storageDeleteAction => '삭제';
+
+  @override
+  String storageDeletedMessage(String name) {
+    return '$name 삭제됨';
+  }
+
+  @override
+  String get abiUnsupportedTitle => '온디바이스 모델 사용 불가';
+
+  @override
+  String abiUnsupportedBody(String abi) {
+    return '이 기기($abi)에는 온디바이스 모델 런타임이 없습니다. 대신 Ollama 또는 OpenAI 호환 서버 같은 원격 공급자를 사용하세요.';
+  }
+
+  @override
+  String get abiCactusUnsupportedTitle => 'Cactus 런타임 사용 불가';
+
+  @override
+  String abiCactusUnsupportedBody(String abi) {
+    return '이 기기($abi)에는 Cactus 런타임이 포함되어 있지 않습니다. 대신 GGUF 모델을 다운로드하거나 원격 공급자를 사용하세요.';
+  }
+
+  @override
+  String get abiOpenProvidersAction => '공급자 열기';
+
+  @override
+  String get ollamaTreatAsVisionTitle => '비전 모델로 취급';
+
+  @override
+  String get ollamaVisionSetByYou => '직접 설정함';
+
+  @override
+  String get ollamaVisionSetByYouNotice =>
+      '사용자가 비전을 활성화했습니다(Ollama에서 확인되지 않음).';
+
+  @override
+  String get ollamaVisionBadge => '비전 · 직접 설정함';
 }

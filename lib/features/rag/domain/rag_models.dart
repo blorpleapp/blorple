@@ -66,3 +66,87 @@ class RagSetupStatus {
 
   bool get ready => !mode.requiresEmbedding || embeddingModelInstalled;
 }
+
+/// Which local sources document search includes.
+enum RagSourceFilter {
+  documents,
+  memories,
+  both;
+
+  String get label => switch (this) {
+        documents => 'Documents',
+        memories => 'Memories',
+        both => 'Both',
+      };
+
+  bool get includesDocuments => this != memories;
+  bool get includesMemories => this != documents;
+
+  Set<String> get sourceTypes => switch (this) {
+        documents => const {'document'},
+        memories => const {'memory'},
+        both => const {'document', 'memory'},
+      };
+
+  static RagSourceFilter parse(String? value) => values.firstWhere(
+        (filter) => filter.name == value,
+        orElse: () => RagSourceFilter.documents,
+      );
+}
+
+/// User-configurable search quality options. All model-assisted stages default
+/// OFF so retrieval stays byte-identical until explicitly enabled.
+class RagSearchOptions {
+  final bool queryRewriteEnabled;
+  final bool hydeEnabled;
+  final bool rerankingEnabled;
+  final RagSourceFilter sourceFilter;
+
+  const RagSearchOptions({
+    this.queryRewriteEnabled = false,
+    this.hydeEnabled = false,
+    this.rerankingEnabled = false,
+    this.sourceFilter = RagSourceFilter.documents,
+  });
+
+  RagSearchOptions copyWith({
+    bool? queryRewriteEnabled,
+    bool? hydeEnabled,
+    bool? rerankingEnabled,
+    RagSourceFilter? sourceFilter,
+  }) =>
+      RagSearchOptions(
+        queryRewriteEnabled: queryRewriteEnabled ?? this.queryRewriteEnabled,
+        hydeEnabled: hydeEnabled ?? this.hydeEnabled,
+        rerankingEnabled: rerankingEnabled ?? this.rerankingEnabled,
+        sourceFilter: sourceFilter ?? this.sourceFilter,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is RagSearchOptions &&
+      other.queryRewriteEnabled == queryRewriteEnabled &&
+      other.hydeEnabled == hydeEnabled &&
+      other.rerankingEnabled == rerankingEnabled &&
+      other.sourceFilter == sourceFilter;
+
+  @override
+  int get hashCode => Object.hash(
+        queryRewriteEnabled,
+        hydeEnabled,
+        rerankingEnabled,
+        sourceFilter,
+      );
+}
+
+class RagReindexSummary {
+  final int reindexedCount;
+  final int skippedCount;
+  final int failedCount;
+
+  const RagReindexSummary({
+    required this.reindexedCount,
+    required this.skippedCount,
+    this.failedCount = 0,
+  });
+}

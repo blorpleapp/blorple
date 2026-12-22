@@ -1680,4 +1680,457 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get connectDeviceNoNetwork => 'पहले वाई-फ़ाई से कनेक्ट करें';
+
+  @override
+  String get replySettingsTitle => 'उत्तर सेटिंग्स';
+
+  @override
+  String get replySettingsAdvanced => 'उन्नत';
+
+  @override
+  String get replySettingsReset => 'रीसेट';
+
+  @override
+  String get replySettingsMinP => 'Min-P';
+
+  @override
+  String get replySettingsTopK => 'Top-K';
+
+  @override
+  String get replySettingsRepeatPenalty => 'दोहराव दंड';
+
+  @override
+  String get replySettingsPresencePenalty => 'उपस्थिति दंड';
+
+  @override
+  String get replySettingsFrequencyPenalty => 'आवृत्ति दंड';
+
+  @override
+  String get replySettingsSeed => 'सीड';
+
+  @override
+  String get replySettingsMaxTokens => 'अधिकतम टोकन';
+
+  @override
+  String get replySettingsUnsupported =>
+      'इस मॉडल की सैंपलिंग सेटिंग्स मॉडल स्वयं प्रबंधित करता है।';
+
+  @override
+  String get replySettingsApply => 'लागू करें';
+
+  @override
+  String get chatTemplateLabel => 'चैट टेम्पलेट';
+
+  @override
+  String get chatTemplateFromFile => 'फ़ाइल से';
+
+  @override
+  String get chatTemplateChatMl => 'ChatML';
+
+  @override
+  String get chatTemplateLlama3 => 'Llama 3';
+
+  @override
+  String get chatTemplateMistral => 'Mistral';
+
+  @override
+  String get chatTemplateGemma => 'Gemma';
+
+  @override
+  String get chatTemplatePhi => 'Phi';
+
+  @override
+  String get chatTemplateAlpaca => 'Alpaca';
+
+  @override
+  String get chatTemplatePlain => 'सादा पूर्णता';
+
+  @override
+  String get chatTemplateOverrideWarning =>
+      'गलत टेम्पलेट से उत्तर खराब हो सकते हैं।';
+
+  @override
+  String get lorebooksTitle => 'लोरबुक';
+
+  @override
+  String get lorebooksEmpty => 'अभी कोई लोरबुक नहीं है';
+
+  @override
+  String get lorebooksCreate => 'लोरबुक बनाएँ';
+
+  @override
+  String get lorebooksImport => 'लोरबुक आयात करें';
+
+  @override
+  String get lorebooksEdit => 'लोरबुक संपादित करें';
+
+  @override
+  String get lorebooksDelete => 'लोरबुक हटाएँ';
+
+  @override
+  String get lorebooksDeleteTitle => 'लोरबुक हटाएँ?';
+
+  @override
+  String lorebooksDeleteMessage(String name) {
+    return '\"$name\" और उसकी सभी प्रविष्टियाँ हटाएँ?';
+  }
+
+  @override
+  String get lorebooksNameLabel => 'नाम';
+
+  @override
+  String get lorebooksScanDepth => 'स्कैन गहराई';
+
+  @override
+  String get lorebooksBudgetPercent => 'टोकन बजट';
+
+  @override
+  String get lorebooksRecursive => 'पुनरावर्ती स्कैन';
+
+  @override
+  String lorebooksEntryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टियाँ',
+      one: '1 प्रविष्टि',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lorebooksEntriesEmpty => 'अभी कोई प्रविष्टि नहीं है';
+
+  @override
+  String get lorebooksAddEntry => 'प्रविष्टि जोड़ें';
+
+  @override
+  String get lorebooksEditEntry => 'प्रविष्टि संपादित करें';
+
+  @override
+  String get lorebooksDeleteEntryTitle => 'प्रविष्टि हटाएँ?';
+
+  @override
+  String get lorebooksDeleteEntryMessage =>
+      'क्या इस लोरबुक प्रविष्टि को हटाना है?';
+
+  @override
+  String get lorebooksEntryKeys => 'कुंजियाँ';
+
+  @override
+  String get lorebooksEntryContent => 'पाठ';
+
+  @override
+  String get lorebooksEntryConstant => 'हमेशा चालू';
+
+  @override
+  String get lorebooksEntryOrder => 'क्रम';
+
+  @override
+  String get lorebooksEntryTitle => 'शीर्षक';
+
+  @override
+  String get lorebooksEntrySecondaryKeys => 'द्वितीयक कुंजियाँ';
+
+  @override
+  String get lorebooksEntrySelectiveLogic => 'द्वितीयक तर्क';
+
+  @override
+  String get lorebooksEntryCaseSensitive => 'अक्षर-संवेदी';
+
+  @override
+  String get lorebooksEntryMatchWholeWords => 'पूरे शब्द मिलाएँ';
+
+  @override
+  String get lorebooksLogicAndAny => 'AND ANY';
+
+  @override
+  String get lorebooksLogicAndAll => 'AND ALL';
+
+  @override
+  String get lorebooksLogicNotAny => 'NOT ANY';
+
+  @override
+  String get lorebooksLogicNotAll => 'NOT ALL';
+
+  @override
+  String lorebooksImported(String name) {
+    return '\"$name\" आयात किया गया';
+  }
+
+  @override
+  String get lorebooksLinkedSection => 'जुड़ी हुई लोरबुक';
+
+  @override
+  String get lorebooksManage => 'लोरबुक प्रबंधित करें';
+
+  @override
+  String get lorebooksSave => 'सहेजें';
+
+  @override
+  String get lorebooksDeleteAction => 'हटाएँ';
+
+  @override
+  String get ragSearchOptionsTitle => 'खोज विकल्प';
+
+  @override
+  String get ragSearchSourcesLabel => 'खोज स्रोत';
+
+  @override
+  String get ragSourceDocuments => 'दस्तावेज़';
+
+  @override
+  String get ragSourceMemories => 'स्मृतियाँ';
+
+  @override
+  String get ragSourceBoth => 'दोनों';
+
+  @override
+  String get ragQueryRewriteTitle => 'क्वेरी पुनर्लेखन';
+
+  @override
+  String get ragHydeTitle => 'काल्पनिक उत्तर (HyDE)';
+
+  @override
+  String get ragListwiseRerankTitle => 'सूची-आधारित पुनर्रैंकिंग';
+
+  @override
+  String get ragReindexDocuments => 'दस्तावेज़ फिर से इंडेक्स करें';
+
+  @override
+  String get ragReindexDocument => 'फिर से इंडेक्स करें';
+
+  @override
+  String ragReindexDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दस्तावेज़ फिर से इंडेक्स हुए',
+      one: '1 दस्तावेज़ फिर से इंडेक्स हुआ',
+      zero: 'सभी दस्तावेज़ अद्यतन हैं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragNeedsReview => 'समीक्षा आवश्यक';
+
+  @override
+  String get ragOcrConfidenceSection => 'पृष्ठ OCR विश्वास स्तर';
+
+  @override
+  String ragOcrPageConfidence(int page, int percent) {
+    return 'पृष्ठ $page: $percent%';
+  }
+
+  @override
+  String get ragOcrConfidenceUnavailable =>
+      'प्रति-पृष्ठ OCR विश्वास स्तर उपलब्ध नहीं था।';
+
+  @override
+  String get ragIndexingCancelled => 'दस्तावेज़ इंडेक्सिंग रद्द की गई।';
+
+  @override
+  String get ragCancelIndexing => 'रद्द करें';
+
+  @override
+  String get ragEditMemoryTitle => 'स्मृति संपादित करें';
+
+  @override
+  String get ragSaveChanges => 'सहेजें';
+
+  @override
+  String get replyVersionPrevious => 'पिछला संस्करण';
+
+  @override
+  String get replyVersionNext => 'अगला संस्करण';
+
+  @override
+  String replyVersionCounter(int current, int total) {
+    return 'संस्करण $current / $total';
+  }
+
+  @override
+  String get replyRegenerate => 'फिर से बनाएँ';
+
+  @override
+  String get replyDeleteVersion => 'यह संस्करण हटाएँ';
+
+  @override
+  String get replyMoreActions => 'जवाब के अन्य विकल्प';
+
+  @override
+  String get temporaryChat => 'अस्थायी चैट';
+
+  @override
+  String get temporaryChatBadge => 'अस्थायी';
+
+  @override
+  String get temporaryChatTurnOff => 'अस्थायी चैट बंद करें';
+
+  @override
+  String get temporaryChatEmptyHint => 'इतिहास या मेमोरी में सहेजा नहीं जाता।';
+
+  @override
+  String get temporaryChatKeep => 'चैट सहेजें';
+
+  @override
+  String get temporaryChatLeaveTitle => 'अस्थायी चैट छोड़ें?';
+
+  @override
+  String get temporaryChatLeaveBody =>
+      'यह चैट सहेजी नहीं गई है। इसे इतिहास में रखें या हटा दें?';
+
+  @override
+  String get temporaryChatDelete => 'हटाएँ';
+
+  @override
+  String get modelFitFilterChip => 'आपके फ़ोन के लिए उपयुक्त';
+
+  @override
+  String get modelFitSortOption => 'आपके फ़ोन के लिए उपयुक्त';
+
+  @override
+  String get modelFitBadgeFits => 'उपयुक्त (अनुमान)';
+
+  @override
+  String get modelFitBadgeTight => 'कसा हुआ (अनुमान)';
+
+  @override
+  String get modelFitBadgeTooLarge => 'बहुत बड़ा (अनुमान)';
+
+  @override
+  String get modelFitBadgeUnknown => 'अज्ञात';
+
+  @override
+  String get modelFitEstimateNote =>
+      'फ़ाइल के आकार और फ़ोन की RAM के आधार पर अनुमान।';
+
+  @override
+  String get storageTitle => 'स्टोरेज';
+
+  @override
+  String get storageFreeSpace => 'खाली स्थान';
+
+  @override
+  String get storageFreeSpaceUnknown => 'अज्ञात';
+
+  @override
+  String get storageModelsUsed => 'मॉडल';
+
+  @override
+  String get storageLeftoversSection => 'बचे हुए अधूरे डाउनलोड';
+
+  @override
+  String get storageInstalledSection => 'इंस्टॉल किए गए मॉडल';
+
+  @override
+  String get storageNoModels => 'कोई मॉडल संग्रहीत नहीं है';
+
+  @override
+  String get storageQuantUnknown => 'अज्ञात क्वांटाइज़ेशन';
+
+  @override
+  String get storageVerified => 'सत्यापित';
+
+  @override
+  String get storageHashAvailable => 'जाँचा नहीं गया';
+
+  @override
+  String get storageNoHashKnown => 'कोई हैश ज्ञात नहीं';
+
+  @override
+  String get storageChecksumMismatch => 'चेकसम मेल नहीं खाता';
+
+  @override
+  String get storageVerifyFile => 'फ़ाइल सत्यापित करें';
+
+  @override
+  String get storageVerifying => 'सत्यापित किया जा रहा है…';
+
+  @override
+  String get storageVerifyPassed => 'SHA-256 सत्यापित';
+
+  @override
+  String get storageVerifyFailed =>
+      'SHA-256 मेल नहीं खाया — फ़ाइल अधूरी या ख़राब हो सकती है';
+
+  @override
+  String get storageVerifyNoHash =>
+      'इस फ़ाइल के लिए कोई विश्वसनीय SHA-256 हैश ज्ञात नहीं है';
+
+  @override
+  String storageVerifyError(String error) {
+    return 'सत्यापन विफल रहा: $error';
+  }
+
+  @override
+  String storageDeleteModelTitle(String name) {
+    return '$name हटाएँ?';
+  }
+
+  @override
+  String storageDeleteModelBody(String size) {
+    return 'डिवाइस स्टोरेज से $size हटाता है।';
+  }
+
+  @override
+  String get storageDeleteLeftoverTitle => 'अधूरी फ़ाइल हटाएँ?';
+
+  @override
+  String storageDeleteLeftoverBody(String name, String size) {
+    return 'बची हुई फ़ाइल $name ($size) हटाता है।';
+  }
+
+  @override
+  String get storageDeleteAllLeftovers => 'सब साफ़ करें';
+
+  @override
+  String get storageDeleteAllLeftoversTitle =>
+      'सभी बची हुई अधूरी फ़ाइलें हटाएँ?';
+
+  @override
+  String storageDeleteAllLeftoversBody(int count, String size) {
+    return '$count बची हुई अधूरी फ़ाइलें ($size) हटाता है।';
+  }
+
+  @override
+  String get storageDeleteAction => 'हटाएँ';
+
+  @override
+  String storageDeletedMessage(String name) {
+    return '$name हटाया गया';
+  }
+
+  @override
+  String get abiUnsupportedTitle => 'ऑन-डिवाइस मॉडल उपलब्ध नहीं';
+
+  @override
+  String abiUnsupportedBody(String abi) {
+    return 'इस फ़ोन ($abi) में ऑन-डिवाइस मॉडल रनटाइम नहीं है। इसके बजाय Ollama या OpenAI-संगत सर्वर जैसे रिमोट प्रोवाइडर का उपयोग करें।';
+  }
+
+  @override
+  String get abiCactusUnsupportedTitle => 'Cactus रनटाइम उपलब्ध नहीं';
+
+  @override
+  String abiCactusUnsupportedBody(String abi) {
+    return 'इस डिवाइस ($abi) में Cactus रनटाइम शामिल नहीं है। इसके बजाय GGUF मॉडल डाउनलोड करें या रिमोट प्रोवाइडर का उपयोग करें।';
+  }
+
+  @override
+  String get abiOpenProvidersAction => 'प्रोवाइडर खोलें';
+
+  @override
+  String get ollamaTreatAsVisionTitle => 'विज़न मॉडल मानें';
+
+  @override
+  String get ollamaVisionSetByYou => 'आपके द्वारा सेट';
+
+  @override
+  String get ollamaVisionSetByYouNotice =>
+      'विज़न आपके द्वारा सक्षम किया गया है (Ollama द्वारा सत्यापित नहीं)।';
+
+  @override
+  String get ollamaVisionBadge => 'विज़न · आपके द्वारा सेट';
 }

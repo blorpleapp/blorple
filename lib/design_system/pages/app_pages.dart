@@ -113,10 +113,22 @@ const appPages = <AppPageInfo>[
     summary: 'Installed files, import, load and unload.',
   ),
   AppPageInfo(
+    title: 'Storage',
+    route: '/settings/storage',
+    group: 'Models',
+    summary: 'Installed models and leftovers by size, delete and check files.',
+  ),
+  AppPageInfo(
     title: 'Model help',
     route: '/settings/model-help',
     group: 'Models',
     summary: 'Which runtime to use for which model.',
+  ),
+  AppPageInfo(
+    title: 'Lorebooks',
+    route: '/settings/lorebooks',
+    group: 'Models',
+    summary: 'Facts added to a chat when their keywords come up.',
   ),
   AppPageInfo(
     title: 'Model comparison',

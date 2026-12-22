@@ -230,6 +230,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onTap: () => _open('/settings/model-catalog'),
                   ),
                   _SettingsArrowTile(
+                    icon: LucideIcons.hardDrive,
+                    title: l10n.storageTitle,
+                    onTap: () => _open('/settings/storage'),
+                  ),
+                  _SettingsArrowTile(
                     icon: LucideIcons.cpu,
                     title: 'Providers',
                     onTap: () => _openScreen(const ProvidersSettingsScreen()),

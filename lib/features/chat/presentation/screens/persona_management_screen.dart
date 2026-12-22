@@ -13,6 +13,7 @@ import '../../../../core/avatar/avatar_identity_service.dart';
 import '../../../../core/avatar/pixel_orb_avatar.dart';
 import '../../../../core/avatar/pixel_orb_engine.dart';
 import '../../../../core/providers.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/character_card_parser.dart';
 import '../../domain/models/chat_persona.dart';
 import '../providers/models_provider.dart';
@@ -322,6 +323,24 @@ class _PersonaManagementScreenState
               showChevron: false,
             ),
             const SizedBox(height: 6),
+            if (parsed.lorebook != null) ...[
+              LiquidGlassSheetTile(
+                title: parsed.lorebook!.name,
+                subtitle: AppLocalizations.of(sheetCtx)
+                    .lorebooksEntryCount(parsed.lorebook!.entries.length),
+                icon: LucideIcons.bookOpen,
+                showChevron: false,
+              ),
+              const SizedBox(height: 6),
+            ] else if (parsed.lorebookError != null) ...[
+              Text(
+                parsed.lorebookError!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.error,
+                ),
+              ),
+              const SizedBox(height: 6),
+            ],
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -348,6 +367,9 @@ class _PersonaManagementScreenState
 
     if (confirmed == true && context.mounted) {
       HapticFeedback.heavyImpact();
+      if (parsed.lorebook != null) {
+        await storage.saveLorebook(parsed.lorebook!);
+      }
       await storage.savePersona(previewPersona);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -383,6 +405,10 @@ class _PersonaManagementScreenState
         ? avatars.ensureSeed(persona).avatarSeed!
         : avatars.mintSeed(existingSeeds: otherSeeds);
     String? selectedModelId = persona?.modelId;
+    final linkedLorebookIds = List<String>.from(
+      persona?.lorebookIds ?? const <String>[],
+    );
+    final availableBooks = storage.getLorebooks();
 
     showGlassSheet(
       context: context,
@@ -561,6 +587,44 @@ class _PersonaManagementScreenState
                     loading: () => const CircularProgressIndicator(),
                     error: (_, __) => const Text('Error loading models'),
                   ),
+                  // Linked Lorebooks
+                  if (availableBooks.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      AppLocalizations.of(sheetContext).lorebooksLinkedSection,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    for (final book in availableBooks)
+                      LiquidGlassToggleListTile(
+                        contentPadding: EdgeInsets.zero,
+                        style: LiquidGlassToggleStyle.compact.copyWith(
+                          activeColor: colorScheme.onSurface,
+                          thumbColor: colorScheme.surface,
+                          glyphOnColor: colorScheme.surface,
+                        ),
+                        title: Text(
+                          book.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        value: linkedLorebookIds.contains(book.id),
+                        onChanged: (enabled) {
+                          HapticFeedback.selectionClick();
+                          setModalState(() {
+                            if (enabled) {
+                              if (!linkedLorebookIds.contains(book.id)) {
+                                linkedLorebookIds.add(book.id);
+                              }
+                            } else {
+                              linkedLorebookIds.remove(book.id);
+                            }
+                          });
+                        },
+                      ),
+                  ],
                   const SizedBox(height: 24),
 
                   // Save Action
@@ -592,6 +656,9 @@ class _PersonaManagementScreenState
                           avatarIcon: persona?.avatarIcon ?? '🤖',
                           modelId: selectedModelId,
                           avatarSeed: avatarSeed,
+                          lorebookIds: List<String>.unmodifiable(
+                            linkedLorebookIds,
+                          ),
                         );
 
                         HapticFeedback.heavyImpact();

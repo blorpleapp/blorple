@@ -7,6 +7,47 @@ import '../features/chat/domain/models/ollama_model.dart';
 import '../features/chat/domain/models/pull_progress.dart';
 import 'network_gateway.dart';
 import 'network_policy_service.dart';
+import 'storage_service.dart';
+
+/// Persists and reads the per-model user-asserted vision override for remote
+/// Ollama models.
+///
+/// Stored inside each model's `model_settings_<name>` map so it automatically
+/// participates in encrypted `.pllm` backups, legacy JSON exports, and
+/// Supabase cloud backup without touching on-device `ModelManifest` truth.
+class OllamaVisionOverride {
+  static const String settingField = 'treatAsVisionModel';
+
+  static String _keyFor(String modelName) =>
+      '${AppConstants.modelSettingsPrefixKey}$modelName';
+
+  /// Returns true only when the user explicitly marked [modelName] as a vision
+  /// model. Defaults to false (fail-closed).
+  static bool isEnabled(StorageService storage, String modelName) {
+    final raw = storage.getSetting(_keyFor(modelName));
+    if (raw is! Map) return false;
+    return raw[settingField] == true;
+  }
+
+  /// Persists the user-asserted vision override for [modelName] while
+  /// preserving any existing per-model settings (system prompt, sampling).
+  static Future<void> setEnabled(
+    StorageService storage,
+    String modelName,
+    bool enabled,
+  ) async {
+    final key = _keyFor(modelName);
+    final raw = storage.getSetting(key);
+    final updated =
+        raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+    if (enabled) {
+      updated[settingField] = true;
+    } else {
+      updated.remove(settingField);
+    }
+    await storage.saveSetting(key, updated);
+  }
+}
 
 class OllamaGenerationStats {
   final int promptTokens;
@@ -196,6 +237,16 @@ class OllamaService {
     required String model,
     required String input,
   }) async {
+    final batch = await generateEmbeddingsBatch(model: model, inputs: [input]);
+    return batch.first;
+  }
+
+  /// Calls Ollama `/api/embed` with a list of inputs in one request.
+  Future<List<List<double>>> generateEmbeddingsBatch({
+    required String model,
+    required List<String> inputs,
+  }) async {
+    if (inputs.isEmpty) return const [];
     final response = await _network
         .post(
           Uri.parse('$_baseUrl/api/embed'),
@@ -205,7 +256,7 @@ class OllamaService {
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode({
             'model': model,
-            'input': input,
+            'input': inputs.length == 1 ? inputs.first : inputs,
             'truncate': false,
           }),
         )
@@ -217,14 +268,17 @@ class OllamaService {
     }
     final body = jsonDecode(response.body) as Map<String, dynamic>;
     final embeddings = body['embeddings'] as List?;
-    if (embeddings == null || embeddings.isEmpty) {
-      throw Exception('Ollama returned no embedding vector.');
+    if (embeddings == null || embeddings.length != inputs.length) {
+      throw Exception('Ollama returned an unexpected embedding count.');
     }
-    final first = embeddings.first as List?;
-    if (first == null || first.isEmpty) {
-      throw Exception('Ollama returned an empty embedding vector.');
+    final results = <List<double>>[];
+    for (final raw in embeddings) {
+      if (raw is! List || raw.isEmpty) {
+        throw Exception('Ollama returned an empty embedding vector.');
+      }
+      results.add(raw.map((value) => (value as num).toDouble()).toList());
     }
-    return first.map((value) => (value as num).toDouble()).toList();
+    return results;
   }
 
   Stream<PullProgress> pullModel(String modelName) async* {

@@ -1680,4 +1680,454 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectDeviceNoNetwork => 'Connect to Wi-Fi first';
+
+  @override
+  String get replySettingsTitle => 'Reply settings';
+
+  @override
+  String get replySettingsAdvanced => 'Advanced';
+
+  @override
+  String get replySettingsReset => 'Reset';
+
+  @override
+  String get replySettingsMinP => 'Min-P';
+
+  @override
+  String get replySettingsTopK => 'Top-K';
+
+  @override
+  String get replySettingsRepeatPenalty => 'Repeat penalty';
+
+  @override
+  String get replySettingsPresencePenalty => 'Presence penalty';
+
+  @override
+  String get replySettingsFrequencyPenalty => 'Frequency penalty';
+
+  @override
+  String get replySettingsSeed => 'Seed';
+
+  @override
+  String get replySettingsMaxTokens => 'Max tokens';
+
+  @override
+  String get replySettingsUnsupported =>
+      'Sampling settings are managed by this model.';
+
+  @override
+  String get replySettingsApply => 'Apply';
+
+  @override
+  String get chatTemplateLabel => 'Chat template';
+
+  @override
+  String get chatTemplateFromFile => 'From the file';
+
+  @override
+  String get chatTemplateChatMl => 'ChatML';
+
+  @override
+  String get chatTemplateLlama3 => 'Llama 3';
+
+  @override
+  String get chatTemplateMistral => 'Mistral';
+
+  @override
+  String get chatTemplateGemma => 'Gemma';
+
+  @override
+  String get chatTemplatePhi => 'Phi';
+
+  @override
+  String get chatTemplateAlpaca => 'Alpaca';
+
+  @override
+  String get chatTemplatePlain => 'Plain completion';
+
+  @override
+  String get chatTemplateOverrideWarning => 'Wrong template, worse replies.';
+
+  @override
+  String get lorebooksTitle => 'Lorebooks';
+
+  @override
+  String get lorebooksEmpty => 'No lorebooks yet';
+
+  @override
+  String get lorebooksCreate => 'Create lorebook';
+
+  @override
+  String get lorebooksImport => 'Import lorebook';
+
+  @override
+  String get lorebooksEdit => 'Edit lorebook';
+
+  @override
+  String get lorebooksDelete => 'Delete lorebook';
+
+  @override
+  String get lorebooksDeleteTitle => 'Delete lorebook?';
+
+  @override
+  String lorebooksDeleteMessage(String name) {
+    return 'Delete \"$name\" and all of its entries?';
+  }
+
+  @override
+  String get lorebooksNameLabel => 'Name';
+
+  @override
+  String get lorebooksScanDepth => 'Scan depth';
+
+  @override
+  String get lorebooksBudgetPercent => 'Token budget';
+
+  @override
+  String get lorebooksRecursive => 'Recursive scan';
+
+  @override
+  String lorebooksEntryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lorebooksEntriesEmpty => 'No entries yet';
+
+  @override
+  String get lorebooksAddEntry => 'Add entry';
+
+  @override
+  String get lorebooksEditEntry => 'Edit entry';
+
+  @override
+  String get lorebooksDeleteEntryTitle => 'Delete entry?';
+
+  @override
+  String get lorebooksDeleteEntryMessage => 'Remove this lorebook entry?';
+
+  @override
+  String get lorebooksEntryKeys => 'Keys';
+
+  @override
+  String get lorebooksEntryContent => 'Text';
+
+  @override
+  String get lorebooksEntryConstant => 'Always on';
+
+  @override
+  String get lorebooksEntryOrder => 'Order';
+
+  @override
+  String get lorebooksEntryTitle => 'Title';
+
+  @override
+  String get lorebooksEntrySecondaryKeys => 'Secondary keys';
+
+  @override
+  String get lorebooksEntrySelectiveLogic => 'Secondary logic';
+
+  @override
+  String get lorebooksEntryCaseSensitive => 'Case sensitive';
+
+  @override
+  String get lorebooksEntryMatchWholeWords => 'Match whole words';
+
+  @override
+  String get lorebooksLogicAndAny => 'AND ANY';
+
+  @override
+  String get lorebooksLogicAndAll => 'AND ALL';
+
+  @override
+  String get lorebooksLogicNotAny => 'NOT ANY';
+
+  @override
+  String get lorebooksLogicNotAll => 'NOT ALL';
+
+  @override
+  String lorebooksImported(String name) {
+    return 'Imported \"$name\"';
+  }
+
+  @override
+  String get lorebooksLinkedSection => 'Linked lorebooks';
+
+  @override
+  String get lorebooksManage => 'Manage lorebooks';
+
+  @override
+  String get lorebooksSave => 'Save';
+
+  @override
+  String get lorebooksDeleteAction => 'Delete';
+
+  @override
+  String get ragSearchOptionsTitle => 'Search options';
+
+  @override
+  String get ragSearchSourcesLabel => 'Search sources';
+
+  @override
+  String get ragSourceDocuments => 'Documents';
+
+  @override
+  String get ragSourceMemories => 'Memories';
+
+  @override
+  String get ragSourceBoth => 'Both';
+
+  @override
+  String get ragQueryRewriteTitle => 'Query rewriting';
+
+  @override
+  String get ragHydeTitle => 'Sample answer (HyDE)';
+
+  @override
+  String get ragListwiseRerankTitle => 'Reranking';
+
+  @override
+  String get ragReindexDocuments => 'Re-index documents';
+
+  @override
+  String get ragReindexDocument => 'Re-index';
+
+  @override
+  String ragReindexDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Re-indexed $count documents',
+      one: 'Re-indexed 1 document',
+      zero: 'All documents up to date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragNeedsReview => 'Needs review';
+
+  @override
+  String get ragOcrConfidenceSection => 'OCR page confidence';
+
+  @override
+  String ragOcrPageConfidence(int page, int percent) {
+    return 'Page $page: $percent%';
+  }
+
+  @override
+  String get ragOcrConfidenceUnavailable =>
+      'Per-page OCR confidence was not reported.';
+
+  @override
+  String get ragIndexingCancelled => 'Document indexing cancelled.';
+
+  @override
+  String get ragCancelIndexing => 'Cancel';
+
+  @override
+  String get ragEditMemoryTitle => 'Edit Memory Entry';
+
+  @override
+  String get ragSaveChanges => 'Save';
+
+  @override
+  String get replyVersionPrevious => 'Previous version';
+
+  @override
+  String get replyVersionNext => 'Next version';
+
+  @override
+  String replyVersionCounter(int current, int total) {
+    return 'Version $current of $total';
+  }
+
+  @override
+  String get replyRegenerate => 'Regenerate';
+
+  @override
+  String get replyDeleteVersion => 'Delete this version';
+
+  @override
+  String get replyMoreActions => 'More reply actions';
+
+  @override
+  String get temporaryChat => 'Temporary chat';
+
+  @override
+  String get temporaryChatBadge => 'Temporary';
+
+  @override
+  String get temporaryChatTurnOff => 'Exit temporary chat';
+
+  @override
+  String get temporaryChatEmptyHint => 'Not saved to history or memory.';
+
+  @override
+  String get temporaryChatKeep => 'Keep chat';
+
+  @override
+  String get temporaryChatLeaveTitle => 'Leave temporary chat?';
+
+  @override
+  String get temporaryChatLeaveBody =>
+      'This chat is not saved. Keep it in your history or delete it?';
+
+  @override
+  String get temporaryChatDelete => 'Delete';
+
+  @override
+  String get modelFitFilterChip => 'Fits your phone';
+
+  @override
+  String get modelFitSortOption => 'Fits your phone';
+
+  @override
+  String get modelFitBadgeFits => 'Fits (est.)';
+
+  @override
+  String get modelFitBadgeTight => 'Tight (est.)';
+
+  @override
+  String get modelFitBadgeTooLarge => 'Too large (est.)';
+
+  @override
+  String get modelFitBadgeUnknown => 'Unknown';
+
+  @override
+  String get modelFitEstimateNote =>
+      'Estimate based on file size and phone RAM.';
+
+  @override
+  String get storageTitle => 'Storage';
+
+  @override
+  String get storageFreeSpace => 'Free space';
+
+  @override
+  String get storageFreeSpaceUnknown => 'Unknown';
+
+  @override
+  String get storageModelsUsed => 'Models';
+
+  @override
+  String get storageLeftoversSection => 'Leftover partial downloads';
+
+  @override
+  String get storageInstalledSection => 'Installed models';
+
+  @override
+  String get storageNoModels => 'No models stored';
+
+  @override
+  String get storageQuantUnknown => 'Unknown quant';
+
+  @override
+  String get storageVerified => 'Verified';
+
+  @override
+  String get storageHashAvailable => 'Not checked';
+
+  @override
+  String get storageNoHashKnown => 'No hash known';
+
+  @override
+  String get storageChecksumMismatch => 'Checksum mismatch';
+
+  @override
+  String get storageVerifyFile => 'Verify file';
+
+  @override
+  String get storageVerifying => 'Verifying…';
+
+  @override
+  String get storageVerifyPassed => 'SHA-256 verified';
+
+  @override
+  String get storageVerifyFailed =>
+      'SHA-256 mismatch — file may be incomplete or corrupted';
+
+  @override
+  String get storageVerifyNoHash =>
+      'No trusted SHA-256 hash is known for this file';
+
+  @override
+  String storageVerifyError(String error) {
+    return 'Verification failed: $error';
+  }
+
+  @override
+  String storageDeleteModelTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String storageDeleteModelBody(String size) {
+    return 'Removes $size from device storage.';
+  }
+
+  @override
+  String get storageDeleteLeftoverTitle => 'Delete partial file?';
+
+  @override
+  String storageDeleteLeftoverBody(String name, String size) {
+    return 'Removes leftover file $name ($size).';
+  }
+
+  @override
+  String get storageDeleteAllLeftovers => 'Clean up all';
+
+  @override
+  String get storageDeleteAllLeftoversTitle => 'Delete all leftover partials?';
+
+  @override
+  String storageDeleteAllLeftoversBody(int count, String size) {
+    return 'Removes $count leftover partial files ($size).';
+  }
+
+  @override
+  String get storageDeleteAction => 'Delete';
+
+  @override
+  String storageDeletedMessage(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String get abiUnsupportedTitle => 'On-device models unavailable';
+
+  @override
+  String abiUnsupportedBody(String abi) {
+    return 'This phone ($abi) has no on-device model runtime. Use a remote provider such as Ollama or an OpenAI-compatible server instead.';
+  }
+
+  @override
+  String get abiCactusUnsupportedTitle => 'Cactus runtime unavailable';
+
+  @override
+  String abiCactusUnsupportedBody(String abi) {
+    return 'This device ($abi) does not include the Cactus runtime. Download a GGUF model or use a remote provider instead.';
+  }
+
+  @override
+  String get abiOpenProvidersAction => 'Open Providers';
+
+  @override
+  String get ollamaTreatAsVisionTitle => 'Treat as vision model';
+
+  @override
+  String get ollamaVisionSetByYou => 'Set by you';
+
+  @override
+  String get ollamaVisionSetByYouNotice =>
+      'Vision enabled by you (not verified by Ollama).';
+
+  @override
+  String get ollamaVisionBadge => 'Vision · Set by you';
 }

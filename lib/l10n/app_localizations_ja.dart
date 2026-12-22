@@ -1651,4 +1651,446 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connectDeviceNoNetwork => '先に Wi-Fi に接続してください';
+
+  @override
+  String get replySettingsTitle => '応答設定';
+
+  @override
+  String get replySettingsAdvanced => '詳細設定';
+
+  @override
+  String get replySettingsReset => 'リセット';
+
+  @override
+  String get replySettingsMinP => 'Min-P';
+
+  @override
+  String get replySettingsTopK => 'Top-K';
+
+  @override
+  String get replySettingsRepeatPenalty => '繰り返しペナルティ';
+
+  @override
+  String get replySettingsPresencePenalty => '出現ペナルティ';
+
+  @override
+  String get replySettingsFrequencyPenalty => '頻度ペナルティ';
+
+  @override
+  String get replySettingsSeed => 'シード';
+
+  @override
+  String get replySettingsMaxTokens => '最大トークン数';
+
+  @override
+  String get replySettingsUnsupported => 'サンプリング設定はこのモデル側で管理されています。';
+
+  @override
+  String get replySettingsApply => '適用';
+
+  @override
+  String get chatTemplateLabel => 'チャットテンプレート';
+
+  @override
+  String get chatTemplateFromFile => 'ファイルから';
+
+  @override
+  String get chatTemplateChatMl => 'ChatML';
+
+  @override
+  String get chatTemplateLlama3 => 'Llama 3';
+
+  @override
+  String get chatTemplateMistral => 'Mistral';
+
+  @override
+  String get chatTemplateGemma => 'Gemma';
+
+  @override
+  String get chatTemplatePhi => 'Phi';
+
+  @override
+  String get chatTemplateAlpaca => 'Alpaca';
+
+  @override
+  String get chatTemplatePlain => 'プレーン補完';
+
+  @override
+  String get chatTemplateOverrideWarning => 'テンプレートが合わないと応答品質が下がります。';
+
+  @override
+  String get lorebooksTitle => 'ロアブック';
+
+  @override
+  String get lorebooksEmpty => 'ロアブックはまだありません';
+
+  @override
+  String get lorebooksCreate => 'ロアブックを作成';
+
+  @override
+  String get lorebooksImport => 'ロアブックをインポート';
+
+  @override
+  String get lorebooksEdit => 'ロアブックを編集';
+
+  @override
+  String get lorebooksDelete => 'ロアブックを削除';
+
+  @override
+  String get lorebooksDeleteTitle => 'ロアブックを削除しますか？';
+
+  @override
+  String lorebooksDeleteMessage(String name) {
+    return '「$name」とすべての項目を削除しますか？';
+  }
+
+  @override
+  String get lorebooksNameLabel => '名前';
+
+  @override
+  String get lorebooksScanDepth => 'スキャン深度';
+
+  @override
+  String get lorebooksBudgetPercent => 'トークン上限';
+
+  @override
+  String get lorebooksRecursive => '再帰スキャン';
+
+  @override
+  String lorebooksEntryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の項目',
+      one: '1件の項目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lorebooksEntriesEmpty => '項目はまだありません';
+
+  @override
+  String get lorebooksAddEntry => '項目を追加';
+
+  @override
+  String get lorebooksEditEntry => '項目を編集';
+
+  @override
+  String get lorebooksDeleteEntryTitle => '項目を削除しますか？';
+
+  @override
+  String get lorebooksDeleteEntryMessage => 'このロアブック項目を削除しますか？';
+
+  @override
+  String get lorebooksEntryKeys => 'キー';
+
+  @override
+  String get lorebooksEntryContent => 'テキスト';
+
+  @override
+  String get lorebooksEntryConstant => '常に有効';
+
+  @override
+  String get lorebooksEntryOrder => '順序';
+
+  @override
+  String get lorebooksEntryTitle => 'タイトル';
+
+  @override
+  String get lorebooksEntrySecondaryKeys => '補助キー';
+
+  @override
+  String get lorebooksEntrySelectiveLogic => '補助条件';
+
+  @override
+  String get lorebooksEntryCaseSensitive => '大文字小文字を区別';
+
+  @override
+  String get lorebooksEntryMatchWholeWords => '単語単位で一致';
+
+  @override
+  String get lorebooksLogicAndAny => 'AND ANY';
+
+  @override
+  String get lorebooksLogicAndAll => 'AND ALL';
+
+  @override
+  String get lorebooksLogicNotAny => 'NOT ANY';
+
+  @override
+  String get lorebooksLogicNotAll => 'NOT ALL';
+
+  @override
+  String lorebooksImported(String name) {
+    return '「$name」をインポートしました';
+  }
+
+  @override
+  String get lorebooksLinkedSection => 'リンク済みのロアブック';
+
+  @override
+  String get lorebooksManage => 'ロアブックを管理';
+
+  @override
+  String get lorebooksSave => '保存';
+
+  @override
+  String get lorebooksDeleteAction => '削除';
+
+  @override
+  String get ragSearchOptionsTitle => '検索オプション';
+
+  @override
+  String get ragSearchSourcesLabel => '検索対象';
+
+  @override
+  String get ragSourceDocuments => 'ドキュメント';
+
+  @override
+  String get ragSourceMemories => 'メモリ';
+
+  @override
+  String get ragSourceBoth => '両方';
+
+  @override
+  String get ragQueryRewriteTitle => 'クエリ書き換え';
+
+  @override
+  String get ragHydeTitle => '仮想回答 (HyDE)';
+
+  @override
+  String get ragListwiseRerankTitle => 'リストワイズ再ランキング';
+
+  @override
+  String get ragReindexDocuments => 'ドキュメントを再インデックス';
+
+  @override
+  String get ragReindexDocument => '再インデックス';
+
+  @override
+  String ragReindexDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のドキュメントを再インデックスしました',
+      zero: 'すべてのドキュメントは最新です',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragNeedsReview => '要確認';
+
+  @override
+  String get ragOcrConfidenceSection => 'ページごとの OCR 信頼度';
+
+  @override
+  String ragOcrPageConfidence(int page, int percent) {
+    return '$page ページ: $percent%';
+  }
+
+  @override
+  String get ragOcrConfidenceUnavailable => 'ページごとの OCR 信頼度は報告されませんでした。';
+
+  @override
+  String get ragIndexingCancelled => 'ドキュメントのインデックス作成をキャンセルしました。';
+
+  @override
+  String get ragCancelIndexing => 'キャンセル';
+
+  @override
+  String get ragEditMemoryTitle => 'メモリを編集';
+
+  @override
+  String get ragSaveChanges => '保存';
+
+  @override
+  String get replyVersionPrevious => '前のバージョン';
+
+  @override
+  String get replyVersionNext => '次のバージョン';
+
+  @override
+  String replyVersionCounter(int current, int total) {
+    return 'バージョン $current / $total';
+  }
+
+  @override
+  String get replyRegenerate => '再生成';
+
+  @override
+  String get replyDeleteVersion => 'このバージョンを削除';
+
+  @override
+  String get replyMoreActions => '返信のその他の操作';
+
+  @override
+  String get temporaryChat => '一時チャット';
+
+  @override
+  String get temporaryChatBadge => '一時';
+
+  @override
+  String get temporaryChatTurnOff => '一時チャットを終了';
+
+  @override
+  String get temporaryChatEmptyHint => '履歴にもメモリにも保存されません。';
+
+  @override
+  String get temporaryChatKeep => 'チャットを保存';
+
+  @override
+  String get temporaryChatLeaveTitle => '一時チャットを離れますか？';
+
+  @override
+  String get temporaryChatLeaveBody => 'このチャットは保存されていません。履歴に残すか削除するか選んでください。';
+
+  @override
+  String get temporaryChatDelete => '削除';
+
+  @override
+  String get modelFitFilterChip => 'この端末に合う';
+
+  @override
+  String get modelFitSortOption => 'この端末に合う順';
+
+  @override
+  String get modelFitBadgeFits => '適合（推定）';
+
+  @override
+  String get modelFitBadgeTight => 'ぎりぎり（推定）';
+
+  @override
+  String get modelFitBadgeTooLarge => '大きすぎ（推定）';
+
+  @override
+  String get modelFitBadgeUnknown => '不明';
+
+  @override
+  String get modelFitEstimateNote => 'ファイルサイズと端末のRAMに基づく推定です。';
+
+  @override
+  String get storageTitle => 'ストレージ';
+
+  @override
+  String get storageFreeSpace => '空き容量';
+
+  @override
+  String get storageFreeSpaceUnknown => '不明';
+
+  @override
+  String get storageModelsUsed => 'モデル';
+
+  @override
+  String get storageLeftoversSection => '残っている途中ダウンロード';
+
+  @override
+  String get storageInstalledSection => 'インストール済みモデル';
+
+  @override
+  String get storageNoModels => '保存されたモデルはありません';
+
+  @override
+  String get storageQuantUnknown => '量子化不明';
+
+  @override
+  String get storageVerified => '検証済み';
+
+  @override
+  String get storageHashAvailable => '未検証';
+
+  @override
+  String get storageNoHashKnown => 'ハッシュ不明';
+
+  @override
+  String get storageChecksumMismatch => 'チェックサム不一致';
+
+  @override
+  String get storageVerifyFile => 'ファイルを検証';
+
+  @override
+  String get storageVerifying => '検証中…';
+
+  @override
+  String get storageVerifyPassed => 'SHA-256を検証しました';
+
+  @override
+  String get storageVerifyFailed => 'SHA-256が一致しません — ファイルが不完全か破損している可能性があります';
+
+  @override
+  String get storageVerifyNoHash => 'このファイルの信頼できるSHA-256ハッシュは不明です';
+
+  @override
+  String storageVerifyError(String error) {
+    return '検証に失敗しました: $error';
+  }
+
+  @override
+  String storageDeleteModelTitle(String name) {
+    return '$nameを削除しますか？';
+  }
+
+  @override
+  String storageDeleteModelBody(String size) {
+    return '端末ストレージから$sizeを削除します。';
+  }
+
+  @override
+  String get storageDeleteLeftoverTitle => '途中ファイルを削除しますか？';
+
+  @override
+  String storageDeleteLeftoverBody(String name, String size) {
+    return '残っているファイル $name（$size）を削除します。';
+  }
+
+  @override
+  String get storageDeleteAllLeftovers => 'すべて整理';
+
+  @override
+  String get storageDeleteAllLeftoversTitle => '残っている途中ファイルをすべて削除しますか？';
+
+  @override
+  String storageDeleteAllLeftoversBody(int count, String size) {
+    return '$count件の途中ファイル（$size）を削除します。';
+  }
+
+  @override
+  String get storageDeleteAction => '削除';
+
+  @override
+  String storageDeletedMessage(String name) {
+    return '$nameを削除しました';
+  }
+
+  @override
+  String get abiUnsupportedTitle => '端末内モデルは利用できません';
+
+  @override
+  String abiUnsupportedBody(String abi) {
+    return 'この端末（$abi）にはローカルモデル実行環境がありません。代わりにOllamaやOpenAI互換サーバーなどのリモートプロバイダーをご利用ください。';
+  }
+
+  @override
+  String get abiCactusUnsupportedTitle => 'Cactus実行環境は利用できません';
+
+  @override
+  String abiCactusUnsupportedBody(String abi) {
+    return 'この端末（$abi）にはCactus実行環境が含まれていません。GGUFモデルをダウンロードするか、リモートプロバイダーをご利用ください。';
+  }
+
+  @override
+  String get abiOpenProvidersAction => 'プロバイダーを開く';
+
+  @override
+  String get ollamaTreatAsVisionTitle => 'ビジョンモデルとして扱う';
+
+  @override
+  String get ollamaVisionSetByYou => '手動設定';
+
+  @override
+  String get ollamaVisionSetByYouNotice => 'あなたがビジョンを有効にしました（Ollamaによる未検証）。';
+
+  @override
+  String get ollamaVisionBadge => 'ビジョン · 手動設定';
 }

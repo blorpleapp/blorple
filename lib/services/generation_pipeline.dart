@@ -334,6 +334,7 @@ class GenerationOptions {
   final Iterable<String> skillIndexEntries;
   final Iterable<String> skillInstructions;
   final String? projectMemory;
+  final String? lorebookContext;
   final String? documentContext;
 
   /// Ephemeral per-turn runtime context (date/time/device telemetry) attached
@@ -379,6 +380,11 @@ class GenerationOptions {
   /// arguments a call needs, and their results are cut to fit its window.
   final bool onDevice;
 
+  /// When true, the chat lives only in memory: reading existing memory stays
+  /// allowed (without persisting usage timestamps), while memory extraction,
+  /// rolling-summary writes, and background compaction are disabled.
+  final bool isTemporary;
+
   /// Optional callback fired once per turn with the selected/deferred tools
   /// and estimated token savings.
   final void Function(ToolSelectionResult selection)? onToolSelection;
@@ -407,6 +413,7 @@ class GenerationOptions {
     this.skillIndexEntries = const [],
     this.skillInstructions = const [],
     this.projectMemory,
+    this.lorebookContext,
     this.documentContext,
     this.runtimeContext,
     this.forceCompaction = false,
@@ -418,6 +425,7 @@ class GenerationOptions {
     this.pinnedTools = const {},
     this.maxOnDemandMcpTools,
     this.onDevice = false,
+    this.isTemporary = false,
     this.onToolSelection,
     this.cancellationToken,
     this.onMetrics,
@@ -685,7 +693,7 @@ class GenerationPipeline {
     if (service is LlamaCppInferenceService) {
       return (
         contextLength: cap(service.contextSize),
-        usesNativeToolSchemas: true,
+        usesNativeToolSchemas: !service.disablesNativeToolsFor(modelId),
         llamaService: service,
       );
     }
@@ -698,9 +706,11 @@ class GenerationPipeline {
           llamaService: null,
         );
       }
+      final nativeTools = runtime == LocalRuntime.liteRtLm ||
+          !service.llama.disablesNativeToolsFor(modelId);
       return (
         contextLength: cap(service.llama.contextSize),
-        usesNativeToolSchemas: true,
+        usesNativeToolSchemas: nativeTools,
         llamaService: service.llama,
       );
     }
@@ -769,9 +779,7 @@ class GenerationPipeline {
     if (llama.isGenerating) {
       throw LlamaCppInferenceService.alreadyGeneratingError;
     }
-    final alreadyLoaded = llama.hasLoadedModel &&
-        llama.loadedPreset == llama.performancePreset &&
-        llama.loadedModelId?.toLowerCase() == modelId.toLowerCase();
+    final alreadyLoaded = llama.isLoadedAndCurrent(modelId);
     if (!alreadyLoaded) {
       await service.loadModel(modelId);
     }
@@ -813,8 +821,10 @@ class GenerationPipeline {
       );
       memories =
           selected.map((result) => result.memory).toList(growable: false);
-      for (final memory in memories) {
-        await _memoryService.markUsed(memory.id);
+      if (!options.isTemporary) {
+        for (final memory in memories) {
+          await _memoryService.markUsed(memory.id);
+        }
       }
     }
 
@@ -828,6 +838,7 @@ class GenerationPipeline {
             : (rawProjectMemory.length > 1600
                 ? '${rawProjectMemory.substring(0, 1600)}…'
                 : rawProjectMemory);
+    String? currentLorebookContext = options.lorebookContext;
     String? currentDocumentContext = options.documentContext;
 
     final toolsEnabled = options.effectiveEnableTools;
@@ -918,6 +929,7 @@ class GenerationPipeline {
               offersLoadSkill ? options.skillIndexEntries : const <String>[],
           skills: options.skillInstructions,
           toolInstructions: toolInstructions,
+          lorebookContext: currentLorebookContext,
           memoryContext: currentMemoryContext,
           projectMemory: currentProjectMemory,
           documentContext: currentDocumentContext,
@@ -933,7 +945,8 @@ class GenerationPipeline {
           ),
         )
         .toList(growable: false);
-    final conversationId = options.conversationId?.trim();
+    final conversationId =
+        options.isTemporary ? null : options.conversationId?.trim();
     final hasConversationId =
         conversationId != null && conversationId.isNotEmpty;
     final startRevision =
@@ -1084,6 +1097,13 @@ class GenerationPipeline {
       composed = composePrompt();
       await warmComposed(composed);
     }
+    if (estimateStaticTokens(composed) + newestTokens + minReplyHeadroom >=
+            availableWithoutTools &&
+        currentLorebookContext != null) {
+      currentLorebookContext = null;
+      composed = composePrompt();
+      await warmComposed(composed);
+    }
 
     final ephemeralTokens =
         estimateEphemeralTokens(composed.ephemeralTurnContext);
@@ -1104,7 +1124,9 @@ class GenerationPipeline {
           previousSummary,
           modelId: request.modelId,
         );
-    final requestedMaxTokens = options.effectiveMaxTokensFor(request.maxTokens);
+    final requestedMaxTokens = options.effectiveMaxTokensFor(
+      request.sampler?.maxTokens ?? request.maxTokens,
+    );
     var effectiveMaxTokens = requestedMaxTokens;
     final maxSafeReservation =
         availableForBudgetManager - staticTokens - newestTokens - 16;
@@ -1237,7 +1259,8 @@ class GenerationPipeline {
         topP: request.topP,
         topK: request.topK,
         maxTokens: effectiveMaxTokens,
-        tools: nativeToolSchemas,
+        sampler: request.sampler,
+        tools: runtimeInfo.usesNativeToolSchemas ? nativeToolSchemas : const [],
         webGrounding: request.webGrounding,
         groundingRegion: request.groundingRegion,
         enableThinking: request.enableThinking,
@@ -1394,7 +1417,11 @@ class GenerationPipeline {
     ChatRequest request,
     GenerationOptions options,
   ) {
-    if (!options.enableMemory || !options.enableMemoryExtraction) return null;
+    if (options.isTemporary ||
+        !options.enableMemory ||
+        !options.enableMemoryExtraction) {
+      return null;
+    }
     final userMessages = request.messages
         .where((message) => message.role == 'user')
         .toList(growable: false);
@@ -1411,6 +1438,7 @@ class GenerationPipeline {
     required GenerationOptions options,
     required String replyText,
   }) {
+    if (options.isTemporary) return;
     if (_foregroundRequestsInFlight > 0) return;
     if (options.cancellationToken?.isCancelled == true) return;
     final rawPlan = prepared._backgroundCompactionPlan;
@@ -1728,6 +1756,7 @@ class GenerationPipeline {
           topP: initialRequest.topP,
           topK: initialRequest.topK,
           maxTokens: initialRequest.maxTokens,
+          sampler: initialRequest.sampler,
           tools: repeatGuard.offer(turnTools.currentSchemas),
           webGrounding: initialRequest.webGrounding,
           groundingRegion: initialRequest.groundingRegion,
@@ -2008,6 +2037,7 @@ class GenerationPipeline {
             topP: initialRequest.topP,
             topK: initialRequest.topK,
             maxTokens: initialRequest.maxTokens,
+            sampler: initialRequest.sampler,
             tools: repeatGuard.offer(turnTools.currentSchemas),
             webGrounding: initialRequest.webGrounding,
             groundingRegion: initialRequest.groundingRegion,

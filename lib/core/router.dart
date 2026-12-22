@@ -16,6 +16,7 @@ import '../features/settings/presentation/screens/prompt_management_screen.dart'
 import '../features/settings/presentation/screens/template_management_screen.dart';
 import '../features/settings/presentation/screens/docs_screen.dart';
 import '../features/settings/presentation/screens/customization_screen.dart';
+import '../features/settings/presentation/screens/storage_settings_screen.dart';
 import '../features/settings/presentation/screens/activity_log_screen.dart';
 import '../features/settings/presentation/screens/usage_statistics_screen.dart';
 import '../features/chat/presentation/screens/starred_messages_screen.dart';
@@ -35,6 +36,7 @@ import '../features/settings/presentation/screens/diagnostics_screen.dart';
 import '../features/chat/presentation/screens/persona_management_screen.dart';
 import '../features/chat/presentation/screens/skill_management_screen.dart';
 import '../features/chat/presentation/screens/skill_details_screen.dart';
+import '../features/lorebooks/presentation/lorebooks_screen.dart';
 import '../features/settings/presentation/screens/network_audit_log_screen.dart';
 import '../features/settings/presentation/screens/privacy_network_screen.dart';
 import '../features/chat/presentation/screens/model_comparison_screen.dart';
@@ -196,6 +198,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const ModelCatalogScreen(),
           ),
           GoRoute(
+            path: 'storage',
+            builder: (context, state) => const StorageSettingsScreen(),
+          ),
+          GoRoute(
             path: 'model-help',
             builder: (context, state) => const LocalModelHelpScreen(),
           ),
@@ -268,6 +274,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'personas',
             builder: (context, state) => const PersonaManagementScreen(),
+          ),
+          GoRoute(
+            path: 'lorebooks',
+            builder: (context, state) => const LorebooksScreen(),
           ),
           GoRoute(
             path: 'privacy-network',

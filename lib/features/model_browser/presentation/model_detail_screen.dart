@@ -11,6 +11,9 @@ import '../domain/ollama_command.dart';
 import '../../../core/providers.dart';
 import '../../../models/model_manifest.dart';
 import '../../../providers/model_manager_provider.dart';
+import '../../../services/device_model_fit_service.dart';
+import '../../settings/presentation/screens/providers_settings_screen.dart';
+import 'widgets/model_fit_badge.dart';
 
 class ModelDetailScreen extends ConsumerWidget {
   final String modelId;
@@ -21,6 +24,9 @@ class ModelDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final detailsAsync = ref.watch(modelDetailsProvider(modelId));
     final filesAsync = ref.watch(modelFilesProvider(modelId));
+    final profile = ref.watch(deviceHardwareProfileProvider).asData?.value;
+    final fitService = const DeviceModelFitService();
+    final abiSupport = fitService.abiRuntimeSupport(profile);
     final theme = Theme.of(context);
     final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
 
@@ -76,6 +82,17 @@ class ModelDetailScreen extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 24),
+                      if (!abiSupport.supportsLlamaCpp) ...[
+                        UnsupportedAbiBanner(
+                          support: abiSupport,
+                          onOpenProviders: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const ProvidersSettingsScreen(),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
                       Card.filled(
                         color: theme.colorScheme.tertiaryContainer,
                         margin: EdgeInsets.zero,
@@ -135,11 +152,19 @@ class ModelDetailScreen extends ConsumerWidget {
                     sliver: SliverList(
                       delegate: SliverChildBuilderDelegate((context, index) {
                         final file = files[index];
+                        final fit = fitService.estimatePreDownloadFit(
+                          profile: profile,
+                          sizeBytes: file.sizeBytes > 0 ? file.sizeBytes : null,
+                          modelName: '${model.name} (${file.type})',
+                          filePath: file.filename,
+                        );
                         return _buildFileCard(
                           context,
                           ref,
                           file,
                           model,
+                          fit,
+                          abiSupport,
                           theme,
                         );
                       }, childCount: files.length),
@@ -219,6 +244,8 @@ class ModelDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     HFModelFile file,
     HFModel model,
+    PreDownloadFitResult fit,
+    DeviceAbiRuntimeSupport abiSupport,
     ThemeData theme,
   ) {
     final sizeGB = file.sizeBytes / (1024 * 1024 * 1024);
@@ -242,10 +269,18 @@ class ModelDetailScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Size: ${sizeGB.toStringAsFixed(2)} GB • Quantization: '
-                '${file.type}',
-                style: const TextStyle(fontSize: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    'Size: ${sizeGB.toStringAsFixed(2)} GB • Quantization: '
+                    '${file.type}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  ModelFitBadge(fit: fit),
+                ],
               ),
               const SizedBox(height: 8),
               FilledButton.tonalIcon(
@@ -270,7 +305,7 @@ class ModelDetailScreen extends ConsumerWidget {
           ),
         ),
         trailing: TextButton.icon(
-          onPressed: model.license == null
+          onPressed: (model.license == null || !abiSupport.supportsLlamaCpp)
               ? null
               : () async {
                   final service = ref.read(modelDownloadServiceProvider);

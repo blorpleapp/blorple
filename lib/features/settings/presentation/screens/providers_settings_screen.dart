@@ -13,10 +13,11 @@ import '../../../../core/design_system/pocket_design_tokens.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/utils/url_validator.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/chatgpt_auth_service.dart';
 import '../../../../services/network_policy_service.dart';
+import '../../../../services/ollama_service.dart';
 import '../../../../services/openai_compatible_inference_service.dart';
-import '../../../../l10n/app_localizations.dart';
 import '../../../../services/openai_server_service.dart';
 import '../../../../services/remote_provider_registry.dart';
 import '../../../chat/presentation/providers/models_provider.dart';
@@ -1134,60 +1135,73 @@ class _ProvidersSettingsScreenState
                       child: Column(
                         children: [
                           for (final model in connection.models)
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              title: Text(
+                            () {
+                              final userVision = OllamaVisionOverride.isEnabled(
+                                storage,
                                 model.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
+                              );
+                              final l10n = AppLocalizations.of(context);
+                              final sizeText =
+                                  '${(model.size / 1024 / 1024 / 1024).toStringAsFixed(1)} GB';
+                              return ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  model.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
-                              ),
-                              subtitle: Text(
-                                '${(model.size / 1024 / 1024 / 1024).toStringAsFixed(1)} GB',
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: colors.onSurfaceVariant,
+                                subtitle: Text(
+                                  userVision
+                                      ? '$sizeText · ${l10n.ollamaVisionBadge}'
+                                      : sizeText,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
                                 ),
-                              ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Radio<String>(
-                                    value: model.name,
-                                    activeColor: colors.onSurface,
-                                  ),
-                                  AppIconButton(
-                                    icon: AppIcons.edit,
-                                    tooltip: 'Model settings',
-                                    size: 18,
-                                    color: colors.onSurface,
-                                    onPressed: () {
-                                      HapticFeedback.lightImpact();
-                                      showGlassDialog(
-                                        context: context,
-                                        builder: (ctx) => ModelSettingsDialog(
-                                          modelName: model.name,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                  AppIconButton(
-                                    icon: AppIcons.deleteOutline,
-                                    tooltip: 'Delete model',
-                                    size: 18,
-                                    color: colors.error,
-                                    onPressed: () async {
-                                      HapticFeedback.mediumImpact();
-                                      await ref
-                                          .read(ollamaServiceProvider)
-                                          .deleteModel(model.name);
-                                      _refreshAll();
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Radio<String>(
+                                      value: model.name,
+                                      activeColor: colors.onSurface,
+                                    ),
+                                    AppIconButton(
+                                      icon: AppIcons.edit,
+                                      tooltip: 'Model settings',
+                                      size: 18,
+                                      color: colors.onSurface,
+                                      onPressed: () async {
+                                        HapticFeedback.lightImpact();
+                                        await showGlassDialog<void>(
+                                          context: context,
+                                          builder: (ctx) => ModelSettingsDialog(
+                                            modelName: model.name,
+                                            isOllamaModel: true,
+                                          ),
+                                        );
+                                        if (mounted) setState(() {});
+                                      },
+                                    ),
+                                    AppIconButton(
+                                      icon: AppIcons.deleteOutline,
+                                      tooltip: 'Delete model',
+                                      size: 18,
+                                      color: colors.error,
+                                      onPressed: () async {
+                                        HapticFeedback.mediumImpact();
+                                        await ref
+                                            .read(ollamaServiceProvider)
+                                            .deleteModel(model.name);
+                                        _refreshAll();
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }(),
                         ],
                       ),
                     ),

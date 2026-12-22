@@ -1,0 +1,104 @@
+{
+  "vocabularyMismatch": [
+    {
+      "id": "vm1",
+      "question": "Which salad greens go to seed rapidly in midsummer warmth?",
+      "document": "garden_notes.md",
+      "answerPhrase": "lettuce bolts quickly in July"
+    },
+    {
+      "id": "vm2",
+      "question": "What drivetrain grease stops rust during autumn downpours?",
+      "document": "bike_maintenance.md",
+      "answerPhrase": "wet lubricant during the rainy season"
+    },
+    {
+      "id": "vm3",
+      "question": "Why does dark cereal grain accelerate leavening activity?",
+      "document": "sourdough_guide.md",
+      "answerPhrase": "carries more wild yeast and nutrients"
+    },
+    {
+      "id": "vm4",
+      "question": "What harsh solvent odor in a kitchen crock means the levain is starving?",
+      "document": "sourdough_guide.md",
+      "answerPhrase": "smells of nail polish remover"
+    },
+    {
+      "id": "vm5",
+      "question": "Which acidic fruit rinds disrupt indoor vermicomposting?",
+      "document": "garden_notes.md",
+      "answerPhrase": "Citrus peel and onion skins are avoided"
+    }
+  ],
+  "rerankDistractors": [
+    {
+      "id": "rr1",
+      "question": "How long should freshly oiled walnut wait before placing heavy objects on top?",
+      "document": "handbook_headings.md",
+      "answerPhrase": "seventy-two hours in a ventilated room"
+    },
+    {
+      "id": "rr2",
+      "question": "When should the outdoor valve be drained before winter freeze?",
+      "document": "handbook_headings.md",
+      "answerPhrase": "Shut the outdoor manifold valve in late November"
+    },
+    {
+      "id": "rr3",
+      "question": "What happens when the bench toggle trips with a heater running?",
+      "document": "handbook_headings.md",
+      "answerPhrase": "switch the orange toggle fully off until it clicks"
+    },
+    {
+      "id": "rr4",
+      "question": "What relative moisture target keeps the basement gauge dry?",
+      "document": "handbook_headings.md",
+      "answerPhrase": "between forty-five and fifty-five percent relative"
+    }
+  ],
+  "deepHeadings": [
+    {
+      "id": "dh1",
+      "question": "Cold Storage Winterizing Cellar Humidity",
+      "document": "handbook_headings.md",
+      "expectedHeadingPath": "Home Workshop Manual > Cold Storage > Winterizing > Cellar Humidity",
+      "answerPhrase": "between forty-five and fifty-five percent relative"
+    },
+    {
+      "id": "dh2",
+      "question": "Cold Storage Winterizing Pipe Drainage",
+      "document": "handbook_headings.md",
+      "expectedHeadingPath": "Home Workshop Manual > Cold Storage > Winterizing > Pipe Drainage",
+      "answerPhrase": "Shut the outdoor manifold valve in late November"
+    },
+    {
+      "id": "dh3",
+      "question": "Electrical Safety Circuit Breaker Reset",
+      "document": "handbook_headings.md",
+      "expectedHeadingPath": "Home Workshop Manual > Electrical Safety > Circuit Breaker Reset",
+      "answerPhrase": "switch the orange toggle fully off until it clicks"
+    },
+    {
+      "id": "dh4",
+      "question": "Wood Finishing Curing Schedule",
+      "document": "handbook_headings.md",
+      "expectedHeadingPath": "Home Workshop Manual > Wood Finishing > Curing Schedule",
+      "answerPhrase": "seventy-two hours in a ventilated room"
+    }
+  ],
+  "csvRows": [
+    {
+      "id": "csv1",
+      "question": "Which bin stores Ceramic Fuse 13A?",
+      "document": "inventory_table.csv",
+      "answerPhrase": "HW-110,Ceramic Fuse 13A,Electrical,E1,10"
+    },
+    {
+      "id": "csv2",
+      "question": "What is the reorder level for Desiccant Silica Pack?",
+      "document": "inventory_table.csv",
+      "answerPhrase": "HW-107,Desiccant Silica Pack,Storage,D1,20"
+    }
+  ]
+}

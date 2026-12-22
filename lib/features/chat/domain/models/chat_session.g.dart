@@ -16,6 +16,15 @@ class ChatSessionAdapter extends TypeAdapter<ChatSession> {
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
+    final rawLorebookOverrides = fields[17];
+    Map<String, bool>? lorebookOverrides;
+    if (rawLorebookOverrides is Map) {
+      lorebookOverrides = {
+        for (final entry in rawLorebookOverrides.entries)
+          if (entry.key is String && entry.value is bool)
+            entry.key as String: entry.value as bool,
+      };
+    }
     return ChatSession(
       id: fields[0] as String,
       title: fields[1] as String,
@@ -28,13 +37,20 @@ class ChatSessionAdapter extends TypeAdapter<ChatSession> {
       topK: (fields[8] as num?)?.toInt(),
       systemPromptId: fields[9] as String?,
       projectId: fields[10] as String?,
+      minP: (fields[11] as num?)?.toDouble(),
+      repeatPenalty: (fields[12] as num?)?.toDouble(),
+      presencePenalty: (fields[13] as num?)?.toDouble(),
+      frequencyPenalty: (fields[14] as num?)?.toDouble(),
+      seed: (fields[15] as num?)?.toInt(),
+      maxTokens: (fields[16] as num?)?.toInt(),
+      lorebookOverrides: lorebookOverrides,
     );
   }
 
   @override
   void write(BinaryWriter writer, ChatSession obj) {
     writer
-      ..writeByte(11)
+      ..writeByte(18)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -56,7 +72,21 @@ class ChatSessionAdapter extends TypeAdapter<ChatSession> {
       ..writeByte(9)
       ..write(obj.systemPromptId)
       ..writeByte(10)
-      ..write(obj.projectId);
+      ..write(obj.projectId)
+      ..writeByte(11)
+      ..write(obj.minP)
+      ..writeByte(12)
+      ..write(obj.repeatPenalty)
+      ..writeByte(13)
+      ..write(obj.presencePenalty)
+      ..writeByte(14)
+      ..write(obj.frequencyPenalty)
+      ..writeByte(15)
+      ..write(obj.seed)
+      ..writeByte(16)
+      ..write(obj.maxTokens)
+      ..writeByte(17)
+      ..write(obj.lorebookOverrides);
   }
 
   @override

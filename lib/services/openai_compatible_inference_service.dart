@@ -12,7 +12,8 @@ class RemoteProviderError extends InferenceException {
   const RemoteProviderError(super.message, [super.cause]);
 }
 
-class OpenAiCompatibleInferenceService implements InferenceService {
+class OpenAiCompatibleInferenceService
+    implements InferenceService, BatchEmbeddingSupport {
   final RemoteProviderConfig config;
   final NetworkGateway _network;
   InferenceMetrics _lastMetrics = const InferenceMetrics();
@@ -156,6 +157,7 @@ class OpenAiCompatibleInferenceService implements InferenceService {
     var promptTokens = 0;
     var completionTokens = 0;
     var completionCharacters = 0;
+    final sampler = request.sampler;
     final body = <String, dynamic>{
       'model': _modelFromSelection(request.modelId),
       'messages': [
@@ -163,9 +165,19 @@ class OpenAiCompatibleInferenceService implements InferenceService {
           {'role': 'system', 'content': request.systemPrompt},
         ...request.messages.map((message) => _messageJson(message)),
       ],
-      'temperature': request.temperature,
-      'top_p': request.topP,
-      'max_tokens': request.maxTokens,
+      // A chat sends only what the person set, because some models refuse the
+      // rest. Background steps carry no sampler and need their own values.
+      if (sampler == null) ...{
+        'temperature': request.temperature,
+        'top_p': request.topP,
+      },
+      if (sampler?.temperature case final value?) 'temperature': value,
+      if (sampler?.topP case final value?) 'top_p': value,
+      if (sampler?.presencePenalty case final value?) 'presence_penalty': value,
+      if (sampler?.frequencyPenalty case final value?)
+        'frequency_penalty': value,
+      if (sampler?.seed case final value?) 'seed': value,
+      'max_tokens': sampler?.maxTokens ?? request.maxTokens,
       'stream': config.streaming,
       if (config.streaming) 'stream_options': {'include_usage': true},
     };
@@ -298,6 +310,16 @@ class OpenAiCompatibleInferenceService implements InferenceService {
 
   @override
   Future<List<double>> generateEmbeddings(String text, String modelId) async {
+    final batch = await generateEmbeddingsBatch([text], modelId);
+    return batch.first;
+  }
+
+  @override
+  Future<List<List<double>>> generateEmbeddingsBatch(
+    List<String> texts,
+    String modelId,
+  ) async {
+    if (texts.isEmpty) return const [];
     final response = await _network
         .post(
           _endpoint('embeddings'),
@@ -307,7 +329,7 @@ class OpenAiCompatibleInferenceService implements InferenceService {
           headers: _headers,
           body: jsonEncode({
             'model': _modelFromSelection(modelId),
-            'input': text,
+            'input': texts.length == 1 ? texts.first : texts,
           }),
         )
         .timeout(const Duration(minutes: 2));
@@ -318,13 +340,33 @@ class OpenAiCompatibleInferenceService implements InferenceService {
     }
     final decoded = jsonDecode(response.body);
     final data = decoded is Map ? decoded['data'] : null;
-    final first = data is List ? data.firstOrNull : null;
-    final embedding = first is Map ? first['embedding'] : null;
-    if (embedding is! List) {
+    if (data is! List || data.length != texts.length) {
       throw const RemoteProviderError(
-          'Remote embedding response is malformed.');
+        'Remote embedding response is malformed.',
+      );
     }
-    return embedding.map((value) => (value as num).toDouble()).toList();
+    final indexed = <({int index, List<double> vector})>[];
+    for (var i = 0; i < data.length; i++) {
+      final item = data[i];
+      if (item is! Map) {
+        throw const RemoteProviderError(
+          'Remote embedding response is malformed.',
+        );
+      }
+      final embedding = item['embedding'];
+      if (embedding is! List || embedding.isEmpty) {
+        throw const RemoteProviderError(
+          'Remote embedding response is malformed.',
+        );
+      }
+      final idx = (item['index'] as num?)?.toInt() ?? i;
+      indexed.add((
+        index: idx,
+        vector: embedding.map((value) => (value as num).toDouble()).toList(),
+      ));
+    }
+    indexed.sort((a, b) => a.index.compareTo(b.index));
+    return indexed.map((entry) => entry.vector).toList(growable: false);
   }
 
   @override
