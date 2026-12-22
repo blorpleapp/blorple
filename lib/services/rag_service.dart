@@ -3,15 +3,21 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/domain/background_task.dart';
 import '../core/providers.dart';
 import '../features/chat/domain/models/message_citation.dart';
+import '../features/chat/presentation/providers/chat_provider.dart';
 import '../features/rag/domain/document.dart';
 import '../features/rag/domain/rag_models.dart';
 import 'background_task_service.dart';
+import 'document_connections_extractor.dart';
+import 'local_runtime_router.dart';
+import 'document_connections_graph.dart';
+import 'document_connections_store.dart';
 import 'document_ingestion_service.dart';
 import 'embedding_service.dart';
 import 'inference_service.dart';
@@ -44,6 +50,11 @@ class RetrievedDocumentContext {
   final String? rewrittenQuery;
   final String? hydePassage;
   final bool reranked;
+  final List<ConnectionFact> connectionFacts;
+
+  /// Non-null when semantic search could not run (missing or broken embedder)
+  /// or ran under low memory, so the UI never fails or falls back silently.
+  final String? notice;
 
   const RetrievedDocumentContext(
     this.results, {
@@ -52,12 +63,14 @@ class RetrievedDocumentContext {
     this.rewrittenQuery,
     this.hydePassage,
     this.reranked = false,
+    this.connectionFacts = const [],
+    this.notice,
   });
 
-  bool get isEmpty => results.isEmpty;
+  bool get isEmpty => results.isEmpty && connectionFacts.isEmpty;
 
   String get promptContext {
-    if (results.isEmpty) return '';
+    if (results.isEmpty && connectionFacts.isEmpty) return '';
     final hasMemories = results.any((result) => result.chunk.isMemory);
     final buffer = StringBuffer(
       hasMemories
@@ -72,6 +85,12 @@ class RetrievedDocumentContext {
               'exactly. If the excerpts do not answer the question, say that '
               'the indexed documents do not contain the answer.\n',
     );
+    if (connectionFacts.isNotEmpty) {
+      buffer.writeln('\nConnections between documents:');
+      for (final fact in connectionFacts) {
+        buffer.writeln('- ${fact.displayText}');
+      }
+    }
     for (var index = 0; index < results.length; index++) {
       final result = results[index];
       final chunk = result.chunk;
@@ -126,6 +145,14 @@ class RetrievedDocumentContext {
           ),
       ];
 
+  /// Encoded citations plus any retrieval notice record for persistence in
+  /// `ChatMessage.citations`.
+  List<String> get encodedCitationsWithNotice => [
+        for (final c in citations) c.encode(),
+        if (notice != null && notice!.trim().isNotEmpty)
+          MessageCitation.notice(notice!.trim()).encode(),
+      ];
+
   List<Map<String, dynamic>> get diagnostics => results
       .map(
         (result) => {
@@ -146,6 +173,9 @@ class RetrievedDocumentContext {
           if (rewrittenQuery != null) 'rewrittenQuery': rewrittenQuery,
           'hydeUsed': hydePassage != null,
           'reranked': reranked,
+          if (connectionFacts.isNotEmpty)
+            'connectionFactsCount': connectionFacts.length,
+          if (notice != null) 'notice': notice,
         },
       )
       .toList(growable: false);
@@ -157,6 +187,10 @@ class RAGService {
   final VectorStoreService _vectorStore;
   final StorageService _storage;
   final BackgroundTaskService _tasks;
+  final DocumentConnectionsStore? _connectionsStore;
+  final DocumentConnectionsExtractor? _connectionsExtractor;
+  final String? Function()? _selectedChatModelId;
+  final Future<bool> Function(String modelId)? _isOnDeviceModel;
   static const defaultLlmStepTimeout = Duration(seconds: 15);
 
   final RagTextGenerator? _textGenerator;
@@ -166,6 +200,8 @@ class RAGService {
   LocalMemoryService? _memoryService;
   MemoryChangeListener? _memoryListener;
   final Map<String, IndexingCancellationToken> _activeTokens = {};
+  String? _lastEmbedderError;
+  bool _connectionsRunAgain = false;
 
   RAGService(
     this._ingestionService,
@@ -173,17 +209,29 @@ class RAGService {
     this._vectorStore,
     this._storage,
     this._tasks, {
+    DocumentConnectionsStore? connectionsStore,
+    DocumentConnectionsExtractor? connectionsExtractor,
+    String? Function()? selectedChatModelId,
+    Future<bool> Function(String modelId)? isOnDeviceModel,
     RagTextGenerator? textGenerator,
     LocalMemoryService? memoryService,
     Duration llmStepTimeout = defaultLlmStepTimeout,
     int embeddingBatchSize = EmbeddingService.defaultBatchSize,
-  })  : _textGenerator = textGenerator,
+  })  : _connectionsStore = connectionsStore ?? _vectorStore.connectionsStore,
+        _connectionsExtractor = connectionsExtractor,
+        _selectedChatModelId = selectedChatModelId,
+        _isOnDeviceModel = isOnDeviceModel,
+        _textGenerator = textGenerator,
         _llmStepTimeout = llmStepTimeout,
         _embeddingBatchSize = embeddingBatchSize {
     if (memoryService != null) {
       attachMemorySync(memoryService);
     }
   }
+
+  /// Most recent embedder runtime error (if any), surfaced on the Knowledge
+  /// Base page so broken embedders are never silent.
+  String? get lastEmbedderError => _lastEmbedderError;
 
   /// Subscribes to [memoryService] edits and deletions so memory chunks in the
   /// vector store stay in sync automatically.
@@ -233,12 +281,18 @@ class RAGService {
               defaultValue: false,
             ) ==
             true,
+        connectionsEnabled: _storage.getSetting(
+              AppConstants.ragConnectionsEnabledKey,
+              defaultValue: false,
+            ) ==
+            true,
         sourceFilter: RagSourceFilter.parse(
           _storage.getSetting(AppConstants.ragSourceFilterKey) as String?,
         ),
       );
 
   Future<void> configureSearchOptions(RagSearchOptions options) async {
+    final wasConnectionsEnabled = searchOptions.connectionsEnabled;
     await _storage.saveSetting(
       AppConstants.ragQueryRewriteEnabledKey,
       options.queryRewriteEnabled,
@@ -250,6 +304,10 @@ class RAGService {
     await _storage.saveSetting(
       AppConstants.ragRerankingEnabledKey,
       options.rerankingEnabled,
+    );
+    await _storage.saveSetting(
+      AppConstants.ragConnectionsEnabledKey,
+      options.connectionsEnabled,
     );
     await _storage.saveSetting(
       AppConstants.ragSourceFilterKey,
@@ -265,11 +323,16 @@ class RAGService {
         if (doc.isMemory) await _vectorStore.deleteDocument(doc.id);
       }
     }
+    if (options.connectionsEnabled && !wasConnectionsEnabled) {
+      scheduleConnectionsExtraction();
+    }
   }
 
   Future<RagSetupStatus> getSetupStatus() async {
     final mode = retrievalMode;
-    final modelId = embeddingModelId;
+    final rawModelId = embeddingModelId;
+    final modelId =
+        rawModelId ?? (mode.requiresEmbedding ? defaultEmbeddingModelId : null);
     var installed = false;
     if (modelId != null &&
         supportedEmbeddingModels.any((model) => model.id == modelId)) {
@@ -282,37 +345,149 @@ class RAGService {
     );
   }
 
+  Future<Set<String>> getInstalledEmbeddingModelIds() async {
+    final installed = <String>{};
+    for (final model in supportedEmbeddingModels) {
+      if (await _embeddingService.isModelInstalled(model.id)) {
+        installed.add(model.id);
+      }
+    }
+    return installed;
+  }
+
   Future<void> configure({
     required RagRetrievalMode mode,
     String? embeddingModelId,
   }) async {
+    final resolvedModelId = mode.requiresEmbedding
+        ? (embeddingModelId ?? this.embeddingModelId ?? defaultEmbeddingModelId)
+        : embeddingModelId;
     if (mode.requiresEmbedding &&
-        !supportedEmbeddingModels
-            .any((model) => model.id == embeddingModelId)) {
+        !supportedEmbeddingModels.any((model) => model.id == resolvedModelId)) {
       throw ArgumentError('Choose a compatible embedding model.');
     }
+    _lastEmbedderError = null;
     await _storage.saveSetting(AppConstants.ragRetrievalModeKey, mode.name);
-    if (embeddingModelId == null) {
+    if (resolvedModelId == null) {
       await _storage.deleteSetting(AppConstants.ragEmbeddingModelKey);
     } else {
       await _storage.saveSetting(
         AppConstants.ragEmbeddingModelKey,
-        embeddingModelId,
+        resolvedModelId,
       );
     }
   }
 
   Future<void> init() async {
     await _vectorStore.init();
+    await _connectionsStore?.init();
   }
 
-  /// Cancels an active document indexing task so no half-indexed chunks are
-  /// written to the vector store.
+  /// Cancels an active document indexing, re-indexing, or connections task so
+  /// no half-indexed chunks are written to the vector store.
   Future<void> cancelIndexingTask(String taskId) async {
     _activeTokens[taskId]?.cancel();
+    await _connectionsExtractor?.cancelTask(taskId);
     if (_tasks.find(taskId) != null) {
       await _tasks.cancel(taskId);
     }
+  }
+
+  Future<int> getConnectionsCount() async {
+    final store = _connectionsStore;
+    if (store == null) return 0;
+    await store.init();
+    return store.edgeCount;
+  }
+
+  /// Reading whole documents with a remote model would send all of them away
+  /// and could cost money, so only a model on this device finds connections.
+  Future<bool> connectionsNeedOnDeviceModel() async {
+    final check = _isOnDeviceModel;
+    if (!searchOptions.connectionsEnabled || check == null) return false;
+    final modelId = _selectedChatModelId?.call();
+    return modelId == null || modelId.isEmpty || !await check(modelId);
+  }
+
+  Future<bool> isConnectionsFull() async {
+    final store = _connectionsStore;
+    if (store == null) return false;
+    await store.init();
+    return store.isFull;
+  }
+
+  void scheduleConnectionsExtraction({
+    String? chatModelId,
+    void Function()? onGraphChanged,
+  }) {
+    if (!searchOptions.connectionsEnabled || _connectionsExtractor == null) {
+      return;
+    }
+    if (_connectionsExtractor.isRunning) {
+      // The run in progress has its list already; go again for what is new.
+      _connectionsRunAgain = true;
+      return;
+    }
+    unawaited(() async {
+      try {
+        do {
+          _connectionsRunAgain = false;
+          await extractConnectionsNow(
+            chatModelId: chatModelId,
+            onGraphChanged: onGraphChanged,
+          );
+        } while (_connectionsRunAgain && searchOptions.connectionsEnabled);
+      } catch (error) {
+        debugPrint('Connections were not updated: $error');
+      }
+    }());
+  }
+
+  Future<ConnectionsExtractionResult> extractConnectionsNow({
+    String? chatModelId,
+    IndexingCancellationToken? cancellationToken,
+    void Function()? onGraphChanged,
+  }) async {
+    final extractor = _connectionsExtractor;
+    if (extractor == null) {
+      return const ConnectionsExtractionResult(
+        processedChunks: 0,
+        addedEdges: 0,
+      );
+    }
+    final modelId = chatModelId ?? _selectedChatModelId?.call();
+    if (modelId == null ||
+        (_isOnDeviceModel != null && !await _isOnDeviceModel(modelId))) {
+      return const ConnectionsExtractionResult(
+        processedChunks: 0,
+        addedEdges: 0,
+      );
+    }
+    final docs = await _vectorStore.getAllDocuments();
+    if (docs.isEmpty) {
+      return const ConnectionsExtractionResult(
+        processedChunks: 0,
+        addedEdges: 0,
+      );
+    }
+    final payload =
+        <({IngestedDocument document, List<DocumentChunk> chunks})>[];
+    for (final doc in docs) {
+      final chunks = await _vectorStore.getChunksForDocument(doc.id);
+      if (chunks.isNotEmpty) {
+        payload.add((document: doc, chunks: chunks));
+      }
+    }
+    return extractor.extractForDocuments(
+      documents: payload,
+      chatModelId: modelId,
+      cancellationToken: cancellationToken,
+      isChunkCurrent: (chunk) async {
+        final stored = await _vectorStore.getChunksByIds([chunk.id]);
+        return stored.isNotEmpty && stored.single.content == chunk.content;
+      },
+      onGraphChanged: onGraphChanged,
+    );
   }
 
   Future<void> syncMemoryEntry(UserMemoryEntry memory) async {
@@ -325,27 +500,42 @@ class RAGService {
       return;
     }
 
-    List<double>? vector =
-        memory.embedding != null && memory.embedding!.isNotEmpty
-            ? memory.embedding
-            : null;
+    final setup = await getSetupStatus();
+    final activeModelId = setup.embeddingModelId;
+    List<double>? vector;
+    String? vectorModelId;
+
+    if (memory.embedding != null &&
+        memory.embedding!.isNotEmpty &&
+        (activeModelId == null ||
+            memory.embeddingModelId == null ||
+            memory.embeddingModelId == activeModelId)) {
+      vector = memory.embedding;
+      vectorModelId = memory.embeddingModelId ?? activeModelId;
+    }
     if (vector == null) {
       try {
-        final setup = await getSetupStatus();
         if (setup.mode.requiresEmbedding &&
             setup.ready &&
-            setup.embeddingModelId != null) {
+            activeModelId != null) {
           vector = await _embeddingService.generateEmbedding(
             memory.fact,
-            setup.embeddingModelId!,
+            activeModelId,
+            purpose: EmbeddingPurpose.document,
           );
+          vectorModelId = activeModelId;
         }
       } catch (_) {
         // Without a working embedder, store lexical-only so BM25 still finds it.
         vector = null;
+        vectorModelId = null;
       }
     }
-    await _vectorStore.upsertMemory(memory, embedding: vector);
+    await _vectorStore.upsertMemory(
+      memory,
+      embedding: vector,
+      embeddingModelId: vectorModelId,
+    );
   }
 
   Future<void> removeMemoryEntry(String memoryId) async {
@@ -380,14 +570,20 @@ class RAGService {
     } catch (_) {
       setup = null;
     }
+    final activeModelId = setup?.embeddingModelId;
     final canEmbed = setup != null &&
         setup.mode.requiresEmbedding &&
         setup.ready &&
-        setup.embeddingModelId != null;
+        activeModelId != null;
 
     final needsEmbedding = <UserMemoryEntry>[];
     for (final memory in active) {
-      if (memory.embedding == null || memory.embedding!.isEmpty) {
+      final hasMatchingEmbedding = memory.embedding != null &&
+          memory.embedding!.isNotEmpty &&
+          (activeModelId == null ||
+              memory.embeddingModelId == null ||
+              memory.embeddingModelId == activeModelId);
+      if (!hasMatchingEmbedding) {
         needsEmbedding.add(memory);
       }
     }
@@ -397,7 +593,8 @@ class RAGService {
       try {
         final vectors = await _embeddingService.generateEmbeddings(
           needsEmbedding.map((m) => m.fact).toList(growable: false),
-          setup.embeddingModelId!,
+          activeModelId,
+          purpose: EmbeddingPurpose.document,
           batchSize: _embeddingBatchSize,
         );
         for (var i = 0; i < needsEmbedding.length; i++) {
@@ -409,10 +606,21 @@ class RAGService {
     }
 
     for (final memory in active) {
-      final vector = (memory.embedding != null && memory.embedding!.isNotEmpty)
-          ? memory.embedding
-          : generatedById[memory.id];
-      await _vectorStore.upsertMemory(memory, embedding: vector);
+      final generated = generatedById[memory.id];
+      final hasMatching = memory.embedding != null &&
+          memory.embedding!.isNotEmpty &&
+          (activeModelId == null ||
+              memory.embeddingModelId == null ||
+              memory.embeddingModelId == activeModelId);
+      final vector = generated ?? (hasMatching ? memory.embedding : null);
+      final modelId = generated != null
+          ? activeModelId
+          : (hasMatching ? (memory.embeddingModelId ?? activeModelId) : null);
+      await _vectorStore.upsertMemory(
+        memory,
+        embedding: vector,
+        embeddingModelId: modelId,
+      );
     }
   }
 
@@ -476,7 +684,7 @@ class RAGService {
         metadata: {
           ...parsed.metadata,
           'retrievalMode': setup.mode.name,
-          if (setup.embeddingModelId != null)
+          if (setup.mode.requiresEmbedding && setup.embeddingModelId != null)
             'embeddingModelId': setup.embeddingModelId,
           if (projectId != null && projectId.isNotEmpty) 'projectId': projectId,
         },
@@ -511,6 +719,7 @@ class RAGService {
         embeddings = await _embeddingService.generateEmbeddings(
           chunks.map((chunk) => chunk.content).toList(growable: false),
           modelId,
+          purpose: EmbeddingPurpose.document,
           batchSize: _embeddingBatchSize,
           cancellationToken: token,
           onProgress: (completed, total) {
@@ -526,6 +735,7 @@ class RAGService {
             );
           },
         );
+        _lastEmbedderError = null;
       }
       token.throwIfCancelled();
       await _tasks.report(task.id, phase: 'Committing local index');
@@ -535,6 +745,9 @@ class RAGService {
         phase: 'Indexed ${chunks.length} chunks',
         metadata: {'documentId': doc.id, 'chunkCount': chunks.length},
       );
+      if (searchOptions.connectionsEnabled) {
+        scheduleConnectionsExtraction();
+      }
       return doc;
     } on IndexingCancelledError {
       if (parsedDocId != null) {
@@ -543,6 +756,9 @@ class RAGService {
       await _tasks.cancel(task.id);
       rethrow;
     } catch (error) {
+      if (setup.mode.requiresEmbedding) {
+        _lastEmbedderError = _shortError(error);
+      }
       await _tasks.fail(
         task.id,
         message: 'The document was not added.',
@@ -555,6 +771,115 @@ class RAGService {
     } finally {
       _activeTokens.remove(task.id);
     }
+  }
+
+  /// Internal atomic re-index of one document. Computes all chunks and
+  /// embeddings before committing via [_vectorStore.replaceDocument], so any
+  /// cancellation or error leaves the previous document index intact.
+  Future<IngestedDocument> _reindexSingleDocument(
+    IngestedDocument existing,
+    RagSetupStatus setup, {
+    required IndexingCancellationToken token,
+    void Function(int completed, int total, String phase)? onProgress,
+  }) async {
+    token.throwIfCancelled();
+    late final IngestedDocument rebuiltDoc;
+    late final List<DocumentChunk> rawChunks;
+
+    final sourcePath = existing.sourcePath;
+    if (sourcePath != null && await File(sourcePath).exists()) {
+      final parsed = await _ingestionService.ingestFile(
+        File(sourcePath),
+        documentIdOverride: existing.id,
+        isCancelled: () => token.isCancelled,
+        onOcrProgress: (done, total) {
+          if (token.isCancelled) return;
+          onProgress?.call(done, total, 'Reading scanned pages ($done/$total)');
+        },
+      );
+      final parsedDoc = parsed['document'] as IngestedDocument;
+      rawChunks = parsed['chunks'] as List<DocumentChunk>;
+      final nextMeta = Map<String, dynamic>.from(parsedDoc.metadata)
+        ..['retrievalMode'] = setup.mode.name;
+      if (existing.projectId != null) {
+        nextMeta['projectId'] = existing.projectId;
+      }
+      if (setup.mode.requiresEmbedding && setup.embeddingModelId != null) {
+        nextMeta['embeddingModelId'] = setup.embeddingModelId;
+      } else {
+        nextMeta.remove('embeddingModelId');
+      }
+      rebuiltDoc = parsedDoc.copyWith(metadata: nextMeta);
+    } else {
+      final storedChunks = await _vectorStore.getChunksForDocument(existing.id);
+      if (storedChunks.isEmpty) {
+        throw const DocumentParseError(
+          'No stored text was found to re-index this document.',
+        );
+      }
+      // The file is gone. Joining the stored chunks would lose PDF pages
+      // and repeat the overlaps, so they stay as they are.
+      rawChunks = storedChunks;
+      final nextMeta = Map<String, dynamic>.from(existing.metadata)
+        ..['sourceType'] = DocumentChunk.sourceTypeDocument
+        ..['retrievalMode'] = setup.mode.name
+        ..['schemaVersion'] = 2
+        ..['chunkMetadataVersion'] =
+            DocumentIngestionService.currentChunkMetadataVersion;
+      if (setup.mode.requiresEmbedding && setup.embeddingModelId != null) {
+        nextMeta['embeddingModelId'] = setup.embeddingModelId;
+      } else {
+        nextMeta.remove('embeddingModelId');
+      }
+      rebuiltDoc = existing.copyWith(
+        totalChunks: rawChunks.length,
+        ingestedAt: DateTime.now(),
+        metadata: nextMeta,
+      );
+    }
+
+    token.throwIfCancelled();
+    final chunks = rawChunks
+        .map(
+          (chunk) => DocumentChunk(
+            id: chunk.id,
+            documentId: existing.id,
+            content: chunk.content,
+            index: chunk.index,
+            metadata: {
+              ...chunk.metadata,
+              'sourceType': DocumentChunk.sourceTypeDocument,
+              'filename': rebuiltDoc.filename,
+              'documentTitle': rebuiltDoc.title,
+            },
+          ),
+        )
+        .toList(growable: false);
+
+    List<List<double>>? embeddings;
+    if (setup.mode.requiresEmbedding) {
+      onProgress?.call(0, chunks.length, 'Creating embeddings');
+      embeddings = await _embeddingService.generateEmbeddings(
+        chunks.map((chunk) => chunk.content).toList(growable: false),
+        setup.embeddingModelId!,
+        purpose: EmbeddingPurpose.document,
+        batchSize: _embeddingBatchSize,
+        cancellationToken: token,
+        onProgress: (completed, total) {
+          if (token.isCancelled) return;
+          onProgress?.call(
+            completed,
+            total,
+            'Creating embeddings ($completed/$total)',
+          );
+        },
+      );
+      _lastEmbedderError = null;
+    }
+
+    token.throwIfCancelled();
+    await _vectorStore.replaceDocument(rebuiltDoc, chunks, embeddings);
+    return rebuiltDoc;
   }
 
   /// Idempotently re-indexes an existing document to refresh structure-aware
@@ -595,125 +920,42 @@ class RAGService {
     try {
       token.throwIfCancelled();
       await _tasks.start(task.id, phase: 'Rebuilding chunks and metadata');
-
-      late final IngestedDocument rebuiltDoc;
-      late final List<DocumentChunk> rawChunks;
-
-      final sourcePath = existing.sourcePath;
-      if (sourcePath != null && await File(sourcePath).exists()) {
-        final parsed = await _ingestionService.ingestFile(
-          File(sourcePath),
-          documentIdOverride: existing.id,
-          isCancelled: () => token.isCancelled,
-          onOcrProgress: (done, total) {
-            if (token.isCancelled) return;
-            unawaited(
-              _tasks.report(
-                task.id,
-                phase: 'Reading scanned pages ($done/$total)',
-                completedUnits: done,
-                totalUnits: total,
-                progress: total == 0 ? null : done / total,
-              ),
-            );
-          },
-        );
-        final parsedDoc = parsed['document'] as IngestedDocument;
-        rawChunks = parsed['chunks'] as List<DocumentChunk>;
-        rebuiltDoc = parsedDoc.copyWith(
-          metadata: {
-            ...parsedDoc.metadata,
-            if (existing.projectId != null) 'projectId': existing.projectId,
-            'retrievalMode': setup.mode.name,
-            if (setup.embeddingModelId != null)
-              'embeddingModelId': setup.embeddingModelId,
-          },
-        );
-      } else {
-        final storedChunks = await _vectorStore.getChunksForDocument(docId);
-        if (storedChunks.isEmpty) {
-          throw const DocumentParseError(
-            'No stored text was found to re-index this document.',
-          );
-        }
-        // The file is gone. Joining the stored chunks would lose PDF pages
-        // and repeat the overlaps, so they stay as they are.
-        rawChunks = storedChunks;
-        rebuiltDoc = existing.copyWith(
-          totalChunks: rawChunks.length,
-          ingestedAt: DateTime.now(),
-          metadata: {
-            ...existing.metadata,
-            'sourceType': DocumentChunk.sourceTypeDocument,
-            'retrievalMode': setup.mode.name,
-            if (setup.embeddingModelId != null)
-              'embeddingModelId': setup.embeddingModelId,
-            'schemaVersion': 2,
-            'chunkMetadataVersion':
-                DocumentIngestionService.currentChunkMetadataVersion,
-          },
-        );
-      }
-
-      token.throwIfCancelled();
-      final chunks = rawChunks
-          .map(
-            (chunk) => DocumentChunk(
-              id: chunk.id,
-              documentId: existing.id,
-              content: chunk.content,
-              index: chunk.index,
-              metadata: {
-                ...chunk.metadata,
-                'sourceType': DocumentChunk.sourceTypeDocument,
-                'filename': rebuiltDoc.filename,
-                'documentTitle': rebuiltDoc.title,
-              },
+      final rebuiltDoc = await _reindexSingleDocument(
+        existing,
+        setup,
+        token: token,
+        onProgress: (done, total, phase) {
+          if (token.isCancelled) return;
+          unawaited(
+            _tasks.report(
+              task.id,
+              phase: phase,
+              completedUnits: done,
+              totalUnits: total,
+              progress: total == 0 ? null : done / total,
             ),
-          )
-          .toList(growable: false);
-
-      List<List<double>>? embeddings;
-      if (setup.mode.requiresEmbedding) {
-        await _tasks.report(
-          task.id,
-          phase: 'Creating embeddings',
-          completedUnits: 0,
-          totalUnits: chunks.length,
-        );
-        embeddings = await _embeddingService.generateEmbeddings(
-          chunks.map((chunk) => chunk.content).toList(growable: false),
-          setup.embeddingModelId!,
-          batchSize: _embeddingBatchSize,
-          cancellationToken: token,
-          onProgress: (completed, total) {
-            if (token.isCancelled) return;
-            unawaited(
-              _tasks.report(
-                task.id,
-                phase: 'Creating embeddings ($completed/$total)',
-                completedUnits: completed,
-                totalUnits: total,
-                progress: total == 0 ? null : completed / total,
-              ),
-            );
-          },
-        );
-      }
-
-      token.throwIfCancelled();
-      await _tasks.report(task.id, phase: 'Committing updated index');
-      await _vectorStore.replaceDocument(rebuiltDoc, chunks, embeddings);
+          );
+        },
+      );
       await _tasks.complete(
         task.id,
-        phase: 'Re-indexed ${chunks.length} chunks',
-        metadata: {'documentId': rebuiltDoc.id, 'chunkCount': chunks.length},
+        phase: 'Re-indexed ${rebuiltDoc.totalChunks} chunks',
+        metadata: {
+          'documentId': rebuiltDoc.id,
+          'chunkCount': rebuiltDoc.totalChunks,
+        },
       );
+      if (searchOptions.connectionsEnabled) {
+        scheduleConnectionsExtraction();
+      }
       return rebuiltDoc;
     } on IndexingCancelledError {
       await _tasks.cancel(task.id);
       rethrow;
     } catch (error) {
+      if (setup.mode.requiresEmbedding) {
+        _lastEmbedderError = _shortError(error);
+      }
       await _tasks.fail(
         task.id,
         message: 'Re-indexing stopped.',
@@ -726,43 +968,141 @@ class RAGService {
     }
   }
 
-  /// Idempotently re-indexes stored documents. When [onlyOutdated] is true,
-  /// documents already at the current chunk metadata version and active
-  /// retrieval configuration are skipped.
+  /// Idempotently re-indexes stored documents as one cancellable background
+  /// task with progress. When [onlyOutdated] is true, documents already at the
+  /// current chunk metadata version and active embedding model are skipped.
+  ///
+  /// Interrupting or cancelling leaves every document either completely old or
+  /// completely new.
   Future<RagReindexSummary> reindexAllDocuments({
     bool onlyOutdated = false,
     IndexingCancellationToken? cancellationToken,
   }) async {
     final setup = await getSetupStatus();
+    if (!setup.ready) {
+      throw const EmbeddingError(
+        'Semantic indexing is not ready. Download the selected embedding '
+        'model in Model Store, or switch the Knowledge Base to Keyword mode.',
+      );
+    }
     final documents = await _vectorStore.getAllDocuments();
-    var reindexed = 0;
+    final targets = <IngestedDocument>[];
     var skipped = 0;
-    var failed = 0;
 
     for (final doc in documents) {
-      cancellationToken?.throwIfCancelled();
-      final matchesSetup = doc.metadata['retrievalMode'] == setup.mode.name &&
-          (!setup.mode.requiresEmbedding ||
-              doc.metadata['embeddingModelId'] == setup.embeddingModelId);
-      if (onlyOutdated && !doc.needsMetadataReindex && matchesSetup) {
+      final needs = doc.needsReindexFor(
+        requiresEmbedding: setup.mode.requiresEmbedding,
+        activeEmbeddingModelId: setup.embeddingModelId,
+      );
+      if (onlyOutdated && !needs) {
         skipped++;
         continue;
       }
-      try {
-        await reindexDocument(doc.id, cancellationToken: cancellationToken);
-        reindexed++;
-      } on IndexingCancelledError {
-        rethrow;
-      } catch (_) {
-        failed++;
-      }
+      targets.add(doc);
     }
 
-    return RagReindexSummary(
-      reindexedCount: reindexed,
-      skippedCount: skipped,
-      failedCount: failed,
+    if (targets.isEmpty) {
+      return RagReindexSummary(
+        reindexedCount: 0,
+        skippedCount: skipped,
+      );
+    }
+
+    final task = await _tasks.create(
+      type: BackgroundTaskType.documentIndex,
+      title: 'Index again (${targets.length})',
+      phase: 'Preparing ${targets.length} documents',
+      metadata: {
+        'batchReindex': true,
+        'totalDocuments': targets.length,
+        'retrievalMode': setup.mode.name,
+        if (setup.embeddingModelId != null)
+          'embeddingModelId': setup.embeddingModelId,
+      },
     );
+    final token = cancellationToken ?? IndexingCancellationToken();
+    _activeTokens[task.id] = token;
+
+    var reindexed = 0;
+    var failed = 0;
+
+    try {
+      await _tasks.start(
+        task.id,
+        phase: 'Indexing 0/${targets.length} documents',
+      );
+      for (var i = 0; i < targets.length; i++) {
+        token.throwIfCancelled();
+        final doc = targets[i];
+        await _tasks.report(
+          task.id,
+          phase: 'Indexing ${doc.title} (${i + 1}/${targets.length})',
+          completedUnits: i,
+          totalUnits: targets.length,
+          progress: i / targets.length,
+        );
+        try {
+          await _reindexSingleDocument(
+            doc,
+            setup,
+            token: token,
+            onProgress: (done, total, phase) {
+              if (token.isCancelled || total <= 0) return;
+              final fractional = (i + (done / total)) / targets.length;
+              unawaited(
+                _tasks.report(
+                  task.id,
+                  phase: '${doc.title}: $phase',
+                  completedUnits: i,
+                  totalUnits: targets.length,
+                  progress: fractional.clamp(0.0, 1.0),
+                ),
+              );
+            },
+          );
+          reindexed++;
+        } on IndexingCancelledError {
+          rethrow;
+        } catch (error) {
+          if (setup.mode.requiresEmbedding) {
+            _lastEmbedderError = _shortError(error);
+          }
+          failed++;
+        }
+      }
+      await _tasks.complete(
+        task.id,
+        phase: failed == 0
+            ? 'Indexed $reindexed of ${targets.length} documents'
+            : 'Indexed $reindexed documents ($failed failed)',
+        metadata: {
+          'reindexedCount': reindexed,
+          'failedCount': failed,
+        },
+      );
+      if (reindexed > 0 && searchOptions.connectionsEnabled) {
+        scheduleConnectionsExtraction();
+      }
+      return RagReindexSummary(
+        reindexedCount: reindexed,
+        skippedCount: skipped,
+        failedCount: failed,
+      );
+    } on IndexingCancelledError {
+      await _tasks.cancel(task.id);
+      rethrow;
+    } catch (error) {
+      await _tasks.fail(
+        task.id,
+        message: 'Re-indexing stopped.',
+        action:
+            'Completed documents kept their new index; others kept the old one.',
+        details: error.toString(),
+      );
+      rethrow;
+    } finally {
+      _activeTokens.remove(task.id);
+    }
   }
 
   Future<List<IngestedDocument>> getDocuments() async {
@@ -793,13 +1133,17 @@ class RAGService {
     );
 
     final setup = await getSetupStatus();
-    final lexicalMemoryFallback =
-        !setup.ready && effectiveFilter == RagSourceFilter.memories;
-    if (!setup.ready && !lexicalMemoryFallback) {
-      throw const EmbeddingError(
-        'Retrieval needs the selected embedding model. Open Knowledge Base '
-        'setup to download it or switch to Keyword mode.',
-      );
+    String? retrievalNotice;
+    var effectiveMode = setup.mode;
+
+    if (setup.mode.requiresEmbedding && !setup.ready) {
+      effectiveMode = RagRetrievalMode.keyword;
+      final modelName = embeddingModelById(setup.embeddingModelId)?.name ??
+          setup.embeddingModelId ??
+          'selected embedding model';
+      retrievalNotice =
+          'Embedding model ($modelName) is not installed; answered using '
+          'keyword search.';
     }
 
     if (effectiveFilter.includesMemories && _memoryService != null) {
@@ -823,14 +1167,13 @@ class RAGService {
       if (effectiveDocIds.isEmpty && !allowMemoriesWithDocFilter) {
         return RetrievedDocumentContext(
           const [],
-          mode: setup.mode,
+          mode: effectiveMode,
           sourceFilter: effectiveFilter,
+          notice: retrievalNotice,
         );
       }
     }
 
-    final effectiveMode =
-        lexicalMemoryFallback ? RagRetrievalMode.keyword : setup.mode;
     final sourceTypes = effectiveFilter == RagSourceFilter.both
         ? null
         : effectiveFilter.sourceTypes;
@@ -845,9 +1188,14 @@ class RAGService {
         !asksForExactValue(query);
     final rerankActive = effectiveOptions.rerankingEnabled && canCallModel;
 
-    // Fast, byte-identical path when all optional stages are OFF.
+    void recordNotice(String? next) {
+      if (next == null || next.trim().isEmpty) return;
+      retrievalNotice ??= next.trim();
+    }
+
+    // Fast path when optional LLM stages are OFF.
     if (!rewriteActive && !hydeActive && !rerankActive) {
-      final results = await _searchOnce(
+      final searchOutcome = await _searchOnceWithFallback(
         queryText: query,
         mode: effectiveMode,
         embeddingModelId: setup.embeddingModelId,
@@ -856,10 +1204,32 @@ class RAGService {
         sourceTypes: sourceTypes,
         allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
       );
+      recordNotice(searchOutcome.notice);
+      recordNotice(_embeddingService.takeMemoryNotice());
+      final resolvedMode = searchOutcome.fellBackToKeyword
+          ? RagRetrievalMode.keyword
+          : effectiveMode;
+
+      var results = searchOutcome.results;
+      var connectionFacts = const <ConnectionFact>[];
+      if (effectiveOptions.connectionsEnabled && _connectionsStore != null) {
+        final expanded = await _applyConnections(
+          question: query,
+          baseResults: results,
+          topK: topK,
+          allowedDocumentIds: effectiveDocIds,
+          sourceTypes: sourceTypes,
+        );
+        results = expanded.results;
+        connectionFacts = expanded.facts;
+      }
+
       return RetrievedDocumentContext(
         results,
-        mode: effectiveMode,
+        mode: resolvedMode,
         sourceFilter: effectiveFilter,
+        connectionFacts: connectionFacts,
+        notice: retrievalNotice,
       );
     }
 
@@ -875,9 +1245,10 @@ class RAGService {
     final candidateTopK =
         rerankActive ? max(topK * 3, topK + 4).clamp(topK, 12) : topK;
 
+    var fellBackToKeyword = false;
     final List<DocumentSearchResult> candidates;
     if (rewrittenQuery == null && hydePassage == null) {
-      candidates = await _searchOnce(
+      final outcome = await _searchOnceWithFallback(
         queryText: query,
         mode: effectiveMode,
         embeddingModelId: setup.embeddingModelId,
@@ -886,57 +1257,79 @@ class RAGService {
         sourceTypes: sourceTypes,
         allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
       );
+      recordNotice(outcome.notice);
+      fellBackToKeyword = outcome.fellBackToKeyword;
+      candidates = outcome.results;
     } else {
       final resultLists = <List<DocumentSearchResult>>[];
       if (rewrittenQuery != null) {
-        resultLists.add(
-          await _searchOnce(
-            queryText: rewrittenQuery,
-            mode: effectiveMode,
-            embeddingModelId: setup.embeddingModelId,
-            topK: candidateTopK,
-            filterDocIds: effectiveDocIds,
-            sourceTypes: sourceTypes,
-            allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
-          ),
+        final outcome = await _searchOnceWithFallback(
+          queryText: rewrittenQuery,
+          mode: effectiveMode,
+          embeddingModelId: setup.embeddingModelId,
+          topK: candidateTopK,
+          filterDocIds: effectiveDocIds,
+          sourceTypes: sourceTypes,
+          allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
         );
+        recordNotice(outcome.notice);
+        fellBackToKeyword = outcome.fellBackToKeyword;
+        resultLists.add(outcome.results);
       }
       if (hydePassage != null) {
-        resultLists.add(
-          await _searchForHyde(
-            hydePassage: hydePassage,
-            mode: effectiveMode,
-            embeddingModelId: setup.embeddingModelId,
-            topK: candidateTopK,
-            filterDocIds: effectiveDocIds,
-            sourceTypes: sourceTypes,
-            allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
-          ),
+        final outcome = await _searchForHydeWithFallback(
+          hydePassage: hydePassage,
+          mode: fellBackToKeyword ? RagRetrievalMode.keyword : effectiveMode,
+          embeddingModelId: setup.embeddingModelId,
+          topK: candidateTopK,
+          filterDocIds: effectiveDocIds,
+          sourceTypes: sourceTypes,
+          allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
         );
+        recordNotice(outcome.notice);
+        fellBackToKeyword = fellBackToKeyword || outcome.fellBackToKeyword;
+        resultLists.add(outcome.results);
       }
       // Keep the original query in fusion so exact rare terms are never lost.
       if (rewrittenQuery != query) {
-        resultLists.add(
-          await _searchOnce(
-            queryText: query,
-            mode: effectiveMode,
-            embeddingModelId: setup.embeddingModelId,
-            topK: candidateTopK,
-            filterDocIds: effectiveDocIds,
-            sourceTypes: sourceTypes,
-            allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
-          ),
+        final outcome = await _searchOnceWithFallback(
+          queryText: query,
+          mode: fellBackToKeyword ? RagRetrievalMode.keyword : effectiveMode,
+          embeddingModelId: setup.embeddingModelId,
+          topK: candidateTopK,
+          filterDocIds: effectiveDocIds,
+          sourceTypes: sourceTypes,
+          allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
         );
+        recordNotice(outcome.notice);
+        fellBackToKeyword = fellBackToKeyword || outcome.fellBackToKeyword;
+        resultLists.add(outcome.results);
       }
       candidates = _fuseCandidateLists(resultLists, topK: candidateTopK);
     }
 
-    var finalResults = candidates;
+    recordNotice(_embeddingService.takeMemoryNotice());
+
+    var mergedCandidates = candidates;
+    var connectionFacts = const <ConnectionFact>[];
+    if (effectiveOptions.connectionsEnabled && _connectionsStore != null) {
+      final expanded = await _applyConnections(
+        question: query,
+        baseResults: candidates,
+        topK: candidateTopK,
+        allowedDocumentIds: effectiveDocIds,
+        sourceTypes: sourceTypes,
+      );
+      mergedCandidates = expanded.results;
+      connectionFacts = expanded.facts;
+    }
+
+    var finalResults = mergedCandidates;
     var didRerank = false;
-    if (rerankActive && candidates.length > 1) {
+    if (rerankActive && mergedCandidates.length > 1) {
       final reranked = await _rerankListwise(
         query: query,
-        candidates: candidates,
+        candidates: mergedCandidates,
         chatModelId: chatModelId,
       );
       if (reranked != null) {
@@ -947,12 +1340,186 @@ class RAGService {
 
     return RetrievedDocumentContext(
       finalResults.take(topK).toList(growable: false),
-      mode: effectiveMode,
+      mode: fellBackToKeyword ? RagRetrievalMode.keyword : effectiveMode,
       sourceFilter: effectiveFilter,
       rewrittenQuery: rewrittenQuery,
       hydePassage: hydePassage,
       reranked: didRerank,
+      connectionFacts: connectionFacts,
+      notice: retrievalNotice,
     );
+  }
+
+  Future<({List<DocumentSearchResult> results, List<ConnectionFact> facts})>
+      _applyConnections({
+    required String question,
+    required List<DocumentSearchResult> baseResults,
+    required int topK,
+    required Set<String>? allowedDocumentIds,
+    required Set<String>? sourceTypes,
+  }) async {
+    final store = _connectionsStore;
+    if (store == null) {
+      return (results: baseResults, facts: const <ConnectionFact>[]);
+    }
+    if (sourceTypes != null &&
+        !sourceTypes.contains(DocumentChunk.sourceTypeDocument)) {
+      return (results: baseResults, facts: const <ConnectionFact>[]);
+    }
+
+    final graphResult = await store.query(
+      question: question,
+      topHits: baseResults.map((r) => r.chunk).toList(growable: false),
+      allowedDocumentIds: allowedDocumentIds,
+    );
+    if (graphResult.isEmpty) {
+      return (results: baseResults, facts: const <ConnectionFact>[]);
+    }
+
+    final chunks = await _vectorStore.getChunksByIds(
+      graphResult.supportingChunkIds,
+    );
+    final graphCandidates = <DocumentSearchResult>[];
+    for (var i = 0; i < chunks.length; i++) {
+      final chunk = chunks[i];
+      if (allowedDocumentIds != null &&
+          !allowedDocumentIds.contains(chunk.documentId)) {
+        continue;
+      }
+      if (sourceTypes != null && !sourceTypes.contains(chunk.sourceType)) {
+        continue;
+      }
+      // Ranked descending in priority order (new-document bridge chunks first).
+      graphCandidates.add(
+        DocumentSearchResult(chunk, 1.0 / (i + 1)),
+      );
+    }
+
+    if (graphCandidates.isEmpty) {
+      return (results: baseResults, facts: graphResult.facts);
+    }
+    if (baseResults.isEmpty) {
+      return (
+        results: graphCandidates.take(topK).toList(growable: false),
+        facts: graphResult.facts,
+      );
+    }
+
+    final fused = _fuseCandidateLists(
+      [baseResults, graphCandidates],
+      topK: topK,
+    );
+    return (results: fused, facts: graphResult.facts);
+  }
+
+  Future<
+      ({
+        List<DocumentSearchResult> results,
+        bool fellBackToKeyword,
+        String? notice,
+      })> _searchOnceWithFallback({
+    required String queryText,
+    required RagRetrievalMode mode,
+    required String? embeddingModelId,
+    required int topK,
+    required Set<String>? filterDocIds,
+    required Set<String>? sourceTypes,
+    required bool allowMemoriesWithDocFilter,
+  }) async {
+    if (mode == RagRetrievalMode.keyword || embeddingModelId == null) {
+      final keyword = await _vectorStore.searchKeyword(
+        queryText: queryText,
+        topK: topK,
+        filterDocIds: filterDocIds,
+        sourceTypes: sourceTypes,
+        allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
+      );
+      return (results: keyword, fellBackToKeyword: false, notice: null);
+    }
+    try {
+      final results = await _searchOnce(
+        queryText: queryText,
+        mode: mode,
+        embeddingModelId: embeddingModelId,
+        topK: topK,
+        filterDocIds: filterDocIds,
+        sourceTypes: sourceTypes,
+        allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
+      );
+      _lastEmbedderError = null;
+      return (results: results, fellBackToKeyword: false, notice: null);
+    } catch (error) {
+      final short = _shortError(error);
+      _lastEmbedderError = short;
+      final keyword = await _vectorStore.searchKeyword(
+        queryText: queryText,
+        topK: topK,
+        filterDocIds: filterDocIds,
+        sourceTypes: sourceTypes,
+        allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
+      );
+      return (
+        results: keyword,
+        fellBackToKeyword: true,
+        notice:
+            'Embedding model failed ($short); answered using keyword search.',
+      );
+    }
+  }
+
+  Future<
+      ({
+        List<DocumentSearchResult> results,
+        bool fellBackToKeyword,
+        String? notice,
+      })> _searchForHydeWithFallback({
+    required String hydePassage,
+    required RagRetrievalMode mode,
+    required String? embeddingModelId,
+    required int topK,
+    required Set<String>? filterDocIds,
+    required Set<String>? sourceTypes,
+    required bool allowMemoriesWithDocFilter,
+  }) async {
+    if (mode == RagRetrievalMode.keyword || embeddingModelId == null) {
+      final keyword = await _vectorStore.searchKeyword(
+        queryText: hydePassage,
+        topK: topK,
+        filterDocIds: filterDocIds,
+        sourceTypes: sourceTypes,
+        allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
+      );
+      return (results: keyword, fellBackToKeyword: false, notice: null);
+    }
+    try {
+      final results = await _searchForHyde(
+        hydePassage: hydePassage,
+        mode: mode,
+        embeddingModelId: embeddingModelId,
+        topK: topK,
+        filterDocIds: filterDocIds,
+        sourceTypes: sourceTypes,
+        allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
+      );
+      _lastEmbedderError = null;
+      return (results: results, fellBackToKeyword: false, notice: null);
+    } catch (error) {
+      final short = _shortError(error);
+      _lastEmbedderError = short;
+      final keyword = await _vectorStore.searchKeyword(
+        queryText: hydePassage,
+        topK: topK,
+        filterDocIds: filterDocIds,
+        sourceTypes: sourceTypes,
+        allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
+      );
+      return (
+        results: keyword,
+        fellBackToKeyword: true,
+        notice:
+            'Embedding model failed ($short); answered using keyword search.',
+      );
+    }
   }
 
   Future<List<DocumentSearchResult>> _searchOnce({
@@ -976,6 +1543,7 @@ class RAGService {
     final embedding = await _embeddingService.generateEmbedding(
       queryText,
       embeddingModelId!,
+      purpose: EmbeddingPurpose.query,
     );
     if (mode == RagRetrievalMode.semantic) {
       final semantic = await _vectorStore.searchWithScores(
@@ -984,8 +1552,39 @@ class RAGService {
         filterDocIds: filterDocIds,
         sourceTypes: sourceTypes,
         allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
+        expectedEmbeddingModelId: embeddingModelId,
       );
-      // Lexical fallback for memory entries that were stored without an embedder.
+
+      final supplementalLists = <List<DocumentSearchResult>>[
+        if (semantic.isNotEmpty) semantic,
+      ];
+
+      // Documents indexed with another embedding model are never compared by
+      // vector; until re-indexed, they are still found by keywords.
+      final allDocs = await _vectorStore.getAllDocuments();
+      final mismatchedDocIds = <String>{
+        for (final doc in allDocs)
+          if (doc.needsModelReindex(embeddingModelId) &&
+              (filterDocIds == null || filterDocIds.contains(doc.id)))
+            doc.id,
+      };
+      if (mismatchedDocIds.isNotEmpty &&
+          (sourceTypes == null ||
+              sourceTypes.contains(DocumentChunk.sourceTypeDocument))) {
+        final lexicalMismatched = await _vectorStore.searchKeyword(
+          queryText: queryText,
+          topK: topK,
+          filterDocIds: mismatchedDocIds,
+          sourceTypes: const {DocumentChunk.sourceTypeDocument},
+          allowMemoriesWithDocFilter: false,
+        );
+        if (lexicalMismatched.isNotEmpty) {
+          supplementalLists.add(lexicalMismatched);
+        }
+      }
+
+      // Lexical fallback for memory entries that were stored without an embedder
+      // or under a different embedding model.
       if (sourceTypes == null ||
           sourceTypes.contains(DocumentChunk.sourceTypeMemory)) {
         final lexicalMemories = await _vectorStore.searchKeyword(
@@ -1001,11 +1600,14 @@ class RAGService {
               .where((r) => !seen.contains(r.chunk.id))
               .toList(growable: false);
           if (missing.isNotEmpty) {
-            return _fuseCandidateLists([semantic, missing], topK: topK);
+            supplementalLists.add(missing);
           }
         }
       }
-      return semantic;
+
+      if (supplementalLists.isEmpty) return const [];
+      if (supplementalLists.length == 1) return supplementalLists.first;
+      return _fuseCandidateLists(supplementalLists, topK: topK);
     }
     return _vectorStore.searchHybrid(
       queryText: queryText,
@@ -1014,6 +1616,7 @@ class RAGService {
       filterDocIds: filterDocIds,
       sourceTypes: sourceTypes,
       allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
+      expectedEmbeddingModelId: embeddingModelId,
     );
   }
 
@@ -1038,6 +1641,7 @@ class RAGService {
     final embedding = await _embeddingService.generateEmbedding(
       hydePassage,
       embeddingModelId!,
+      purpose: EmbeddingPurpose.document,
     );
     return _vectorStore.searchWithScores(
       embedding,
@@ -1045,6 +1649,7 @@ class RAGService {
       filterDocIds: filterDocIds,
       sourceTypes: sourceTypes,
       allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
+      expectedEmbeddingModelId: embeddingModelId,
     );
   }
 
@@ -1208,6 +1813,15 @@ class RAGService {
       )
       .trim();
 
+  static String _shortError(Object error) {
+    final text = error
+        .toString()
+        .replaceFirst(RegExp(r'^(Exception|StateError|InferenceError):\s*'), '')
+        .trim();
+    if (text.length <= 120) return text;
+    return '${text.substring(0, 117)}…';
+  }
+
   @Deprecated(
       'Use retrieveContext and pass promptContext to GenerationPipeline.')
   Future<String> augmentPrompt(String originalPrompt, {int topK = 3}) async {
@@ -1223,47 +1837,92 @@ final documentIngestionServiceProvider = Provider<DocumentIngestionService>((
   return DocumentIngestionService();
 });
 
+final documentConnectionsStoreProvider = Provider<DocumentConnectionsStore>((
+  ref,
+) {
+  return DocumentConnectionsStore();
+});
+
 final vectorStoreServiceProvider = Provider<VectorStoreService>((ref) {
-  return VectorStoreService();
+  return VectorStoreService(
+    connectionsStore: ref.watch(documentConnectionsStoreProvider),
+  );
 });
 
 final ragServiceProvider = Provider<RAGService>((ref) {
   final factory = ref.watch(inferenceServiceFactoryProvider);
+  final connectionsStore = ref.watch(documentConnectionsStoreProvider);
+  final tasks = ref.watch(backgroundTaskServiceProvider);
+
+  Future<String> runBackgroundModelCall({
+    required String systemPrompt,
+    required String userPrompt,
+    required String modelId,
+    int maxTokens = 160,
+    Duration limit = const Duration(seconds: 30),
+  }) async {
+    final inference = await factory.chooseForModel(modelId);
+    final request = ChatRequest(
+      modelId: modelId,
+      systemPrompt: systemPrompt,
+      messages: [ChatRequestMessage(role: 'user', content: userPrompt)],
+      temperature: 0.0,
+      topP: 0.9,
+      topK: 20,
+      maxTokens: maxTokens,
+      enableThinking: false,
+      // The reply itself must never wait for a search or extraction step.
+      isBackground: true,
+    );
+    final buffer = StringBuffer();
+    final elapsed = Stopwatch()..start();
+    await for (final token in inference.chatStream(request)) {
+      // The caller stopped waiting; leaving the loop stops the model.
+      if (elapsed.elapsed > limit) break;
+      if (!token.isThinking) buffer.write(token.text);
+    }
+    return buffer.toString();
+  }
+
+  final connectionsExtractor = DocumentConnectionsExtractor(
+    store: connectionsStore,
+    tasks: tasks,
+    textGenerator: ({
+      required systemPrompt,
+      required userPrompt,
+      required modelId,
+      int maxTokens = 256,
+    }) =>
+        runBackgroundModelCall(
+      systemPrompt: systemPrompt,
+      userPrompt: userPrompt,
+      modelId: modelId,
+      maxTokens: maxTokens,
+      limit: const Duration(minutes: 2),
+    ),
+    isReplyInProgress: () => ref.read(chatProvider).isGenerating,
+    readThermalState: () async => (await ref
+            .read(deviceSpecServiceProvider)
+            .getHardwareProfile(refresh: true))
+        .thermalState,
+  );
+
   final service = RAGService(
     ref.watch(documentIngestionServiceProvider),
     ref.watch(embeddingServiceProvider),
     ref.watch(vectorStoreServiceProvider),
     ref.watch(storageServiceProvider),
-    ref.watch(backgroundTaskServiceProvider),
-    memoryService: LocalMemoryService(),
-    textGenerator: ({
-      required String systemPrompt,
-      required String userPrompt,
-      required String modelId,
-      int maxTokens = 160,
-    }) async {
-      final inference = await factory.chooseForModel(modelId);
-      final request = ChatRequest(
-        modelId: modelId,
-        systemPrompt: systemPrompt,
-        messages: [ChatRequestMessage(role: 'user', content: userPrompt)],
-        temperature: 0.0,
-        topP: 0.9,
-        topK: 20,
-        maxTokens: maxTokens,
-        enableThinking: false,
-        // The reply itself must never wait for a search step.
-        isBackground: true,
-      );
-      final buffer = StringBuffer();
-      final elapsed = Stopwatch()..start();
-      await for (final token in inference.chatStream(request)) {
-        // The caller stopped waiting; leaving the loop stops the model.
-        if (elapsed.elapsed > RAGService.defaultLlmStepTimeout) break;
-        if (!token.isThinking) buffer.write(token.text);
-      }
-      return buffer.toString();
+    tasks,
+    connectionsStore: connectionsStore,
+    connectionsExtractor: connectionsExtractor,
+    selectedChatModelId: () => ref.read(chatProvider).selectedModel,
+    isOnDeviceModel: (modelId) async {
+      final local = factory.local();
+      return local is LocalRuntimeRouter &&
+          await local.runtimeFor(modelId) != null;
     },
+    memoryService: LocalMemoryService(),
+    textGenerator: runBackgroundModelCall,
   );
   ref.onDispose(service.detachMemorySync);
   return service;

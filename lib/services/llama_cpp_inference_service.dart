@@ -248,6 +248,7 @@ class LlamaCppInferenceService
 
   LlamaEngine? _engine;
   String? _loadedModelId;
+  int? _loadedModelBytes;
   bool _loadedIsLiteRtLm = false;
   PerformancePreset? _loadedPreset;
   String? _loadedChatTemplateId;
@@ -311,6 +312,7 @@ class LlamaCppInferenceService
   PerformancePreset get performancePreset => _performancePreset;
   PerformancePreset? get loadedPreset => _loadedPreset;
   String? get loadedModelId => _loadedModelId;
+  int? get loadedModelBytes => _loadedModelBytes;
   bool get loadedIsLiteRtLm => _loadedIsLiteRtLm;
   String? get loadedChatTemplateId => _loadedChatTemplateId;
   LoadRecoveryEvent? get lastRecoveryEvent => _lastRecoveryEvent;
@@ -913,6 +915,7 @@ class LlamaCppInferenceService
         }
       }
       _loadedModelId = modelId;
+      _loadedModelBytes = location.totalBytes;
       _loadedIsLiteRtLm = location.isLiteRtLm;
       _loadedPreset = _performancePreset;
       _loadedChatTemplateId = desiredTemplate?.id;
@@ -1734,6 +1737,7 @@ class LlamaCppInferenceService
     final engine = _engine;
     _engine = null;
     _loadedModelId = null;
+    _loadedModelBytes = null;
     _loadedIsLiteRtLm = false;
     _loadedPreset = null;
     _loadedChatTemplateId = null;

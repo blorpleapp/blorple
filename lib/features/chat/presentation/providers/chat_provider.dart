@@ -1,6 +1,5 @@
 import '../../../../core/avatar/avatar_identity_service.dart';
 import '../../../../core/avatar/pixel_orb_seed.dart';
-import '../../domain/models/message_citation.dart';
 import '../../domain/models/tool_call_record.dart';
 import 'dart:async';
 
@@ -1633,7 +1632,7 @@ class ChatNotifier extends Notifier<ChatState> {
               .getProject(state.currentProjectId!);
       String? documentContext;
       var ragAttempted = false;
-      var replyCitations = const <MessageCitation>[];
+      var replyCitations = const <String>[];
       if (state.useRag && intent.wantsDocuments) {
         final query = lastUserText;
         if (query.trim().isNotEmpty) {
@@ -1650,7 +1649,7 @@ class ChatNotifier extends Notifier<ChatState> {
           ragAttempted = true;
           documentContext = retrieved.promptContext;
           documentContextForDiag = documentContext;
-          replyCitations = retrieved.citations;
+          replyCitations = retrieved.encodedCitationsWithNotice;
         }
       }
 
@@ -2286,9 +2285,7 @@ class ChatNotifier extends Notifier<ChatState> {
             content: finalMainContent,
             timestamp: replyTimestamp,
             thinkingContent: finalThinking.isNotEmpty ? finalThinking : null,
-            citations: !ragAttempted
-                ? null
-                : [for (final c in replyCitations) c.encode()],
+            citations: !ragAttempted ? null : replyCitations,
             avatarSeed: activeAvatarSeed,
             toolCalls: state.activeToolCalls.isEmpty
                 ? null

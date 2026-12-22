@@ -2144,6 +2144,49 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ollamaVisionBadge => '비전 · 직접 설정함';
 
   @override
+  String get ragIndexAgain => '다시 색인';
+
+  @override
+  String ragDocumentsNeedReindex(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '문서 $count개를 다시 색인해야 합니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragEmbedderMissingNotice =>
+      '임베딩 모델이 설치되어 있지 않습니다. 다운로드될 때까지 키워드 검색을 사용합니다.';
+
+  @override
+  String ragEmbedderBrokenNotice(String error) {
+    return '임베딩 모델을 실행할 수 없습니다($error). 대신 키워드 검색을 사용합니다.';
+  }
+
+  @override
+  String get ragConnectionsTitle => '연결';
+
+  @override
+  String ragConnectionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '연결 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ragConnectionsFull(int count) {
+    return '연결 $count개(한도 도달)';
+  }
+
+  @override
+  String get ragConnectionsNeedModel => '이 기기에 있는 채팅 모델이 필요합니다';
+
+  @override
   String get voiceTitle => '음성';
 
   @override

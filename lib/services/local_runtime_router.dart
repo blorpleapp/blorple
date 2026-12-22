@@ -1,5 +1,7 @@
 import 'inference_service.dart';
 import 'llama_cpp_inference_service.dart';
+import '../features/rag/domain/rag_models.dart';
+import 'llama_embedding_runner.dart';
 import 'local_inference_service.dart';
 
 /// Which on-device runtime serves a model.
@@ -10,14 +12,19 @@ enum LocalRuntime { llamaCpp, liteRtLm, cactus }
 /// GGUF models run through llama.cpp and `.litertlm` bundles run through
 /// LiteRT-LM (with Android GPU/NPU delegates) via `llamadart`'s unified
 /// `NativeAutoBackend`. Cactus-format bundles keep using the Cactus runtime.
-/// Only one runtime holds a model in memory at a time: switching runtimes
-/// unloads the other first so a phone is never asked to keep two models
-/// resident.
-class LocalRuntimeRouter implements InferenceService, BackgroundPreemptible {
+/// GGUF embedding models run through a dedicated [LlamaEmbeddingRunner] so a
+/// search never unloads the active chat model.
+class LocalRuntimeRouter
+    implements InferenceService, BackgroundPreemptible, BatchEmbeddingSupport {
   final LlamaCppInferenceService llama;
   final LocalInferenceService cactus;
+  final LlamaEmbeddingRunner? embeddingRunner;
 
-  LocalRuntimeRouter({required this.llama, required this.cactus});
+  LocalRuntimeRouter({
+    required this.llama,
+    required this.cactus,
+    this.embeddingRunner,
+  });
 
   @override
   Future<bool> isAvailable() async =>
@@ -151,10 +158,41 @@ class LocalRuntimeRouter implements InferenceService, BackgroundPreemptible {
     yield* service.chatStream(request);
   }
 
+  /// A chat model asked for embeddings stays in the chat engine: loading it a
+  /// second time would double its memory.
+  Future<LlamaEmbeddingRunner?> _embeddingRunnerFor(String modelId) async {
+    if (embeddingModelById(modelId)?.isGguf != true) return null;
+    return await runtimeFor(modelId) == LocalRuntime.llamaCpp
+        ? embeddingRunner
+        : null;
+  }
+
   @override
   Future<List<double>> generateEmbeddings(String text, String modelId) async {
+    final runner = await _embeddingRunnerFor(modelId);
+    if (runner != null) return runner.embed(text, modelId);
     final service = await _serviceFor(modelId);
     return service.generateEmbeddings(text, modelId);
+  }
+
+  @override
+  Future<List<List<double>>> generateEmbeddingsBatch(
+    List<String> texts,
+    String modelId,
+  ) async {
+    if (texts.isEmpty) return const [];
+    final runner = await _embeddingRunnerFor(modelId);
+    if (runner != null) return runner.embedBatch(texts, modelId);
+    final service = await _serviceFor(modelId);
+    if (service is BatchEmbeddingSupport) {
+      return (service as BatchEmbeddingSupport).generateEmbeddingsBatch(
+        texts,
+        modelId,
+      );
+    }
+    return [
+      for (final text in texts) await service.generateEmbeddings(text, modelId),
+    ];
   }
 
   @override

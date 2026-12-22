@@ -40,11 +40,20 @@ class DocumentManagerScreen extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.only(top: topInset, bottom: 96),
             children: [
-              _SetupCard(setup: setup, isLoading: state.isLoading),
+              _SetupCard(
+                setup: setup,
+                availableModels: state.availableEmbeddingModels,
+                embedderError: state.embedderError,
+                outdatedCount: state.outdatedDocumentsCount,
+                isLoading: state.isLoading,
+              ),
               _SearchOptionsCard(
                 options: state.searchOptions,
                 hasDocuments: state.documents.isNotEmpty,
                 outdatedCount: state.outdatedDocumentsCount,
+                connectionsCount: state.connectionsCount,
+                connectionsFull: state.connectionsFull,
+                connectionsNeedModel: state.connectionsNeedModel,
                 isLoading: state.isLoading,
               ),
               if (state.error != null) _ErrorCard(message: state.error!),
@@ -101,8 +110,7 @@ class DocumentManagerScreen extends ConsumerWidget {
       await _pickDocument(context, ref);
       return;
     }
-    final modelId =
-        setup?.embeddingModelId ?? supportedEmbeddingModels.first.id;
+    final modelId = setup?.embeddingModelId ?? defaultEmbeddingModelId;
     final result = await _showEmbeddingSetup(context, modelId);
     if (!context.mounted) return;
     if (result == ModelPrerequisiteResult.installed) {
@@ -138,16 +146,36 @@ class DocumentManagerScreen extends ConsumerWidget {
 
 class _SetupCard extends ConsumerWidget {
   final RagSetupStatus? setup;
+  final List<EmbeddingModelOption> availableModels;
+  final String? embedderError;
+  final int outdatedCount;
   final bool isLoading;
 
-  const _SetupCard({required this.setup, required this.isLoading});
+  const _SetupCard({
+    required this.setup,
+    required this.availableModels,
+    required this.embedderError,
+    required this.outdatedCount,
+    required this.isLoading,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
     final mode = setup?.mode ?? RagRetrievalMode.keyword;
     final selectedModel = setup?.embeddingModelId;
+    final pickerModels = availableModels.isEmpty
+        ? supportedEmbeddingModels
+            .where((m) => m.offeredForNewDownloads)
+            .toList(growable: false)
+        : availableModels;
+    final missingEmbedder =
+        mode.requiresEmbedding && !(setup?.embeddingModelInstalled ?? false);
+    final activeId = selectedModel ?? defaultEmbeddingModelId;
+    final activeOption = embeddingModelById(activeId) ?? pickerModels.first;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
       child: GlassPanel(
@@ -192,80 +220,117 @@ class _SetupCard extends ConsumerWidget {
                   ref.read(ragDocumentsProvider.notifier).configure(
                         mode: next,
                         embeddingModelId: next.requiresEmbedding
-                            ? selectedModel ?? supportedEmbeddingModels.first.id
+                            ? selectedModel ?? defaultEmbeddingModelId
                             : null,
                       );
                 },
               ),
               if (mode.requiresEmbedding) ...[
                 const SizedBox(height: 12),
-                Builder(
-                  builder: (context) {
-                    final activeId =
-                        selectedModel ?? supportedEmbeddingModels.first.id;
-                    final activeModel = supportedEmbeddingModels.firstWhere(
-                      (m) => m.id == activeId,
-                      orElse: () => supportedEmbeddingModels.first,
-                    );
-                    return PocketGlassSelectRow(
-                      label: 'Embedding model',
-                      value: activeModel.name,
-                      metaBadge: '${activeModel.catalogSizeMb} MB',
-                      onTap: isLoading
-                          ? null
-                          : () async {
-                              final modelId =
-                                  await PocketGlassPickerSheet.show<String>(
-                                context: context,
-                                title: 'Embedding model',
-                                selectedValue: activeId,
-                                items: supportedEmbeddingModels
-                                    .map(
-                                      (model) => PocketPickerItem<String>(
-                                        value: model.id,
-                                        title: model.name,
-                                        trailingMeta:
-                                            '${model.catalogSizeMb} MB',
-                                        icon: AppIcons.memoryRounded.material,
-                                        iconTone: GlassIconTone.neutral,
-                                      ),
-                                    )
-                                    .toList(growable: false),
-                              );
-                              if (modelId != null) {
-                                ref
-                                    .read(ragDocumentsProvider.notifier)
-                                    .configure(
-                                      mode: mode,
-                                      embeddingModelId: modelId,
-                                    );
-                              }
-                            },
-                    );
-                  },
+                PocketGlassSelectRow(
+                  label: 'Embedding model',
+                  value: activeOption.name,
+                  metaBadge: '${activeOption.catalogSizeMb} MB',
+                  onTap: isLoading
+                      ? null
+                      : () async {
+                          final modelId =
+                              await PocketGlassPickerSheet.show<String>(
+                            context: context,
+                            title: 'Embedding model',
+                            selectedValue: activeOption.id,
+                            items: pickerModels
+                                .map(
+                                  (model) => PocketPickerItem<String>(
+                                    value: model.id,
+                                    title: model.name,
+                                    trailingMeta: '${model.catalogSizeMb} MB',
+                                    icon: AppIcons.memoryRounded.material,
+                                    iconTone: GlassIconTone.neutral,
+                                  ),
+                                )
+                                .toList(growable: false),
+                          );
+                          if (modelId != null) {
+                            ref.read(ragDocumentsProvider.notifier).configure(
+                                  mode: mode,
+                                  embeddingModelId: modelId,
+                                );
+                          }
+                        },
                 ),
-                if (!(setup?.embeddingModelInstalled ?? false)) ...[
-                  const SizedBox(height: 12),
+                if (missingEmbedder) ...[
+                  const SizedBox(height: 10),
+                  _InlineNotice(text: l10n.ragEmbedderMissingNotice),
+                  const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      PocketActionButton(
-                        label: 'Download & continue',
-                        icon: AppIcons.downloadOutlined.material,
-                        variant: PocketButtonVariant.primary,
-                        onPressed: () => _downloadRequiredModel(
-                          context,
-                          ref,
-                          selectedModel ?? supportedEmbeddingModels.first.id,
+                      if (activeOption.offeredForNewDownloads)
+                        PocketActionButton(
+                          label: 'Download & continue',
+                          icon: AppIcons.downloadOutlined.material,
+                          variant: PocketButtonVariant.primary,
+                          onPressed: () => _downloadRequiredModel(
+                            context,
+                            ref,
+                            activeOption.id,
+                          ),
                         ),
-                      ),
                       PocketActionButton(
                         label: 'Choose another',
                         variant: PocketButtonVariant.secondary,
                         onPressed: () => context.push(
-                          '/settings/model-catalog?query=Embeddings',
+                          '/settings/model-catalog?category=embeddings',
                         ),
+                      ),
+                    ],
+                  ),
+                ] else if (embedderError != null &&
+                    embedderError!.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  _InlineNotice(
+                    text: l10n.ragEmbedderBrokenNotice(embedderError!),
+                    isError: true,
+                  ),
+                ],
+                if (!missingEmbedder && outdatedCount > 0) ...[
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.ragDocumentsNeedReindex(outdatedCount),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      PocketActionButton(
+                        label: l10n.ragIndexAgain,
+                        icon: AppIcons.refreshRounded.material,
+                        height: 38,
+                        variant: PocketButtonVariant.primary,
+                        onPressed: isLoading
+                            ? null
+                            : () async {
+                                final summary = await ref
+                                    .read(ragDocumentsProvider.notifier)
+                                    .reindexAllDocuments(onlyOutdated: true);
+                                if (!context.mounted || summary == null) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      l10n.ragReindexDone(
+                                        summary.reindexedCount,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                       ),
                     ],
                   ),
@@ -288,9 +353,57 @@ class _SetupCard extends ConsumerWidget {
     if (result == ModelPrerequisiteResult.installed) {
       await ref.read(ragDocumentsProvider.notifier).refresh();
     } else if (result == ModelPrerequisiteResult.chooseAnother) {
-      await context.push('/settings/model-catalog?query=Embeddings');
+      await context.push('/settings/model-catalog?category=embeddings');
       ref.invalidate(ragDocumentsProvider);
     }
+  }
+}
+
+class _InlineNotice extends StatelessWidget {
+  final String text;
+  final bool isError;
+
+  const _InlineNotice({required this.text, this.isError = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: isError
+            ? colors.errorContainer.withValues(alpha: 0.65)
+            : colors.onSurface.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isError
+              ? colors.error.withValues(alpha: 0.35)
+              : colors.outlineVariant.withValues(alpha: 0.45),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.info_outline,
+            size: 16,
+            color: isError ? colors.onErrorContainer : colors.onSurfaceVariant,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color:
+                    isError ? colors.onErrorContainer : colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -298,12 +411,18 @@ class _SearchOptionsCard extends ConsumerWidget {
   final RagSearchOptions options;
   final bool hasDocuments;
   final int outdatedCount;
+  final int connectionsCount;
+  final bool connectionsFull;
+  final bool connectionsNeedModel;
   final bool isLoading;
 
   const _SearchOptionsCard({
     required this.options,
     required this.hasDocuments,
     required this.outdatedCount,
+    required this.connectionsCount,
+    required this.connectionsFull,
+    required this.connectionsNeedModel,
     required this.isLoading,
   });
 
@@ -418,14 +537,39 @@ class _SearchOptionsCard extends ConsumerWidget {
                         );
                   },
                 ),
-                if (hasDocuments) ...[
+                LiquidGlassToggleListTile(
+                  contentPadding: EdgeInsets.zero,
+                  style: toggleStyle,
+                  title: Text(l10n.ragConnectionsTitle),
+                  value: options.connectionsEnabled,
+                  onChanged: (enabled) {
+                    ref.read(ragDocumentsProvider.notifier).updateSearchOptions(
+                          options.copyWith(connectionsEnabled: enabled),
+                        );
+                  },
+                ),
+                if (options.connectionsEnabled ||
+                    connectionsCount > 0 ||
+                    connectionsFull)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text(
+                      connectionsFull
+                          ? l10n.ragConnectionsFull(connectionsCount)
+                          : connectionsNeedModel
+                              ? l10n.ragConnectionsNeedModel
+                              : l10n.ragConnectionsCount(connectionsCount),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                if (hasDocuments && outdatedCount == 0) ...[
                   const SizedBox(height: 8),
                   SizedBox(
                     width: double.infinity,
                     child: PocketActionButton(
-                      label: outdatedCount > 0
-                          ? '${l10n.ragReindexDocuments} ($outdatedCount)'
-                          : l10n.ragReindexDocuments,
+                      label: l10n.ragReindexDocuments,
                       icon: AppIcons.refreshRounded.material,
                       height: 44,
                       variant: PocketButtonVariant.secondary,
@@ -434,9 +578,7 @@ class _SearchOptionsCard extends ConsumerWidget {
                           : () async {
                               final summary = await ref
                                   .read(ragDocumentsProvider.notifier)
-                                  .reindexAllDocuments(
-                                    onlyOutdated: outdatedCount > 0,
-                                  );
+                                  .reindexAllDocuments(onlyOutdated: false);
                               if (!context.mounted || summary == null) return;
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(

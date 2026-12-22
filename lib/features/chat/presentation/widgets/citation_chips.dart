@@ -87,52 +87,69 @@ class CitationChips extends StatelessWidget {
     required this.textColor,
     this.fontSize = 14,
     this.ragAttempted = false,
+    this.retrievalNotice,
   });
 
   final List<MessageCitation> citations;
   final Color textColor;
   final double fontSize;
   final bool ragAttempted;
+  final String? retrievalNotice;
+
+  Widget _buildNoticePill(BuildContext context, String notice) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Semantics(
+      label: notice,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerHighest.withValues(alpha: 0.7),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: scheme.outlineVariant.withValues(alpha: 0.6),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.info_outline,
+              size: 14,
+              color: scheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                notice,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final notice = retrievalNotice?.trim();
+    final hasNotice = notice != null && notice.isNotEmpty;
     if (citations.isEmpty) {
-      if (!ragAttempted) return const SizedBox.shrink();
-      final theme = Theme.of(context);
-      final scheme = theme.colorScheme;
+      if (!ragAttempted && !hasNotice) return const SizedBox.shrink();
       return Padding(
         padding: const EdgeInsets.only(top: 10),
-        child: Semantics(
-          label: 'No supporting sources retrieved from your documents.',
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: 0.6),
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.info_outline,
-                  size: 14,
-                  color: scheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    'No supporting sources retrieved',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (hasNotice) _buildNoticePill(context, notice),
+            if (ragAttempted) ...[
+              if (hasNotice) const SizedBox(height: 6),
+              _buildNoticePill(context, 'No supporting sources retrieved'),
+            ],
+          ],
         ),
       );
     }
@@ -144,6 +161,10 @@ class CitationChips extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (hasNotice) ...[
+            _buildNoticePill(context, notice),
+            const SizedBox(height: 8),
+          ],
           Text(
             citations.length == 1
                 ? 'Source passage'

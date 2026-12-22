@@ -1,10 +1,12 @@
 import '../design_system/pocket_design_system.dart';
 import '../../design_system/design_system.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/model_browser/domain/model_store_model.dart';
 import '../../features/model_browser/providers/model_store_provider.dart';
+import '../../features/rag/domain/rag_models.dart';
 import '../../providers/model_manager_provider.dart';
 import '../../services/model_download_service.dart';
 import '../providers.dart';
@@ -53,6 +55,7 @@ class _ModelPrerequisiteDialogState
   bool _loading = true;
   bool _downloading = false;
   String? _taskId;
+  CancelToken? _cancelToken;
 
   @override
   void initState() {
@@ -69,10 +72,11 @@ class _ModelPrerequisiteDialogState
     }
     try {
       final catalog = await ref.read(modelStoreCatalogProvider.future);
-      final model = catalog.cast<ModelStoreModel?>().firstWhere(
+      var model = catalog.cast<ModelStoreModel?>().firstWhere(
             (item) => item?.id == widget.modelId,
             orElse: () => null,
           );
+      model ??= embeddingModelById(widget.modelId)?.toStoreModel();
       if (model == null) {
         final service = ref.read(modelStoreServiceProvider);
         final sourceError = widget.modelId == 'whisper-tiny'
@@ -84,7 +88,7 @@ class _ModelPrerequisiteDialogState
           );
         }
         throw StateError(
-          'The required model is not present in the current Cactus catalog.',
+          'The required model is not available for download.',
         );
       }
       if (mounted) setState(() => _model = model);
@@ -104,21 +108,39 @@ class _ModelPrerequisiteDialogState
       _phase = 'Preparing secure download';
     });
     try {
-      await ref.read(modelDownloadServiceProvider).downloadManagedBundle(
-            modelId: model.id,
-            modelName: model.name,
-            url: model.downloadUrl,
-            archiveFilename: model.archiveFilename,
-            catalogSizeMb: model.sizeMb,
-            onProgress: (progress, phase) {
-              if (!mounted) return;
-              setState(() {
-                _progress = progress;
-                _phase = phase;
-              });
-            },
-            onTaskCreated: (taskId) => _taskId = taskId,
-          );
+      final downloads = ref.read(modelDownloadServiceProvider);
+      if (model.isGguf) {
+        final cancelToken = CancelToken();
+        _cancelToken = cancelToken;
+        await downloads.downloadGgufModel(
+          model,
+          cancelToken: cancelToken,
+          trigger: 'prerequisite_gguf_download',
+          onProgress: (progress) {
+            if (!mounted) return;
+            setState(() {
+              _progress = progress;
+              _phase = 'Downloading';
+            });
+          },
+        );
+      } else {
+        await downloads.downloadManagedBundle(
+          modelId: model.id,
+          modelName: model.name,
+          url: model.downloadUrl,
+          archiveFilename: model.archiveFilename,
+          catalogSizeMb: model.sizeMb,
+          onProgress: (progress, phase) {
+            if (!mounted) return;
+            setState(() {
+              _progress = progress;
+              _phase = phase;
+            });
+          },
+          onTaskCreated: (taskId) => _taskId = taskId,
+        );
+      }
       ref.invalidate(installedStoreModelIdsProvider);
       await ref.read(modelManagerProvider.notifier).scanLocalModels();
       if (!mounted) return;
@@ -127,6 +149,7 @@ class _ModelPrerequisiteDialogState
       if (!mounted) return;
       setState(() {
         _downloading = false;
+        _cancelToken = null;
         _error = error.toString();
         _phase = 'Download stopped';
       });
@@ -134,6 +157,7 @@ class _ModelPrerequisiteDialogState
   }
 
   Future<void> _cancelDownload() async {
+    _cancelToken?.cancel('User cancelled model download');
     final taskId = _taskId;
     if (taskId == null) return;
     await ref.read(modelDownloadServiceProvider).cancelManagedDownload(taskId);

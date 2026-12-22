@@ -2185,6 +2185,51 @@ class AppLocalizationsHi extends AppLocalizations {
   String get ollamaVisionBadge => 'विज़न · आपके द्वारा सेट';
 
   @override
+  String get ragIndexAgain => 'फिर से इंडेक्स करें';
+
+  @override
+  String ragDocumentsNeedReindex(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दस्तावेज़ों को फिर से इंडेक्स करना होगा',
+      one: '1 दस्तावेज़ को फिर से इंडेक्स करना होगा',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragEmbedderMissingNotice =>
+      'एम्बेडिंग मॉडल इंस्टॉल नहीं है। डाउनलोड होने तक कीवर्ड से खोज की जा रही है।';
+
+  @override
+  String ragEmbedderBrokenNotice(String error) {
+    return 'एम्बेडिंग मॉडल चल नहीं सका ($error)। इसके बजाय कीवर्ड से खोज की जा रही है।';
+  }
+
+  @override
+  String get ragConnectionsTitle => 'कनेक्शन';
+
+  @override
+  String ragConnectionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count कनेक्शन',
+      one: '1 कनेक्शन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ragConnectionsFull(int count) {
+    return '$count कनेक्शन (सीमा पूरी)';
+  }
+
+  @override
+  String get ragConnectionsNeedModel => 'इस डिवाइस पर मौजूद चैट मॉडल चाहिए';
+
+  @override
   String get voiceTitle => 'आवाज़';
 
   @override

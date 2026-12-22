@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:hive_ce/hive.dart';
 import '../features/rag/domain/document.dart';
 import 'bm25_scorer.dart';
+import 'document_connections_store.dart';
 import 'local_memory_service.dart';
 import 'reciprocal_rank_fusion.dart';
 
@@ -17,16 +18,23 @@ class VectorStoreService {
 
   static String memoryChunkId(String memoryId) => 'mem_chunk_$memoryId';
 
+  final DocumentConnectionsStore? _connectionsStore;
   late Box<Map> _embeddingsBox;
   late Box<Map> _documentsBox;
   late Box<Map> _chunksBox;
   bool _isInitialized = false;
+
+  VectorStoreService({DocumentConnectionsStore? connectionsStore})
+      : _connectionsStore = connectionsStore;
+
+  DocumentConnectionsStore? get connectionsStore => _connectionsStore;
 
   Future<void> init() async {
     if (_isInitialized) return;
     _embeddingsBox = await Hive.openBox<Map>('rag_embeddings');
     _documentsBox = await Hive.openBox<Map>('rag_documents');
     _chunksBox = await Hive.openBox<Map>('rag_chunks');
+    await _connectionsStore?.init();
     _isInitialized = true;
   }
 
@@ -53,6 +61,8 @@ class VectorStoreService {
         if (embeddings != null) {
           await _embeddingsBox.put(chunk.id, {
             'vector': embeddings[i],
+            if (doc.embeddingModelId != null)
+              'embeddingModelId': doc.embeddingModelId,
             'schemaVersion': 2,
           });
         }
@@ -87,11 +97,13 @@ class VectorStoreService {
     }
 
     final newIds = chunks.map((chunk) => chunk.id).toSet();
-    final oldChunkIds = _chunksBox.values
+    final allOldChunkIds = _chunksBox.values
         .map((map) => DocumentChunk.fromJson(Map<String, dynamic>.from(map)))
-        .where(
-            (chunk) => chunk.documentId == doc.id && !newIds.contains(chunk.id))
+        .where((chunk) => chunk.documentId == doc.id)
         .map((chunk) => chunk.id)
+        .toList(growable: false);
+    final oldChunkIds = allOldChunkIds
+        .where((id) => !newIds.contains(id))
         .toList(growable: false);
 
     final writtenIds = <String>[];
@@ -102,6 +114,8 @@ class VectorStoreService {
         if (embeddings != null) {
           await _embeddingsBox.put(chunk.id, {
             'vector': embeddings[i],
+            if (doc.embeddingModelId != null)
+              'embeddingModelId': doc.embeddingModelId,
             'schemaVersion': 2,
           });
         } else {
@@ -120,6 +134,12 @@ class VectorStoreService {
       await _chunksBox.deleteAll(oldChunkIds);
       await _embeddingsBox.deleteAll(oldChunkIds);
     }
+    if (!doc.isMemory) {
+      await _connectionsStore?.removeDocument(doc.id);
+      if (allOldChunkIds.isNotEmpty) {
+        await _connectionsStore?.removeChunks(allOldChunkIds);
+      }
+    }
   }
 
   /// Indexes or updates a local memory entry in the vector store under
@@ -128,6 +148,7 @@ class VectorStoreService {
   Future<void> upsertMemory(
     UserMemoryEntry memory, {
     List<double>? embedding,
+    String? embeddingModelId,
   }) async {
     await init();
     if (!memory.enabled ||
@@ -145,6 +166,9 @@ class VectorStoreService {
         : (memory.embedding != null && memory.embedding!.isNotEmpty
             ? memory.embedding
             : null);
+    final resolvedModelId = embedding != null
+        ? embeddingModelId
+        : (embeddingModelId ?? memory.embeddingModelId);
 
     final doc = IngestedDocument(
       id: docId,
@@ -160,6 +184,7 @@ class VectorStoreService {
         'memoryTypeLabel': memory.type.displayName,
         'subject': memory.subject,
         'retrievalMode': vector == null ? 'keyword' : 'hybrid',
+        if (resolvedModelId != null) 'embeddingModelId': resolvedModelId,
         'schemaVersion': 2,
       },
     );
@@ -237,6 +262,17 @@ class VectorStoreService {
     return chunks;
   }
 
+  Future<List<DocumentChunk>> getChunksByIds(Iterable<String> chunkIds) async {
+    await init();
+    final found = <DocumentChunk>[];
+    for (final id in chunkIds) {
+      final raw = _chunksBox.get(id);
+      if (raw == null) continue;
+      found.add(DocumentChunk.fromJson(Map<String, dynamic>.from(raw)));
+    }
+    return found;
+  }
+
   /// A document's stored chunks in order, each with its embedding if it has one.
   Future<List<({Map<String, dynamic> chunk, List<double>? vector})>>
       exportChunks(String docId) async {
@@ -268,6 +304,9 @@ class VectorStoreService {
 
   Future<Map<String, dynamic>> exportArchive() async {
     await init();
+    final connections = _connectionsStore == null
+        ? null
+        : await _connectionsStore.exportArchive();
     return {
       'schemaVersion': 2,
       'documents': {
@@ -282,10 +321,14 @@ class VectorStoreService {
         for (final entry in _embeddingsBox.toMap().entries)
           entry.key.toString(): Map<String, dynamic>.from(entry.value),
       },
+      if (connections != null) 'connections': connections,
     };
   }
 
-  Future<void> restoreArchiveAtomically(Map<String, dynamic> archive) async {
+  Future<void> restoreArchiveAtomically(
+    Map<String, dynamic> archive, {
+    bool resetConnectionsIfMissing = true,
+  }) async {
     await init();
     if (archive.isEmpty) return;
     if (archive['schemaVersion'] != 2) {
@@ -330,6 +373,14 @@ class VectorStoreService {
       throw const FormatException('The document index has orphan embeddings.');
     }
 
+    final rawConnections = archive['connections'];
+    final connectionsMap = rawConnections is Map
+        ? Map<String, dynamic>.from(rawConnections)
+        : null;
+    final previousConnections = _connectionsStore == null
+        ? null
+        : await _connectionsStore.exportArchive();
+
     final documentSnapshot = Map<dynamic, Map>.from(_documentsBox.toMap());
     final chunkSnapshot = Map<dynamic, Map>.from(_chunksBox.toMap());
     final embeddingSnapshot = Map<dynamic, Map>.from(_embeddingsBox.toMap());
@@ -337,6 +388,10 @@ class VectorStoreService {
       await _documentsBox.putAll(documents);
       await _chunksBox.putAll(chunks);
       await _embeddingsBox.putAll(embeddings);
+      if (_connectionsStore != null &&
+          (connectionsMap != null || resetConnectionsIfMissing)) {
+        await _connectionsStore.restoreArchive(connectionsMap);
+      }
     } catch (error) {
       await _documentsBox.clear();
       await _documentsBox.putAll(documentSnapshot);
@@ -344,6 +399,9 @@ class VectorStoreService {
       await _chunksBox.putAll(chunkSnapshot);
       await _embeddingsBox.clear();
       await _embeddingsBox.putAll(embeddingSnapshot);
+      if (_connectionsStore != null && previousConnections != null) {
+        await _connectionsStore.restoreArchive(previousConnections);
+      }
       throw StateError(
         'Document restore failed and the previous index was restored: $error',
       );
@@ -372,6 +430,41 @@ class VectorStoreService {
 
     await _chunksBox.deleteAll(chunkIdsToDelete);
     await _embeddingsBox.deleteAll(chunkIdsToDelete);
+    await _connectionsStore?.removeDocument(docId);
+    if (chunkIdsToDelete.isNotEmpty) {
+      await _connectionsStore?.removeChunks(chunkIdsToDelete);
+    }
+  }
+
+  String? _embeddingModelForChunk(
+    DocumentChunk chunk,
+    Map<dynamic, dynamic> embedMap,
+  ) {
+    final onEmbed = embedMap['embeddingModelId'];
+    if (onEmbed is String && onEmbed.isNotEmpty) return onEmbed;
+    final rawDoc = _documentsBox.get(chunk.documentId);
+    if (rawDoc is Map) {
+      final meta = rawDoc['metadata'];
+      if (meta is Map) {
+        final onDoc = meta['embeddingModelId'];
+        if (onDoc is String && onDoc.isNotEmpty) return onDoc;
+      }
+    }
+    return null;
+  }
+
+  bool _isEmbeddingModelCompatible({
+    required String? expectedEmbeddingModelId,
+    required DocumentChunk chunk,
+    required Map<dynamic, dynamic> embedMap,
+  }) {
+    if (expectedEmbeddingModelId == null || expectedEmbeddingModelId.isEmpty) {
+      return true;
+    }
+    final storedModel = _embeddingModelForChunk(chunk, embedMap);
+    // Vectors indexed by another model (or without a recorded model when a
+    // specific model is active) are never compared.
+    return storedModel == expectedEmbeddingModelId;
   }
 
   bool _matchesFilter(
@@ -410,6 +503,7 @@ class VectorStoreService {
     Set<String>? sourceTypes,
     bool allowMemoriesWithDocFilter = false,
     double minimumSimilarity = 0.15,
+    String? expectedEmbeddingModelId,
   }) async {
     final results = await searchWithScores(
       queryEmbedding,
@@ -419,6 +513,7 @@ class VectorStoreService {
       sourceTypes: sourceTypes,
       allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
       minimumSimilarity: minimumSimilarity,
+      expectedEmbeddingModelId: expectedEmbeddingModelId,
     );
     return results.map((result) => result.chunk).toList(growable: false);
   }
@@ -431,6 +526,7 @@ class VectorStoreService {
     Set<String>? sourceTypes,
     bool allowMemoriesWithDocFilter = false,
     double minimumSimilarity = defaultMinimumSimilarity,
+    String? expectedEmbeddingModelId,
   }) async {
     await init();
     if (queryEmbedding.isEmpty || topK <= 0) return const [];
@@ -459,8 +555,16 @@ class VectorStoreService {
 
       final embedMap = _embeddingsBox.get(key);
       if (embedMap == null || !embedMap.containsKey('vector')) continue;
+      if (!_isEmbeddingModelCompatible(
+        expectedEmbeddingModelId: expectedEmbeddingModelId,
+        chunk: chunk,
+        embedMap: embedMap,
+      )) {
+        continue;
+      }
 
       final vector = List<double>.from(embedMap['vector']);
+      if (vector.length != queryEmbedding.length) continue;
       final similarity = _cosineSimilarity(queryEmbedding, vector);
 
       if (similarity >= minimumSimilarity) {
@@ -570,6 +674,7 @@ class VectorStoreService {
     double denseWeight = 0.6,
     double lambdaMmr = 0.75,
     double minimumSimilarity = defaultMinimumSimilarity,
+    String? expectedEmbeddingModelId,
   }) async {
     await init();
     if (queryText.trim().isEmpty || queryEmbedding.isEmpty || topK <= 0) {
@@ -607,7 +712,13 @@ class VectorStoreService {
       List<double>? vector;
       final embeddingMap = _embeddingsBox.get(key);
       final rawVector = embeddingMap?['vector'];
-      if (rawVector is List) {
+      if (embeddingMap != null &&
+          rawVector is List &&
+          _isEmbeddingModelCompatible(
+            expectedEmbeddingModelId: expectedEmbeddingModelId,
+            chunk: chunk,
+            embedMap: embeddingMap,
+          )) {
         final parsed = rawVector
             .whereType<num>()
             .map((value) => value.toDouble())

@@ -334,6 +334,9 @@ void main() {
           'qwen3-0.6b-q4_k_m',
           'gemma-3-1b-it-q4_k_m',
           'llama-3.2-1b-instruct-q4_k_m',
+          'bge-small-en-v1.5-q8_0',
+          'nomic-embed-text-v1.5.q8_0',
+          'embeddinggemma-300m-q8_0',
         ]),
       );
       expect(liteModels.every((m) => m.liteEligible), isTrue);

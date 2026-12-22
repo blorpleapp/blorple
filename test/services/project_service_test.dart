@@ -57,7 +57,14 @@ class _FakeEmbeddingService implements EmbeddingService {
   Future<bool> isModelInstalled(String modelId) async => true;
 
   @override
-  Future<List<double>> generateEmbedding(String text, String modelId) async {
+  String? takeMemoryNotice() => null;
+
+  @override
+  Future<List<double>> generateEmbedding(
+    String text,
+    String modelId, {
+    required EmbeddingPurpose purpose,
+  }) async {
     final lower = text.toLowerCase();
     if (lower.contains('alpha')) return const [1.0, 0.0];
     if (lower.contains('beta')) return const [0.0, 1.0];
@@ -68,11 +75,15 @@ class _FakeEmbeddingService implements EmbeddingService {
   Future<List<List<double>>> generateEmbeddings(
     List<String> texts,
     String modelId, {
+    required EmbeddingPurpose purpose,
     int batchSize = EmbeddingService.defaultBatchSize,
     void Function(int completed, int total)? onProgress,
     IndexingCancellationToken? cancellationToken,
   }) async {
-    return [for (final text in texts) await generateEmbedding(text, modelId)];
+    return [
+      for (final text in texts)
+        await generateEmbedding(text, modelId, purpose: purpose)
+    ];
   }
 }
 

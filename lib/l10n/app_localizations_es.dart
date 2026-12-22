@@ -2199,6 +2199,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ollamaVisionBadge => 'Visión · Configurado por ti';
 
   @override
+  String get ragIndexAgain => 'Indexar de nuevo';
+
+  @override
+  String ragDocumentsNeedReindex(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count documentos necesitan indexarse de nuevo',
+      one: '1 documento necesita indexarse de nuevo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragEmbedderMissingNotice =>
+      'El modelo de incrustación no está instalado. Se buscará por palabras clave hasta que se descargue.';
+
+  @override
+  String ragEmbedderBrokenNotice(String error) {
+    return 'El modelo de incrustación no pudo ejecutarse ($error). Se buscará por palabras clave.';
+  }
+
+  @override
+  String get ragConnectionsTitle => 'Conexiones';
+
+  @override
+  String ragConnectionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count conexiones',
+      one: '1 conexión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ragConnectionsFull(int count) {
+    return '$count conexiones (límite alcanzado)';
+  }
+
+  @override
+  String get ragConnectionsNeedModel =>
+      'Requiere un modelo de chat en este dispositivo';
+
+  @override
   String get voiceTitle => 'Voz';
 
   @override

@@ -2144,6 +2144,49 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ollamaVisionBadge => 'ビジョン · 手動設定';
 
   @override
+  String get ragIndexAgain => '再インデックス';
+
+  @override
+  String ragDocumentsNeedReindex(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のドキュメントを再インデックスする必要があります',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragEmbedderMissingNotice =>
+      '埋め込みモデルがインストールされていません。ダウンロードされるまでキーワード検索を使用します。';
+
+  @override
+  String ragEmbedderBrokenNotice(String error) {
+    return '埋め込みモデルを実行できませんでした（$error）。代わりにキーワード検索を使用します。';
+  }
+
+  @override
+  String get ragConnectionsTitle => 'つながり';
+
+  @override
+  String ragConnectionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のつながり',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ragConnectionsFull(int count) {
+    return '$count件のつながり（上限に達しました）';
+  }
+
+  @override
+  String get ragConnectionsNeedModel => 'この端末にあるチャットモデルが必要です';
+
+  @override
   String get voiceTitle => '音声';
 
   @override

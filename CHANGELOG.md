@@ -48,6 +48,8 @@ We use a specific versioning pattern:
 - **Storage screen.** Settings now lists every installed model with its size, the free space on the phone and leftover downloads. You can delete them there and check a model file against its published hash.
 - **A clear message on phones that cannot run models.** 32-bit phones are told before a download starts, and pointed to online models.
 - **Images for Ollama models.** Ollama does not say which models can read images. You can now switch it on for a model yourself.
+- **Small embedding models on llama.cpp.** Knowledge Base now runs BGE-small, Nomic Embed and EmbeddingGemma on llama.cpp with SHA-256 verification, automatic idle unload, and one-tap re-indexing when you switch models. Keyword search still answers with a clear notice if the embedding model is missing or cannot run.
+- **Connections between documents.** Turn on Connections in Knowledge Base and a chat model on your phone notes how things in your documents relate. Search then follows those links to passages that share no words with your question. It waits while a reply is written, stops when the phone is hot, and never uses a remote model.
 - **Voice replies.** Settings now has a Voice page to read replies aloud as they stream, pick a system or neural voice, adjust speed and listen to a sample. Speech stops automatically when you stop a reply, leave chat, start dictating or recording, or lose audio focus.
 - **Remote provider token counts and cost.** Replies from OpenAI-compatible servers now keep their reported token counts and cost, and Usage statistics shows monthly totals per provider. You can optionally enter per-million input and output prices on each provider to estimate spending when the server does not report a cost.
 

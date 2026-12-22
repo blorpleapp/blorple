@@ -209,11 +209,25 @@ extension ChatMessageCitations on ChatMessage {
   bool get hasNoRetrievedSources =>
       citations != null && decodedCitations.isEmpty;
 
-  /// The readable citations, skipping any stored value that cannot be decoded.
+  /// The readable citations, skipping any stored value that cannot be decoded
+  /// or represents a retrieval status notice rather than a source passage.
   List<MessageCitation> get decodedCitations => [
         for (final raw in citations ?? const <String>[])
-          if (MessageCitation.tryDecode(raw) case final c?) c,
+          if (MessageCitation.tryDecode(raw) case final c?)
+            if (!c.isNotice) c,
       ];
+
+  /// Optional retrieval notice (for example when semantic search fell back to
+  /// keyword search because the embedder was missing or failed).
+  String? get retrievalNotice {
+    for (final raw in citations ?? const <String>[]) {
+      final decoded = MessageCitation.tryDecode(raw);
+      if (decoded != null && decoded.isNotice && decoded.excerpt.isNotEmpty) {
+        return decoded.excerpt;
+      }
+    }
+    return null;
+  }
 }
 
 extension ChatMessageToolCalls on ChatMessage {

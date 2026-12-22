@@ -916,6 +916,7 @@ class ModelDownloadService {
   }) async {
     if (expectedSizeBytes > 0 &&
         await partialFile.length() != expectedSizeBytes) {
+      if (await partialFile.exists()) await partialFile.delete();
       throw StateError('Downloaded file size does not match Hub metadata.');
     }
     if (expectedSha256?.trim().isNotEmpty == true) {
@@ -925,6 +926,7 @@ class ModelDownloadService {
       final digest = await sha256.bind(partialFile.openRead()).first;
       if (digest.toString().toLowerCase() !=
           expectedSha256!.trim().toLowerCase()) {
+        if (await partialFile.exists()) await partialFile.delete();
         throw StateError('Downloaded file checksum verification failed.');
       }
     }

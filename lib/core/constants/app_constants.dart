@@ -28,6 +28,7 @@ class AppConstants {
   static const String projectsBoxName = 'projects_v1';
   static const String automationsBoxName = 'automations_v1';
   static const String lorebooksBoxName = 'lorebooks_v1';
+  static const String ragConnectionsBoxName = 'rag_connections_v1';
   static const String lorebookSyncPrefixKey = 'lorebook_v1_';
 
   // Keys
@@ -102,6 +103,7 @@ class AppConstants {
       'rag_query_rewrite_enabled_v1';
   static const String ragHydeEnabledKey = 'rag_hyde_enabled_v1';
   static const String ragRerankingEnabledKey = 'rag_reranking_enabled_v1';
+  static const String ragConnectionsEnabledKey = 'rag_connections_enabled_v1';
   static const String ragSourceFilterKey = 'rag_source_filter_v1';
   static const String audioLanguageKey = 'audio_language_v1';
 
