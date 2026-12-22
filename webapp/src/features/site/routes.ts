@@ -1112,6 +1112,25 @@ export const SITE_PAGES: SitePage[] = [
     ],
   },
   {
+    path: '/blog/check-claude-code-codex-usage-limits-android',
+    title: 'Check Claude Code and Codex usage limits from an Android phone',
+    description:
+      'Coming to Blorple: see Claude Code, Codex and Antigravity limits left, reset times and tokens by model on your Android phone.',
+    kicker: 'News',
+    group: 'Blog',
+    priority: 0.8,
+    changeFrequency: 'monthly',
+    lastModified: '2026-12-22',
+    type: 'article',
+    publishedTime: '2026-12-22',
+    modifiedTime: '2026-12-22',
+    keywords: [
+      'claude code usage limit',
+      'codex usage limit',
+      'check ai coding limits on android',
+    ],
+  },
+  {
     path: '/blog/blorple-1-0-68',
     title: 'Blorple 1.0.68: projects, automations and live web previews on Android',
     description:
