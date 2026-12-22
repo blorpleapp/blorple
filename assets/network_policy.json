@@ -27,6 +27,16 @@
       "domain": "user_configured_remote_ollama",
       "purpose": "remote_inference",
       "sendsUserContent": true
+    },
+    {
+      "domain": "user_paired_computer",
+      "purpose": "remote_inference",
+      "sendsUserContent": true
+    },
+    {
+      "domain": "own_local_network",
+      "purpose": "computer_discovery",
+      "sendsUserContent": false
     }
   ]
 }

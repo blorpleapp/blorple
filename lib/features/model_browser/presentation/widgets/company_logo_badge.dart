@@ -143,7 +143,6 @@ class CompanyLogoBadge extends StatelessWidget {
     return const _BrandSpec(
       company: 'On-Device AI',
       icon: LucideIcons.cpu,
-      color: Color(0xFF6750A4),
     );
   }
 
@@ -156,7 +155,8 @@ class CompanyLogoBadge extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final spec = _resolve(modelName, modelId, source);
     final radius = size * 0.30;
-    final iconColor = spec.adaptMonochrome ? colors.onSurface : spec.color;
+    final tint = spec.color ?? colors.onSurface;
+    final iconColor = spec.adaptMonochrome ? colors.onSurface : tint;
     final asset = spec.asset;
     if (asset != null) {
       // Bundled brand PNGs have opaque backgrounds: never tint them.
@@ -176,7 +176,7 @@ class CompanyLogoBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: spec.color.withValues(alpha: isDark ? 0.18 : 0.11),
+        color: tint.withValues(alpha: isDark ? 0.18 : 0.11),
         borderRadius: BorderRadius.circular(radius),
       ),
       alignment: Alignment.center,
@@ -198,7 +198,7 @@ class CompanyLogoBadge extends StatelessWidget {
 class _BrandSpec {
   const _BrandSpec({
     required this.company,
-    required this.color,
+    this.color,
     this.icon,
     this.svg,
     this.asset,
@@ -206,7 +206,9 @@ class _BrandSpec {
   });
 
   final String company;
-  final Color color;
+
+  /// Null when the maker is unknown: the badge is then neutral.
+  final Color? color;
   final IconData? icon;
   final String? svg;
   final String? asset;

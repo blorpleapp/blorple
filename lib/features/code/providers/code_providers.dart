@@ -929,6 +929,14 @@ final bridgePairingCoordinatorProvider = Provider<void>((ref) {
     openCodeHome(ref.read(routerProvider));
   }
 
+  // Any web page can hold such a link, so it only opens the page that asks.
+  final computers = channel.computers.listen((link) async {
+    final router = ref.read(routerProvider);
+    await waitForStartup(router);
+    unawaited(router.push<void>('/settings/computers', extra: link));
+  });
+  ref.onDispose(computers.cancel);
+
   unawaited(
     channel.takeInitialPairing().then((initial) {
       if (initial != null) unawaited(process(initial));

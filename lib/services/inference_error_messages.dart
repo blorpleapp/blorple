@@ -4,6 +4,7 @@ import 'dart:io';
 import 'context_budget_manager.dart';
 import 'generation_pipeline.dart' show AgentLoopLimitError;
 import 'inference_service.dart';
+import 'network_gateway.dart';
 
 /// Turns an error from the inference pipeline into a message a person can act
 /// on. Every message says what happened and what to try next; the raw
@@ -49,6 +50,12 @@ String friendlyInferenceError(Object error) {
     }
     return error.message;
   }
+  if (error is StrictOfflineError) {
+    return 'Strict Offline Mode is on, so nothing was sent.\n\n'
+        'Pick a model on this phone, or turn it off in '
+        'Settings > Privacy & Network Centre.';
+  }
+  if (error is NetworkPolicyError) return error.message;
   if (error is SocketException || error is TimeoutException) {
     return 'Could not reach the model server.\n\n'
         'Check your connection and that the server (for example Ollama) is '

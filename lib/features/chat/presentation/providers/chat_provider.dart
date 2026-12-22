@@ -24,12 +24,14 @@ import '../../../../services/device_model_fit_service.dart';
 import '../../../../services/llama_cpp_inference_service.dart';
 import '../../../../services/memory_estimator.dart';
 import '../../../../services/prompt_template_engine.dart';
+import '../../../../services/paired_host.dart';
 import '../../../../services/remote_provider_registry.dart';
 import '../../../../services/turn_intent.dart';
 import '../../../../services/search/search_module.dart'
     show contentExtractorIds, searchProviderCatalog;
 import '../../domain/models/chat_message.dart';
 import '../../domain/models/chat_session.dart';
+import '../../domain/models/reply_fallback.dart';
 import '../../domain/models/sampler_settings.dart';
 import '../../domain/models/text_file_attachment.dart';
 import '../../../lorebooks/domain/lorebook.dart';
@@ -1270,6 +1272,8 @@ class ChatNotifier extends Notifier<ChatState> {
     ChatMessage? replacingMessage,
     List<ChatMessage>? originalMessages,
     bool autoSpeak = true,
+    ReplyFallback? fallback,
+    String? fallbackModelId,
   }) async {
     final attemptStart = DateTime.now();
     // This reply owns the open chat only while its token is the active one.
@@ -1282,7 +1286,9 @@ class ChatNotifier extends Notifier<ChatState> {
 
     final origin = state;
     final isTemporary = origin.isTemporary;
-    final selectedModel = state.selectedModel;
+    // A paired computer that did not answer leaves this one reply to a model
+    // on this phone. The chat keeps its own model.
+    final selectedModel = fallbackModelId ?? state.selectedModel;
     final localState = ref.read(modelManagerProvider);
     final isLocalModel = localState.models.containsKey(selectedModel) &&
         localState.models[selectedModel]?.status == DownloadStatus.downloaded;
@@ -1374,10 +1380,7 @@ class ChatNotifier extends Notifier<ChatState> {
     _thermalStopped = false;
     // Only on-device models heat the phone, so only they are watched.
     if (live() &&
-        ref
-            .read(modelManagerProvider)
-            .models
-            .containsKey(state.selectedModel)) {
+        ref.read(modelManagerProvider).models.containsKey(selectedModel)) {
       _thermalWatcher = ThermalWatcher(
         readState: () async {
           final thermal = (await ref
@@ -1404,7 +1407,7 @@ class ChatNotifier extends Notifier<ChatState> {
         final llama = factory.llamaCpp();
         llama.setPerformancePreset(preset);
         final location = await llama.findLocation(
-          state.selectedModel,
+          selectedModel,
         );
         if (location != null) {
           final alreadyLoaded =
@@ -1413,7 +1416,7 @@ class ChatNotifier extends Notifier<ChatState> {
           if (alreadyLoaded) {
             ref
                 .read(modelManagerProvider.notifier)
-                .markModelLoaded(state.selectedModel);
+                .markModelLoaded(selectedModel);
           }
           final profile = await ref
               .read(deviceSpecServiceProvider)
@@ -1427,7 +1430,7 @@ class ChatNotifier extends Notifier<ChatState> {
           );
           final assessment = const DeviceModelFitService().evaluate(
             profile: profile,
-            modelName: state.selectedModel,
+            modelName: selectedModel,
             modelId: location.id,
             filePath: location.file.path,
             modelBytes: location.totalBytes,
@@ -1527,6 +1530,7 @@ class ChatNotifier extends Notifier<ChatState> {
         : null;
 
     final buffer = StringBuffer();
+    ({String modelId, ReplyFallback note})? retryOn;
     RemoteUsage? replyRemoteUsage;
     var diagnosticOutcome = ChatDiagnosticOutcome.completed;
     Object? diagnosticError;
@@ -1644,7 +1648,7 @@ class ChatNotifier extends Notifier<ChatState> {
                     activeProject == null || activeProject.documentIds.isEmpty
                         ? null
                         : activeProject.documentIds.toSet(),
-                chatModelId: state.selectedModel,
+                chatModelId: selectedModel,
               );
           ragAttempted = true;
           documentContext = retrieved.promptContext;
@@ -1659,7 +1663,7 @@ class ChatNotifier extends Notifier<ChatState> {
       var webGrounding = false;
       String? groundingRegion;
       if (state.useWebSearch &&
-          RemoteProviderConfig.decodeSelection(state.selectedModel) != null) {
+          RemoteProviderConfig.decodeSelection(selectedModel) != null) {
         try {
           final runtime = await ref.read(searchConfigSourceProvider).load();
           final hasSearchKey = searchProviderCatalog.any(
@@ -1701,7 +1705,7 @@ class ChatNotifier extends Notifier<ChatState> {
       final resolvedSampler = effectiveSamplerForCurrentChat();
 
       final request = ChatRequest(
-        modelId: state.selectedModel,
+        modelId: selectedModel,
         messages: messages,
         systemPrompt: resolvedSystemPrompt,
         temperature:
@@ -2146,7 +2150,7 @@ class ChatNotifier extends Notifier<ChatState> {
           if (isLocalModel) {
             ref
                 .read(modelManagerProvider.notifier)
-                .markModelLoaded(state.selectedModel);
+                .markModelLoaded(selectedModel);
           }
           emit(state.copyWith(
             isModelLoading: false,
@@ -2258,7 +2262,7 @@ class ChatNotifier extends Notifier<ChatState> {
         ));
       }
 
-      await _recordProviderContext(state.selectedModel);
+      await _recordProviderContext(selectedModel);
 
       if (replacingMessage != null &&
           originalMessages != null &&
@@ -2292,6 +2296,7 @@ class ChatNotifier extends Notifier<ChatState> {
                 : [for (final r in state.activeToolCalls) r.encode()],
             tokensPerSecond: finalTps > 0 ? finalTps : null,
             remoteUsage: replyRemoteUsage?.encode(),
+            fallback: fallback?.encode(),
           ),
         );
 
@@ -2447,6 +2452,39 @@ class ChatNotifier extends Notifier<ChatState> {
         contextFullPrompt: true,
         contextFullReason: e.message,
       ));
+    } on PairedHostUnreachableError catch (e) {
+      if (speechStreamStarted) unawaited(ttsNotifier?.stop());
+      diagnosticOutcome = ChatDiagnosticOutcome.error;
+      diagnosticError = e;
+      retryOn = await _fallbackFor(e, selectedModel, baseMessages);
+      if (!live() || cancellation.isCancelled) {
+        retryOn = null;
+      } else if (retryOn == null) {
+        // Not the throttled streaming state: that can miss the last words.
+        final partial = parseThinking(buffer.toString());
+        final text = partial.mainContent.trim();
+        if (replacingMessage != null && originalMessages != null) {
+          emit(state.copyWith(
+            messages: originalMessages,
+            replyNotice: friendlyInferenceError(e),
+          ));
+        } else {
+          emit(state.copyWith(messages: [
+            ...state.messages,
+            ChatMessage(
+              role: 'assistant',
+              content: [
+                if (text.isNotEmpty) text,
+                '⚠️ ${friendlyInferenceError(e)}',
+              ].join('\n\n'),
+              timestamp: DateTime.now(),
+              thinkingContent:
+                  partial.thinking.isNotEmpty ? partial.thinking : null,
+              avatarSeed: activeAvatarSeed,
+            ),
+          ]));
+        }
+      }
     } catch (e) {
       if (speechStreamStarted) unawaited(ttsNotifier?.stop());
       diagnosticOutcome = ChatDiagnosticOutcome.error;
@@ -2464,13 +2502,13 @@ class ChatNotifier extends Notifier<ChatState> {
               .read(deviceSpecServiceProvider)
               .getHardwareProfile(refresh: true);
           final location = await factory.llamaCpp().findLocation(
-                state.selectedModel,
+                selectedModel,
               );
           final installed = await factory.localRouter().listModels();
           fitAlert = const DeviceModelFitService().fromRuntimeError(
             profile: profile,
-            modelName: state.selectedModel,
-            modelId: location?.id ?? state.selectedModel,
+            modelName: selectedModel,
+            modelId: location?.id ?? selectedModel,
             modelBytes: location?.totalBytes,
             error: e,
             installedModels: installed,
@@ -2500,7 +2538,8 @@ class ChatNotifier extends Notifier<ChatState> {
     } finally {
       replyDone.complete();
       unawaited(replyLease?.release());
-      if (live()) {
+      // With a retry the reply goes on, so the chat stays busy.
+      if (live() && retryOn == null) {
         for (final entry in _pendingConfirmations.values) {
           if (!entry.completer.isCompleted) entry.completer.complete(false);
         }
@@ -2549,6 +2588,52 @@ class ChatNotifier extends Notifier<ChatState> {
           ),
         );
       }
+    }
+    if (retryOn case final retry?) {
+      await _generateAssistantResponse(
+        baseMessages,
+        userInput: userInput,
+        replacingMessage: replacingMessage,
+        originalMessages: originalMessages,
+        autoSpeak: autoSpeak,
+        fallback: retry.note,
+        fallbackModelId: retry.modelId,
+      );
+    }
+  }
+
+  /// The on-device model that takes over for a paired computer, or null when
+  /// the person chose none, deleted it, or it cannot read an attached picture.
+  Future<({String modelId, ReplyFallback note})?> _fallbackFor(
+    PairedHostUnreachableError error,
+    String selectedModel,
+    List<ChatMessage> messages,
+  ) async {
+    final remote = RemoteProviderConfig.decodeSelection(selectedModel);
+    if (remote == null) return null;
+    try {
+      final config = await ref
+          .read(remoteProviderRegistryProvider)
+          .find(remote.providerId);
+      final modelId = config?.fallbackModelId;
+      if (modelId == null) return null;
+      final model = ref.read(modelManagerProvider).models[modelId];
+      if (model == null || model.status != DownloadStatus.downloaded) {
+        return null;
+      }
+      final readsPictures =
+          ref.read(performancePresetProvider).loadVisionProjector &&
+              model.manifest?.supportsVision == true;
+      if (!readsPictures &&
+          messages.any((message) => message.images?.isNotEmpty ?? false)) {
+        return null;
+      }
+      return (
+        modelId: modelId,
+        note: ReplyFallback(computer: error.hostName, model: model.name),
+      );
+    } catch (_) {
+      return null; // The error itself is what the person needs to see.
     }
   }
 

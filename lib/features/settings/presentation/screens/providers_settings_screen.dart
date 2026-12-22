@@ -103,7 +103,14 @@ class _ProvidersSettingsScreenState
 
   Future<void> _loadRemoteProviders() async {
     final providers = await ref.read(remoteProviderRegistryProvider).load();
-    if (mounted) setState(() => _remoteProviders = providers);
+    if (!mounted) return;
+    setState(() {
+      // Paired computers have their own page.
+      _remoteProviders = [
+        for (final provider in providers)
+          if (!provider.paired) provider,
+      ];
+    });
   }
 
   Future<void> _refreshBridgeDevices() async {
@@ -773,6 +780,34 @@ class _ProvidersSettingsScreenState
           36,
         ),
         children: [
+          GlassPanel(
+            radius: 22,
+            shadow: false,
+            child: Material(
+              type: MaterialType.transparency,
+              child: ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                leading: Icon(
+                  LucideIcons.monitor,
+                  size: 20,
+                  color: colors.onSurface,
+                ),
+                title: Text(
+                  AppLocalizations.of(context).computersTitle,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                trailing: Icon(
+                  LucideIcons.chevronRight,
+                  size: 18,
+                  color: colors.onSurfaceVariant,
+                ),
+                onTap: () => context.push('/settings/computers'),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
           // Pill segmented slider: Connected | Not connected
           PocketGlassSegmentedControl<_ProviderFilterTab>(
             selected: _tab,

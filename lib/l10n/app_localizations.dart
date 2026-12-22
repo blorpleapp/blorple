@@ -4151,6 +4151,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removes recorded remote provider token counts and costs from this phone.'**
   String get usageClearBody;
+
+  /// No description provided for @computersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Computers'**
+  String get computersTitle;
+
+  /// No description provided for @computersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No computers yet'**
+  String get computersEmpty;
+
+  /// No description provided for @computersEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Run “blorple share-models” on your computer and scan its code'**
+  String get computersEmptyHint;
+
+  /// No description provided for @computersScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a code'**
+  String get computersScan;
+
+  /// No description provided for @computersPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a link'**
+  String get computersPaste;
+
+  /// No description provided for @computersFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find on this network'**
+  String get computersFind;
+
+  /// No description provided for @computersStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get computersStop;
+
+  /// No description provided for @computersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'On this network'**
+  String get computersFound;
+
+  /// No description provided for @computersNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No model server found'**
+  String get computersNoneFound;
+
+  /// No description provided for @computersConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get computersConnected;
+
+  /// No description provided for @computersUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reachable'**
+  String get computersUnreachable;
+
+  /// No description provided for @computersPairAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair again'**
+  String get computersPairAgain;
+
+  /// No description provided for @computersPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair'**
+  String get computersPair;
+
+  /// No description provided for @computersPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired'**
+  String get computersPaired;
+
+  /// No description provided for @computersNoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'No QR code in this photo'**
+  String get computersNoCode;
+
+  /// No description provided for @computersWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a code for a computer'**
+  String get computersWrongCode;
+
+  /// No description provided for @computersOtherCode.
+  ///
+  /// In en, this message translates to:
+  /// **'This code belongs to another computer'**
+  String get computersOtherCode;
+
+  /// No description provided for @computersLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get computersLink;
+
+  /// No description provided for @computersEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted · {fingerprint}'**
+  String computersEncrypted(String fingerprint);
+
+  /// No description provided for @computersNotEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not encrypted: others on this network could read your messages'**
+  String get computersNotEncrypted;
+
+  /// No description provided for @computersModelCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No models} =1{1 model} other{{count} models}}'**
+  String computersModelCount(int count);
+
+  /// No description provided for @computersName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get computersName;
+
+  /// No description provided for @computersFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'If it does not answer'**
+  String get computersFallback;
+
+  /// No description provided for @computersFallbackNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a message'**
+  String get computersFallbackNone;
+
+  /// No description provided for @computersVision.
+  ///
+  /// In en, this message translates to:
+  /// **'Vision support'**
+  String get computersVision;
+
+  /// No description provided for @computersTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool support'**
+  String get computersTools;
+
+  /// No description provided for @computersRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get computersRemove;
+
+  /// No description provided for @computersRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String computersRemoveTitle(String name);
+
+  /// No description provided for @computersRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes its key from this phone. To use it again, pair it again.'**
+  String get computersRemoveBody;
+
+  /// No description provided for @computersAnsweredHere.
+  ///
+  /// In en, this message translates to:
+  /// **'{computer} was not available. Answered by {model} on this phone.'**
+  String computersAnsweredHere(String computer, String model);
+
+  /// No description provided for @computersConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get computersConnect;
+
+  /// No description provided for @computersRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused. Get a new code from this computer.'**
+  String get computersRefused;
+
+  /// No description provided for @computersRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get computersRetry;
 }
 
 class _AppLocalizationsDelegate

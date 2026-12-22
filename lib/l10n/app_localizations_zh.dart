@@ -2244,4 +2244,117 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get usageClearBody => '将从此手机中删除已记录的远程提供商令牌数和费用。';
+
+  @override
+  String get computersTitle => '电脑';
+
+  @override
+  String get computersEmpty => '还没有电脑';
+
+  @override
+  String get computersEmptyHint => '在电脑上运行“blorple share-models”，然后扫描它的二维码';
+
+  @override
+  String get computersScan => '扫描二维码';
+
+  @override
+  String get computersPaste => '粘贴链接';
+
+  @override
+  String get computersFind => '在此网络中查找';
+
+  @override
+  String get computersStop => '停止';
+
+  @override
+  String get computersFound => '此网络中';
+
+  @override
+  String get computersNoneFound => '未找到模型服务器';
+
+  @override
+  String get computersConnected => '已连接';
+
+  @override
+  String get computersUnreachable => '无法连接';
+
+  @override
+  String get computersPairAgain => '需重新配对';
+
+  @override
+  String get computersPair => '配对';
+
+  @override
+  String get computersPaired => '已配对';
+
+  @override
+  String get computersNoCode => '这张照片中没有二维码';
+
+  @override
+  String get computersWrongCode => '这不是电脑的配对码';
+
+  @override
+  String get computersOtherCode => '这是另一台电脑的配对码';
+
+  @override
+  String get computersLink => '链接';
+
+  @override
+  String computersEncrypted(String fingerprint) {
+    return '已加密 · $fingerprint';
+  }
+
+  @override
+  String get computersNotEncrypted => '未加密：此网络中的其他人可能会读到你的消息';
+
+  @override
+  String computersModelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个模型',
+      zero: '没有模型',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get computersName => '名称';
+
+  @override
+  String get computersFallback => '无响应时';
+
+  @override
+  String get computersFallbackNone => '显示提示';
+
+  @override
+  String get computersVision => '支持图片';
+
+  @override
+  String get computersTools => '支持工具';
+
+  @override
+  String get computersRemove => '移除';
+
+  @override
+  String computersRemoveTitle(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String get computersRemoveBody => '这会从手机中删除它的密钥。如需再次使用，请重新配对。';
+
+  @override
+  String computersAnsweredHere(String computer, String model) {
+    return '$computer 不可用，由本机的 $model 回答。';
+  }
+
+  @override
+  String get computersConnect => '连接';
+
+  @override
+  String get computersRefused => '已被拒绝。请在该电脑上获取新的二维码。';
+
+  @override
+  String get computersRetry => '重试';
 }

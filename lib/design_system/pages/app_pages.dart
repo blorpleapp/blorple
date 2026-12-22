@@ -113,6 +113,12 @@ const appPages = <AppPageInfo>[
     summary: 'Installed files, import, load and unload.',
   ),
   AppPageInfo(
+    title: 'Computers',
+    route: '/settings/computers',
+    group: 'Models',
+    summary: 'Pair a computer on the same network and use its models.',
+  ),
+  AppPageInfo(
     title: 'Storage',
     route: '/settings/storage',
     group: 'Models',

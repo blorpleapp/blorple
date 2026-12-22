@@ -79,6 +79,10 @@ jobs:
         env:
           GOOS: windows
         run: go vet ./...
+      - name: Vet Go bridge (mac cross-check)
+        env:
+          GOOS: darwin
+        run: go vet ./...
       - name: Test Go bridge
         run: go test -race -v ./...
       - name: Build static Linux bridge binary

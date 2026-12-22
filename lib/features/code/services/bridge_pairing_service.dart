@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
+import '../../../services/paired_host.dart';
 import '../domain/code_models.dart';
 
 class BridgePairingPayload {
@@ -63,7 +64,7 @@ class BridgePairingPayload {
   }
 }
 
-/// Bridges Android's `blorple://pair?...` deep link and narrow Termux package
+/// Bridges Android's `blorple://pair?...` and `blorple://models?...` deep links and narrow Termux package
 /// helpers into Flutter via `pocketllm_lite/deeplink`.
 class BridgePairingChannel {
   BridgePairingChannel({MethodChannel? channel})
@@ -77,20 +78,37 @@ class BridgePairingChannel {
 
   Stream<BridgePairingPayload> get pairings => _pairings.stream;
 
+  final StreamController<PairedHostLink> _computers =
+      StreamController<PairedHostLink>.broadcast();
+
+  /// Computers whose models a link offers.
+  Stream<PairedHostLink> get computers => _computers.stream;
+
   Future<dynamic> _handleCall(MethodCall call) async {
     if (call.method == 'onUri' && call.arguments is String) {
       final parsed = BridgePairingPayload.tryParseUri(call.arguments as String);
       if (parsed != null) {
         _pairings.add(parsed);
+      } else {
+        _addComputer(call.arguments as String);
       }
     }
   }
 
+  void _addComputer(String raw) {
+    final link = PairedHostLink.tryParse(raw);
+    if (link != null) _computers.add(link);
+  }
+
+  /// The pairing link that opened the app. A link to a computer comes through
+  /// [computers] instead, so listen to that first.
   Future<BridgePairingPayload?> takeInitialPairing() async {
     try {
       final raw = await _channel.invokeMethod<String>('takeInitialUri');
       if (raw == null || raw.isEmpty) return null;
-      return BridgePairingPayload.tryParseUri(raw);
+      final pairing = BridgePairingPayload.tryParseUri(raw);
+      if (pairing == null) _addComputer(raw);
+      return pairing;
     } catch (_) {
       return null;
     }
@@ -124,5 +142,6 @@ class BridgePairingChannel {
   void dispose() {
     _channel.setMethodCallHandler(null);
     unawaited(_pairings.close());
+    unawaited(_computers.close());
   }
 }

@@ -2329,4 +2329,122 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get usageClearBody =>
       'Elimina de este teléfono los conteos de tokens y costos registrados de proveedores remotos.';
+
+  @override
+  String get computersTitle => 'Ordenadores';
+
+  @override
+  String get computersEmpty => 'Aún no hay ordenadores';
+
+  @override
+  String get computersEmptyHint =>
+      'Ejecuta «blorple share-models» en tu ordenador y escanea su código';
+
+  @override
+  String get computersScan => 'Escanear un código';
+
+  @override
+  String get computersPaste => 'Pegar un enlace';
+
+  @override
+  String get computersFind => 'Buscar en esta red';
+
+  @override
+  String get computersStop => 'Detener';
+
+  @override
+  String get computersFound => 'En esta red';
+
+  @override
+  String get computersNoneFound => 'No se encontró ningún servidor de modelos';
+
+  @override
+  String get computersConnected => 'Conectado';
+
+  @override
+  String get computersUnreachable => 'No disponible';
+
+  @override
+  String get computersPairAgain => 'Vincular de nuevo';
+
+  @override
+  String get computersPair => 'Vincular';
+
+  @override
+  String get computersPaired => 'Vinculado';
+
+  @override
+  String get computersNoCode => 'No hay ningún código QR en esta foto';
+
+  @override
+  String get computersWrongCode => 'Este código no es de un ordenador';
+
+  @override
+  String get computersOtherCode => 'Este código es de otro ordenador';
+
+  @override
+  String get computersLink => 'Enlace';
+
+  @override
+  String computersEncrypted(String fingerprint) {
+    return 'Cifrado · $fingerprint';
+  }
+
+  @override
+  String get computersNotEncrypted =>
+      'Sin cifrar: otras personas en esta red podrían leer tus mensajes';
+
+  @override
+  String computersModelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modelos',
+      one: '1 modelo',
+      zero: 'Sin modelos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get computersName => 'Nombre';
+
+  @override
+  String get computersFallback => 'Si no responde';
+
+  @override
+  String get computersFallbackNone => 'Mostrar un aviso';
+
+  @override
+  String get computersVision => 'Compatible con imágenes';
+
+  @override
+  String get computersTools => 'Compatible con herramientas';
+
+  @override
+  String get computersRemove => 'Eliminar';
+
+  @override
+  String computersRemoveTitle(String name) {
+    return '¿Eliminar $name?';
+  }
+
+  @override
+  String get computersRemoveBody =>
+      'Se borrará su clave de este teléfono. Para volver a usarlo, vincúlalo de nuevo.';
+
+  @override
+  String computersAnsweredHere(String computer, String model) {
+    return '$computer no estaba disponible. Respondió $model en este teléfono.';
+  }
+
+  @override
+  String get computersConnect => 'Conectar';
+
+  @override
+  String get computersRefused =>
+      'Rechazado. Obtén un código nuevo en ese ordenador.';
+
+  @override
+  String get computersRetry => 'Reintentar';
 }

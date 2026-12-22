@@ -69,6 +69,8 @@ dependencies:
   webview_flutter: ^4.14.1
   pdfium_dart: 0.2.5
   ffi: ^2.2.0
+  zxing2: ^0.2.4
+  image: ^4.13.1
 
 dev_dependencies:
   flutter_test:

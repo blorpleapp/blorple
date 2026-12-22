@@ -5,12 +5,16 @@ import 'package:http/http.dart' as http;
 import 'inference_service.dart';
 import 'network_gateway.dart';
 import 'network_policy_service.dart';
+import 'paired_host.dart';
 import 'remote_provider_registry.dart';
 import 'remote_usage.dart';
 import 'search/providers/tier3_serp_grounding/native_grounding.dart';
 
 class RemoteProviderError extends InferenceException {
-  const RemoteProviderError(super.message, [super.cause]);
+  /// The HTTP status, when the provider answered with an error.
+  final int? statusCode;
+
+  const RemoteProviderError(super.message, [super.cause, this.statusCode]);
 }
 
 class OpenAiCompatibleInferenceService
@@ -26,7 +30,12 @@ class OpenAiCompatibleInferenceService
     NetworkGateway? network,
     RemoteUsageRecorder? onUsageRecorded,
     DateTime Function()? clock,
-  })  : _network = network ?? NetworkGateway(),
+  })  : _network = network ??
+            (config.paired
+                ? NetworkGateway(
+                    client: pairedHostClient(config.certificateSha256),
+                  )
+                : NetworkGateway()),
         _onUsageRecorded = onUsageRecorded,
         _clock = clock ?? DateTime.now {
     final uri = Uri.tryParse(config.baseUrl);
@@ -44,6 +53,14 @@ class OpenAiCompatibleInferenceService
       }
     }
   }
+
+  ConnectionPurpose get _purpose => config.paired
+      ? ConnectionPurpose.pairedHost
+      : ConnectionPurpose.remoteInference;
+
+  /// A home computer may need minutes to load a model before its first word.
+  /// [PairedHostInferenceService] checks meanwhile that it is still there.
+  static const _pairedPatience = Duration(minutes: 15);
 
   Uri _endpoint(String path) {
     final base = config.baseUrl.endsWith('/')
@@ -71,7 +88,7 @@ class OpenAiCompatibleInferenceService
       final response = await _network
           .get(
             _endpoint('models'),
-            purpose: ConnectionPurpose.remoteInference,
+            purpose: _purpose,
             trigger: 'remote_provider_connection_check',
             infoSent: 'Authorization metadata; no prompt content',
             headers: _headers,
@@ -112,7 +129,7 @@ class OpenAiCompatibleInferenceService
     final response = await _network
         .get(
           _endpoint('models'),
-          purpose: ConnectionPurpose.remoteInference,
+          purpose: _purpose,
           trigger: 'remote_provider_model_list',
           infoSent: 'Authorization metadata; no prompt content',
           headers: _headers,
@@ -121,6 +138,8 @@ class OpenAiCompatibleInferenceService
     if (response.statusCode != 200) {
       throw RemoteProviderError(
         'Remote provider returned HTTP ${response.statusCode} for /v1/models.',
+        null,
+        response.statusCode,
       );
     }
     final decoded = jsonDecode(response.body);
@@ -203,17 +222,20 @@ class OpenAiCompatibleInferenceService
         final response = await _network
             .post(
               _endpoint('chat/completions'),
-              purpose: ConnectionPurpose.remoteInference,
+              purpose: _purpose,
               trigger: 'remote_chat_completion',
               infoSent:
                   'Model ID, conversation messages, images, and sampling options',
               headers: _headers,
               body: jsonEncode(body),
             )
-            .timeout(const Duration(minutes: 3));
+            .timeout(
+                config.paired ? _pairedPatience : const Duration(minutes: 3));
         if (response.statusCode != 200) {
           throw RemoteProviderError(
             'Remote completion returned HTTP ${response.statusCode}.',
+            null,
+            response.statusCode,
           );
         }
         answered = true;
@@ -240,20 +262,25 @@ class OpenAiCompatibleInferenceService
         final response = await _network
             .send(
               requestMessage,
-              purpose: ConnectionPurpose.remoteInference,
+              purpose: _purpose,
               trigger: 'remote_chat_completion_stream',
               infoSent:
                   'Model ID, conversation messages, images, and sampling options',
             )
-            .timeout(const Duration(seconds: 30));
+            .timeout(
+              config.paired ? _pairedPatience : const Duration(seconds: 30),
+            );
         if (response.statusCode != 200) {
           throw RemoteProviderError(
             'Remote completion returned HTTP ${response.statusCode}.',
+            null,
+            response.statusCode,
           );
         }
         answered = true;
         await for (final line in response.stream
-            .timeout(const Duration(minutes: 3))
+            .timeout(
+                config.paired ? _pairedPatience : const Duration(minutes: 3))
             .transform(utf8.decoder)
             .transform(const LineSplitter())) {
           if (!line.startsWith('data:')) continue;
@@ -353,7 +380,7 @@ class OpenAiCompatibleInferenceService
     final response = await _network
         .post(
           _endpoint('embeddings'),
-          purpose: ConnectionPurpose.remoteInference,
+          purpose: _purpose,
           trigger: 'remote_embedding',
           infoSent: 'Model ID and text to embed',
           headers: _headers,
@@ -366,6 +393,8 @@ class OpenAiCompatibleInferenceService
     if (response.statusCode != 200) {
       throw RemoteProviderError(
         'Remote embeddings returned HTTP ${response.statusCode}.',
+        null,
+        response.statusCode,
       );
     }
     final decoded = jsonDecode(response.body);

@@ -164,6 +164,14 @@ class ReleaseTourRegistry {
                 'server with Localhost only off.',
             onBeforeEnter: onCloseSidebar,
           ),
+          ReleaseTourStep(
+            targetKey: modelPickerKey ?? composerKey,
+            title: 'Use the models on your computer',
+            description:
+                'Pair a computer on your network by scanning its code, then pick its models here. If it is off, a model on this phone can answer.',
+            tip: 'Open Settings, then Providers, then Computers.',
+            spotlightRadius: 24,
+          ),
         ],
       ),
       '1.0.68': ReleaseTourDefinition(

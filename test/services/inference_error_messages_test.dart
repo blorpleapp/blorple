@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/services/inference_error_messages.dart';
 import 'package:pocketllm_lite/services/inference_service.dart';
+import 'package:pocketllm_lite/services/network_gateway.dart';
 
 void main() {
   test('out of memory suggests a smaller model', () {
@@ -29,6 +30,12 @@ void main() {
         contains('Could not reach the model server'));
     expect(friendlyInferenceError(TimeoutException('slow')),
         contains('Could not reach the model server'));
+  });
+
+  test('Strict Offline is named as the reason', () {
+    final message = friendlyInferenceError(const StrictOfflineError('blocked'));
+    expect(message, startsWith('Strict Offline Mode is on'));
+    expect(message, contains('Privacy & Network Centre'));
   });
 
   test('unknown errors stay honest and offer a retry', () {
