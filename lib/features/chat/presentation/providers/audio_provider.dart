@@ -162,8 +162,8 @@ class TtsNotifier extends Notifier<String?> {
       _queue.clear();
       _streamOpen = false;
       _speakingChunk = false;
-      unawaited(_engine.stop());
-      unawaited(_focusBridge.abandonFocus());
+      _engine.stop().ignore();
+      _focusBridge.abandonFocus().ignore();
       _playerSub?.cancel();
       _neuralPlayer?.dispose();
     });
