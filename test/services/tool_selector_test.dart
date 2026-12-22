@@ -754,10 +754,12 @@ void main() {
         final (pipeline, backend) = build([repeated, repeated, 'All set.']);
         final result = await pipeline.complete(request, options: options);
         expect(result.text, 'All set.');
-        expect(
-          backend.requests.last.messages.last.content,
-          contains('Do not call the tool again'),
-        );
+        // The results stay, the model's own calls go, and the question is last.
+        final closing = backend.requests.last.messages;
+        expect(closing.map((m) => m.role), everyElement('user'));
+        expect(closing.first.content, startsWith('Tool result'));
+        expect(closing.first.content, isNot(contains('tool_call_id')));
+        expect(closing.last.content, 'general task');
       });
     });
   });
