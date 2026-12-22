@@ -45,7 +45,11 @@ export function pageMetadata(input: {
   const imageAlt = `${socialTitle}: ${description.slice(0, 120)}`;
 
   return {
-    title: title.includes(SITE_NAME) ? { absolute: title } : title,
+    // Google cuts titles near 60 characters, so long ones go without the suffix.
+    title:
+      title.includes(SITE_NAME) || title.length + SITE_NAME.length + 3 > 60
+        ? { absolute: title }
+        : title,
     description,
     keywords,
     alternates: { canonical: path },

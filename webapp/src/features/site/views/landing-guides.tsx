@@ -371,6 +371,18 @@ export function OfflineAiChatAndroidPage() {
             <RelatedGrid
               items={[
                 {
+                  label: 'Compare',
+                  title: 'Best offline AI chat apps for Android',
+                  body: 'Six apps compared on model formats, PDF chat, voice and licence.',
+                  href: '/blog/best-offline-ai-chat-apps-android',
+                },
+                {
+                  label: 'Voice',
+                  title: 'Offline speech to text on Android',
+                  body: 'What works with no internet, and how to test it.',
+                  href: '/blog/offline-speech-to-text-android',
+                },
+                {
                   label: 'Guide',
                   title: 'How to run a local LLM on Android',
                   body: 'Full RAM-tier matrix (2 GB to 12 GB+), llama.cpp setup and Pixel 10 speeds.',
@@ -696,6 +708,18 @@ export function RunLocalLlmAndroidPage() {
             />
             <RelatedGrid
               items={[
+                {
+                  label: 'llama.cpp',
+                  title: 'llama.cpp on Android: build it or use an app',
+                  body: 'The Android Studio sample, a Termux build, or an app that already bundles it.',
+                  href: '/blog/llama-cpp-android-app',
+                },
+                {
+                  label: 'Vision',
+                  title: 'MiniCPM-V 4.7 on Android',
+                  body: 'A small vision model that reads photos and screenshots offline.',
+                  href: '/blog/minicpm-v-4-7-android',
+                },
                 {
                   label: 'GGUF Guide',
                   title: 'GGUF model Android app: how to run .gguf files',

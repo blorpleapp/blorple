@@ -89,7 +89,7 @@ export const metadata: Metadata = {
     template: `%s · ${SITE_NAME}`,
   },
   description:
-    "Blorple, formerly PocketLLM Lite, is a free MIT-licensed offline AI chat app for Android. Run GGUF or LiteRT-LM models on-device, connect Ollama or OpenAI-compatible servers when you choose, and start without an account.",
+    "Free, open-source offline AI chat for Android. Run GGUF or LiteRT-LM models on your phone, or connect Ollama. No account. Formerly PocketLLM Lite.",
   keywords: [
     "Blorple",
     "Blorple app",

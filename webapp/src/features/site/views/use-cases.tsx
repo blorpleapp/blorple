@@ -412,6 +412,12 @@ export function TravelPage() {
             <RelatedGrid
               items={[
                 {
+                  label: 'Voice',
+                  title: 'Offline speech to text on Android',
+                  body: 'What works with no internet, and a 60-second airplane mode test.',
+                  href: '/blog/offline-speech-to-text-android',
+                },
+                {
                   label: 'Quickstart',
                   title: 'Install and load a model',
                   body: 'ABI, checksum, first chat and the airplane-mode test.',
@@ -1121,6 +1127,12 @@ export function OllamaGuidePage() {
             />
             <RelatedGrid
               items={[
+                {
+                  label: 'Guide',
+                  title: 'Ollama for Android: three ways to use it',
+                  body: 'There is no official Ollama app. Termux, your computer over Wi-Fi, or a GGUF model on the phone.',
+                  href: '/blog/ollama-for-android',
+                },
                 {
                   label: 'Guide',
                   title: 'Use your PC’s LM Studio or Ollama from Android',

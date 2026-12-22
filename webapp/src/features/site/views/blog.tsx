@@ -61,8 +61,15 @@ function pickContinuePosts(currentPath: string, preferredPaths?: string[]) {
     .map((p) => byPath.get(p))
     .filter((p): p is (typeof POSTS)[number] => Boolean(p && p.path !== currentPath));
 
+  // The last card is always the next post in the list, so every post has at
+  // least one other post linking to it.
+  const startIdx = POSTS.findIndex((p) => p.path === currentPath);
+  const next = POSTS[(Math.max(startIdx, 0) + 1) % POSTS.length];
+  if (next.path !== currentPath && !picked.slice(0, 3).includes(next)) {
+    picked.splice(3, picked.length, next);
+  }
+
   if (picked.length < 4) {
-    const startIdx = POSTS.findIndex((p) => p.path === currentPath);
     for (let i = 1; i <= POSTS.length && picked.length < 4; i++) {
       const candidate = POSTS[(Math.max(startIdx, 0) + i) % POSTS.length];
       if (
