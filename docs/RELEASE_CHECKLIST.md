@@ -21,6 +21,10 @@ assistant cannot supply. Status reflects 2026-10-15 (pass 2).
 - [ ] `CHANGELOG.md`, `RELEASE_NOTES.md`, README badge agree
       (`test/regressions/release_truth_test.dart` enforces this)
 - [ ] `docs/KNOWN_LIMITATIONS.md` updated for anything new or removed
+- [ ] If `bridge/` changed: `bridgeVersion`, `setup.sh` and
+      `latestBridgeVersion` agree, and the release carries the Linux binaries
+      plus `windows-amd64`, `darwin-arm64` and `darwin-amd64` for
+      `share-models` ([guide](PAIRED_COMPUTER.md))
 - [ ] Release notes state signing status, ABI coverage and "Cactus ships
       arm64-v8a only" honestly
 - [ ] Screenshots in README and release match the shipped UI

@@ -10,6 +10,11 @@ class NetworkPolicyError implements Exception {
   String toString() => message;
 }
 
+/// Strict Offline Mode kept the request on this phone.
+class StrictOfflineError extends NetworkPolicyError {
+  const StrictOfflineError(super.message);
+}
+
 class NetworkGateway {
   final http.Client _client;
   final NetworkPolicyService _policy;
@@ -188,7 +193,10 @@ class NetworkGateway {
       infoSent: infoSent,
     );
     if (!result.allowed) {
-      throw NetworkPolicyError(result.reason ?? 'Network request blocked.');
+      final reason = result.reason ?? 'Network request blocked.';
+      throw _policy.isStrictOfflineMode
+          ? StrictOfflineError(reason)
+          : NetworkPolicyError(reason);
     }
   }
 

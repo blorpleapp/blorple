@@ -612,7 +612,8 @@ class MainActivity : FlutterFragmentActivity() {
         if (intent?.action != Intent.ACTION_VIEW) return null
         val data = intent.data ?: return null
         if (data.scheme.equals("blorple", ignoreCase = true) &&
-            data.host.equals("pair", ignoreCase = true)
+            (data.host.equals("pair", ignoreCase = true) ||
+                data.host.equals("models", ignoreCase = true))
         ) {
             return data.toString()
         }

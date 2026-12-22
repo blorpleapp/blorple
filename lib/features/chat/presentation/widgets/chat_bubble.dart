@@ -23,6 +23,7 @@ import '../../../../core/utils/markdown_handlers.dart';
 import '../../../../core/utils/url_validator.dart';
 import '../../../../services/remote_usage.dart';
 import '../../domain/models/chat_message.dart';
+import '../../domain/models/reply_fallback.dart';
 import '../../domain/models/cited_answer_model.dart';
 import '../../domain/models/message_citation.dart';
 import '../../domain/models/text_file_attachment.dart';
@@ -1117,6 +1118,17 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                     if (!widget.isStreaming)
                       for (final path in workspaceFileLinks(rawBody).take(4))
                         WorkspaceFileCard(key: ValueKey(path), path: path),
+                    if (ReplyFallback.tryDecode(message.fallback)
+                        case final fallback?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: ReplyNoticePill(
+                          AppLocalizations.of(context).computersAnsweredHere(
+                            fallback.computer,
+                            fallback.model,
+                          ),
+                        ),
+                      ),
                     if (citedDoc == null &&
                         (citations.isNotEmpty ||
                             message.hasNoRetrievedSources ||

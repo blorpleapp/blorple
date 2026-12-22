@@ -16,7 +16,9 @@ import '../features/settings/presentation/screens/prompt_management_screen.dart'
 import '../features/settings/presentation/screens/template_management_screen.dart';
 import '../features/settings/presentation/screens/docs_screen.dart';
 import '../features/settings/presentation/screens/customization_screen.dart';
+import '../features/settings/presentation/screens/computers_screen.dart';
 import '../features/settings/presentation/screens/storage_settings_screen.dart';
+import '../services/paired_host.dart';
 import '../features/settings/presentation/screens/voice_settings_screen.dart';
 import '../features/settings/presentation/screens/activity_log_screen.dart';
 import '../features/settings/presentation/screens/usage_statistics_screen.dart';
@@ -197,6 +199,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'local-models',
             builder: (context, state) => const ModelCatalogScreen(),
+          ),
+          GoRoute(
+            path: 'computers',
+            builder: (context, state) => ComputersScreen(
+              link: state.extra is PairedHostLink
+                  ? state.extra! as PairedHostLink
+                  : null,
+            ),
           ),
           GoRoute(
             path: 'storage',

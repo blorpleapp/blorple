@@ -13,6 +13,7 @@ import 'local_runtime_router.dart';
 import 'ollama_inference_service.dart';
 import 'ollama_service.dart';
 import 'openai_compatible_inference_service.dart';
+import 'paired_host.dart';
 import 'remote_provider_registry.dart';
 import 'remote_usage.dart';
 
@@ -157,10 +158,15 @@ class InferenceServiceFactory {
         return current;
       }
       // New, or edited in Settings since the last message.
-      return _remoteServices[config.id] = OpenAiCompatibleInferenceService(
-        config,
-        onUsageRecorded: onRemoteUsageRecorded,
-      );
+      return _remoteServices[config.id] = config.paired
+          ? PairedHostInferenceService(
+              config,
+              onUsageRecorded: onRemoteUsageRecorded,
+            )
+          : OpenAiCompatibleInferenceService(
+              config,
+              onUsageRecorded: onRemoteUsageRecorded,
+            );
     }
     final localService = local();
     late final List<LLMModel> localModels;

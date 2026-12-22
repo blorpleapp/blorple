@@ -2265,4 +2265,118 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get usageClearBody => '이 기기에 기록된 원격 공급자의 토큰 수와 비용을 삭제합니다.';
+
+  @override
+  String get computersTitle => '컴퓨터';
+
+  @override
+  String get computersEmpty => '아직 컴퓨터가 없습니다';
+
+  @override
+  String get computersEmptyHint =>
+      '컴퓨터에서 “blorple share-models”를 실행하고 코드를 스캔하세요';
+
+  @override
+  String get computersScan => '코드 스캔';
+
+  @override
+  String get computersPaste => '링크 붙여넣기';
+
+  @override
+  String get computersFind => '이 네트워크에서 찾기';
+
+  @override
+  String get computersStop => '중지';
+
+  @override
+  String get computersFound => '이 네트워크';
+
+  @override
+  String get computersNoneFound => '모델 서버를 찾지 못했습니다';
+
+  @override
+  String get computersConnected => '연결됨';
+
+  @override
+  String get computersUnreachable => '연결할 수 없음';
+
+  @override
+  String get computersPairAgain => '다시 페어링';
+
+  @override
+  String get computersPair => '페어링';
+
+  @override
+  String get computersPaired => '페어링됨';
+
+  @override
+  String get computersNoCode => '이 사진에 QR 코드가 없습니다';
+
+  @override
+  String get computersWrongCode => '컴퓨터용 코드가 아닙니다';
+
+  @override
+  String get computersOtherCode => '다른 컴퓨터의 코드입니다';
+
+  @override
+  String get computersLink => '링크';
+
+  @override
+  String computersEncrypted(String fingerprint) {
+    return '암호화됨 · $fingerprint';
+  }
+
+  @override
+  String get computersNotEncrypted => '암호화되지 않음: 이 네트워크의 다른 사람이 메시지를 읽을 수 있습니다';
+
+  @override
+  String computersModelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '모델 $count개',
+      zero: '모델 없음',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get computersName => '이름';
+
+  @override
+  String get computersFallback => '응답하지 않으면';
+
+  @override
+  String get computersFallbackNone => '메시지 표시';
+
+  @override
+  String get computersVision => '이미지 입력 지원';
+
+  @override
+  String get computersTools => '도구 지원';
+
+  @override
+  String get computersRemove => '삭제';
+
+  @override
+  String computersRemoveTitle(String name) {
+    return '$name을(를) 삭제할까요?';
+  }
+
+  @override
+  String get computersRemoveBody => '이 휴대전화에서 키가 삭제됩니다. 다시 사용하려면 다시 페어링하세요.';
+
+  @override
+  String computersAnsweredHere(String computer, String model) {
+    return '$computer을(를) 사용할 수 없어 이 휴대전화의 $model이(가) 답했습니다.';
+  }
+
+  @override
+  String get computersConnect => '연결';
+
+  @override
+  String get computersRefused => '거부되었습니다. 이 컴퓨터에서 새 코드를 받으세요.';
+
+  @override
+  String get computersRetry => '다시 시도';
 }

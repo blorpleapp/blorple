@@ -127,7 +127,7 @@ class _NetworkAuditLogScreenState extends State<NetworkAuditLogScreen> {
                               size: 20,
                             ),
                             title: Text(
-                              '${log.domain} (${log.purpose})',
+                              '${log.domain} (${_purposeLabel(log.purpose)})',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -163,3 +163,9 @@ class _NetworkAuditLogScreenState extends State<NetworkAuditLogScreen> {
     );
   }
 }
+
+String _purposeLabel(String purpose) => switch (purpose) {
+      'pairedHost' => 'Paired computer',
+      'hostDiscovery' => 'Looking for computers',
+      _ => purpose,
+    };
