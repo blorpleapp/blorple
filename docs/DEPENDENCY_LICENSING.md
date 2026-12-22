@@ -8,45 +8,25 @@ Blorple's own source is MIT. A dependency's license is separate: the MIT
 license of this repository does not relicense a dependency, and users who fork,
 rebuild or redistribute the app are bound by each dependency's own terms.
 
-## 1. `syncfusion_flutter_pdf` (PDF text extraction)
+## 1. PDF text extraction: PDFium
 
-| Question | Finding | Source |
-| --- | --- | --- |
-| License | A Syncfusion license; pub.dev lists it as "unknown". Use requires a Syncfusion Community License or a commercial license | [pub.dev license tab](https://pub.dev/packages/syncfusion_flutter_pdf/license) |
-| Community eligibility | Gross revenue under US$1M; 5 or fewer developers; 10 or fewer employees; never more than US$3M outside capital | [Syncfusion Community License](https://www.syncfusion.com/products/communitylicense) |
-| Open-source projects | May use it, but must contact Syncfusion to register first | same |
-| Redistribution | Not addressed on the pages read | same |
-| Used where | Only `lib/services/document_ingestion_service.dart` (`SyncfusionPdfTextBackend`) | source |
-| License key in code | None registered (`registerLicense` is not called) | grep |
+Decided 2026-12-22 (#382): the app reads PDF text with
+[`pdfium_dart`](https://pub.dev/packages/pdfium_dart) 0.2.5 instead of
+`syncfusion_flutter_pdf`.
 
-Assessment:
+| Question | Finding |
+| --- | --- |
+| Why change | Syncfusion's licence is not an open-source one. It asks open-source projects to register and has revenue and team-size limits, which also kept the app out of FOSS-only stores |
+| Binding | MIT |
+| Engine | PDFium, the engine in Chrome: BSD-3-Clause and Apache-2.0 |
+| Where the binary comes from | The package's build hook downloads PDFium `chromium/7811` over HTTPS from [bblanchon/pdfium-binaries](https://github.com/bblanchon/pdfium-binaries). It does not check a hash |
+| Version | 0.3 and later need Dart 3.13. Update it together with Flutter |
+| Used where | Only `lib/services/pdfium_text_backend.dart` |
 
-- The project is likely eligible for the Community License, but eligibility
-  depends on the maintainer's organization and funding, and registration is a
-  precondition for open-source use. **Needs maintainer:** register with
-  Syncfusion and record the outcome.
-- Because the license is not OSI-approved and redistribution is unaddressed, the
-  repository must not describe the whole app as "fully open source" without this
-  caveat. It also makes inclusion in FOSS-only catalogs (for example F-Droid)
-  unlikely while the dependency remains.
-- PDF support is functional and tested (new `test/services/pdf_ingestion_test.dart`
-  builds a three-page PDF and verifies per-page text and citations), so it was
-  not removed.
-
-What changed in this pass: the PDF engine now sits behind a `PdfTextBackend`
-interface. Replacing it means implementing one method (`extractPages`) and
-passing the new backend to `DocumentIngestionService`. Chunking, citations and
-retrieval are untouched, and a fake backend is covered by tests.
-
-### Replacement candidates (not adopted)
-
-| Candidate | License | Evidence read | Why it is not adopted yet |
-| --- | --- | --- | --- |
-| [`pdfrx`](https://pub.dev/packages/pdfrx) | MIT (PDFium binaries are bundled; PDFium is separately licensed) | Text extraction API exists (`PdfPage.loadText`/`PdfPageText`, per changelog). Latest 2.6.x requires Dart 3.13 and Flutter 3.47; this project is on Flutter 3.41.9 / Dart 3.11.5 | Needs an older compatible version or a Flutter upgrade, and a measured comparison on real PDFs (pagination, Unicode, memory) on a device. Not done here, so no quality claim is made |
-
-Decision rule for a swap: it must match or beat the current backend on a
-fixed PDF set (page text order, non-Latin text, large file memory) in a
-committed test, and its bundled-binary licenses must be recorded here.
+Both engines were run on the same files before the switch: Latin, Cyrillic,
+Greek and Korean text, small tables, a 200-page document and a third-party
+file. Every page gave the same text. `test/services/pdf_ingestion_test.dart`
+keeps the page order, non-Latin, damaged-file and password cases.
 
 ## 2. `cactus` (on-device inference)
 
@@ -100,13 +80,17 @@ downgrade to `eslint-config-next@14`, so it is accepted and tracked.
 regenerate it with Bun or delete it; this pass did not touch it because Bun
 was not available to verify the result.
 
-## 4. Flutter side
+## 4. Weekly scan
 
-`flutter pub get` reports one discontinued package and 141 newer, constraint-
-blocked versions. The discontinued package was not identified in this pass
-(`flutter pub outdated` output not captured); that is a follow-up. There is no
-Flutter equivalent of `npm audit` in the toolchain, so Dart dependency
-vulnerabilities are not machine-checked here.
+`.github/workflows/dependency-scan.yml` checks `pubspec.lock`,
+`webapp/package-lock.json`, `webapp/bun.lock` and `bridge/go.mod` against the
+[OSV database](https://osv.dev) every Monday, and on pull requests that change
+them. Findings open one issue labelled `area: qa`. To accept a finding, add it
+to `osv-scanner.toml` with a reason and an end date.
+
+It does not see Android libraries that Gradle adds, or the native engines that
+packages download (llama.cpp, Cactus, PDFium). Check those by hand when their
+package is updated.
 
 ## 5. Service logos
 

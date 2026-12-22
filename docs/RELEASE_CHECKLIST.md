@@ -46,7 +46,12 @@ assistant cannot supply. Status reflects 2026-10-15 (pass 2).
       search are all blocked with a reason
 - [ ] Web edition: Playwright "no third-party requests" test is green
 
-## E. Publication (maintainer only)
+## E. Smoke test on a phone
+
+- [ ] Every step in [RELEASE_SMOKE_TEST.md](RELEASE_SMOKE_TEST.md) passes on the
+      signed APK, and the result is recorded there
+
+## F. Publication (maintainer only)
 
 - [ ] GitHub release created from a signed build, marked **latest** when it is
       the recommended download (it currently is not; see audit O1)
