@@ -164,7 +164,8 @@ class OpenAiCompatibleInferenceService
     final modelId = _modelFromSelection(request.modelId);
     RemoteUsage? reportedUsage;
     var completionCharacters = 0;
-    var blockedByPolicy = false;
+    // Only an answered request can cost anything.
+    var answered = false;
     final sampler = request.sampler;
     final body = <String, dynamic>{
       'model': modelId,
@@ -215,7 +216,9 @@ class OpenAiCompatibleInferenceService
             'Remote completion returned HTTP ${response.statusCode}.',
           );
         }
+        answered = true;
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        reportedUsage = RemoteUsage.tryParse(decoded['usage']);
         final choices = decoded['choices'] as List?;
         String? content;
         if (choices?.firstOrNull is Map) {
@@ -225,7 +228,6 @@ class OpenAiCompatibleInferenceService
         if (content == null) {
           throw const RemoteProviderError('Remote completion had no text.');
         }
-        reportedUsage = RemoteUsage.tryParse(decoded['usage']);
         completionCharacters = content.length;
         yield ChatToken(text: content);
       } else {
@@ -249,6 +251,7 @@ class OpenAiCompatibleInferenceService
             'Remote completion returned HTTP ${response.statusCode}.',
           );
         }
+        answered = true;
         await for (final line in response.stream
             .timeout(const Duration(minutes: 3))
             .transform(utf8.decoder)
@@ -276,9 +279,6 @@ class OpenAiCompatibleInferenceService
           }
         }
       }
-    } on NetworkPolicyError {
-      blockedByPolicy = true;
-      rethrow;
     } finally {
       stopwatch.stop();
       final reportedPrompt = reportedUsage?.promptTokens ?? 0;
@@ -299,7 +299,7 @@ class OpenAiCompatibleInferenceService
         remoteUsage: reportedUsage,
       );
       final recorder = _onUsageRecorded;
-      if (!blockedByPolicy && recorder != null) {
+      if (answered && recorder != null) {
         try {
           await recorder(
             RemoteUsageRecord(

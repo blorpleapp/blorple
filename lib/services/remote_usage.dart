@@ -80,8 +80,7 @@ class RemoteUsage {
       completionTokens: _sumNullableInt(a.completionTokens, b.completionTokens),
       cachedTokens: _sumNullableInt(a.cachedTokens, b.cachedTokens),
       reasoningTokens: _sumNullableInt(a.reasoningTokens, b.reasoningTokens),
-      reportedCostUsd:
-          _sumNullableDouble(a.reportedCostUsd, b.reportedCostUsd),
+      reportedCostUsd: _sumNullableDouble(a.reportedCostUsd, b.reportedCostUsd),
     );
   }
 
@@ -222,8 +221,8 @@ class RemoteUsageBucket {
       return null;
     }
     final reportedCost = _nonNegDouble(raw['reportedCostUsd']) ?? 0.0;
-    final requestsWithCost = _nonNegInt(raw['requestsWithCost']) ??
-        (reportedCost > 0 ? 1 : 0);
+    final requestsWithCost =
+        _nonNegInt(raw['requestsWithCost']) ?? (reportedCost > 0 ? 1 : 0);
     return RemoteUsageBucket(
       providerId: providerId,
       modelId: modelId,
@@ -283,11 +282,9 @@ class RemoteUsageLedger {
       months.isEmpty || months.values.every((list) => list.isEmpty);
 
   /// Available months sorted newest first.
-  List<String> get sortedMonths => months.entries
-      .where((e) => e.value.isNotEmpty)
-      .map((e) => e.key)
-      .toList()
-    ..sort((a, b) => b.compareTo(a));
+  List<String> get sortedMonths =>
+      months.entries.where((e) => e.value.isNotEmpty).map((e) => e.key).toList()
+        ..sort((a, b) => b.compareTo(a));
 
   Map<String, dynamic> toJson() => {
         'version': 1,

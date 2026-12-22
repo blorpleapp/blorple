@@ -1324,7 +1324,8 @@ class GenerationPipeline {
                   tokensPerSecond: metrics.tokensPerSecond,
                   millisecondsPerToken: metrics.millisecondsPerToken,
                   totalTime: metrics.totalTime,
-                  promptTokens: totalRemote.promptTokens ?? metrics.promptTokens,
+                  promptTokens:
+                      totalRemote.promptTokens ?? metrics.promptTokens,
                   completionTokens:
                       totalRemote.completionTokens ?? metrics.completionTokens,
                   tokenCountsEstimated: metrics.tokenCountsEstimated,

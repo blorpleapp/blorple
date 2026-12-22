@@ -2130,4 +2130,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ollamaVisionBadge => 'Vision · Set by you';
+
+  @override
+  String get voiceTitle => 'Voice';
+
+  @override
+  String get voiceReadRepliesAloud => 'Read replies aloud';
+
+  @override
+  String get voicePickerLabel => 'Voice';
+
+  @override
+  String get voiceAutomatic => 'Automatic';
+
+  @override
+  String get voiceNeedsInternet => 'Needs internet';
+
+  @override
+  String get voiceNeuralGroup => 'Neural voices';
+
+  @override
+  String get voiceSpeedLabel => 'Speed';
+
+  @override
+  String get voiceListen => 'Listen';
+
+  @override
+  String get voiceStop => 'Stop';
+
+  @override
+  String get voiceReadAloudTooltip => 'Read aloud';
+
+  @override
+  String get voiceStopReadingTooltip => 'Stop reading';
+
+  @override
+  String get voiceSampleSentence => 'This is how Blorple reads replies aloud.';
+
+  @override
+  String get providerInputPriceLabel =>
+      'Input price per 1M tokens (USD, optional)';
+
+  @override
+  String get providerOutputPriceLabel =>
+      'Output price per 1M tokens (USD, optional)';
+
+  @override
+  String get providerPriceInvalidError => 'Enter a valid non-negative price.';
+
+  @override
+  String get usageRemoteProviders => 'Remote providers';
+
+  @override
+  String get usageMonthLabel => 'Month';
+
+  @override
+  String usageTokensInOut(String input, String output) {
+    return '$input in · $output out';
+  }
+
+  @override
+  String usageAboutCost(String amount) {
+    return 'about $amount';
+  }
+
+  @override
+  String usageRepliesWithoutCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count replies without a count',
+      one: '1 reply without a count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usageClearAction => 'Clear';
+
+  @override
+  String get usageClearTitle => 'Clear remote usage?';
+
+  @override
+  String get usageClearBody =>
+      'Removes recorded remote provider token counts and costs from this phone.';
 }

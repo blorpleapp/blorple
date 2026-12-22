@@ -235,4 +235,20 @@ void main() {
           VoiceChoice.automatic);
     });
   });
+
+  test('punctuation after a removed citation or link stays', () {
+    expect(cleanTextForSpeech('It is fast [1]. Use 2 * 3.'),
+        'It is fast. Use 2 * 3.');
+  });
+
+  test('a streamed table is never cut into spoken pieces', () {
+    const text = 'Here it is.\n\n| Model | Note |\n|---|---|\n'
+        '| A | Good for chat. Fast on a phone. |\n\nPick A.';
+    final splitter = SentenceSplitter();
+    final spoken = <String>[
+      for (final char in text.split('')) ...splitter.addChunk(char),
+      ...splitter.flush(),
+    ].map(cleanTextForSpeech).where((s) => s.isNotEmpty).toList();
+    expect(spoken, ['Here it is.', 'Pick A.']);
+  });
 }

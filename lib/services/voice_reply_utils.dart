@@ -97,9 +97,10 @@ final RegExp _blockquotePrefix = RegExp(r'^(?:\s*>\s*)+');
 final RegExp _unorderedListPrefix = RegExp(r'^\s*[-*+•]\s+');
 final RegExp _orderedListPrefix = RegExp(r'^\s*\d+[.)]\s+');
 final RegExp _taskListPrefix = RegExp(r'^\s*\[[ xX]\]\s+');
-final RegExp _emphasisUnderscore = RegExp(r'(^|[\s(])_+([^_\s][^_]*?)_+($|[\s.,!?;:)])');
+final RegExp _emphasisUnderscore =
+    RegExp(r'(^|[\s(])_+([^_\s][^_]*?)_+($|[\s.,!?;:)])');
 final RegExp _inlineCodeBackticks = RegExp(r'`+');
-final RegExp _boldItalicStars = RegExp(r'\*{1,3}|~~');
+final RegExp _boldItalicStars = RegExp(r'\*{1,3}(?=\S)|(?<=\S)\*{1,3}|~~');
 final RegExp _spaceBeforePunct = RegExp(r'\s+([.,!?;:])');
 final RegExp _multiSpaces = RegExp(r'[ \t]{2,}');
 
@@ -192,7 +193,7 @@ String cleanTextForSpeech(String text) {
     }
 
     line = line.replaceAll(_multiSpaces, ' ');
-    line = line.replaceAll(_spaceBeforePunct, r'$1');
+    line = line.replaceAllMapped(_spaceBeforePunct, (m) => m.group(1)!);
     line = line.trim();
     if (line.isNotEmpty) {
       // Drop lines that collapsed to lone punctuation after URL/image removal.
@@ -382,8 +383,10 @@ class SentenceSplitter {
 
   static int? _findNextBoundary(String text) {
     final len = text.length;
+    var inTableRow = text.trimLeft().startsWith('|');
     for (var i = 0; i < len; i++) {
       final ch = text[i];
+      if (ch == '\n') inTableRow = text.substring(i).trimLeft().startsWith('|');
 
       // Paragraph break (\n\n) ends headings / blocks without punctuation.
       if (ch == '\n' && i + 1 < len && text[i + 1] == '\n') {
@@ -391,6 +394,9 @@ class SentenceSplitter {
           return i + 2;
         }
       }
+
+      // A table is skipped as a whole, so it must not be cut into sentences.
+      if (inTableRow) continue;
 
       // CJK full stops and Devanagari danda do not need trailing whitespace.
       if (ch == '。' || ch == '！' || ch == '？' || ch == '।' || ch == '॥') {

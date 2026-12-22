@@ -461,7 +461,6 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
     if (summaries.isEmpty) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
 
     return Column(

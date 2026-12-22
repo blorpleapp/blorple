@@ -140,7 +140,8 @@ class _VoiceSettingsScreenState extends ConsumerState<VoiceSettingsScreen> {
             title: voice.name,
             subtitle: voice.networkRequired ? l10n.voiceNeedsInternet : null,
             trailingMeta: voice.locale,
-            icon: voice.networkRequired ? LucideIcons.cloud : LucideIcons.volume2,
+            icon:
+                voice.networkRequired ? LucideIcons.cloud : LucideIcons.volume2,
             enabled: !(strictOffline && voice.networkRequired),
             group: _languageDisplayName(group.languageCode),
           ),
@@ -308,9 +309,8 @@ class _VoiceSettingsScreenState extends ConsumerState<VoiceSettingsScreen> {
                       const SizedBox(height: 18),
                       Semantics(
                         button: true,
-                        label: isPlayingSample
-                            ? l10n.voiceStop
-                            : l10n.voiceListen,
+                        label:
+                            isPlayingSample ? l10n.voiceStop : l10n.voiceListen,
                         child: LiquidGlassPrimaryButton(
                           height: 48,
                           secondary: isPlayingSample,

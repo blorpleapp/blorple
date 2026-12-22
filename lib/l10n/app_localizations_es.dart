@@ -2147,4 +2147,90 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get ollamaVisionBadge => 'Visión · Configurado por ti';
+
+  @override
+  String get voiceTitle => 'Voz';
+
+  @override
+  String get voiceReadRepliesAloud => 'Leer respuestas en voz alta';
+
+  @override
+  String get voicePickerLabel => 'Voz';
+
+  @override
+  String get voiceAutomatic => 'Automática';
+
+  @override
+  String get voiceNeedsInternet => 'Necesita internet';
+
+  @override
+  String get voiceNeuralGroup => 'Voces neuronales';
+
+  @override
+  String get voiceSpeedLabel => 'Velocidad';
+
+  @override
+  String get voiceListen => 'Escuchar';
+
+  @override
+  String get voiceStop => 'Detener';
+
+  @override
+  String get voiceReadAloudTooltip => 'Leer en voz alta';
+
+  @override
+  String get voiceStopReadingTooltip => 'Detener lectura';
+
+  @override
+  String get voiceSampleSentence =>
+      'Así es como Blorple lee las respuestas en voz alta.';
+
+  @override
+  String get providerInputPriceLabel =>
+      'Precio de entrada por 1M de tokens (USD, opcional)';
+
+  @override
+  String get providerOutputPriceLabel =>
+      'Precio de salida por 1M de tokens (USD, opcional)';
+
+  @override
+  String get providerPriceInvalidError =>
+      'Introduce un precio válido no negativo.';
+
+  @override
+  String get usageRemoteProviders => 'Proveedores remotos';
+
+  @override
+  String get usageMonthLabel => 'Mes';
+
+  @override
+  String usageTokensInOut(String input, String output) {
+    return '$input entrada · $output salida';
+  }
+
+  @override
+  String usageAboutCost(String amount) {
+    return 'unos $amount';
+  }
+
+  @override
+  String usageRepliesWithoutCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count respuestas sin conteo',
+      one: '1 respuesta sin conteo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usageClearAction => 'Borrar';
+
+  @override
+  String get usageClearTitle => '¿Borrar uso remoto?';
+
+  @override
+  String get usageClearBody =>
+      'Elimina de este teléfono los conteos de tokens y costos registrados de proveedores remotos.';
 }

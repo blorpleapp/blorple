@@ -2093,4 +2093,84 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ollamaVisionBadge => '비전 · 직접 설정함';
+
+  @override
+  String get voiceTitle => '음성';
+
+  @override
+  String get voiceReadRepliesAloud => '답변 소리 내어 읽기';
+
+  @override
+  String get voicePickerLabel => '음성';
+
+  @override
+  String get voiceAutomatic => '자동';
+
+  @override
+  String get voiceNeedsInternet => '인터넷 필요';
+
+  @override
+  String get voiceNeuralGroup => '신경망 음성';
+
+  @override
+  String get voiceSpeedLabel => '속도';
+
+  @override
+  String get voiceListen => '미리 듣기';
+
+  @override
+  String get voiceStop => '중지';
+
+  @override
+  String get voiceReadAloudTooltip => '소리 내어 읽기';
+
+  @override
+  String get voiceStopReadingTooltip => '읽기 중지';
+
+  @override
+  String get voiceSampleSentence => 'Blorple이 답변을 이렇게 소리 내어 읽어 줍니다.';
+
+  @override
+  String get providerInputPriceLabel => '입력 100만 토큰당 가격 (USD, 선택)';
+
+  @override
+  String get providerOutputPriceLabel => '출력 100만 토큰당 가격 (USD, 선택)';
+
+  @override
+  String get providerPriceInvalidError => '0 이상의 올바른 가격을 입력하세요.';
+
+  @override
+  String get usageRemoteProviders => '원격 공급자';
+
+  @override
+  String get usageMonthLabel => '월';
+
+  @override
+  String usageTokensInOut(String input, String output) {
+    return '입력 $input · 출력 $output';
+  }
+
+  @override
+  String usageAboutCost(String amount) {
+    return '약 $amount';
+  }
+
+  @override
+  String usageRepliesWithoutCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '카운트 없는 답변 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usageClearAction => '지우기';
+
+  @override
+  String get usageClearTitle => '원격 사용량을 지울까요?';
+
+  @override
+  String get usageClearBody => '이 기기에 기록된 원격 공급자의 토큰 수와 비용을 삭제합니다.';
 }

@@ -1151,7 +1151,8 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                               ttsProvider.select((id) => id == speechId),
                             );
                             final remoteUsage = message.decodedRemoteUsage;
-                            final speedText = (message.tokensPerSecond != null &&
+                            final speedText = (message.tokensPerSecond !=
+                                        null &&
                                     message.tokensPerSecond! > 0)
                                 ? '${message.tokensPerSecond!.toStringAsFixed(1)} tok/s'
                                 : null;
@@ -1161,7 +1162,8 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                     remoteUsage.hasReportedCost)) {
                               final parts = <String>[];
                               if (remoteUsage.hasTokenCounts) {
-                                final inTok = RemoteUsageCalculator.formatTokens(
+                                final inTok =
+                                    RemoteUsageCalculator.formatTokens(
                                   remoteUsage.promptTokens ?? 0,
                                 );
                                 final outTok =
@@ -1282,11 +1284,11 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                               context,
                                               ref,
                                               response: message.content,
-                                              modelName: widget
-                                                      .reportModelName ??
-                                                  ref
-                                                      .read(chatProvider)
-                                                      .selectedModel,
+                                              modelName:
+                                                  widget.reportModelName ??
+                                                      ref
+                                                          .read(chatProvider)
+                                                          .selectedModel,
                                               disableLocalSave:
                                                   widget.isTemporary,
                                             );

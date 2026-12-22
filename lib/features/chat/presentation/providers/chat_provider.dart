@@ -1566,7 +1566,7 @@ class ChatNotifier extends Notifier<ChatState> {
     var speechStreamStarted = false;
     var fedMainLength = 0;
     if (shouldAutoSpeak) {
-      unawaited(ttsNotifier?.stop());
+      unawaited(ttsNotifier.stop());
     }
 
     try {
@@ -2175,7 +2175,6 @@ class ChatNotifier extends Notifier<ChatState> {
         }
 
         if (streamSpeechLive &&
-            ttsNotifier != null &&
             !ttsNotifier.isVoiceModeActive &&
             mainContent.length > fedMainLength &&
             !_isUnclosedThinkingPrefix(rawText) &&
@@ -2309,7 +2308,6 @@ class ChatNotifier extends Notifier<ChatState> {
         ));
 
         if (shouldAutoSpeak &&
-            ttsNotifier != null &&
             !ttsNotifier.isVoiceModeActive &&
             finalMainContent.trim().isNotEmpty &&
             !finalMainContent.startsWith('🔧 [TOOL_')) {

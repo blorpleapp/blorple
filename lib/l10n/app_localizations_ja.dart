@@ -2093,4 +2093,84 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ollamaVisionBadge => 'ビジョン · 手動設定';
+
+  @override
+  String get voiceTitle => '音声';
+
+  @override
+  String get voiceReadRepliesAloud => '返信を読み上げる';
+
+  @override
+  String get voicePickerLabel => '音声';
+
+  @override
+  String get voiceAutomatic => '自動';
+
+  @override
+  String get voiceNeedsInternet => 'インターネットが必要';
+
+  @override
+  String get voiceNeuralGroup => 'ニューラル音声';
+
+  @override
+  String get voiceSpeedLabel => '速度';
+
+  @override
+  String get voiceListen => '試聴';
+
+  @override
+  String get voiceStop => '停止';
+
+  @override
+  String get voiceReadAloudTooltip => '読み上げる';
+
+  @override
+  String get voiceStopReadingTooltip => '読み上げを停止';
+
+  @override
+  String get voiceSampleSentence => 'Blorpleはこのように返信を読み上げます。';
+
+  @override
+  String get providerInputPriceLabel => '入力100万トークンあたりの価格（USD・任意）';
+
+  @override
+  String get providerOutputPriceLabel => '出力100万トークンあたりの価格（USD・任意）';
+
+  @override
+  String get providerPriceInvalidError => '0以上の有効な価格を入力してください。';
+
+  @override
+  String get usageRemoteProviders => 'リモートプロバイダー';
+
+  @override
+  String get usageMonthLabel => '月';
+
+  @override
+  String usageTokensInOut(String input, String output) {
+    return '入力 $input · 出力 $output';
+  }
+
+  @override
+  String usageAboutCost(String amount) {
+    return '約 $amount';
+  }
+
+  @override
+  String usageRepliesWithoutCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'カウントなしの返信 $count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usageClearAction => '消去';
+
+  @override
+  String get usageClearTitle => 'リモート使用量を消去しますか？';
+
+  @override
+  String get usageClearBody => 'この端末に記録されたリモートプロバイダーのトークン数とコストを削除します。';
 }

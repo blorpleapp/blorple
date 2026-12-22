@@ -170,7 +170,8 @@ void main() {
       expect(summaries.single.costUsd, isNull);
     });
 
-    test('tracks requests without usage and omits estimate when all lack counts',
+    test(
+        'tracks requests without usage and omits estimate when all lack counts',
         () {
       var ledger = RemoteUsageLedger.empty;
       for (var i = 0; i < 3; i++) {

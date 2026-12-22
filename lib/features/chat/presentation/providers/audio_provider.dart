@@ -207,13 +207,13 @@ class TtsNotifier extends Notifier<String?> {
         _onSystemChunkFinished();
       });
 
-      _engine.setCancelHandler(() {
-        _onSystemChunkCancelledOrErrored();
-      });
+      // Only stop() cancels an utterance, and it has already reset the state.
+      // The callback arrives late, when the next reply may be speaking.
+      _engine.setCancelHandler(() {});
 
       _engine.setErrorHandler((msg) {
         debugPrint('TTS error: $msg');
-        _onSystemChunkCancelledOrErrored();
+        _onSystemChunkFailed();
       });
     } catch (e) {
       debugPrint('Error initializing TTS: $e');
@@ -232,7 +232,7 @@ class TtsNotifier extends Notifier<String?> {
     }
   }
 
-  void _onSystemChunkCancelledOrErrored() {
+  void _onSystemChunkFailed() {
     _speakingChunk = false;
     _streamOpen = false;
     _queue.clear();
@@ -501,7 +501,7 @@ class TtsNotifier extends Notifier<String?> {
   }
 
   Future<void> stop() async {
-    _generation++;
+    final gen = ++_generation;
     _streamOpen = false;
     _speakingChunk = false;
     _queue.clear();
@@ -511,6 +511,8 @@ class TtsNotifier extends Notifier<String?> {
     try {
       await _neuralPlayer?.stop();
     } catch (_) {}
+    // A new reply may have started to speak while these ran.
+    if (gen != _generation) return;
     unawaited(_focusBridge.abandonFocus());
     state = null;
   }

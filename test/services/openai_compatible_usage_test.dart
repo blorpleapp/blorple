@@ -140,7 +140,8 @@ void main() {
     expect(recorded.single.usage?.reportedCostUsd, closeTo(0.001, 1e-9));
   });
 
-  test('missing usage never puts character-estimated tokens into recorded totals',
+  test(
+      'missing usage never puts character-estimated tokens into recorded totals',
       () async {
     final recorded = <RemoteUsageRecord>[];
     final client = MockClient((request) async {
@@ -209,11 +210,11 @@ void main() {
     final firstChunk = Completer<String>();
     final sub = service
         .chatStream(
-          const ChatRequest(
-            modelId: 'remote::openrouter::model-a',
-            messages: [ChatRequestMessage(role: 'user', content: 'hi')],
-          ),
-        )
+      const ChatRequest(
+        modelId: 'remote::openrouter::model-a',
+        messages: [ChatRequestMessage(role: 'user', content: 'hi')],
+      ),
+    )
         .listen((token) {
       if (!firstChunk.isCompleted) firstChunk.complete(token.text);
     });
@@ -266,5 +267,30 @@ void main() {
 
     expect(recorded, hasLength(1));
     expect(recorded.single.usage, isNull);
+  });
+
+  test('a refused request is not counted', () async {
+    final recorded = <RemoteUsageRecord>[];
+    for (final config in [streamedConfig, nonStreamedConfig]) {
+      final service = OpenAiCompatibleInferenceService(
+        config,
+        network: NetworkGateway(
+          client: MockClient((_) async => http.Response('no credit', 402)),
+        ),
+        onUsageRecorded: recorded.add,
+      );
+      await expectLater(
+        service
+            .chatStream(
+              const ChatRequest(
+                modelId: 'remote::openrouter::model-a',
+                messages: [ChatRequestMessage(role: 'user', content: 'hi')],
+              ),
+            )
+            .drain<void>(),
+        throwsA(isA<RemoteProviderError>()),
+      );
+    }
+    expect(recorded, isEmpty);
   });
 }
