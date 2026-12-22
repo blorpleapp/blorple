@@ -60,6 +60,7 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- Gemma and other models with a strict chat format now answer in a chat that begins with the assistant's message, for example after you delete the first one.
 - Strict Offline Mode now also covers the local API server: it stays on this phone, and other devices are turned away.
 - Streamed replies from the local API server say when they stopped at the token limit.
 - The Hugging Face search in the model store no longer lists models that Blorple cannot run.
