@@ -9,6 +9,7 @@ Applies to Blorple v1.0.68.
 - **Source chips** show the passages given to the model, not proof that the model used them.
 - **Accessibility**: automated checks exist for shared components only; no TalkBack session has been run (`docs/ACCESSIBILITY.md`).
 - **Localization**: translation files exist for six languages, but many screens, including Settings, are still English. Non-English text is machine-drafted and unreviewed (marked as such in the language picker).
+- **Voice replies**: voice quality and offline availability depend on the voice engine installed on the phone.
 - **Not feasible or not built**: Android Auto, Wear OS, speaker diarization, neural offline TTS, LAN sync, F-Droid.
 - **Cloud Coding Agents & Sign in with ChatGPT (unit/integration tested, not yet run on a physical Android phone)**:
   - Cloud coding agents (`Antigravity` over ACP, `pi` over RPC, `Codex` over app-server, `Claude Agent` via your own Claude sign-in or an Anthropic API key) run as unmodified user-installed CLIs inside the same Termux or Android Linux Terminal (AVF) user account as `blorple-bridge`. Blorple's permission cards, Plan mode rules, and `pi` permission gate extension are safety gates, **not** an OS sandbox.

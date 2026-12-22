@@ -21,6 +21,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/utils/image_decoder.dart';
 import '../../../../core/utils/markdown_handlers.dart';
 import '../../../../core/utils/url_validator.dart';
+import '../../../../services/remote_usage.dart';
 import '../../domain/models/chat_message.dart';
 import '../../domain/models/cited_answer_model.dart';
 import '../../domain/models/message_citation.dart';
@@ -1144,187 +1145,267 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                             final deleteVersionLabel =
                                 l10n?.replyDeleteVersion ??
                                     'Delete this version';
-                            return Row(
-                              children: [
-                                _AssistantInlineAction(
-                                  icon: LucideIcons.copy,
-                                  tooltip: 'Copy',
-                                  color: textColor,
-                                  onTap: () {
-                                    HapticFeedback.lightImpact();
-                                    Clipboard.setData(
-                                      ClipboardData(text: message.content),
-                                    );
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Copied to clipboard'),
-                                        behavior: SnackBarBehavior.floating,
-                                      ),
-                                    );
-                                  },
-                                ),
-                                const SizedBox(width: 2),
-                                _AssistantInlineAction(
-                                  icon: LucideIcons.volume2,
-                                  tooltip: 'Read aloud',
-                                  color: textColor,
-                                  onTap: () {
-                                    HapticFeedback.selectionClick();
-                                    ref.read(ttsProvider.notifier).speak(
-                                          message.content,
-                                          '${message.timestamp.millisecondsSinceEpoch}',
-                                        );
-                                  },
-                                ),
-                                const SizedBox(width: 2),
-                                _AssistantInlineAction(
-                                  icon: LucideIcons.share2,
-                                  tooltip: 'Share',
-                                  color: textColor,
-                                  onTap: () {
-                                    HapticFeedback.selectionClick();
-                                    SharePlus.instance.share(
-                                      ShareParams(text: message.content),
-                                    );
-                                  },
-                                ),
-                                if (widget.onRegenerate != null) ...[
-                                  const SizedBox(width: 2),
-                                  _AssistantInlineAction(
-                                    icon: LucideIcons.refreshCw,
-                                    tooltip: regenLabel,
-                                    color: textColor,
-                                    enabled: !widget.isBusy,
-                                    onTap: () {
-                                      HapticFeedback.selectionClick();
-                                      widget.onRegenerate?.call();
-                                    },
+                            final speechId =
+                                '${message.timestamp.millisecondsSinceEpoch}';
+                            final isSpeakingThis = ref.watch(
+                              ttsProvider.select((id) => id == speechId),
+                            );
+                            final remoteUsage = message.decodedRemoteUsage;
+                            final speedText = (message.tokensPerSecond != null &&
+                                    message.tokensPerSecond! > 0)
+                                ? '${message.tokensPerSecond!.toStringAsFixed(1)} tok/s'
+                                : null;
+                            String? usageSummary;
+                            if (remoteUsage != null &&
+                                (remoteUsage.hasTokenCounts ||
+                                    remoteUsage.hasReportedCost)) {
+                              final parts = <String>[];
+                              if (remoteUsage.hasTokenCounts) {
+                                final inTok = RemoteUsageCalculator.formatTokens(
+                                  remoteUsage.promptTokens ?? 0,
+                                );
+                                final outTok =
+                                    RemoteUsageCalculator.formatTokens(
+                                  remoteUsage.completionTokens ?? 0,
+                                );
+                                parts.add(
+                                  l10n?.usageTokensInOut(inTok, outTok) ??
+                                      '$inTok in · $outTok out',
+                                );
+                              }
+                              if (remoteUsage.reportedCostUsd != null) {
+                                parts.add(
+                                  RemoteUsageCalculator.formatUsd(
+                                    remoteUsage.reportedCostUsd!,
                                   ),
-                                ],
-                                const SizedBox(width: 2),
-                                GlassMenuButton<_ReplyOverflowAction>(
-                                  tooltip: moreLabel,
-                                  itemBuilder: (_) => [
-                                    const GlassMenuItem(
-                                      value: _ReplyOverflowAction.report,
-                                      label: 'Report response',
-                                      icon: LucideIcons.flag,
+                                );
+                              }
+                              usageSummary = parts.join(' · ');
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Row(
+                                  children: [
+                                    _AssistantInlineAction(
+                                      icon: LucideIcons.copy,
+                                      tooltip: 'Copy',
+                                      color: textColor,
+                                      onTap: () {
+                                        HapticFeedback.lightImpact();
+                                        Clipboard.setData(
+                                          ClipboardData(text: message.content),
+                                        );
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          const SnackBar(
+                                            content:
+                                                Text('Copied to clipboard'),
+                                            behavior: SnackBarBehavior.floating,
+                                          ),
+                                        );
+                                      },
                                     ),
-                                    if (hasMultipleVersions &&
-                                        widget.onDeleteVersion != null) ...[
-                                      const GlassMenuItem.divider(),
-                                      GlassMenuItem(
-                                        value:
-                                            _ReplyOverflowAction.deleteVersion,
-                                        label: deleteVersionLabel,
-                                        icon: LucideIcons.trash2,
-                                        destructive: true,
+                                    const SizedBox(width: 2),
+                                    _AssistantInlineAction(
+                                      icon: isSpeakingThis
+                                          ? LucideIcons.square
+                                          : LucideIcons.volume2,
+                                      tooltip: isSpeakingThis
+                                          ? (l10n?.voiceStopReadingTooltip ??
+                                              'Stop reading')
+                                          : (l10n?.voiceReadAloudTooltip ??
+                                              'Read aloud'),
+                                      color: textColor,
+                                      active: isSpeakingThis,
+                                      onTap: () {
+                                        HapticFeedback.selectionClick();
+                                        ref.read(ttsProvider.notifier).speak(
+                                              message.content,
+                                              speechId,
+                                            );
+                                      },
+                                    ),
+                                    const SizedBox(width: 2),
+                                    _AssistantInlineAction(
+                                      icon: LucideIcons.share2,
+                                      tooltip: 'Share',
+                                      color: textColor,
+                                      onTap: () {
+                                        HapticFeedback.selectionClick();
+                                        SharePlus.instance.share(
+                                          ShareParams(text: message.content),
+                                        );
+                                      },
+                                    ),
+                                    if (widget.onRegenerate != null) ...[
+                                      const SizedBox(width: 2),
+                                      _AssistantInlineAction(
+                                        icon: LucideIcons.refreshCw,
+                                        tooltip: regenLabel,
+                                        color: textColor,
                                         enabled: !widget.isBusy,
+                                        onTap: () {
+                                          HapticFeedback.selectionClick();
+                                          widget.onRegenerate?.call();
+                                        },
+                                      ),
+                                    ],
+                                    const SizedBox(width: 2),
+                                    GlassMenuButton<_ReplyOverflowAction>(
+                                      tooltip: moreLabel,
+                                      itemBuilder: (_) => [
+                                        const GlassMenuItem(
+                                          value: _ReplyOverflowAction.report,
+                                          label: 'Report response',
+                                          icon: LucideIcons.flag,
+                                        ),
+                                        if (hasMultipleVersions &&
+                                            widget.onDeleteVersion != null) ...[
+                                          const GlassMenuItem.divider(),
+                                          GlassMenuItem(
+                                            value: _ReplyOverflowAction
+                                                .deleteVersion,
+                                            label: deleteVersionLabel,
+                                            icon: LucideIcons.trash2,
+                                            destructive: true,
+                                            enabled: !widget.isBusy,
+                                          ),
+                                        ],
+                                      ],
+                                      onSelected: (action) {
+                                        HapticFeedback.selectionClick();
+                                        switch (action) {
+                                          case _ReplyOverflowAction.report:
+                                            showReportResponseDialog(
+                                              context,
+                                              ref,
+                                              response: message.content,
+                                              modelName: widget
+                                                      .reportModelName ??
+                                                  ref
+                                                      .read(chatProvider)
+                                                      .selectedModel,
+                                              disableLocalSave:
+                                                  widget.isTemporary,
+                                            );
+                                          case _ReplyOverflowAction
+                                                .deleteVersion:
+                                            widget.onDeleteVersion?.call();
+                                        }
+                                      },
+                                      child: Tooltip(
+                                        message: moreLabel,
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(6),
+                                          child: Icon(
+                                            LucideIcons.ellipsis,
+                                            size: 16,
+                                            color: textColor.withValues(
+                                              alpha: 0.55,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    if (!widget.isTemporary) ...[
+                                      Container(
+                                        width: 1,
+                                        height: 14,
+                                        margin: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                        ),
+                                        color:
+                                            textColor.withValues(alpha: 0.16),
+                                      ),
+                                      InkWell(
+                                        borderRadius: BorderRadius.circular(8),
+                                        onTap: () async {
+                                          HapticFeedback.selectionClick();
+                                          final chatId = widget.starSessionId ??
+                                              ref
+                                                  .read(chatProvider)
+                                                  .currentSessionId;
+                                          if (chatId != null) {
+                                            await storage.toggleStarMessage(
+                                              chatId,
+                                              message,
+                                            );
+                                          }
+                                        },
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 4,
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                isStarred
+                                                    ? Icons.star_rounded
+                                                    : LucideIcons.star,
+                                                size: 15,
+                                                color: isStarred
+                                                    ? scheme.tertiary
+                                                    : textColor.withValues(
+                                                        alpha: 0.55,
+                                                      ),
+                                              ),
+                                              const SizedBox(width: 5),
+                                              Text(
+                                                isStarred ? 'Saved' : 'Save',
+                                                style: theme
+                                                    .textTheme.labelSmall
+                                                    ?.copyWith(
+                                                  color: textColor.withValues(
+                                                    alpha: 0.58,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                    if (speedText != null &&
+                                        usageSummary == null) ...[
+                                      const Spacer(),
+                                      Text(
+                                        speedText,
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                          color:
+                                              textColor.withValues(alpha: 0.52),
+                                          fontFeatures: const [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
                                       ),
                                     ],
                                   ],
-                                  onSelected: (action) {
-                                    HapticFeedback.selectionClick();
-                                    switch (action) {
-                                      case _ReplyOverflowAction.report:
-                                        showReportResponseDialog(
-                                          context,
-                                          ref,
-                                          response: message.content,
-                                          modelName: widget.reportModelName ??
-                                              ref
-                                                  .read(chatProvider)
-                                                  .selectedModel,
-                                          disableLocalSave: widget.isTemporary,
-                                        );
-                                      case _ReplyOverflowAction.deleteVersion:
-                                        widget.onDeleteVersion?.call();
-                                    }
-                                  },
-                                  child: Tooltip(
-                                    message: moreLabel,
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(6),
-                                      child: Icon(
-                                        LucideIcons.ellipsis,
-                                        size: 16,
-                                        color:
-                                            textColor.withValues(alpha: 0.55),
-                                      ),
-                                    ),
-                                  ),
                                 ),
-                                if (!widget.isTemporary) ...[
-                                  Container(
-                                    width: 1,
-                                    height: 14,
-                                    margin: const EdgeInsets.symmetric(
-                                      horizontal: 6,
+                                if (usageSummary != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      top: 4,
+                                      left: 6,
                                     ),
-                                    color: textColor.withValues(alpha: 0.16),
-                                  ),
-                                  InkWell(
-                                    borderRadius: BorderRadius.circular(8),
-                                    onTap: () async {
-                                      HapticFeedback.selectionClick();
-                                      final chatId = widget.starSessionId ??
-                                          ref
-                                              .read(chatProvider)
-                                              .currentSessionId;
-                                      if (chatId != null) {
-                                        await storage.toggleStarMessage(
-                                          chatId,
-                                          message,
-                                        );
-                                      }
-                                    },
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 4,
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            isStarred
-                                                ? Icons.star_rounded
-                                                : LucideIcons.star,
-                                            size: 15,
-                                            color: isStarred
-                                                ? scheme.tertiary
-                                                : textColor.withValues(
-                                                    alpha: 0.55,
-                                                  ),
-                                          ),
-                                          const SizedBox(width: 5),
-                                          Text(
-                                            isStarred ? 'Saved' : 'Save',
-                                            style: theme.textTheme.labelSmall
-                                                ?.copyWith(
-                                              color: textColor.withValues(
-                                                alpha: 0.58,
-                                              ),
-                                            ),
-                                          ),
+                                    child: Text(
+                                      speedText != null
+                                          ? '$usageSummary · $speedText'
+                                          : usageSummary,
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        color:
+                                            textColor.withValues(alpha: 0.52),
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
                                         ],
                                       ),
                                     ),
                                   ),
-                                ],
-                                if (message.tokensPerSecond != null &&
-                                    message.tokensPerSecond! > 0) ...[
-                                  const Spacer(),
-                                  Text(
-                                    '${message.tokensPerSecond!.toStringAsFixed(1)} tok/s',
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: textColor.withValues(alpha: 0.52),
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                                ],
                               ],
                             );
                           },
@@ -1694,6 +1775,7 @@ class _AssistantInlineAction extends StatelessWidget {
     required this.color,
     required this.onTap,
     this.enabled = true,
+    this.active = false,
   });
 
   final IconData icon;
@@ -1701,20 +1783,28 @@ class _AssistantInlineAction extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
   final bool enabled;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: enabled ? onTap : null,
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Icon(
-            icon,
-            size: 16,
-            color: color.withValues(alpha: enabled ? 0.55 : 0.24),
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: tooltip,
+      child: Tooltip(
+        message: tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: enabled ? onTap : null,
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Icon(
+              icon,
+              size: 16,
+              color: color.withValues(
+                alpha: !enabled ? 0.24 : (active ? 0.92 : 0.55),
+              ),
+            ),
           ),
         ),
       ),

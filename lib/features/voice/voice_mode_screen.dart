@@ -26,6 +26,7 @@ class VoiceModeScreen extends ConsumerStatefulWidget {
 class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen>
     with SingleTickerProviderStateMixin {
   late final VoiceSession _session;
+  late final TtsNotifier _tts;
   late final Ticker _ticker;
   final ValueNotifier<double> _seconds = ValueNotifier(0);
 
@@ -39,6 +40,7 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen>
   @override
   void initState() {
     super.initState();
+    _tts = ref.read(ttsProvider.notifier)..setVoiceModeActive(true);
     _session = VoiceSession(_ProviderVoiceIo(ref))..addListener(_onChange);
     _ticker = createTicker((elapsed) {
       _seconds.value = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
@@ -76,6 +78,7 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen>
       ..removeListener(_onChange)
       ..stop();
     _session.dispose();
+    _tts.setVoiceModeActive(false);
     super.dispose();
   }
 
@@ -766,7 +769,7 @@ class _ProviderVoiceIo implements VoiceIo {
 
   @override
   Future<String?> ask(String text) async {
-    await _ref.read(chatProvider.notifier).sendMessage(text);
+    await _ref.read(chatProvider.notifier).sendMessage(text, autoSpeak: false);
     final messages = _ref.read(chatProvider).messages;
     if (messages.isEmpty) return null;
     final last = messages.last;

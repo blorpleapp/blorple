@@ -21,6 +21,7 @@ import '../features/lorebooks/domain/lorebook.dart';
 import '../features/projects/domain/project.dart';
 import '../core/constants/system_prompt_presets.dart';
 import 'pdf_export_service.dart';
+import 'remote_usage.dart';
 import 'reply_run_log.dart';
 import 'context_compactor.dart' show CompactionCheckpoint;
 
@@ -1479,6 +1480,12 @@ class StorageService {
       AppConstants.autoMemoryExtractionKey,
       AppConstants.modelManifestRegistryKey,
       AppConstants.localNotesKey,
+      AppConstants.voiceAutoReadKey,
+      AppConstants.voiceSelectionKey,
+      AppConstants.voiceSpeedKey,
+      AppConstants.neuralTtsModelIdKey,
+      AppConstants.neuralTtsVoiceKey,
+      AppConstants.remoteUsageLedgerKey,
     };
 
     for (final key in _settingsBox.keys) {
@@ -1677,6 +1684,7 @@ class StorageService {
       if (message.versions != null && message.versions!.isNotEmpty)
         'versions': message.versions,
       if (message.activeVersion != null) 'activeVersion': message.activeVersion,
+      if (message.remoteUsage != null) 'remoteUsage': message.remoteUsage,
     };
   }
 
@@ -1703,6 +1711,9 @@ class StorageService {
       case AppConstants.ragEmbeddingModelKey:
       case AppConstants.ragSourceFilterKey:
       case AppConstants.audioLanguageKey:
+      case AppConstants.voiceSelectionKey:
+      case AppConstants.neuralTtsModelIdKey:
+      case AppConstants.neuralTtsVoiceKey:
         return value is String;
       case AppConstants.autoSaveChatsKey:
       case AppConstants.hapticFeedbackKey:
@@ -1720,6 +1731,7 @@ class StorageService {
       case AppConstants.ragQueryRewriteEnabledKey:
       case AppConstants.ragHydeEnabledKey:
       case AppConstants.ragRerankingEnabledKey:
+      case AppConstants.voiceAutoReadKey:
         return value is bool;
       case AppConstants.userMsgColorKey:
       case AppConstants.aiMsgColorKey:
@@ -1730,6 +1742,7 @@ class StorageService {
       case AppConstants.fontSizeKey:
       case AppConstants.chatPaddingKey:
       case AppConstants.msgOpacityKey:
+      case AppConstants.voiceSpeedKey:
         return value is num;
       case AppConstants.pinnedChatsKey:
       case AppConstants.archivedChatsKey:
@@ -1740,6 +1753,7 @@ class StorageService {
       case AppConstants.chatTagsKey:
       case AppConstants.toolConfigKey:
       case AppConstants.appConnectorCapsKey:
+      case AppConstants.remoteUsageLedgerKey:
         return value is Map;
       case AppConstants.starredMessagesKey:
         return value is List;
@@ -1794,6 +1808,12 @@ class StorageService {
       AppConstants.onDemandToolsEnabledKey,
       AppConstants.toolConfigKey,
       AppConstants.appConnectorCapsKey,
+      AppConstants.voiceAutoReadKey,
+      AppConstants.voiceSelectionKey,
+      AppConstants.voiceSpeedKey,
+      AppConstants.neuralTtsModelIdKey,
+      AppConstants.neuralTtsVoiceKey,
+      AppConstants.remoteUsageLedgerKey,
     };
   }
 
@@ -1873,7 +1893,18 @@ class StorageService {
           isRollingSummary && _isValidRollingSummary(entry.value) ||
           allowedKeys.contains(entry.key) &&
               _isAllowedSettingValue(entry.key, entry.value)) {
-        safeSettings[entry.key] = entry.value;
+        if (entry.key == AppConstants.remoteUsageLedgerKey) {
+          final currentLedger = RemoteUsageLedger.fromJson(
+            _settingsBox.get(AppConstants.remoteUsageLedgerKey),
+          );
+          final incomingLedger = RemoteUsageLedger.fromJson(entry.value);
+          safeSettings[entry.key] = RemoteUsageCalculator.mergeLedgers(
+            currentLedger,
+            incomingLedger,
+          ).toJson();
+        } else {
+          safeSettings[entry.key] = entry.value;
+        }
       }
     }
     safeSettings[AppConstants.localMemoryRecordsKey] = memories;
@@ -2091,7 +2122,21 @@ class StorageService {
           continue;
         }
 
-        await saveSetting(key, value);
+        if (key == AppConstants.remoteUsageLedgerKey) {
+          final currentLedger = RemoteUsageLedger.fromJson(
+            _settingsBox.get(AppConstants.remoteUsageLedgerKey),
+          );
+          final incomingLedger = RemoteUsageLedger.fromJson(value);
+          await saveSetting(
+            key,
+            RemoteUsageCalculator.mergeLedgers(
+              currentLedger,
+              incomingLedger,
+            ).toJson(),
+          );
+        } else {
+          await saveSetting(key, value);
+        }
         if (key == AppConstants.starredMessagesKey) {
           _cachedStarredMessages = null;
         }
@@ -2200,6 +2245,10 @@ class StorageService {
           : null,
       activeVersion: json['activeVersion'] is num
           ? (json['activeVersion'] as num).toInt()
+          : null,
+      remoteUsage: json['remoteUsage'] is String &&
+              RemoteUsage.tryDecode(json['remoteUsage'] as String) != null
+          ? json['remoteUsage'] as String
           : null,
     );
   }

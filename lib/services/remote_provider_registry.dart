@@ -17,6 +17,12 @@ class RemoteProviderConfig {
   final bool supportsTools;
   final bool streaming;
 
+  /// Optional user-entered USD price per million input tokens.
+  final double? inputPricePerMillion;
+
+  /// Optional user-entered USD price per million output tokens.
+  final double? outputPricePerMillion;
+
   const RemoteProviderConfig({
     required this.id,
     required this.name,
@@ -28,6 +34,8 @@ class RemoteProviderConfig {
     this.supportsVision = false,
     this.supportsTools = false,
     this.streaming = true,
+    this.inputPricePerMillion,
+    this.outputPricePerMillion,
   });
 
   /// How much history to send when the real window is unknown. Kept small
@@ -60,7 +68,16 @@ class RemoteProviderConfig {
         'supportsVision': supportsVision,
         'supportsTools': supportsTools,
         'streaming': streaming,
+        if (inputPricePerMillion != null)
+          'inputPricePerMillion': inputPricePerMillion,
+        if (outputPricePerMillion != null)
+          'outputPricePerMillion': outputPricePerMillion,
       };
+
+  static double? _parseOptionalPrice(Object? raw) {
+    if (raw is num && raw.isFinite && raw >= 0) return raw.toDouble();
+    return null;
+  }
 
   factory RemoteProviderConfig.fromJson(Map<String, dynamic> json) {
     return RemoteProviderConfig(
@@ -80,6 +97,8 @@ class RemoteProviderConfig {
       supportsVision: json['supportsVision'] as bool? ?? false,
       supportsTools: json['supportsTools'] as bool? ?? false,
       streaming: json['streaming'] as bool? ?? true,
+      inputPricePerMillion: _parseOptionalPrice(json['inputPricePerMillion']),
+      outputPricePerMillion: _parseOptionalPrice(json['outputPricePerMillion']),
     );
   }
 }

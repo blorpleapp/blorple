@@ -846,5 +846,44 @@
   "ollamaTreatAsVisionTitle": "Treat as vision model",
   "ollamaVisionSetByYou": "Set by you",
   "ollamaVisionSetByYouNotice": "Vision enabled by you (not verified by Ollama).",
-  "ollamaVisionBadge": "Vision · Set by you"
+  "ollamaVisionBadge": "Vision · Set by you",
+  "voiceTitle": "Voice",
+  "voiceReadRepliesAloud": "Read replies aloud",
+  "voicePickerLabel": "Voice",
+  "voiceAutomatic": "Automatic",
+  "voiceNeedsInternet": "Needs internet",
+  "voiceNeuralGroup": "Neural voices",
+  "voiceSpeedLabel": "Speed",
+  "voiceListen": "Listen",
+  "voiceStop": "Stop",
+  "voiceReadAloudTooltip": "Read aloud",
+  "voiceStopReadingTooltip": "Stop reading",
+  "voiceSampleSentence": "This is how Blorple reads replies aloud.",
+  "providerInputPriceLabel": "Input price per 1M tokens (USD, optional)",
+  "providerOutputPriceLabel": "Output price per 1M tokens (USD, optional)",
+  "providerPriceInvalidError": "Enter a valid non-negative price.",
+  "usageRemoteProviders": "Remote providers",
+  "usageMonthLabel": "Month",
+  "usageTokensInOut": "{input} in · {output} out",
+  "@usageTokensInOut": {
+    "placeholders": {
+      "input": { "type": "String" },
+      "output": { "type": "String" }
+    }
+  },
+  "usageAboutCost": "about {amount}",
+  "@usageAboutCost": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "usageRepliesWithoutCount": "{count, plural, one{1 reply without a count} other{{count} replies without a count}}",
+  "@usageRepliesWithoutCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "usageClearAction": "Clear",
+  "usageClearTitle": "Clear remote usage?",
+  "usageClearBody": "Removes recorded remote provider token counts and costs from this phone."
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../services/remote_usage.dart';
 import 'chat_message.dart';
 import 'message_citation.dart';
 import 'tool_call_record.dart';
@@ -24,6 +25,7 @@ class ReplyVersion {
   final DateTime timestamp;
   final String? modelId;
   final String? avatarSeed;
+  final String? remoteUsage;
 
   ReplyVersion({
     required this.content,
@@ -34,6 +36,7 @@ class ReplyVersion {
     this.tokensPerSecond,
     this.modelId,
     this.avatarSeed,
+    this.remoteUsage,
   })  : citations = citations != null ? List.unmodifiable(citations) : null,
         toolCalls = toolCalls != null ? List.unmodifiable(toolCalls) : null;
 
@@ -47,6 +50,7 @@ class ReplyVersion {
       tokensPerSecond: message.tokensPerSecond,
       modelId: modelId,
       avatarSeed: message.avatarSeed,
+      remoteUsage: message.remoteUsage,
     );
   }
 
@@ -59,6 +63,7 @@ class ReplyVersion {
         if (tokensPerSecond != null) 'tokensPerSecond': tokensPerSecond,
         if (modelId != null) 'modelId': modelId,
         if (avatarSeed != null) 'avatarSeed': avatarSeed,
+        if (remoteUsage != null) 'remoteUsage': remoteUsage,
       };
 
   String encode() => jsonEncode(toJson());
@@ -109,6 +114,10 @@ class ReplyVersion {
         avatarSeed: decoded['avatarSeed'] is String
             ? decoded['avatarSeed'] as String
             : null,
+        remoteUsage: decoded['remoteUsage'] is String &&
+                RemoteUsage.tryDecode(decoded['remoteUsage'] as String) != null
+            ? decoded['remoteUsage'] as String
+            : null,
       );
     } catch (_) {
       return null;
@@ -126,7 +135,8 @@ class ReplyVersion {
         other.tokensPerSecond == tokensPerSecond &&
         other.timestamp == timestamp &&
         other.modelId == modelId &&
-        other.avatarSeed == avatarSeed;
+        other.avatarSeed == avatarSeed &&
+        other.remoteUsage == remoteUsage;
   }
 
   @override
@@ -139,5 +149,6 @@ class ReplyVersion {
         timestamp,
         modelId,
         avatarSeed,
+        remoteUsage,
       );
 }

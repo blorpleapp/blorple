@@ -10,6 +10,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/onboarding/release_tour_engine.dart';
 import '../../../core/providers.dart';
+import '../../../core/router.dart';
 import '../../../core/widgets/ascii_art_engine/ascii_art_engine.dart';
 import '../../../core/widgets/context_window_packer.dart';
 import '../../../core/widgets/liquid_glass_chat/liquid_glass_sidebar.dart';
@@ -23,6 +24,7 @@ import '../../media/presentation/screens/media_gallery_screen.dart';
 import '../../settings/presentation/providers/appearance_provider.dart';
 import 'dialogs/chat_settings_dialog.dart';
 import 'dialogs/temporary_chat_dialog.dart';
+import 'providers/audio_provider.dart';
 import 'providers/chat_provider.dart';
 import 'providers/models_provider.dart';
 import 'widgets/active_persona_orb.dart';
@@ -62,6 +64,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   final PocketSidebarFilterController _sidebarFilterController =
       PocketSidebarFilterController();
   late final ReleaseTourController _tourController;
+  GoRouterDelegate? _routerDelegate;
+  TtsNotifier? _ttsNotifier;
+  bool _wasOnChatRoute = true;
 
   final GlobalKey _menuBtnKey = GlobalKey(debugLabel: 'tour_menu_btn');
   final GlobalKey _composerKey = GlobalKey(debugLabel: 'tour_composer');
@@ -96,12 +101,44 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         unawaited(_maybeStartReleaseTour());
+        _attachRouteListener();
       }
     });
   }
 
+  void _attachRouteListener() {
+    try {
+      _ttsNotifier = ref.read(ttsProvider.notifier);
+      final router = ref.read(routerProvider);
+      _routerDelegate = router.routerDelegate;
+      _wasOnChatRoute = _isChatLocation(router);
+      _routerDelegate?.addListener(_onRouteChanged);
+    } catch (_) {
+      // Widget tests without GoRouter.
+    }
+  }
+
+  bool _isChatLocation(GoRouter router) {
+    final loc = router.routerDelegate.currentConfiguration.uri.path;
+    return loc == '/chat';
+  }
+
+  void _onRouteChanged() {
+    if (!mounted) return;
+    try {
+      final router = ref.read(routerProvider);
+      final onChat = _isChatLocation(router);
+      if (_wasOnChatRoute && !onChat) {
+        unawaited(_ttsNotifier?.stop());
+      }
+      _wasOnChatRoute = onChat;
+    } catch (_) {}
+  }
+
   @override
   void dispose() {
+    _routerDelegate?.removeListener(_onRouteChanged);
+    unawaited(_ttsNotifier?.stop());
     WidgetsBinding.instance.removeObserver(this);
     _sidebarController.dispose();
     _sidebarFilterController.dispose();

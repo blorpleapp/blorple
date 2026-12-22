@@ -47,6 +47,8 @@ We use a specific versioning pattern:
 - **Storage screen.** Settings now lists every installed model with its size, the free space on the phone and leftover downloads. You can delete them there and check a model file against its published hash.
 - **A clear message on phones that cannot run models.** 32-bit phones are told before a download starts, and pointed to online models.
 - **Images for Ollama models.** Ollama does not say which models can read images. You can now switch it on for a model yourself.
+- **Voice replies.** Settings now has a Voice page to read replies aloud as they stream, pick a system or neural voice, adjust speed and listen to a sample. Speech stops automatically when you stop a reply, leave chat, start dictating or recording, or lose audio focus.
+- **Remote provider token counts and cost.** Replies from OpenAI-compatible servers now keep their reported token counts and cost, and Usage statistics shows monthly totals per provider. You can optionally enter per-million input and output prices on each provider to estimate spending when the server does not report a cost.
 
 ### Changed
 - A reply from an on-device model stops after five minutes of work or about 4,000 tokens, so a stuck model cannot keep heating the phone. What it wrote stays, and "continue" picks it up. Lite mode stops sooner; Code mode gets more room.

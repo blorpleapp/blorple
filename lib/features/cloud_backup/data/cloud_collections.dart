@@ -11,6 +11,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/image_actions.dart';
 import '../../../services/background_task_service.dart';
 import '../../../services/error_log_service.dart';
+import '../../../services/remote_usage.dart';
 import '../../../services/reply_run_log.dart';
 import '../../../services/search/search_settings.dart';
 import '../../../services/storage_service.dart';
@@ -484,6 +485,7 @@ class CloudSettings extends CloudCollection {
       AppConstants.traceStyleKey,
       AppConstants.neuralTtsModelIdKey,
       AppConstants.neuralTtsVoiceKey,
+      AppConstants.voiceSelectionKey,
       AppConstants.toolRouterModelIdKey,
       AppConstants.selectedReasoningLevelKey,
       AppConstants.activeCodeDeviceIdKey,
@@ -508,6 +510,7 @@ class CloudSettings extends CloudCollection {
       AppConstants.ragHydeEnabledKey,
       AppConstants.ragRerankingEnabledKey,
       AppConstants.healthPersonaSeededKey,
+      AppConstants.voiceAutoReadKey,
     ])
       key: (value) => value is bool,
     for (final key in const [
@@ -521,6 +524,7 @@ class CloudSettings extends CloudCollection {
       AppConstants.fontSizeKey,
       AppConstants.chatPaddingKey,
       AppConstants.msgOpacityKey,
+      AppConstants.voiceSpeedKey,
       'totalTokensUsedKey',
     ])
       key: (value) => value is num,
@@ -539,6 +543,7 @@ class CloudSettings extends CloudCollection {
       AppConstants.appConnectorCapsKey,
       AppConstants.cloudAgentDefaultsKey,
       AppSearchConfigSource.settingsKey,
+      AppConstants.remoteUsageLedgerKey,
     ])
       key: (value) => value is Map,
   };
@@ -606,6 +611,17 @@ class CloudSettings extends CloudCollection {
     }
     final value = payload.data['value'];
     if (!accepts(id, value)) throw FormatException('Setting $id');
+    if (id == AppConstants.remoteUsageLedgerKey) {
+      final current = RemoteUsageLedger.fromJson(
+        _storage.getSetting(AppConstants.remoteUsageLedgerKey),
+      );
+      final incoming = RemoteUsageLedger.fromJson(value);
+      await _storage.restoreSetting(
+        id,
+        RemoteUsageCalculator.mergeLedgers(current, incoming).toJson(),
+      );
+      return;
+    }
     await _storage.restoreSetting(id, value);
   }
 }

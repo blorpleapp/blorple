@@ -6,6 +6,7 @@ import 'inference_service.dart';
 import 'network_gateway.dart';
 import 'network_policy_service.dart';
 import 'remote_provider_registry.dart';
+import 'remote_usage.dart';
 import 'search/providers/tier3_serp_grounding/native_grounding.dart';
 
 class RemoteProviderError extends InferenceException {
@@ -16,12 +17,18 @@ class OpenAiCompatibleInferenceService
     implements InferenceService, BatchEmbeddingSupport {
   final RemoteProviderConfig config;
   final NetworkGateway _network;
+  final RemoteUsageRecorder? _onUsageRecorded;
+  final DateTime Function() _clock;
   InferenceMetrics _lastMetrics = const InferenceMetrics();
 
   OpenAiCompatibleInferenceService(
     this.config, {
     NetworkGateway? network,
-  }) : _network = network ?? NetworkGateway() {
+    RemoteUsageRecorder? onUsageRecorded,
+    DateTime Function()? clock,
+  })  : _network = network ?? NetworkGateway(),
+        _onUsageRecorded = onUsageRecorded,
+        _clock = clock ?? DateTime.now {
     final uri = Uri.tryParse(config.baseUrl);
     if (uri == null ||
         !{'http', 'https'}.contains(uri.scheme) ||
@@ -154,12 +161,13 @@ class OpenAiCompatibleInferenceService
   @override
   Stream<ChatToken> chatStream(ChatRequest request) async* {
     final stopwatch = Stopwatch()..start();
-    var promptTokens = 0;
-    var completionTokens = 0;
+    final modelId = _modelFromSelection(request.modelId);
+    RemoteUsage? reportedUsage;
     var completionCharacters = 0;
+    var blockedByPolicy = false;
     final sampler = request.sampler;
     final body = <String, dynamic>{
-      'model': _modelFromSelection(request.modelId),
+      'model': modelId,
       'messages': [
         if (request.systemPrompt?.isNotEmpty ?? false)
           {'role': 'system', 'content': request.systemPrompt},
@@ -189,101 +197,123 @@ class OpenAiCompatibleInferenceService
       );
       if (plan.supported) body.addAll(plan.bodyPatch);
     }
-    if (!config.streaming) {
-      final response = await _network
-          .post(
-            _endpoint('chat/completions'),
-            purpose: ConnectionPurpose.remoteInference,
-            trigger: 'remote_chat_completion',
-            infoSent:
-                'Model ID, conversation messages, images, and sampling options',
-            headers: _headers,
-            body: jsonEncode(body),
-          )
-          .timeout(const Duration(minutes: 3));
-      if (response.statusCode != 200) {
-        throw RemoteProviderError(
-          'Remote completion returned HTTP ${response.statusCode}.',
-        );
-      }
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final choices = decoded['choices'] as List?;
-      String? content;
-      if (choices?.firstOrNull is Map) {
-        final message = (choices!.first as Map)['message'];
-        if (message is Map) content = message['content'] as String?;
-      }
-      if (content == null) {
-        throw const RemoteProviderError('Remote completion had no text.');
-      }
-      final usage = decoded['usage'] as Map?;
-      promptTokens = (usage?['prompt_tokens'] as num?)?.toInt() ?? 0;
-      completionTokens = (usage?['completion_tokens'] as num?)?.toInt() ?? 0;
-      completionCharacters = content.length;
-      yield ChatToken(text: content);
-    } else {
-      final requestMessage = http.Request(
-        'POST',
-        _endpoint('chat/completions'),
-      )
-        ..headers.addAll(_headers)
-        ..body = jsonEncode(body);
-      final response = await _network
-          .send(
-            requestMessage,
-            purpose: ConnectionPurpose.remoteInference,
-            trigger: 'remote_chat_completion_stream',
-            infoSent:
-                'Model ID, conversation messages, images, and sampling options',
-          )
-          .timeout(const Duration(seconds: 30));
-      if (response.statusCode != 200) {
-        throw RemoteProviderError(
-          'Remote completion returned HTTP ${response.statusCode}.',
-        );
-      }
-      await for (final line in response.stream
-          .timeout(const Duration(minutes: 3))
-          .transform(utf8.decoder)
-          .transform(const LineSplitter())) {
-        if (!line.startsWith('data:')) continue;
-        final payload = line.substring(5).trim();
-        if (payload.isEmpty || payload == '[DONE]') continue;
-        final decoded = jsonDecode(payload);
-        if (decoded is! Map) continue;
-        final usage = decoded['usage'];
-        if (usage is Map) {
-          promptTokens =
-              (usage['prompt_tokens'] as num?)?.toInt() ?? promptTokens;
-          completionTokens =
-              (usage['completion_tokens'] as num?)?.toInt() ?? completionTokens;
+    try {
+      if (!config.streaming) {
+        final response = await _network
+            .post(
+              _endpoint('chat/completions'),
+              purpose: ConnectionPurpose.remoteInference,
+              trigger: 'remote_chat_completion',
+              infoSent:
+                  'Model ID, conversation messages, images, and sampling options',
+              headers: _headers,
+              body: jsonEncode(body),
+            )
+            .timeout(const Duration(minutes: 3));
+        if (response.statusCode != 200) {
+          throw RemoteProviderError(
+            'Remote completion returned HTTP ${response.statusCode}.',
+          );
         }
-        final choices = decoded['choices'];
-        if (choices is! List || choices.isEmpty || choices.first is! Map) {
-          continue;
+        final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+        final choices = decoded['choices'] as List?;
+        String? content;
+        if (choices?.firstOrNull is Map) {
+          final message = (choices!.first as Map)['message'];
+          if (message is Map) content = message['content'] as String?;
         }
-        final delta = (choices.first as Map)['delta'];
-        final content = delta is Map ? delta['content'] as String? : null;
-        if (content != null && content.isNotEmpty) {
-          completionCharacters += content.length;
-          yield ChatToken(text: content);
+        if (content == null) {
+          throw const RemoteProviderError('Remote completion had no text.');
+        }
+        reportedUsage = RemoteUsage.tryParse(decoded['usage']);
+        completionCharacters = content.length;
+        yield ChatToken(text: content);
+      } else {
+        final requestMessage = http.Request(
+          'POST',
+          _endpoint('chat/completions'),
+        )
+          ..headers.addAll(_headers)
+          ..body = jsonEncode(body);
+        final response = await _network
+            .send(
+              requestMessage,
+              purpose: ConnectionPurpose.remoteInference,
+              trigger: 'remote_chat_completion_stream',
+              infoSent:
+                  'Model ID, conversation messages, images, and sampling options',
+            )
+            .timeout(const Duration(seconds: 30));
+        if (response.statusCode != 200) {
+          throw RemoteProviderError(
+            'Remote completion returned HTTP ${response.statusCode}.',
+          );
+        }
+        await for (final line in response.stream
+            .timeout(const Duration(minutes: 3))
+            .transform(utf8.decoder)
+            .transform(const LineSplitter())) {
+          if (!line.startsWith('data:')) continue;
+          final payload = line.substring(5).trim();
+          if (payload.isEmpty || payload == '[DONE]') continue;
+          final decoded = jsonDecode(payload);
+          if (decoded is! Map) continue;
+          final parsedUsage = RemoteUsage.tryParse(decoded['usage']);
+          if (parsedUsage != null) {
+            reportedUsage = reportedUsage == null
+                ? parsedUsage
+                : reportedUsage.mergeChunk(parsedUsage);
+          }
+          final choices = decoded['choices'];
+          if (choices is! List || choices.isEmpty || choices.first is! Map) {
+            continue;
+          }
+          final delta = (choices.first as Map)['delta'];
+          final content = delta is Map ? delta['content'] as String? : null;
+          if (content != null && content.isNotEmpty) {
+            completionCharacters += content.length;
+            yield ChatToken(text: content);
+          }
+        }
+      }
+    } on NetworkPolicyError {
+      blockedByPolicy = true;
+      rethrow;
+    } finally {
+      stopwatch.stop();
+      final reportedPrompt = reportedUsage?.promptTokens ?? 0;
+      final reportedCompletion = reportedUsage?.completionTokens;
+      final estimated = reportedCompletion == null;
+      final metricCompletion =
+          reportedCompletion ?? (completionCharacters / 4).ceil();
+      final seconds = stopwatch.elapsedMilliseconds / 1000;
+      _lastMetrics = InferenceMetrics(
+        tokensPerSecond: seconds > 0 ? metricCompletion / seconds : 0,
+        millisecondsPerToken: metricCompletion > 0
+            ? stopwatch.elapsedMilliseconds / metricCompletion
+            : 0,
+        totalTime: stopwatch.elapsed,
+        promptTokens: reportedPrompt,
+        completionTokens: metricCompletion,
+        tokenCountsEstimated: estimated,
+        remoteUsage: reportedUsage,
+      );
+      final recorder = _onUsageRecorded;
+      if (!blockedByPolicy && recorder != null) {
+        try {
+          await recorder(
+            RemoteUsageRecord(
+              providerId: config.id,
+              modelId: modelId,
+              timestamp: _clock(),
+              usage: reportedUsage,
+            ),
+          );
+        } catch (_) {
+          // Ledger recording must never break or mask a reply.
         }
       }
     }
-    stopwatch.stop();
-    final estimated = completionTokens == 0;
-    if (estimated) completionTokens = (completionCharacters / 4).ceil();
-    final seconds = stopwatch.elapsedMilliseconds / 1000;
-    _lastMetrics = InferenceMetrics(
-      tokensPerSecond: seconds > 0 ? completionTokens / seconds : 0,
-      millisecondsPerToken: completionTokens > 0
-          ? stopwatch.elapsedMilliseconds / completionTokens
-          : 0,
-      totalTime: stopwatch.elapsed,
-      promptTokens: promptTokens,
-      completionTokens: completionTokens,
-      tokenCountsEstimated: estimated,
-    );
   }
 
   Map<String, dynamic> _messageJson(ChatRequestMessage message) {

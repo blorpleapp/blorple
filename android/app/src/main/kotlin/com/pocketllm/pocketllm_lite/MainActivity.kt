@@ -6,6 +6,9 @@ import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
@@ -47,6 +50,19 @@ class MainActivity : FlutterFragmentActivity() {
     private val translateChannel = "pocketllm_lite/translate"
     private val bgRemoveChannel = "pocketllm_lite/bg_remove"
     private val deepLinkChannel = "pocketllm_lite/deeplink"
+    private val audioFocusChannel = "pocketllm_lite/audio_focus"
+    private var audioFocusMethodChannel: MethodChannel? = null
+    private var audioFocusRequest: AudioFocusRequest? = null
+    private val audioFocusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        if (change == AudioManager.AUDIOFOCUS_LOSS ||
+            change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT ||
+            change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK
+        ) {
+            runOnUiThread {
+                audioFocusMethodChannel?.invokeMethod("onFocusLost", null)
+            }
+        }
+    }
     private var connectorHandler: LocalAppConnectorHandler? = null
     private var folderHandler: FolderHandler? = null
     private var apkInstallerHandler: ApkInstallerHandler? = null
@@ -503,6 +519,65 @@ class MainActivity : FlutterFragmentActivity() {
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, bgRemoveChannel)
                 .setMethodCallHandler(handler)
         }
+        audioFocusMethodChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            audioFocusChannel,
+        ).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                when (call.method) {
+                    "request" -> {
+                        val status = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                                .setAudioAttributes(
+                                    AudioAttributes.Builder()
+                                        .setUsage(AudioAttributes.USAGE_ASSISTANT)
+                                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                                        .build(),
+                                )
+                                .setOnAudioFocusChangeListener(audioFocusListener)
+                                .build()
+                            audioFocusRequest = req
+                            audioManager.requestAudioFocus(req)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            audioManager.requestAudioFocus(
+                                audioFocusListener,
+                                AudioManager.STREAM_MUSIC,
+                                AudioManager.AUDIOFOCUS_GAIN_TRANSIENT,
+                            )
+                        }
+                        result.success(status == AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+                    }
+                    "abandon" -> {
+                        abandonTtsAudioFocus(audioManager)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+    }
+
+    private fun abandonTtsAudioFocus(audioManager: AudioManager) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            audioFocusRequest?.let { req ->
+                audioManager.abandonAudioFocusRequest(req)
+                audioFocusRequest = null
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            audioManager.abandonAudioFocus(audioFocusListener)
+        }
+    }
+
+    override fun onDestroy() {
+        val audioManager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        if (audioManager != null) {
+            abandonTtsAudioFocus(audioManager)
+        }
+        audioFocusMethodChannel = null
+        super.onDestroy()
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

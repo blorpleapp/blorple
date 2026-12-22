@@ -12,6 +12,7 @@ import 'ollama_inference_service.dart';
 import 'ollama_service.dart';
 import 'openai_compatible_inference_service.dart';
 import 'remote_provider_registry.dart';
+import 'remote_usage.dart';
 
 class InferenceServiceFactory {
   final OllamaService ollamaService;
@@ -31,6 +32,7 @@ class InferenceServiceFactory {
   final int? Function()? savedContextLength;
   final String? Function()? chatGptReasoningLevel;
   final ChatTemplatePreset Function(String modelId)? chatTemplateForModel;
+  final RemoteUsageRecorder? onRemoteUsageRecorded;
 
   InferenceServiceFactory({
     required this.ollamaService,
@@ -41,6 +43,7 @@ class InferenceServiceFactory {
     this.savedContextLength,
     this.chatGptReasoningLevel,
     this.chatTemplateForModel,
+    this.onRemoteUsageRecorded,
   }) : remoteProviderRegistry =
             remoteProviderRegistry ?? const RemoteProviderRegistry();
 
@@ -124,8 +127,10 @@ class InferenceServiceFactory {
         return current;
       }
       // New, or edited in Settings since the last message.
-      return _remoteServices[config.id] =
-          OpenAiCompatibleInferenceService(config);
+      return _remoteServices[config.id] = OpenAiCompatibleInferenceService(
+        config,
+        onUsageRecorded: onRemoteUsageRecorded,
+      );
     }
     final localService = local();
     late final List<LLMModel> localModels;
