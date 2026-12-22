@@ -18,6 +18,8 @@ We use a specific versioning pattern:
 ## [Unreleased]
 
 ### Added
+- **Connect a device.** When the local API server is open to your network, a QR code opens the chat page on another device with the key filled in. The address, the key and settings for common clients are one tap to copy.
+- **Allowed devices.** List the addresses or ranges that may use the local API server. Everyone else is turned away and shown under recent devices.
 - **Reply versions.** Write a reply again and the earlier one stays. Swipe or use the arrows to go between them, and delete the ones you do not want. The model continues from the version you see.
 - **Temporary chats.** Start one from the chat menu and nothing in it is saved. When you leave, you can still keep it.
 - **Supabase backup.** Connect your own Supabase project and Blorple keeps a copy of everything there: chats, Code sessions, documents, pictures, recordings, profile, settings, memories, notes, models, and every reply attempt with its timing and the reason it failed. Open the tables in Supabase to read it all.
@@ -56,6 +58,8 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- Strict Offline Mode now also covers the local API server: it stays on this phone, and other devices are turned away.
+- Streamed replies from the local API server say when they stopped at the token limit.
 - The Hugging Face search in the model store no longer lists models that Blorple cannot run.
 - On-device models with strict chat formats, such as Gemma, no longer fail with "Local inference failed" when they use a tool.
 - On-device models can reach a connected service. Asking a small model to find pages in Notion used to search for tools for minutes and then give up.

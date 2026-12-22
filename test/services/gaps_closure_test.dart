@@ -293,6 +293,7 @@ void main() {
     setUp(() async {
       final inference = _StubServerInference();
       server = OpenAiServerService(
+        isStrictOffline: () => false,
         pipeline: GenerationPipeline(resolveInference: (_) async => inference),
         listModels: () async => const [
           LLMModel(

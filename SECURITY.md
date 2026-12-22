@@ -26,7 +26,7 @@ Blorple is local-first, not network-free:
 - explicit model/update downloads, web search (the provider named in each confirmation), page reading, GitHub skill installation, and external links contact their displayed destinations; and
 - Strict Offline Mode centrally blocks non-loopback app-managed HTTP clients and policy-aware external navigation. It cannot prevent another app from using the network after the user intentionally hands content to it, such as an email composer.
 
-The optional embedded OpenAI-compatible server requires an API key. Binding it beyond loopback exposes the service to the selected network; use a trusted LAN and firewall because v1.0.36 does not provide TLS, trusted-host, or CORS allowlists.
+The optional embedded OpenAI-compatible server requires an API key. By default it answers this phone only. When you open it to the network you can list the devices and ranges that may connect; an empty list means any device on that network. It also checks the Host header and only accepts browser origins you allow. There is no TLS, so anyone who can read the network's traffic can read the key and the messages: use a network you trust. Strict Offline Mode refuses to start it for the network and turns away other devices if it is already running.
 
 Downloaded models and third-party skills remain third-party content. Review their source, license, checksum, requested capabilities, and output before relying on them.
 

@@ -26,6 +26,7 @@ import '../../../model_browser/presentation/widgets/company_logo_badge.dart';
 import '../../../code/presentation/widgets/device_setup_sheet.dart';
 import '../../../code/providers/code_providers.dart';
 import '../widgets/model_settings_dialog.dart';
+import '../widgets/connect_device_sheet.dart';
 
 enum _ProviderFilterTab { connected, notConnected }
 
@@ -51,6 +52,8 @@ class _ProvidersSettingsScreenState
       TextEditingController(text: '8080');
   final TextEditingController _serverOriginsController =
       TextEditingController();
+  final TextEditingController _serverClientsController =
+      TextEditingController();
   List<RemoteProviderConfig> _remoteProviders = const [];
   bool _serverLocalhostOnly = true;
 
@@ -74,6 +77,13 @@ class _ProvidersSettingsScreenState
     if (savedOrigins is String) {
       _serverOriginsController.text = savedOrigins;
     }
+    final savedClients = storage.getSetting(
+      AppConstants.openAiServerAllowedClientsKey,
+      defaultValue: '',
+    );
+    if (savedClients is String) {
+      _serverClientsController.text = savedClients;
+    }
     _loadRemoteProviders();
     Future.microtask(() async {
       await _refreshBridgeDevices();
@@ -86,6 +96,7 @@ class _ProvidersSettingsScreenState
     _ollamaUrlController.dispose();
     _serverPortController.dispose();
     _serverOriginsController.dispose();
+    _serverClientsController.dispose();
     super.dispose();
   }
 
@@ -447,15 +458,17 @@ class _ProvidersSettingsScreenState
       return;
     }
     final Set<String> allowedOrigins;
+    final List<ClientRange> allowedClients;
     try {
       allowedOrigins = parseAllowedOrigins(_serverOriginsController.text);
+      allowedClients = parseAllowedClients(_serverClientsController.text);
     } on FormatException catch (error) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error.message)),
       );
       return;
     }
-    if (!_serverLocalhostOnly) {
+    if (!_serverLocalhostOnly && allowedClients.isEmpty) {
       final confirmed = await showGlassDialog<bool>(
         context: context,
         builder: (ctx) => GlassDialog.alert(
@@ -487,11 +500,16 @@ class _ProvidersSettingsScreenState
           port: port,
           localhostOnly: _serverLocalhostOnly,
           allowedOrigins: allowedOrigins,
+          allowedClients: allowedClients,
         ),
       );
       await ref.read(storageServiceProvider).saveSetting(
             AppConstants.openAiServerAllowedOriginsKey,
             allowedOrigins.join(','),
+          );
+      await ref.read(storageServiceProvider).saveSetting(
+            AppConstants.openAiServerAllowedClientsKey,
+            _serverClientsController.text.trim(),
           );
       if (mounted) setState(() {});
     } catch (error) {
@@ -1215,6 +1233,7 @@ class _ProvidersSettingsScreenState
     OpenAiServerService localApiServer,
     LiquidGlassToggleStyle toggleStyle,
   ) {
+    final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
     return GlassPanel(
       radius: 26,
@@ -1289,6 +1308,31 @@ class _ProvidersSettingsScreenState
                   ),
                 ),
               ),
+              if (!_serverLocalhostOnly) ...[
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _serverClientsController,
+                  enabled: !localApiServer.isRunning,
+                  keyboardType: TextInputType.url,
+                  decoration: InputDecoration(
+                    labelText: l10n.serverAllowedDevices,
+                    hintText: '192.168.1.20, 192.168.1.0/24',
+                    isDense: true,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                  ),
+                ),
+              ],
+              if (localApiServer.isRunning &&
+                  !localApiServer.config.localhostOnly) ...[
+                const SizedBox(height: 12),
+                PocketActionButton(
+                  label: l10n.connectDeviceTitle,
+                  icon: LucideIcons.qrCode,
+                  onPressed: () => showServerConnectSheet(context),
+                ),
+              ],
               if (localApiServer.isRunning &&
                   localApiServer.activeApiKey != null)
                 Padding(

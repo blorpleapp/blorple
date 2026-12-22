@@ -2994,6 +2994,84 @@ abstract class AppLocalizations {
   /// **'Update the bridge to see usage'**
   String get usageUpdateBridge;
 
+  /// No description provided for @serverAllowedDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed devices'**
+  String get serverAllowedDevices;
+
+  /// No description provided for @connectDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a device'**
+  String get connectDeviceTitle;
+
+  /// No description provided for @connectDeviceScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to chat from another device’s browser'**
+  String get connectDeviceScanHint;
+
+  /// No description provided for @connectDeviceNotEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic on your network isn’t encrypted'**
+  String get connectDeviceNotEncrypted;
+
+  /// No description provided for @connectDeviceQrLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code with the address and key'**
+  String get connectDeviceQrLabel;
+
+  /// No description provided for @connectDeviceAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get connectDeviceAddress;
+
+  /// No description provided for @connectDeviceKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get connectDeviceKey;
+
+  /// No description provided for @connectDeviceVariables.
+  ///
+  /// In en, this message translates to:
+  /// **'Variables'**
+  String get connectDeviceVariables;
+
+  /// No description provided for @connectDeviceCopySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy settings'**
+  String get connectDeviceCopySettings;
+
+  /// No description provided for @connectDeviceCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get connectDeviceCopied;
+
+  /// No description provided for @connectDeviceRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent devices'**
+  String get connectDeviceRecent;
+
+  /// No description provided for @connectDeviceBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get connectDeviceBlocked;
+
+  /// No description provided for @connectDeviceNoNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to Wi-Fi first'**
+  String get connectDeviceNoNetwork;
+
   /// No description provided for @replySettingsTitle.
   ///
   /// In en, this message translates to:

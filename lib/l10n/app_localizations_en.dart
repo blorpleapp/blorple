@@ -1641,6 +1641,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usageUpdateBridge => 'Update the bridge to see usage';
 
   @override
+  String get serverAllowedDevices => 'Allowed devices';
+
+  @override
+  String get connectDeviceTitle => 'Connect a device';
+
+  @override
+  String get connectDeviceScanHint =>
+      'Scan to chat from another device’s browser';
+
+  @override
+  String get connectDeviceNotEncrypted =>
+      'Traffic on your network isn’t encrypted';
+
+  @override
+  String get connectDeviceQrLabel => 'QR code with the address and key';
+
+  @override
+  String get connectDeviceAddress => 'Address';
+
+  @override
+  String get connectDeviceKey => 'API key';
+
+  @override
+  String get connectDeviceVariables => 'Variables';
+
+  @override
+  String get connectDeviceCopySettings => 'Copy settings';
+
+  @override
+  String get connectDeviceCopied => 'Copied';
+
+  @override
+  String get connectDeviceRecent => 'Recent devices';
+
+  @override
+  String get connectDeviceBlocked => 'Blocked';
+
+  @override
+  String get connectDeviceNoNetwork => 'Connect to Wi-Fi first';
+
+  @override
   String get replySettingsTitle => 'Reply settings';
 
   @override
