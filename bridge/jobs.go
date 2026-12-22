@@ -90,6 +90,7 @@ type JobManager struct {
 	historyPath string
 	jobs        map[string]*managedJob
 	order       []string
+	finishing   sync.WaitGroup
 }
 
 func NewJobManager(maxRunning int) *JobManager {
@@ -366,6 +367,18 @@ func (jm *JobManager) Shutdown() {
 		killProcessTree(cmd)
 	}
 	jm.persistHistory()
+
+	// A killed job saves history once more when it ends. Leaving before that
+	// can cut the write short.
+	done := make(chan struct{})
+	go func() {
+		jm.finishing.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+	}
 }
 
 type sessionEchoWriter struct {
@@ -472,7 +485,9 @@ func (jm *JobManager) Execute(
 	}
 	jm.persistHistory()
 
+	jm.finishing.Add(1)
 	waitAndFinalize := func() int {
+		defer jm.finishing.Done()
 		err := cmd.Wait()
 		code := 0
 		if err != nil {

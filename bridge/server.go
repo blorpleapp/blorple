@@ -29,6 +29,7 @@ type BridgeServer struct {
 	sessions       *SessionManager
 	jobs           *JobManager
 	agents         *AgentManager
+	mcp            *McpManager
 	mux            *http.ServeMux
 }
 
@@ -68,6 +69,7 @@ func NewBridgeServerWithConfigDir(
 		sessions:       NewSessionManager(workspaceRoot, maxSessions, allowBroad),
 		jobs:           NewJobManagerWithHistory(maxJobs, defaultJobsHistoryFile(configDir)),
 		agents:         NewAgentManager(workspaceRoot, configDir, backend, allowBroad, 6),
+		mcp:            NewMcpManager(workspaceRoot, configDir),
 		mux:            http.NewServeMux(),
 	}
 	s.registerRoutes()
@@ -79,6 +81,7 @@ func (s *BridgeServer) Handler() http.Handler {
 }
 
 func (s *BridgeServer) Close() {
+	s.mcp.CloseAll()
 	s.agents.CloseAll()
 	s.jobs.Shutdown()
 	s.sessions.CloseAll()
@@ -90,6 +93,8 @@ func (s *BridgeServer) registerRoutes() {
 	s.mux.HandleFunc("/v1/sessions/", s.handleSessionByID)
 	s.mux.HandleFunc("/v1/agents", s.handleAgents)
 	s.mux.HandleFunc("/v1/agents/", s.handleAgentRoutes)
+	s.mux.HandleFunc("/v1/mcp", s.handleMcpServers)
+	s.mux.HandleFunc("/v1/mcp/", s.handleMcpServer)
 	s.mux.HandleFunc("/v1/usage/limits", s.handleUsageLimits)
 	s.mux.HandleFunc("/v1/usage/tokens", s.handleUsageTokens)
 	s.mux.HandleFunc("/v1/exec", s.handleExec)
@@ -129,7 +134,7 @@ func (s *BridgeServer) handleHealth(w http.ResponseWriter, r *http.Request) {
 		"wakeLockActive": s.wakeLockActive,
 		"allowBroad":     s.allowBroad,
 		"agentRelay":     true,
-		"capabilities":   []string{"pty", "jobs", "files", "agents", "egress_filter", "usage"},
+		"capabilities":   []string{"pty", "jobs", "files", "agents", "egress_filter", "usage", "mcp_stdio"},
 		"activeSessions": s.sessions.ActiveCount(),
 		"activeJobs":     s.jobs.ActiveCount(),
 		"activeAgents":   s.agents.ActiveCount(),
