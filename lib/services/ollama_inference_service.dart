@@ -2,7 +2,8 @@ import '../features/chat/domain/models/ollama_model.dart';
 import 'inference_service.dart';
 import 'ollama_service.dart';
 
-class OllamaInferenceService implements InferenceService {
+class OllamaInferenceService
+    implements InferenceService, BatchEmbeddingSupport {
   final OllamaService _ollamaService;
   InferenceMetrics _lastMetrics = const InferenceMetrics();
 
@@ -75,6 +76,13 @@ class OllamaInferenceService implements InferenceService {
   @override
   Future<List<double>> generateEmbeddings(String text, String modelId) =>
       _ollamaService.generateEmbedding(model: modelId, input: text);
+
+  @override
+  Future<List<List<double>>> generateEmbeddingsBatch(
+    List<String> texts,
+    String modelId,
+  ) =>
+      _ollamaService.generateEmbeddingsBatch(model: modelId, inputs: texts);
 
   @override
   Future<InferenceMetrics> getMetrics() async => _lastMetrics;

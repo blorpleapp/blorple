@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import 'embedding_service.dart';
 import 'local_ocr_service.dart';
 
 /// Renders PDF pages to images. Android implementation uses `PdfRenderer`.
@@ -34,6 +35,22 @@ class MethodChannelPdfPageRenderPlatform implements PdfPageRenderPlatform {
   }
 }
 
+/// OCR output for a single scanned PDF page.
+///
+/// [confidence] is the 0.0..1.0 score returned by native OCR, or `null` when
+/// the native recognizer did not provide one (never fabricated).
+class ScannedPdfPage {
+  final int pageNumber;
+  final String text;
+  final double? confidence;
+
+  const ScannedPdfPage({
+    required this.pageNumber,
+    required this.text,
+    this.confidence,
+  });
+}
+
 /// Reads the text of a scanned PDF by rendering each page and running the
 /// on-device OCR on it. Used for the pages of a PDF with no selectable text.
 ///
@@ -60,6 +77,73 @@ class ScannedPdfReader {
 
   bool get isSupported => _isSupported();
 
+  /// Returns the text and native OCR confidence (when available) for each page
+  /// in order. A page with no recognizable text has an empty [ScannedPdfPage.text].
+  ///
+  /// With [only] (0-based page numbers), just those pages are read, and the
+  /// results come back in that order.
+  Future<List<ScannedPdfPage>> readPagesWithConfidence(
+    String pdfPath, {
+    List<int>? only,
+    void Function(int done, int total)? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    if (!_isSupported()) {
+      throw const OcrError(
+        'Reading scanned PDFs is currently available on Android only.',
+      );
+    }
+    try {
+      if (isCancelled?.call() == true) {
+        throw const IndexingCancelledError();
+      }
+      final total = await _renderer.pageCount(pdfPath);
+      if (total <= 0) throw const OcrError('The PDF has no pages.');
+      final pages = [
+        for (final page in only ?? List.generate(total, (page) => page))
+          if (page < total) page,
+      ].take(maxPages).toList();
+      final results = <ScannedPdfPage>[];
+      for (final page in pages) {
+        if (isCancelled?.call() == true) {
+          throw const IndexingCancelledError();
+        }
+        final imagePath =
+            await _renderer.renderPage(pdfPath, page, renderWidth);
+        try {
+          if (isCancelled?.call() == true) {
+            throw const IndexingCancelledError();
+          }
+          final result = await _ocr.recognize(imagePath);
+          final text = (result['text'] as String? ?? '').trim();
+          final rawConfidence = result['confidence'];
+          final double? confidence = rawConfidence is num &&
+                  rawConfidence.isFinite &&
+                  rawConfidence >= 0 &&
+                  rawConfidence <= 1
+              ? rawConfidence.toDouble()
+              : null;
+          results.add(
+            ScannedPdfPage(
+              pageNumber: page + 1,
+              text: text,
+              confidence: confidence,
+            ),
+          );
+        } finally {
+          final file = File(imagePath);
+          if (await file.exists()) await file.delete();
+        }
+        onProgress?.call(results.length, pages.length);
+      }
+      return results;
+    } on IndexingCancelledError {
+      rethrow;
+    } on PlatformException catch (error) {
+      throw OcrError(error.message ?? 'Reading the scanned PDF failed.');
+    }
+  }
+
   /// Returns the text of each page in order. A page with no recognizable text
   /// is an empty string. [onProgress] receives (pagesDone, pagesTotal).
   ///
@@ -70,34 +154,11 @@ class ScannedPdfReader {
     List<int>? only,
     void Function(int done, int total)? onProgress,
   }) async {
-    if (!_isSupported()) {
-      throw const OcrError(
-        'Reading scanned PDFs is currently available on Android only.',
-      );
-    }
-    try {
-      final total = await _renderer.pageCount(pdfPath);
-      if (total <= 0) throw const OcrError('The PDF has no pages.');
-      final pages = [
-        for (final page in only ?? List.generate(total, (page) => page))
-          if (page < total) page,
-      ].take(maxPages).toList();
-      final texts = <String>[];
-      for (final page in pages) {
-        final imagePath =
-            await _renderer.renderPage(pdfPath, page, renderWidth);
-        try {
-          final result = await _ocr.recognize(imagePath);
-          texts.add((result['text'] as String? ?? '').trim());
-        } finally {
-          final file = File(imagePath);
-          if (await file.exists()) await file.delete();
-        }
-        onProgress?.call(texts.length, pages.length);
-      }
-      return texts;
-    } on PlatformException catch (error) {
-      throw OcrError(error.message ?? 'Reading the scanned PDF failed.');
-    }
+    final pages = await readPagesWithConfidence(
+      pdfPath,
+      only: only,
+      onProgress: onProgress,
+    );
+    return pages.map((page) => page.text).toList(growable: false);
   }
 }

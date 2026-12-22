@@ -1609,6 +1609,7 @@ class StorageService {
       case AppConstants.profileAvatarImageKey:
       case AppConstants.ragRetrievalModeKey:
       case AppConstants.ragEmbeddingModelKey:
+      case AppConstants.ragSourceFilterKey:
       case AppConstants.audioLanguageKey:
         return value is String;
       case AppConstants.autoSaveChatsKey:
@@ -1624,6 +1625,9 @@ class StorageService {
       case AppConstants.autoMemoryExtractionKey:
       case AppConstants.runtimeContextEnabledKey:
       case AppConstants.onDemandToolsEnabledKey:
+      case AppConstants.ragQueryRewriteEnabledKey:
+      case AppConstants.ragHydeEnabledKey:
+      case AppConstants.ragRerankingEnabledKey:
         return value is bool;
       case AppConstants.userMsgColorKey:
       case AppConstants.aiMsgColorKey:
@@ -1689,6 +1693,10 @@ class StorageService {
       AppConstants.localNotesKey,
       AppConstants.ragRetrievalModeKey,
       AppConstants.ragEmbeddingModelKey,
+      AppConstants.ragQueryRewriteEnabledKey,
+      AppConstants.ragHydeEnabledKey,
+      AppConstants.ragRerankingEnabledKey,
+      AppConstants.ragSourceFilterKey,
       AppConstants.audioLanguageKey,
       AppConstants.runtimeContextEnabledKey,
       AppConstants.onDemandToolsEnabledKey,

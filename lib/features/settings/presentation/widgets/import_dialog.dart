@@ -130,6 +130,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
               .restoreArchiveAtomically(payload.documentIndex),
         );
         await LocalMemoryService().init(storage);
+        await ref
+            .read(ragServiceProvider)
+            .syncAllMemories(LocalMemoryService());
       }
 
       if (mounted) {

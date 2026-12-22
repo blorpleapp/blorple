@@ -1613,6 +1613,73 @@ class AppLocalizationsKo extends AppLocalizations {
   String get usageUpdateBridge => '사용량을 보려면 브리지를 업데이트하세요';
 
   @override
+  String get ragSearchOptionsTitle => '검색 옵션';
+
+  @override
+  String get ragSearchSourcesLabel => '검색 소스';
+
+  @override
+  String get ragSourceDocuments => '문서';
+
+  @override
+  String get ragSourceMemories => '메모리';
+
+  @override
+  String get ragSourceBoth => '모두';
+
+  @override
+  String get ragQueryRewriteTitle => '쿼리 재작성';
+
+  @override
+  String get ragHydeTitle => '가상 답변 (HyDE)';
+
+  @override
+  String get ragListwiseRerankTitle => '목록 기반 재순위화';
+
+  @override
+  String get ragReindexDocuments => '문서 다시 인덱싱';
+
+  @override
+  String get ragReindexDocument => '다시 인덱싱';
+
+  @override
+  String ragReindexDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '문서 $count개를 다시 인덱싱했습니다',
+      zero: '모든 문서가 최신 상태입니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragNeedsReview => '검토 필요';
+
+  @override
+  String get ragOcrConfidenceSection => '페이지별 OCR 신뢰도';
+
+  @override
+  String ragOcrPageConfidence(int page, int percent) {
+    return '$page페이지: $percent%';
+  }
+
+  @override
+  String get ragOcrConfidenceUnavailable => '페이지별 OCR 신뢰도가 보고되지 않았습니다.';
+
+  @override
+  String get ragIndexingCancelled => '문서 인덱싱이 취소되었습니다.';
+
+  @override
+  String get ragCancelIndexing => '취소';
+
+  @override
+  String get ragEditMemoryTitle => '메모리 편집';
+
+  @override
+  String get ragSaveChanges => '저장';
+
+  @override
   String get replyVersionPrevious => '이전 버전';
 
   @override

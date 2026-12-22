@@ -1456,6 +1456,7 @@ class ChatNotifier extends Notifier<ChatState> {
                     activeProject == null || activeProject.documentIds.isEmpty
                         ? null
                         : activeProject.documentIds.toSet(),
+                chatModelId: state.selectedModel,
               );
           ragAttempted = true;
           documentContext = retrieved.promptContext;

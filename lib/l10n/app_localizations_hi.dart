@@ -1641,6 +1641,75 @@ class AppLocalizationsHi extends AppLocalizations {
   String get usageUpdateBridge => 'उपयोग देखने के लिए ब्रिज अपडेट करें';
 
   @override
+  String get ragSearchOptionsTitle => 'खोज विकल्प';
+
+  @override
+  String get ragSearchSourcesLabel => 'खोज स्रोत';
+
+  @override
+  String get ragSourceDocuments => 'दस्तावेज़';
+
+  @override
+  String get ragSourceMemories => 'स्मृतियाँ';
+
+  @override
+  String get ragSourceBoth => 'दोनों';
+
+  @override
+  String get ragQueryRewriteTitle => 'क्वेरी पुनर्लेखन';
+
+  @override
+  String get ragHydeTitle => 'काल्पनिक उत्तर (HyDE)';
+
+  @override
+  String get ragListwiseRerankTitle => 'सूची-आधारित पुनर्रैंकिंग';
+
+  @override
+  String get ragReindexDocuments => 'दस्तावेज़ फिर से इंडेक्स करें';
+
+  @override
+  String get ragReindexDocument => 'फिर से इंडेक्स करें';
+
+  @override
+  String ragReindexDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count दस्तावेज़ फिर से इंडेक्स हुए',
+      one: '1 दस्तावेज़ फिर से इंडेक्स हुआ',
+      zero: 'सभी दस्तावेज़ अद्यतन हैं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragNeedsReview => 'समीक्षा आवश्यक';
+
+  @override
+  String get ragOcrConfidenceSection => 'पृष्ठ OCR विश्वास स्तर';
+
+  @override
+  String ragOcrPageConfidence(int page, int percent) {
+    return 'पृष्ठ $page: $percent%';
+  }
+
+  @override
+  String get ragOcrConfidenceUnavailable =>
+      'प्रति-पृष्ठ OCR विश्वास स्तर उपलब्ध नहीं था।';
+
+  @override
+  String get ragIndexingCancelled => 'दस्तावेज़ इंडेक्सिंग रद्द की गई।';
+
+  @override
+  String get ragCancelIndexing => 'रद्द करें';
+
+  @override
+  String get ragEditMemoryTitle => 'स्मृति संपादित करें';
+
+  @override
+  String get ragSaveChanges => 'सहेजें';
+
+  @override
   String get replyVersionPrevious => 'पिछला संस्करण';
 
   @override

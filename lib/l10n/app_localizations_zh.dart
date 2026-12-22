@@ -1594,6 +1594,73 @@ class AppLocalizationsZh extends AppLocalizations {
   String get usageUpdateBridge => '更新桥接程序以查看用量';
 
   @override
+  String get ragSearchOptionsTitle => '搜索选项';
+
+  @override
+  String get ragSearchSourcesLabel => '搜索来源';
+
+  @override
+  String get ragSourceDocuments => '文档';
+
+  @override
+  String get ragSourceMemories => '记忆';
+
+  @override
+  String get ragSourceBoth => '全部';
+
+  @override
+  String get ragQueryRewriteTitle => '查询改写';
+
+  @override
+  String get ragHydeTitle => '假设回答 (HyDE)';
+
+  @override
+  String get ragListwiseRerankTitle => '列表重排';
+
+  @override
+  String get ragReindexDocuments => '重新索引文档';
+
+  @override
+  String get ragReindexDocument => '重新索引';
+
+  @override
+  String ragReindexDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已重新索引 $count 份文档',
+      zero: '所有文档均为最新',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragNeedsReview => '需要复核';
+
+  @override
+  String get ragOcrConfidenceSection => '每页 OCR 置信度';
+
+  @override
+  String ragOcrPageConfidence(int page, int percent) {
+    return '第 $page 页：$percent%';
+  }
+
+  @override
+  String get ragOcrConfidenceUnavailable => '未报告每页 OCR 置信度。';
+
+  @override
+  String get ragIndexingCancelled => '已取消文档索引。';
+
+  @override
+  String get ragCancelIndexing => '取消';
+
+  @override
+  String get ragEditMemoryTitle => '编辑记忆条目';
+
+  @override
+  String get ragSaveChanges => '保存';
+
+  @override
   String get replyVersionPrevious => '上一版本';
 
   @override

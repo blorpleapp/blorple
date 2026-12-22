@@ -334,7 +334,8 @@ final Provider<ToolCallingService> toolCallingServiceProvider =
     },
     ragSearchHandler: (query) async {
       final preset = ref.read(performancePresetProvider);
-      final projectId = ref.read(chatProvider).currentProjectId;
+      final chat = ref.read(chatProvider);
+      final projectId = chat.currentProjectId;
       final project = projectId == null ? null : storage.getProject(projectId);
       final retrieved = await rag.retrieveContext(
         query,
@@ -343,6 +344,7 @@ final Provider<ToolCallingService> toolCallingServiceProvider =
         filterDocIds: project == null || project.documentIds.isEmpty
             ? null
             : project.documentIds.toSet(),
+        chatModelId: chat.selectedModel,
       );
       if (retrieved.isEmpty) {
         return 'No matching excerpts found in local Knowledge Base.';
