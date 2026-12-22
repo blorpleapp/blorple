@@ -1227,14 +1227,24 @@ class LlamaCppInferenceService
         isPinnedLeadingSummary: (m) =>
             TokenCounter.isRollingSummaryMessage(m.role, m.content),
       );
+      // A reply whose question was trimmed away goes with it: strict chat
+      // templates need the first turn to be the person's.
+      final pinned = fitted.kept.takeWhile((m) => m.role == 'system').length;
+      final orphans = fitted.droppedCount == 0
+          ? 0
+          : fitted.kept
+              .skip(pinned)
+              .takeWhile((m) => m.role == 'assistant')
+              .length;
       if (!request.isBackground) {
-        _lastDroppedTurns = fitted.droppedCount;
+        _lastDroppedTurns = fitted.droppedCount + orphans;
       }
-      final messages = <LlamaChatMessage>[
+      final messages = alternatingTurns([
         if (request.systemPrompt?.isNotEmpty ?? false)
-          LlamaChatMessage(role: 'system', content: request.systemPrompt!),
-        for (final message in fitted.kept) _toLlamaMessage(message),
-      ];
+          ChatRequestMessage(role: 'system', content: request.systemPrompt!),
+        ...fitted.kept.take(pinned),
+        ...fitted.kept.skip(pinned + orphans),
+      ]).map(_toLlamaMessage).toList();
       LlamaGenerationUsage? usage;
 
       // Thinking control: the model may reason only when the turn needs it,
@@ -1531,6 +1541,31 @@ class LlamaCppInferenceService
       promptTokens: usage.promptTokens,
       completionTokens: usage.completionTokens,
     );
+  }
+
+  /// Strict chat templates, Gemma's among them, fail unless there is at most
+  /// one system message and user and assistant turns alternate. Tool results,
+  /// tool nudges and rolling summaries break that, so neighbours with the same
+  /// role are joined.
+  @visibleForTesting
+  static List<ChatRequestMessage> alternatingTurns(
+    List<ChatRequestMessage> messages,
+  ) {
+    final turns = <ChatRequestMessage>[];
+    for (final message in messages) {
+      final previous = turns.isEmpty ? null : turns.last;
+      if (previous?.role != message.role) {
+        turns.add(message);
+        continue;
+      }
+      turns.last = ChatRequestMessage(
+        role: message.role,
+        content: '${previous!.content}\n\n${message.content}',
+        images: [...?previous.images, ...?message.images],
+        audioPaths: [...?previous.audioPaths, ...?message.audioPaths],
+      );
+    }
+    return turns;
   }
 
   /// Plain text messages stay plain. A message with pictures becomes a list

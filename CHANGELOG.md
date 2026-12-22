@@ -35,6 +35,8 @@ We use a specific versioning pattern:
 - The error log now shows filters, controls and diagnostic labels in the selected app language. Recorded messages and exported logs stay unchanged.
 
 ### Fixed
+- On-device models with strict chat formats, such as Gemma, no longer fail with "Local inference failed" when they use a tool.
+- A small model that keeps repeating one tool call now gets a final reply without tools, instead of stopping at the round limit.
 - A connector action that failed or took too long is no longer sent a second time.
 - Connectors with a long tool list show all of their tools.
 - Opening another chat while a reply was still being written put that reply in the wrong chat. The reply now stops and what it wrote stays in its own chat.

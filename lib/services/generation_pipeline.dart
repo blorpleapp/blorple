@@ -59,6 +59,11 @@ class _ToolRepeatGuard {
         for (final call in calls) [call.name, call.arguments],
       ]);
 
+  /// The next reply is offered no tools: a small model that was only told to
+  /// stop often calls again instead of answering.
+  List<ToolSchema> offer(List<ToolSchema> schemas) =>
+      _nudged ? const [] : schemas;
+
   /// True when the model repeats a call it was already told not to repeat.
   bool isStuck(List<ParsedToolCall> calls) =>
       _nudged && _keyOf(calls) == _lastCalls;
@@ -1542,7 +1547,7 @@ class GenerationPipeline {
           topP: initialRequest.topP,
           topK: initialRequest.topK,
           maxTokens: initialRequest.maxTokens,
-          tools: turnTools.currentSchemas,
+          tools: repeatGuard.offer(turnTools.currentSchemas),
           webGrounding: initialRequest.webGrounding,
           groundingRegion: initialRequest.groundingRegion,
           enableThinking: initialRequest.enableThinking,
@@ -1817,7 +1822,7 @@ class GenerationPipeline {
             topP: initialRequest.topP,
             topK: initialRequest.topK,
             maxTokens: initialRequest.maxTokens,
-            tools: turnTools.currentSchemas,
+            tools: repeatGuard.offer(turnTools.currentSchemas),
             webGrounding: initialRequest.webGrounding,
             groundingRegion: initialRequest.groundingRegion,
             enableThinking: initialRequest.enableThinking,
