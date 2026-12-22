@@ -30,6 +30,11 @@ class _FakePdfBackend implements PdfTextBackend {
 }
 
 void main() {
+  if (Platform.isLinux) {
+    PdfiumTextBackend.modulePath =
+        File('build/native_assets/linux/libpdfium.so').absolute.path;
+  }
+
   late Directory directory;
 
   setUp(() async {

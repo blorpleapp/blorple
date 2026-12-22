@@ -3,6 +3,7 @@ import 'dart:ffi';
 import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
+import 'package:flutter/foundation.dart';
 import 'package:pdfium_dart/pdfium_dart.dart';
 
 import 'document_ingestion_service.dart';
@@ -11,12 +12,17 @@ import 'document_ingestion_service.dart';
 class PdfiumTextBackend implements PdfTextBackend {
   const PdfiumTextBackend();
 
+  /// Where `flutter test` puts the library on Linux: the package only looks
+  /// next to the app there.
+  @visibleForTesting
+  static String? modulePath;
+
   static PDFium? _instance;
 
   static PDFium get _pdfium {
     final ready = _instance;
     if (ready != null) return ready;
-    final pdfium = getPdfium()..FPDF_InitLibrary();
+    final pdfium = getPdfium(modulePath: modulePath)..FPDF_InitLibrary();
     return _instance = pdfium;
   }
 
