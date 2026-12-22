@@ -37,6 +37,7 @@ We use a specific versioning pattern:
 
 ### Fixed
 - On-device models with strict chat formats, such as Gemma, no longer fail with "Local inference failed" when they use a tool.
+- On-device models can reach a connected service. Asking a small model to find pages in Notion used to search for tools for minutes and then give up.
 - Asking an on-device model about the battery or memory no longer reads the phone's status over and over.
 - A connected service whose actions have complex inputs, such as Notion, no longer stops on-device models from replying.
 - A small model that keeps repeating one tool call now gets a final reply without tools, instead of stopping at the round limit.
