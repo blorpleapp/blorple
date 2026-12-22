@@ -2183,4 +2183,89 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get ollamaVisionBadge => 'विज़न · आपके द्वारा सेट';
+
+  @override
+  String get voiceTitle => 'आवाज़';
+
+  @override
+  String get voiceReadRepliesAloud => 'जवाब ज़ोर से पढ़ें';
+
+  @override
+  String get voicePickerLabel => 'आवाज़';
+
+  @override
+  String get voiceAutomatic => 'स्वचालित';
+
+  @override
+  String get voiceNeedsInternet => 'इंटरनेट आवश्यक है';
+
+  @override
+  String get voiceNeuralGroup => 'न्यूरल आवाज़ें';
+
+  @override
+  String get voiceSpeedLabel => 'गति';
+
+  @override
+  String get voiceListen => 'सुनें';
+
+  @override
+  String get voiceStop => 'रोकें';
+
+  @override
+  String get voiceReadAloudTooltip => 'ज़ोर से पढ़ें';
+
+  @override
+  String get voiceStopReadingTooltip => 'पढ़ना रोकें';
+
+  @override
+  String get voiceSampleSentence =>
+      'Blorple जवाबों को इस तरह ज़ोर से पढ़ता है।';
+
+  @override
+  String get providerInputPriceLabel =>
+      'प्रति 10 लाख इनपुट टोकन कीमत (USD, वैकल्पिक)';
+
+  @override
+  String get providerOutputPriceLabel =>
+      'प्रति 10 लाख आउटपुट टोकन कीमत (USD, वैकल्पिक)';
+
+  @override
+  String get providerPriceInvalidError => 'मान्य गैर-ऋणात्मक कीमत दर्ज करें।';
+
+  @override
+  String get usageRemoteProviders => 'रिमोट प्रोवाइडर';
+
+  @override
+  String get usageMonthLabel => 'महीना';
+
+  @override
+  String usageTokensInOut(String input, String output) {
+    return '$input इन · $output आउट';
+  }
+
+  @override
+  String usageAboutCost(String amount) {
+    return 'लगभग $amount';
+  }
+
+  @override
+  String usageRepliesWithoutCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count जवाब बिना गिनती के',
+      one: '1 जवाब बिना गिनती के',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usageClearAction => 'साफ़ करें';
+
+  @override
+  String get usageClearTitle => 'रिमोट उपयोग साफ़ करें?';
+
+  @override
+  String get usageClearBody =>
+      'इस फ़ोन से रिमोट प्रोवाइडर की दर्ज टोकन गिनती और लागत हटाता है।';
 }

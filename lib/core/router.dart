@@ -17,6 +17,7 @@ import '../features/settings/presentation/screens/template_management_screen.dar
 import '../features/settings/presentation/screens/docs_screen.dart';
 import '../features/settings/presentation/screens/customization_screen.dart';
 import '../features/settings/presentation/screens/storage_settings_screen.dart';
+import '../features/settings/presentation/screens/voice_settings_screen.dart';
 import '../features/settings/presentation/screens/activity_log_screen.dart';
 import '../features/settings/presentation/screens/usage_statistics_screen.dart';
 import '../features/chat/presentation/screens/starred_messages_screen.dart';
@@ -200,6 +201,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'storage',
             builder: (context, state) => const StorageSettingsScreen(),
+          ),
+          GoRoute(
+            path: 'voice',
+            builder: (context, state) => const VoiceSettingsScreen(),
           ),
           GoRoute(
             path: 'model-help',

@@ -588,6 +588,8 @@ class PocketPickerItem<T> {
     this.trailingMeta,
     this.icon,
     this.iconTone,
+    this.enabled = true,
+    this.group,
   });
 
   final T value;
@@ -596,6 +598,10 @@ class PocketPickerItem<T> {
   final String? trailingMeta;
   final IconData? icon;
   final GlassIconTone? iconTone;
+  final bool enabled;
+
+  /// Optional group header shown when this item starts a new section.
+  final String? group;
 }
 
 class PocketGlassPickerSheet {
@@ -629,23 +635,56 @@ class PocketGlassPickerSheet {
             ),
           ];
         }
-        return [
-          for (final item in items)
-            Builder(
-              builder: (ctx) {
-                final isSel = item.value == selectedValue;
-                return LiquidGlassSheetTile(
-                  icon: item.icon,
-                  iconTone: item.iconTone ?? GlassIconTone.neutral,
-                  title: item.title,
-                  subtitle: item.subtitle,
-                  badge: item.trailingMeta,
-                  selected: isSel,
-                  onTap: () => Navigator.of(sheetCtx).pop(item.value),
-                );
-              },
-            ),
-        ];
+        final widgets = <Widget>[];
+        String? lastGroup;
+        for (final item in items) {
+          if (item.group != null && item.group != lastGroup) {
+            lastGroup = item.group;
+            widgets.add(
+              Builder(
+                builder: (ctx) {
+                  final theme = Theme.of(ctx);
+                  return Semantics(
+                    header: true,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 10, 6, 6),
+                      child: Text(
+                        item.group!,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
+          } else if (item.group == null) {
+            lastGroup = null;
+          }
+          final isSel = item.value == selectedValue;
+          final tile = LiquidGlassSheetTile(
+            icon: item.icon,
+            iconTone: item.iconTone ?? GlassIconTone.neutral,
+            title: item.title,
+            subtitle: item.subtitle,
+            badge: item.trailingMeta,
+            selected: isSel,
+            onTap: item.enabled
+                ? () => Navigator.of(sheetCtx).pop(item.value)
+                : null,
+          );
+          widgets.add(
+            item.enabled
+                ? tile
+                : Semantics(
+                    enabled: false,
+                    child: Opacity(opacity: 0.45, child: tile),
+                  ),
+          );
+        }
+        return widgets;
       },
     );
   }

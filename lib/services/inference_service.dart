@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../features/chat/domain/models/sampler_settings.dart';
+import 'remote_usage.dart';
 
 typedef ProgressCallback = void Function(InferenceProgress progress);
 
@@ -186,6 +187,9 @@ class InferenceMetrics {
   final int completionTokens;
   final bool tokenCountsEstimated;
 
+  /// Exact usage reported by a remote provider (never estimated).
+  final RemoteUsage? remoteUsage;
+
   const InferenceMetrics({
     this.tokensPerSecond = 0,
     this.millisecondsPerToken = 0,
@@ -193,6 +197,7 @@ class InferenceMetrics {
     this.promptTokens = 0,
     this.completionTokens = 0,
     this.tokenCountsEstimated = false,
+    this.remoteUsage,
   });
 }
 

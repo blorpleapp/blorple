@@ -10,6 +10,7 @@ import '../services/tool_calling_service.dart';
 import '../services/generation_pipeline.dart';
 import '../services/storage_rolling_summary_repository.dart';
 import '../services/remote_provider_registry.dart';
+import '../services/remote_usage.dart';
 import '../services/chat_diagnostics.dart';
 import '../services/chat_template_presets.dart';
 import '../services/chatgpt_auth_service.dart';
@@ -39,6 +40,7 @@ import '../services/network_gateway.dart';
 import '../services/network_policy_service.dart';
 import '../services/search/search_module.dart';
 import '../features/automations/domain/automation.dart';
+import '../features/chat/presentation/providers/audio_provider.dart';
 import '../features/chat/presentation/providers/chat_provider.dart';
 import '../features/code/domain/code_models.dart' show CodeSession;
 import '../features/code/providers/code_providers.dart';
@@ -64,7 +66,9 @@ final backgroundTaskServiceProvider = Provider<BackgroundTaskService>((ref) {
 });
 
 final audioRecordingServiceProvider = Provider<AudioRecordingService>((ref) {
-  final service = AudioRecordingService();
+  final service = AudioRecordingService(
+    onBeforeStart: () => ref.read(ttsProvider.notifier).stop(),
+  );
   ref.onDispose(service.dispose);
   return service;
 });
@@ -174,6 +178,10 @@ final remoteProviderRegistryProvider = Provider<RemoteProviderRegistry>((ref) {
   return const RemoteProviderRegistry();
 });
 
+final remoteUsageLedgerStoreProvider = Provider<RemoteUsageLedgerStore>((ref) {
+  return RemoteUsageLedgerStore(ref.watch(storageServiceProvider));
+});
+
 final chatGptAuthServiceProvider = Provider<ChatGptAuthService>((ref) {
   return ChatGptAuthService(
     secrets: ref.watch(appSecretServiceProvider),
@@ -201,6 +209,8 @@ final inferenceServiceFactoryProvider = Provider<InferenceServiceFactory>((
       ref.read(storageServiceProvider),
       modelId,
     ),
+    onRemoteUsageRecorded: (record) =>
+        ref.read(remoteUsageLedgerStoreProvider).record(record),
   );
 });
 

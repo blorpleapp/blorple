@@ -23,6 +23,7 @@ import '../chat/presentation/providers/models_provider.dart';
 import '../code/providers/code_providers.dart';
 import '../profile/presentation/providers/profile_provider.dart';
 import '../settings/presentation/providers/appearance_provider.dart';
+import '../settings/presentation/providers/voice_settings_provider.dart';
 import 'data/cloud_account_store.dart';
 import 'data/cloud_collections.dart';
 import 'data/cloud_connection.dart';
@@ -660,6 +661,7 @@ class CloudBackupController extends Notifier<CloudBackupState> {
     if (touched.contains('blorple_settings')) {
       ref
         ..invalidate(appearanceProvider)
+        ..invalidate(voiceSettingsProvider)
         ..invalidate(themeProvider)
         ..invalidate(appLocaleProvider)
         ..invalidate(codeDevicesProvider)

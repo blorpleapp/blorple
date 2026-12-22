@@ -2122,4 +2122,84 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ollamaVisionBadge => '视觉 · 由你设置';
+
+  @override
+  String get voiceTitle => '语音';
+
+  @override
+  String get voiceReadRepliesAloud => '朗读回复';
+
+  @override
+  String get voicePickerLabel => '语音';
+
+  @override
+  String get voiceAutomatic => '自动';
+
+  @override
+  String get voiceNeedsInternet => '需要联网';
+
+  @override
+  String get voiceNeuralGroup => '神经语音';
+
+  @override
+  String get voiceSpeedLabel => '语速';
+
+  @override
+  String get voiceListen => '试听';
+
+  @override
+  String get voiceStop => '停止';
+
+  @override
+  String get voiceReadAloudTooltip => '朗读';
+
+  @override
+  String get voiceStopReadingTooltip => '停止朗读';
+
+  @override
+  String get voiceSampleSentence => 'Blorple 将以这样的声音朗读回复。';
+
+  @override
+  String get providerInputPriceLabel => '每百万输入令牌价格（美元，可选）';
+
+  @override
+  String get providerOutputPriceLabel => '每百万输出令牌价格（美元，可选）';
+
+  @override
+  String get providerPriceInvalidError => '请输入有效的非负价格。';
+
+  @override
+  String get usageRemoteProviders => '远程提供商';
+
+  @override
+  String get usageMonthLabel => '月份';
+
+  @override
+  String usageTokensInOut(String input, String output) {
+    return '输入 $input · 输出 $output';
+  }
+
+  @override
+  String usageAboutCost(String amount) {
+    return '约 $amount';
+  }
+
+  @override
+  String usageRepliesWithoutCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条回复无计数',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get usageClearAction => '清除';
+
+  @override
+  String get usageClearTitle => '清除远程使用记录？';
+
+  @override
+  String get usageClearBody => '将从此手机中删除已记录的远程提供商令牌数和费用。';
 }
