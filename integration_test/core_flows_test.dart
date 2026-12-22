@@ -22,7 +22,7 @@ import 'package:pocketllm_lite/services/tool_calling_service.dart';
 import 'package:pocketllm_lite/services/vector_store_service.dart';
 import 'package:pocketllm_lite/services/rag_service.dart';
 import 'package:pocketllm_lite/features/rag/domain/document.dart';
-import 'package:syncfusion_flutter_pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 
 class _LocalRuntime implements InferenceService {
   bool loaded = false;
@@ -196,20 +196,15 @@ void main() {
 
   testWidgets('PDF pages ingest, index, retrieve, and cite the correct page',
       (tester) async {
-    final pdf = PdfDocument();
-    pdf.pages.add().graphics.drawString(
-          'General project background and planning notes.',
-          PdfStandardFont(PdfFontFamily.helvetica, 12),
-          bounds: const Rect.fromLTWH(40, 40, 450, 100),
-        );
-    pdf.pages.add().graphics.drawString(
-          'Berlin launch logistics require the blue access badge.',
-          PdfStandardFont(PdfFontFamily.helvetica, 12),
-          bounds: const Rect.fromLTWH(40, 40, 450, 100),
-        );
+    final pdf = pw.Document();
+    for (final text in [
+      'General project background and planning notes.',
+      'Berlin launch logistics require the blue access badge.',
+    ]) {
+      pdf.addPage(pw.Page(build: (_) => pw.Text(text)));
+    }
     final fixture = File('${directory.path}/verified_fixture.pdf');
     await fixture.writeAsBytes(await pdf.save(), flush: true);
-    pdf.dispose();
 
     final ingested = await DocumentIngestionService().ingestFile(fixture);
     final document = ingested['document'] as IngestedDocument;

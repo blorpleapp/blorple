@@ -791,8 +791,8 @@ export function TermsPage() {
               <li>
                 <strong>Separate third-party licences:</strong> bundled or
                 downloaded dependencies (such as <code>llama.cpp</code>,{' '}
-                <code>llamadart</code>, Syncfusion PDF community components,
-                Google ML Kit OCR, Whisper bundles, fonts, and AI model weights
+                <code>llamadart</code>, PDFium, Google ML Kit OCR,
+                Whisper bundles, fonts, and AI model weights
                 like Gemma or Llama) remain governed by their own licences and
                 terms of use.
               </li>
