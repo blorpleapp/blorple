@@ -193,7 +193,8 @@ class RAGService {
     _memoryListener = (event) async {
       if (event.type == MemoryChangeType.delete) {
         await removeMemoryEntry(event.memoryId);
-      } else if (event.entry != null) {
+      } else if (event.entry != null &&
+          searchOptions.sourceFilter.includesMemories) {
         await syncMemoryEntry(event.entry!);
       }
     };
@@ -254,6 +255,16 @@ class RAGService {
       AppConstants.ragSourceFilterKey,
       options.sourceFilter.name,
     );
+    // Memories are only indexed while they are searched. The next search that
+    // includes them indexes them again.
+    if (!options.sourceFilter.includesMemories) {
+      await _vectorStore.init();
+      for (final doc in await _vectorStore.getAllDocuments(
+        includeMemories: true,
+      )) {
+        if (doc.isMemory) await _vectorStore.deleteDocument(doc.id);
+      }
+    }
   }
 
   Future<RagSetupStatus> getSetupStatus() async {

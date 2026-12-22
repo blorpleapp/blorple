@@ -354,6 +354,10 @@ void main() {
     );
     await rag.ingestDocument(file);
 
+    // Edits are followed only while memories are searched.
+    await rag.configureSearchOptions(
+      const RagSearchOptions(sourceFilter: RagSourceFilter.both),
+    );
     await memoryService.saveMemory(
       UserMemoryEntry(
         id: 'mem-aurora',
