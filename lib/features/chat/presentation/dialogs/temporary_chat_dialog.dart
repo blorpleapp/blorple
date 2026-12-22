@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../providers/chat_provider.dart';
@@ -36,7 +37,7 @@ Future<bool> confirmLeaveTemporaryChat(
         ),
         PocketActionButton(
           label: l10n.temporaryChatDelete,
-          variant: PocketButtonVariant.secondary,
+          variant: PocketButtonVariant.danger,
           onPressed: () =>
               Navigator.of(dialogContext).pop(TemporaryChatLeaveAction.delete),
         ),

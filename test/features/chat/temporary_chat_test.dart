@@ -196,20 +196,6 @@ class _CalculatorToolInference implements InferenceService {
       const [];
 }
 
-/// The boxes were last used inside the test's fake clock, so they have to be
-/// closed while it still runs.
-Future<void> _closeStorage(WidgetTester tester, Directory dir) async {
-  final closed = Hive.close();
-  for (var i = 0; i < 20; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 5)),
-    );
-    await tester.pump();
-  }
-  await closed;
-  await tester.runAsync(() => dir.delete(recursive: true));
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
