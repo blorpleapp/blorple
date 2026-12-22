@@ -1260,7 +1260,7 @@ class GenerationPipeline {
         topK: request.topK,
         maxTokens: effectiveMaxTokens,
         sampler: request.sampler,
-        tools: runtimeInfo.usesNativeToolSchemas ? nativeToolSchemas : const [],
+        tools: nativeToolSchemas,
         webGrounding: request.webGrounding,
         groundingRegion: request.groundingRegion,
         enableThinking: request.enableThinking,
