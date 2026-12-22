@@ -27,7 +27,7 @@ We use a specific versioning pattern:
 - **Folders.** Pick a folder on the phone, such as an Obsidian vault, and ask about the notes in it. The model can also save a note there after you approve it.
 - Switch any connector off for one chat, or let a service read without asking each time. Changes still ask.
 - **Reasoning level for ChatGPT models**, next to the message box.
-- **Usage in Code mode.** Open the three dots, then Usage, to see how much of your Claude Code, Codex and Antigravity limits is left and when they reset, and the tokens each model used today, this week or this month. Token counts also cover OpenCode, Gemini CLI, Qwen Code and pi. Needs the next bridge update.
+- **Usage in Code mode.** Open the three dots, then Usage, to see how much of your Claude Code, Codex and Antigravity limits is left and when they reset, and the tokens each model used today, this week or this month. Token counts also cover OpenCode, Gemini CLI, Qwen Code and pi. Needs bridge 1.4.0 (`blorple update`).
 - HTML in a reply previews in place, with a button for full screen.
 - **Report a bug** opens a form. Describe the problem, then open a prefilled GitHub issue or share it with the error log attached.
 

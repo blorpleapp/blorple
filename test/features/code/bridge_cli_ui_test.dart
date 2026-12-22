@@ -75,11 +75,11 @@ void main() {
         backend: ShellBackendType.termux,
         isConnected: true,
         supportsAgentRelay: true,
-        bridgeVersion: '1.3.0',
+        bridgeVersion: BridgeDevice.latestBridgeVersion,
       );
       expect(v130.supportsBlorpleCli, isTrue);
       expect(v130.hasBridgeUpdate(), isFalse);
-      expect(v130.hasBridgeUpdate(targetVersion: '1.4.0'), isTrue);
+      expect(v130.hasBridgeUpdate(targetVersion: '99.0.0'), isTrue);
       expect(bridgeUpdateCommandFor(v130), blorpleUpdateCommand);
 
       const offline = BridgeDevice(
