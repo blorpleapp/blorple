@@ -1329,6 +1329,9 @@ class ChatNotifier extends Notifier<ChatState> {
           final snap = await ref.read(deviceTelemetryServiceProvider).collect();
           runtimeContext = snap.formatRuntimeContext(
             strictOffline: strictOffline,
+            deviceStatus: !isLocalModel ||
+                intent.tools.contains('system_info') ||
+                intent.tools.contains('device_telemetry'),
           );
         } catch (_) {
           // Non-fatal: generation proceeds cleanly if telemetry fails.

@@ -46,6 +46,14 @@ void main() {
         block, contains('ram: 4.1 GB free / 12.0 GB total (low_memory=false)'));
     expect(block, contains('storage: 48.2 GB free / 256.0 GB total'));
     expect(block, contains('network: wifi (strict_offline=true)'));
+
+    expect(
+      snap.formatRuntimeContext(strictOffline: true, deviceStatus: false),
+      '[RUNTIME_CONTEXT]\n'
+      'date: 2026-11-28 (Saturday)\n'
+      'time: 02:58 Europe/Berlin (UTC+01:00)\n'
+      '[/RUNTIME_CONTEXT]',
+    );
   });
 
   test('falls back gracefully when probe returns empty map', () async {

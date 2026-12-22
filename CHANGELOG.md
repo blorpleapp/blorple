@@ -40,6 +40,8 @@ We use a specific versioning pattern:
 - A connected service whose actions have complex inputs, such as Notion, no longer stops on-device models from replying.
 - A small model that keeps repeating one tool call now gets a final reply without tools, instead of stopping at the round limit.
 - PDFs that mix typed and scanned pages now have their scanned pages read too. Those pages used to be left out.
+- Asking about a book no longer makes an on-device model open a calendar event.
+- On-device models no longer mention your phone model or battery in answers that are not about the phone.
 - When an on-device model loads but fails while replying, the message says so. It used to say the model failed to start.
 - A connector action that failed or took too long is no longer sent a second time.
 - Connectors with a long tool list show all of their tools.
