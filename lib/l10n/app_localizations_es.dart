@@ -1653,4 +1653,73 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => 'Actualiza el puente para ver el uso';
+
+  @override
+  String get ragSearchOptionsTitle => 'Opciones de búsqueda';
+
+  @override
+  String get ragSearchSourcesLabel => 'Fuentes de búsqueda';
+
+  @override
+  String get ragSourceDocuments => 'Documentos';
+
+  @override
+  String get ragSourceMemories => 'Recuerdos';
+
+  @override
+  String get ragSourceBoth => 'Ambos';
+
+  @override
+  String get ragQueryRewriteTitle => 'Reescritura de consultas';
+
+  @override
+  String get ragHydeTitle => 'Respuesta hipotética (HyDE)';
+
+  @override
+  String get ragListwiseRerankTitle => 'Reordenación por lista';
+
+  @override
+  String get ragReindexDocuments => 'Reindexar documentos';
+
+  @override
+  String get ragReindexDocument => 'Reindexar';
+
+  @override
+  String ragReindexDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se reindexaron $count documentos',
+      one: 'Se reindexó 1 documento',
+      zero: 'Todos los documentos están al día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragNeedsReview => 'Requiere revisión';
+
+  @override
+  String get ragOcrConfidenceSection => 'Confianza OCR por página';
+
+  @override
+  String ragOcrPageConfidence(int page, int percent) {
+    return 'Página $page: $percent%';
+  }
+
+  @override
+  String get ragOcrConfidenceUnavailable =>
+      'No se informó la confianza OCR por página.';
+
+  @override
+  String get ragIndexingCancelled => 'Indexación del documento cancelada.';
+
+  @override
+  String get ragCancelIndexing => 'Cancelar';
+
+  @override
+  String get ragEditMemoryTitle => 'Editar recuerdo';
+
+  @override
+  String get ragSaveChanges => 'Guardar';
 }

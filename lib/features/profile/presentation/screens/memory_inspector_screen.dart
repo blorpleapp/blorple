@@ -1,8 +1,10 @@
 import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../services/local_memory_service.dart';
+import '../../../../services/rag_service.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers.dart';
 
@@ -96,6 +98,80 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
     );
   }
 
+  void _showEditMemoryDialog(UserMemoryEntry entry) {
+    final l10n = AppLocalizations.of(context);
+    final controller = TextEditingController(text: entry.fact);
+    MemoryType category = entry.type;
+
+    showGlassDialog(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => GlassDialog.alert(
+          title: Text(l10n.ragEditMemoryTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PocketGlassSelectRow(
+                label: 'Category',
+                value: category.displayName,
+                onTap: () async {
+                  final picked = await PocketGlassPickerSheet.show<MemoryType>(
+                    context: dialogContext,
+                    title: 'Category',
+                    selectedValue: category,
+                    items: MemoryType.values
+                        .map(
+                          (t) => PocketPickerItem<MemoryType>(
+                            value: t,
+                            title: t.displayName,
+                            icon: Icons.label_outline,
+                          ),
+                        )
+                        .toList(growable: false),
+                  );
+                  if (picked != null) {
+                    setDialogState(() => category = picked);
+                  }
+                },
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Fact / Instruction',
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            PocketActionButton(
+              label: l10n.cancel,
+              variant: PocketButtonVariant.secondary,
+              onPressed: () => Navigator.pop(dialogContext),
+            ),
+            PocketActionButton(
+              label: l10n.ragSaveChanges,
+              onPressed: () async {
+                if (controller.text.trim().isNotEmpty) {
+                  await LocalMemoryService().editMemory(
+                    entry.id,
+                    fact: controller.text.trim(),
+                    type: category,
+                  );
+                  if (mounted) setState(() {});
+                  if (!dialogContext.mounted) return;
+                  Navigator.pop(dialogContext);
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -106,6 +182,7 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
       glyphOnColor: colors.surface,
     );
     final memoryService = LocalMemoryService();
+    ref.watch(ragServiceProvider);
     final memories = memoryService.getMemories(type: _selectedCategory);
     final storage = ref.watch(storageServiceProvider);
     final autoExtraction = storage.getSetting(
@@ -227,6 +304,12 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
+                                  AppIconButton(
+                                    icon: AppIcons.editOutlined,
+                                    tooltip: AppLocalizations.of(context)
+                                        .ragEditMemoryTitle,
+                                    onPressed: () => _showEditMemoryDialog(mem),
+                                  ),
                                   LiquidGlassToggle(
                                     value: mem.enabled,
                                     style: toggleStyle,

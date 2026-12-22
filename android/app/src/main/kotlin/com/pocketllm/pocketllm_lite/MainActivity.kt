@@ -456,7 +456,21 @@ class MainActivity : FlutterFragmentActivity() {
                 val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
                 recognizer.process(image)
                     .addOnSuccessListener { recognized ->
-                        result.success(mapOf("text" to recognized.text, "confidence" to null))
+                        val confidences = recognized.textBlocks
+                            .flatMap { it.lines }
+                            .map { it.confidence }
+                            .filter { it.isFinite() && it in 0.0f..1.0f }
+                        val avgConfidence: Double? = if (confidences.isEmpty()) {
+                            null
+                        } else {
+                            confidences.map { it.toDouble() }.average()
+                        }
+                        result.success(
+                            mapOf(
+                                "text" to recognized.text,
+                                "confidence" to avgConfidence,
+                            ),
+                        )
                         recognizer.close()
                     }
                     .addOnFailureListener { error ->

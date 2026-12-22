@@ -1612,4 +1612,71 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => '使用量を見るにはブリッジを更新してください';
+
+  @override
+  String get ragSearchOptionsTitle => '検索オプション';
+
+  @override
+  String get ragSearchSourcesLabel => '検索対象';
+
+  @override
+  String get ragSourceDocuments => 'ドキュメント';
+
+  @override
+  String get ragSourceMemories => 'メモリ';
+
+  @override
+  String get ragSourceBoth => '両方';
+
+  @override
+  String get ragQueryRewriteTitle => 'クエリ書き換え';
+
+  @override
+  String get ragHydeTitle => '仮想回答 (HyDE)';
+
+  @override
+  String get ragListwiseRerankTitle => 'リストワイズ再ランキング';
+
+  @override
+  String get ragReindexDocuments => 'ドキュメントを再インデックス';
+
+  @override
+  String get ragReindexDocument => '再インデックス';
+
+  @override
+  String ragReindexDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のドキュメントを再インデックスしました',
+      zero: 'すべてのドキュメントは最新です',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragNeedsReview => '要確認';
+
+  @override
+  String get ragOcrConfidenceSection => 'ページごとの OCR 信頼度';
+
+  @override
+  String ragOcrPageConfidence(int page, int percent) {
+    return '$page ページ: $percent%';
+  }
+
+  @override
+  String get ragOcrConfidenceUnavailable => 'ページごとの OCR 信頼度は報告されませんでした。';
+
+  @override
+  String get ragIndexingCancelled => 'ドキュメントのインデックス作成をキャンセルしました。';
+
+  @override
+  String get ragCancelIndexing => 'キャンセル';
+
+  @override
+  String get ragEditMemoryTitle => 'メモリを編集';
+
+  @override
+  String get ragSaveChanges => '保存';
 }

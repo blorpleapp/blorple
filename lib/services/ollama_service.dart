@@ -196,6 +196,16 @@ class OllamaService {
     required String model,
     required String input,
   }) async {
+    final batch = await generateEmbeddingsBatch(model: model, inputs: [input]);
+    return batch.first;
+  }
+
+  /// Calls Ollama `/api/embed` with a list of inputs in one request.
+  Future<List<List<double>>> generateEmbeddingsBatch({
+    required String model,
+    required List<String> inputs,
+  }) async {
+    if (inputs.isEmpty) return const [];
     final response = await _network
         .post(
           Uri.parse('$_baseUrl/api/embed'),
@@ -205,7 +215,7 @@ class OllamaService {
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode({
             'model': model,
-            'input': input,
+            'input': inputs.length == 1 ? inputs.first : inputs,
             'truncate': false,
           }),
         )
@@ -217,14 +227,17 @@ class OllamaService {
     }
     final body = jsonDecode(response.body) as Map<String, dynamic>;
     final embeddings = body['embeddings'] as List?;
-    if (embeddings == null || embeddings.isEmpty) {
-      throw Exception('Ollama returned no embedding vector.');
+    if (embeddings == null || embeddings.length != inputs.length) {
+      throw Exception('Ollama returned an unexpected embedding count.');
     }
-    final first = embeddings.first as List?;
-    if (first == null || first.isEmpty) {
-      throw Exception('Ollama returned an empty embedding vector.');
+    final results = <List<double>>[];
+    for (final raw in embeddings) {
+      if (raw is! List || raw.isEmpty) {
+        throw Exception('Ollama returned an empty embedding vector.');
+      }
+      results.add(raw.map((value) => (value as num).toDouble()).toList());
     }
-    return first.map((value) => (value as num).toDouble()).toList();
+    return results;
   }
 
   Stream<PullProgress> pullModel(String modelName) async* {

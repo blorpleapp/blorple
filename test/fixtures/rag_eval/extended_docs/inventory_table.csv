@@ -1,0 +1,11 @@
+sku,item,category,bin,reorder_level
+HW-101,Brass Wood Screws 30mm,Fasteners,A1,50
+HW-102,Stainless Bolts M6,Fasteners,A2,40
+HW-103,Rubber Washers 12mm,Plumbing,B1,25
+HW-104,PTFE Thread Tape,Plumbing,B2,15
+HW-105,Cotton Buffing Pad,Finishing,C1,12
+HW-106,Raw Tung Oil 500ml,Finishing,C2,6
+HW-107,Desiccant Silica Pack,Storage,D1,20
+HW-108,Silicone Gasket Ring,Plumbing,B3,18
+HW-109,Sandpaper Sheet 180 Grit,Finishing,C3,30
+HW-110,Ceramic Fuse 13A,Electrical,E1,10

@@ -1,13 +1,21 @@
+import 'dart:convert';
 import 'dart:math';
 import 'package:hive_ce/hive.dart';
 import '../features/rag/domain/document.dart';
 import 'bm25_scorer.dart';
+import 'local_memory_service.dart';
 import 'reciprocal_rank_fusion.dart';
 
 class VectorStoreService {
   static const double defaultMinimumSimilarity = 0.15;
   static const double semanticRelativeCutoffRatio = 0.6;
   static const double keywordRelativeCutoffRatio = 0.35;
+  static const String memoryDocumentIdPrefix = '__memory__:';
+
+  static String memoryDocId(String memoryId) =>
+      '$memoryDocumentIdPrefix$memoryId';
+
+  static String memoryChunkId(String memoryId) => 'mem_chunk_$memoryId';
 
   late Box<Map> _embeddingsBox;
   late Box<Map> _documentsBox;
@@ -59,10 +67,144 @@ class VectorStoreService {
     }
   }
 
-  Future<List<IngestedDocument>> getAllDocuments() async {
+  /// Atomically replaces a document's chunks and embeddings while preserving
+  /// its document ID. Old chunks are deleted only after the new chunks and
+  /// updated document record are persisted; on error, newly written chunks are
+  /// rolled back and the previous index remains intact.
+  Future<void> replaceDocument(
+    IngestedDocument doc,
+    List<DocumentChunk> chunks,
+    List<List<double>>? embeddings,
+  ) async {
+    await init();
+    if (embeddings != null && chunks.length != embeddings.length) {
+      throw ArgumentError(
+        'Every semantic document chunk must have one real embedding vector.',
+      );
+    }
+    if (embeddings?.any((vector) => vector.isEmpty) ?? false) {
+      throw ArgumentError('Document embeddings cannot be empty.');
+    }
+
+    final newIds = chunks.map((chunk) => chunk.id).toSet();
+    final oldChunkIds = _chunksBox.values
+        .map((map) => DocumentChunk.fromJson(Map<String, dynamic>.from(map)))
+        .where(
+            (chunk) => chunk.documentId == doc.id && !newIds.contains(chunk.id))
+        .map((chunk) => chunk.id)
+        .toList(growable: false);
+
+    final writtenIds = <String>[];
+    try {
+      for (int i = 0; i < chunks.length; i++) {
+        final chunk = chunks[i];
+        await _chunksBox.put(chunk.id, chunk.toJson());
+        if (embeddings != null) {
+          await _embeddingsBox.put(chunk.id, {
+            'vector': embeddings[i],
+            'schemaVersion': 2,
+          });
+        } else {
+          await _embeddingsBox.delete(chunk.id);
+        }
+        writtenIds.add(chunk.id);
+      }
+      await _documentsBox.put(doc.id, doc.toJson());
+    } catch (_) {
+      await _chunksBox.deleteAll(writtenIds);
+      await _embeddingsBox.deleteAll(writtenIds);
+      rethrow;
+    }
+
+    if (oldChunkIds.isNotEmpty) {
+      await _chunksBox.deleteAll(oldChunkIds);
+      await _embeddingsBox.deleteAll(oldChunkIds);
+    }
+  }
+
+  /// Indexes or updates a local memory entry in the vector store under
+  /// `sourceType: 'memory'`. Disabled, superseded, or sensitive memories are
+  /// removed from the index.
+  Future<void> upsertMemory(
+    UserMemoryEntry memory, {
+    List<double>? embedding,
+  }) async {
+    await init();
+    if (!memory.enabled ||
+        memory.supersededAt != null ||
+        memory.sensitive ||
+        memory.fact.trim().isEmpty) {
+      await deleteMemory(memory.id);
+      return;
+    }
+
+    final docId = memoryDocId(memory.id);
+    final chunkId = memoryChunkId(memory.id);
+    final vector = (embedding != null && embedding.isNotEmpty)
+        ? embedding
+        : (memory.embedding != null && memory.embedding!.isNotEmpty
+            ? memory.embedding
+            : null);
+
+    final doc = IngestedDocument(
+      id: docId,
+      title: memory.type.displayName,
+      filename: 'Memory',
+      totalChunks: 1,
+      sizeBytes: utf8.encode(memory.fact).length,
+      ingestedAt: memory.updatedAt,
+      metadata: {
+        'sourceType': DocumentChunk.sourceTypeMemory,
+        'memoryId': memory.id,
+        'memoryType': memory.type.name,
+        'memoryTypeLabel': memory.type.displayName,
+        'subject': memory.subject,
+        'retrievalMode': vector == null ? 'keyword' : 'hybrid',
+        'schemaVersion': 2,
+      },
+    );
+    final chunk = DocumentChunk(
+      id: chunkId,
+      documentId: docId,
+      content: memory.fact,
+      index: 0,
+      metadata: {
+        'sourceType': DocumentChunk.sourceTypeMemory,
+        'memoryId': memory.id,
+        'memoryType': memory.type.name,
+        'memoryTypeLabel': memory.type.displayName,
+        'subject': memory.subject,
+        'filename': 'Memory (${memory.type.displayName})',
+        'updatedAt': memory.updatedAt.toIso8601String(),
+      },
+    );
+    await replaceDocument(
+      doc,
+      [chunk],
+      vector == null ? null : [vector],
+    );
+  }
+
+  Future<void> deleteMemory(String memoryId) async {
+    await deleteDocument(memoryDocId(memoryId));
+  }
+
+  Future<bool> hasIndexedMemories() async {
+    await init();
+    for (final raw in _documentsBox.values) {
+      final doc = IngestedDocument.fromJson(Map<String, dynamic>.from(raw));
+      if (doc.isMemory) return true;
+    }
+    return false;
+  }
+
+  Future<List<IngestedDocument>> getAllDocuments({
+    bool includeMemories = false,
+  }) async {
     await init();
     return _documentsBox.values
         .map((map) => IngestedDocument.fromJson(Map<String, dynamic>.from(map)))
+        .where((doc) => includeMemories || !doc.isMemory)
         .toList();
   }
 
@@ -232,16 +374,32 @@ class VectorStoreService {
     await _embeddingsBox.deleteAll(chunkIdsToDelete);
   }
 
-  bool _matchesDocFilter(
-    String documentId, {
+  bool _matchesFilter(
+    DocumentChunk chunk, {
     String? filterDocId,
     Set<String>? filterDocIds,
+    Set<String>? sourceTypes,
+    bool allowMemoriesWithDocFilter = false,
   }) {
-    if (filterDocId != null && documentId != filterDocId) return false;
-    if (filterDocIds != null && !filterDocIds.contains(documentId)) {
+    if (sourceTypes != null && !sourceTypes.contains(chunk.sourceType)) {
       return false;
     }
+    if (filterDocId != null && chunk.documentId != filterDocId) return false;
+    if (filterDocIds != null) {
+      if (chunk.isMemory && allowMemoriesWithDocFilter) {
+        return true;
+      }
+      if (!filterDocIds.contains(chunk.documentId)) {
+        return false;
+      }
+    }
     return true;
+  }
+
+  String _lexicalTextForChunk(DocumentChunk chunk) {
+    final headingPath = chunk.headingPath;
+    if (headingPath == null || headingPath.isEmpty) return chunk.content;
+    return '$headingPath\n${chunk.content}';
   }
 
   Future<List<DocumentChunk>> search(
@@ -249,6 +407,8 @@ class VectorStoreService {
     int topK = 5,
     String? filterDocId,
     Set<String>? filterDocIds,
+    Set<String>? sourceTypes,
+    bool allowMemoriesWithDocFilter = false,
     double minimumSimilarity = 0.15,
   }) async {
     final results = await searchWithScores(
@@ -256,6 +416,8 @@ class VectorStoreService {
       topK: topK,
       filterDocId: filterDocId,
       filterDocIds: filterDocIds,
+      sourceTypes: sourceTypes,
+      allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
       minimumSimilarity: minimumSimilarity,
     );
     return results.map((result) => result.chunk).toList(growable: false);
@@ -266,11 +428,17 @@ class VectorStoreService {
     int topK = 5,
     String? filterDocId,
     Set<String>? filterDocIds,
+    Set<String>? sourceTypes,
+    bool allowMemoriesWithDocFilter = false,
     double minimumSimilarity = defaultMinimumSimilarity,
   }) async {
     await init();
     if (queryEmbedding.isEmpty || topK <= 0) return const [];
-    if (filterDocIds != null && filterDocIds.isEmpty) return const [];
+    if (filterDocIds != null &&
+        filterDocIds.isEmpty &&
+        !allowMemoriesWithDocFilter) {
+      return const [];
+    }
 
     final results = <DocumentSearchResult>[];
 
@@ -279,10 +447,12 @@ class VectorStoreService {
       if (chunkMap == null) continue;
 
       final chunk = DocumentChunk.fromJson(Map<String, dynamic>.from(chunkMap));
-      if (!_matchesDocFilter(
-        chunk.documentId,
+      if (!_matchesFilter(
+        chunk,
         filterDocId: filterDocId,
         filterDocIds: filterDocIds,
+        sourceTypes: sourceTypes,
+        allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
       )) {
         continue;
       }
@@ -327,24 +497,33 @@ class VectorStoreService {
     int topK = 5,
     String? filterDocId,
     Set<String>? filterDocIds,
+    Set<String>? sourceTypes,
+    bool allowMemoriesWithDocFilter = false,
   }) async {
     await init();
     if (topK <= 0) return const [];
-    if (filterDocIds != null && filterDocIds.isEmpty) return const [];
+    if (filterDocIds != null &&
+        filterDocIds.isEmpty &&
+        !allowMemoriesWithDocFilter) {
+      return const [];
+    }
     final queryTerms = _terms(queryText);
     if (queryTerms.isEmpty) return const [];
     final chunks = _chunksBox.values
         .map((map) => DocumentChunk.fromJson(Map<String, dynamic>.from(map)))
         .where(
-          (chunk) => _matchesDocFilter(
-            chunk.documentId,
+          (chunk) => _matchesFilter(
+            chunk,
             filterDocId: filterDocId,
             filterDocIds: filterDocIds,
+            sourceTypes: sourceTypes,
+            allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
           ),
         )
         .toList(growable: false);
     if (chunks.isEmpty) return const [];
-    final corpus = chunks.map((chunk) => _terms(chunk.content)).toList();
+    final corpus =
+        chunks.map((chunk) => _terms(_lexicalTextForChunk(chunk))).toList();
     final averageLength = corpus.fold<int>(
           0,
           (sum, terms) => sum + terms.length,
@@ -385,6 +564,8 @@ class VectorStoreService {
     int topK = 5,
     String? filterDocId,
     Set<String>? filterDocIds,
+    Set<String>? sourceTypes,
+    bool allowMemoriesWithDocFilter = false,
     @Deprecated('RRF uses rank positions instead of score weights.')
     double denseWeight = 0.6,
     double lambdaMmr = 0.75,
@@ -394,7 +575,11 @@ class VectorStoreService {
     if (queryText.trim().isEmpty || queryEmbedding.isEmpty || topK <= 0) {
       return const [];
     }
-    if (filterDocIds != null && filterDocIds.isEmpty) return const [];
+    if (filterDocIds != null &&
+        filterDocIds.isEmpty &&
+        !allowMemoriesWithDocFilter) {
+      return const [];
+    }
     if (denseWeight < 0 || denseWeight > 1) {
       throw ArgumentError.value(denseWeight, 'denseWeight', 'must be 0 to 1');
     }
@@ -409,10 +594,12 @@ class VectorStoreService {
       final chunkMap = _chunksBox.get(key);
       if (chunkMap == null) continue;
       final chunk = DocumentChunk.fromJson(Map<String, dynamic>.from(chunkMap));
-      if (!_matchesDocFilter(
-        chunk.documentId,
+      if (!_matchesFilter(
+        chunk,
         filterDocId: filterDocId,
         filterDocIds: filterDocIds,
+        sourceTypes: sourceTypes,
+        allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
       )) {
         continue;
       }
@@ -439,7 +626,7 @@ class VectorStoreService {
     final candidates = candidatesById.values.toList(growable: false);
     final queryTerms = _terms(queryText);
     final corpus = candidates
-        .map((candidate) => _terms(candidate.chunk.content))
+        .map((candidate) => _terms(_lexicalTextForChunk(candidate.chunk)))
         .toList(growable: false);
     final averageLength = corpus.fold<int>(
           0,

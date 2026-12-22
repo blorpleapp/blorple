@@ -1639,4 +1639,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => 'Update the bridge to see usage';
+
+  @override
+  String get ragSearchOptionsTitle => 'Search options';
+
+  @override
+  String get ragSearchSourcesLabel => 'Search sources';
+
+  @override
+  String get ragSourceDocuments => 'Documents';
+
+  @override
+  String get ragSourceMemories => 'Memories';
+
+  @override
+  String get ragSourceBoth => 'Both';
+
+  @override
+  String get ragQueryRewriteTitle => 'Query rewriting';
+
+  @override
+  String get ragHydeTitle => 'Sample answer (HyDE)';
+
+  @override
+  String get ragListwiseRerankTitle => 'Reranking';
+
+  @override
+  String get ragReindexDocuments => 'Re-index documents';
+
+  @override
+  String get ragReindexDocument => 'Re-index';
+
+  @override
+  String ragReindexDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Re-indexed $count documents',
+      one: 'Re-indexed 1 document',
+      zero: 'All documents up to date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragNeedsReview => 'Needs review';
+
+  @override
+  String get ragOcrConfidenceSection => 'OCR page confidence';
+
+  @override
+  String ragOcrPageConfidence(int page, int percent) {
+    return 'Page $page: $percent%';
+  }
+
+  @override
+  String get ragOcrConfidenceUnavailable =>
+      'Per-page OCR confidence was not reported.';
+
+  @override
+  String get ragIndexingCancelled => 'Document indexing cancelled.';
+
+  @override
+  String get ragCancelIndexing => 'Cancel';
+
+  @override
+  String get ragEditMemoryTitle => 'Edit Memory Entry';
+
+  @override
+  String get ragSaveChanges => 'Save';
 }

@@ -29,6 +29,50 @@ class PromptComposition {
 class PromptComposer {
   const PromptComposer();
 
+  static const String queryRewriteSystemPrompt =
+      'Rewrite the user question into a concise search query for local '
+      'document retrieval. Include key domain terms and close synonyms that '
+      'help find the matching passage. Output only the rewritten query on a '
+      'single line with no quotes, labels, or explanation.';
+
+  static const String hydeSystemPrompt =
+      'Write a short 2-3 sentence hypothetical reference excerpt that directly '
+      'answers the user question using concrete terminology likely to appear '
+      'in a manual or note. Output only the excerpt with no preamble.';
+
+  static const String listwiseRerankSystemPrompt =
+      'Rank the candidate passages from most relevant to least relevant for '
+      'answering the user question. Output ONLY a JSON array of 1-based '
+      'passage numbers, for example [3, 1, 2]. Do not add any explanation.';
+
+  static String buildQueryRewritePrompt(String query) =>
+      'Question:\n${query.trim()}';
+
+  static String buildHydePrompt(String query) => 'Question:\n${query.trim()}';
+
+  static String buildListwiseRerankPrompt({
+    required String query,
+    required List<String> passages,
+    int maxPassageChars = 360,
+  }) {
+    final buffer = StringBuffer()
+      ..writeln('Question: ${query.trim()}')
+      ..writeln()
+      ..writeln('Candidate passages:');
+    for (var i = 0; i < passages.length; i++) {
+      final cleaned = passages[i].replaceAll(RegExp(r'\s+'), ' ').trim();
+      final clipped = cleaned.length > maxPassageChars
+          ? '${cleaned.substring(0, maxPassageChars)}...'
+          : cleaned;
+      buffer.writeln('[${i + 1}] $clipped');
+    }
+    buffer.writeln();
+    buffer.write(
+      'Return ONLY a JSON array ranking passage numbers 1 to ${passages.length}:',
+    );
+    return buffer.toString();
+  }
+
   /// Composes a single combined prompt (legacy callers & tests).
   String compose({
     String? basePolicy,

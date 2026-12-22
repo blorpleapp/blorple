@@ -33,28 +33,44 @@ String linkInlineCitations(
 
 String _linkCitationsInText(String text, List<MessageCitation> citations) {
   var result = text;
-  // Link numbered anchors (`[Source 1]`, `[Source 2]`, ...) without matching
+  // Link numbered anchors (`[Source 1]`, `[Memory 2]`, ...) without matching
   // labels that are already markdown links (`[Source 1](...)`).
   result = result.replaceAllMapped(
-    RegExp(r'\[Source\s+(\d+)\](?!\()'),
+    RegExp(r'\[(Source|Memory)\s+(\d+)\](?!\()'),
     (match) {
-      final number = int.tryParse(match.group(1)!);
+      final kind = match.group(1)!;
+      final number = int.tryParse(match.group(2)!);
       if (number == null || number < 1 || number > citations.length) {
         return match.group(0)!;
       }
-      return '[Source $number](citation://${number - 1})';
+      return '[$kind $number](citation://${number - 1})';
     },
   );
 
-  // Also link exact bracketed filename/page/section labels if the model cited
-  // the file label directly instead of `[Source N]`.
+  // Also link exact bracketed filename/page/section/heading/row/memory labels
+  // if the model cited the source label directly instead of `[Source N]`.
   for (var index = 0; index < citations.length; index++) {
     final citation = citations[index];
-    final promptLabel = citation.page != null
-        ? '[${citation.filename}, page ${citation.page}]'
-        : citation.section != null
-            ? '[${citation.filename}, section ${citation.section}]'
-            : '[${citation.filename}]';
+    final String promptLabel;
+    if (citation.isMemory) {
+      promptLabel =
+          citation.memoryType != null && citation.memoryType!.isNotEmpty
+              ? '[Memory: ${citation.memoryType}]'
+              : '[Saved memory]';
+    } else if (citation.headingPath != null &&
+        citation.headingPath!.isNotEmpty) {
+      promptLabel = citation.page != null
+          ? '[${citation.filename}, page ${citation.page}, ${citation.headingPath}]'
+          : '[${citation.filename}, ${citation.headingPath}]';
+    } else if (citation.rowRange != null && citation.rowRange!.isNotEmpty) {
+      promptLabel = '[${citation.filename}, rows ${citation.rowRange}]';
+    } else if (citation.page != null) {
+      promptLabel = '[${citation.filename}, page ${citation.page}]';
+    } else if (citation.section != null) {
+      promptLabel = '[${citation.filename}, section ${citation.section}]';
+    } else {
+      promptLabel = '[${citation.filename}]';
+    }
     final pattern = RegExp('${RegExp.escape(promptLabel)}(?!\\()');
     result = result.replaceAll(pattern, '$promptLabel(citation://$index)');
   }
@@ -144,7 +160,8 @@ class CitationChips extends StatelessWidget {
               for (var i = 0; i < citations.length; i++)
                 Semantics(
                   button: true,
-                  label: 'Source ${i + 1}: ${citations[i].label}. '
+                  label: '${citations[i].isMemory ? 'Memory' : 'Source'} '
+                      '${i + 1}: ${citations[i].label}. '
                       'Opens the passage.',
                   excludeSemantics: true,
                   child: ActionChip(
@@ -152,14 +169,20 @@ class CitationChips extends StatelessWidget {
                       radius: 9,
                       backgroundColor:
                           scheme.surfaceContainerHighest.withValues(alpha: 0.9),
-                      child: Text(
-                        '${i + 1}',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: scheme.onSurface,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      child: citations[i].isMemory
+                          ? Icon(
+                              Icons.memory_rounded,
+                              size: 11,
+                              color: scheme.onSurface,
+                            )
+                          : Text(
+                              '${i + 1}',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: scheme.onSurface,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                     ),
                     label: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 220),
@@ -205,12 +228,13 @@ Future<void> showCitationSheet(BuildContext context, MessageCitation citation) {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(citation.filename, style: theme.textTheme.titleMedium),
-                if (citation.page != null || citation.section != null)
+                Text(
+                  citation.isMemory ? 'Saved memory' : citation.filename,
+                  style: theme.textTheme.titleMedium,
+                ),
+                if (citation.locationDetail != null)
                   Text(
-                    citation.page != null
-                        ? 'Page ${citation.page}'
-                        : 'Section ${citation.section}',
+                    citation.locationDetail!,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -226,8 +250,12 @@ Future<void> showCitationSheet(BuildContext context, MessageCitation citation) {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'This is the passage the app gave the model. The model may '
-                  'not have used it, so check the reply against it.',
+                  citation.isMemory
+                      ? 'This is a saved memory the app gave the model. '
+                          'The model may not have used it, so check the reply '
+                          'against it.'
+                      : 'This is the passage the app gave the model. The model '
+                          'may not have used it, so check the reply against it.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),

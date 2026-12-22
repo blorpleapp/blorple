@@ -2993,6 +2993,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update the bridge to see usage'**
   String get usageUpdateBridge;
+
+  /// No description provided for @ragSearchOptionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search options'**
+  String get ragSearchOptionsTitle;
+
+  /// No description provided for @ragSearchSourcesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search sources'**
+  String get ragSearchSourcesLabel;
+
+  /// No description provided for @ragSourceDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get ragSourceDocuments;
+
+  /// No description provided for @ragSourceMemories.
+  ///
+  /// In en, this message translates to:
+  /// **'Memories'**
+  String get ragSourceMemories;
+
+  /// No description provided for @ragSourceBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get ragSourceBoth;
+
+  /// No description provided for @ragQueryRewriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Query rewriting'**
+  String get ragQueryRewriteTitle;
+
+  /// No description provided for @ragHydeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample answer (HyDE)'**
+  String get ragHydeTitle;
+
+  /// No description provided for @ragListwiseRerankTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reranking'**
+  String get ragListwiseRerankTitle;
+
+  /// No description provided for @ragReindexDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-index documents'**
+  String get ragReindexDocuments;
+
+  /// No description provided for @ragReindexDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-index'**
+  String get ragReindexDocument;
+
+  /// No description provided for @ragReindexDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{All documents up to date} =1{Re-indexed 1 document} other{Re-indexed {count} documents}}'**
+  String ragReindexDone(int count);
+
+  /// No description provided for @ragNeedsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs review'**
+  String get ragNeedsReview;
+
+  /// No description provided for @ragOcrConfidenceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR page confidence'**
+  String get ragOcrConfidenceSection;
+
+  /// No description provided for @ragOcrPageConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page}: {percent}%'**
+  String ragOcrPageConfidence(int page, int percent);
+
+  /// No description provided for @ragOcrConfidenceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Per-page OCR confidence was not reported.'**
+  String get ragOcrConfidenceUnavailable;
+
+  /// No description provided for @ragIndexingCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Document indexing cancelled.'**
+  String get ragIndexingCancelled;
+
+  /// No description provided for @ragCancelIndexing.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get ragCancelIndexing;
+
+  /// No description provided for @ragEditMemoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Memory Entry'**
+  String get ragEditMemoryTitle;
+
+  /// No description provided for @ragSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get ragSaveChanges;
 }
 
 class _AppLocalizationsDelegate
