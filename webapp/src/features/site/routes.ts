@@ -366,7 +366,7 @@ export const SITE_PAGES: SitePage[] = [
   },
   {
     path: '/use-cases',
-    title: 'Offline AI on Android: use cases and guides',
+    title: 'Use cases: offline AI chat and local LLMs on Android',
     description:
       'Android guides for offline AI chat, local LLMs by RAM size, private chat with no account, travel, journalism and connecting Ollama.',
     kicker: 'Use cases',
@@ -411,7 +411,7 @@ export const SITE_PAGES: SitePage[] = [
   },
   {
     path: '/use-cases/private-ai-chat-no-account',
-    title: 'Private AI chat for Android with no account',
+    title: 'Private AI chat with no account on Android',
     description:
       'Private, open-source AI chat on Android with no login, subscription or ads. Check for yourself that nothing leaves your phone.',
     kicker: 'Privacy',
