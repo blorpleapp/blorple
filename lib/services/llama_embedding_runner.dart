@@ -76,7 +76,9 @@ class LlamaEmbeddingRunner {
   final bool Function()? _isChatModelLoaded;
   final int? Function()? _loadedChatModelBytes;
   final int Function()? _loadedChatContextSize;
-  final Future<void> Function()? _unloadChatModel;
+
+  /// Returns false when the chat model is busy and has to stay.
+  final Future<bool> Function()? _unloadChatModel;
   final void Function(String notice)? _onMemoryNotice;
   final ErrorLogService? _errorLogService;
 
@@ -98,7 +100,7 @@ class LlamaEmbeddingRunner {
     bool Function()? isChatModelLoaded,
     int? Function()? loadedChatModelBytes,
     int Function()? loadedChatContextSize,
-    Future<void> Function()? unloadChatModel,
+    Future<bool> Function()? unloadChatModel,
     void Function(String notice)? onMemoryNotice,
     ErrorLogService? errorLogService,
   })  : _locateModel = locateModel,
@@ -353,7 +355,12 @@ class LlamaEmbeddingRunner {
               (chatEst.totalGb + embedderEst.totalGb) > safeBudget;
 
           if (tooTightByAvailable || tooTightCombined) {
-            await _unloadChatModel?.call();
+            if (await _unloadChatModel?.call() != true) {
+              throw const InsufficientMemoryError(
+                'Not enough free memory to search by meaning while a reply is '
+                'being written.',
+              );
+            }
             freedChatForLowMemory = true;
             const notice =
                 'Memory was too low to keep both models loaded; freed the chat '

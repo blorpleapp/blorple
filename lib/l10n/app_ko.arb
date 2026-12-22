@@ -634,5 +634,6 @@
   "ragEmbedderBrokenNotice": "임베딩 모델을 실행할 수 없습니다({error}). 대신 키워드 검색을 사용합니다.",
   "ragConnectionsTitle": "연결",
   "ragConnectionsCount": "{count, plural, other{연결 {count}개}}",
-  "ragConnectionsFull": "연결 {count}개(한도 도달)"
+  "ragConnectionsFull": "연결 {count}개(한도 도달)",
+  "ragConnectionsNeedModel": "이 기기에 있는 채팅 모델이 필요합니다"
 }

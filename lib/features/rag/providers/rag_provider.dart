@@ -19,6 +19,9 @@ class RagDocumentsState {
   final bool lastOperationCancelled;
   final int connectionsCount;
   final bool connectionsFull;
+
+  /// Connections are on, but the chosen chat model is not on this device.
+  final bool connectionsNeedModel;
   final String? embedderError;
 
   RagDocumentsState({
@@ -32,6 +35,7 @@ class RagDocumentsState {
     this.lastOperationCancelled = false,
     this.connectionsCount = 0,
     this.connectionsFull = false,
+    this.connectionsNeedModel = false,
     this.embedderError,
   });
 
@@ -72,6 +76,7 @@ class RagDocumentsState {
     bool? lastOperationCancelled,
     int? connectionsCount,
     bool? connectionsFull,
+    bool? connectionsNeedModel,
     String? embedderError,
     bool clearEmbedderError = false,
   }) {
@@ -88,6 +93,7 @@ class RagDocumentsState {
           lastOperationCancelled ?? this.lastOperationCancelled,
       connectionsCount: connectionsCount ?? this.connectionsCount,
       connectionsFull: connectionsFull ?? this.connectionsFull,
+      connectionsNeedModel: connectionsNeedModel ?? this.connectionsNeedModel,
       embedderError:
           clearEmbedderError ? null : (embedderError ?? this.embedderError),
     );
@@ -118,7 +124,11 @@ class RagDocumentsNotifier extends Notifier<RagDocumentsState> {
       _disposed = true;
       taskService.tasks.removeListener(syncTasks);
     });
-    Future.microtask(_loadDocuments);
+    Future.microtask(() async {
+      await _loadDocuments();
+      // Goes on with what an earlier run had to leave.
+      if (!_disposed) _ragService.scheduleConnectionsExtraction();
+    });
     return RagDocumentsState(
       searchOptions: _ragService.searchOptions,
       tasks: taskService.snapshot
@@ -131,11 +141,15 @@ class RagDocumentsNotifier extends Notifier<RagDocumentsState> {
     try {
       final count = await _ragService.getConnectionsCount();
       final full = await _ragService.isConnectionsFull();
+      final needsModel = await _ragService.connectionsNeedOnDeviceModel();
       if (_disposed) return;
-      if (state.connectionsCount != count || state.connectionsFull != full) {
+      if (state.connectionsCount != count ||
+          state.connectionsFull != full ||
+          state.connectionsNeedModel != needsModel) {
         state = state.copyWith(
           connectionsCount: count,
           connectionsFull: full,
+          connectionsNeedModel: needsModel,
         );
       }
     } catch (_) {}
@@ -155,6 +169,7 @@ class RagDocumentsNotifier extends Notifier<RagDocumentsState> {
         _ragService.getInstalledEmbeddingModelIds(),
         _ragService.getConnectionsCount(),
         _ragService.isConnectionsFull(),
+        _ragService.connectionsNeedOnDeviceModel(),
       ]);
       if (_disposed) return;
       state = state.copyWith(
@@ -164,6 +179,7 @@ class RagDocumentsNotifier extends Notifier<RagDocumentsState> {
         installedEmbeddingModelIds: values[2] as Set<String>,
         connectionsCount: values[3] as int,
         connectionsFull: values[4] as bool,
+        connectionsNeedModel: values[5] as bool,
         embedderError: _ragService.lastEmbedderError,
         clearEmbedderError: _ragService.lastEmbedderError == null,
         searchOptions: _ragService.searchOptions,
@@ -197,16 +213,10 @@ class RagDocumentsNotifier extends Notifier<RagDocumentsState> {
   }
 
   Future<void> updateSearchOptions(RagSearchOptions options) async {
-    final turnedOnConnections =
-        options.connectionsEnabled && !state.searchOptions.connectionsEnabled;
     state = state.copyWith(searchOptions: options, error: null);
     try {
       await _ragService.configureSearchOptions(options);
-      if (turnedOnConnections) {
-        _ragService.scheduleConnectionsExtraction(
-          onGraphChanged: () => unawaited(_refreshConnectionsStats()),
-        );
-      }
+      await _refreshConnectionsStats();
     } catch (error) {
       state = state.copyWith(error: error.toString());
     }

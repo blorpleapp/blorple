@@ -3875,6 +3875,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vision · Set by you'**
   String get ollamaVisionBadge;
+
+  /// No description provided for @ragIndexAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Index again'**
+  String get ragIndexAgain;
+
+  /// No description provided for @ragDocumentsNeedReindex.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document needs indexing again} other{{count} documents need indexing again}}'**
+  String ragDocumentsNeedReindex(int count);
+
+  /// No description provided for @ragEmbedderMissingNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Embedding model is not installed. Searching by keywords until it is downloaded.'**
+  String get ragEmbedderMissingNotice;
+
+  /// No description provided for @ragEmbedderBrokenNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Embedding model could not run ({error}). Searching by keywords instead.'**
+  String ragEmbedderBrokenNotice(String error);
+
+  /// No description provided for @ragConnectionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connections'**
+  String get ragConnectionsTitle;
+
+  /// No description provided for @ragConnectionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 connection} other{{count} connections}}'**
+  String ragConnectionsCount(int count);
+
+  /// No description provided for @ragConnectionsFull.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} connections (limit reached)'**
+  String ragConnectionsFull(int count);
+
+  /// No description provided for @ragConnectionsNeedModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs a chat model on this device'**
+  String get ragConnectionsNeedModel;
 }
 
 class _AppLocalizationsDelegate

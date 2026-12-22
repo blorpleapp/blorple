@@ -8,6 +8,9 @@ import 'inference_service.dart';
 enum EmbeddingPurpose {
   query,
   document,
+
+  /// The text as it is, for API clients that add their own prefix.
+  raw,
 }
 
 /// Applies the model-specific query or document prefix when [modelId] is a
@@ -22,8 +25,11 @@ String applyEmbeddingPrefix(
   if (option == null || option.runtime != EmbeddingModelRuntime.llamaCpp) {
     return text;
   }
-  final prefix =
-      purpose == EmbeddingPurpose.query ? option.queryPrefix : option.documentPrefix;
+  final prefix = switch (purpose) {
+    EmbeddingPurpose.query => option.queryPrefix,
+    EmbeddingPurpose.document => option.documentPrefix,
+    EmbeddingPurpose.raw => '',
+  };
   if (prefix.isEmpty) return text;
   return '$prefix$text';
 }
@@ -32,7 +38,8 @@ String applyEmbeddingPrefix(
 /// the expected vector dimension for [modelId] in [supportedEmbeddingModels].
 void validateEmbeddingDimension(List<double> vector, String modelId) {
   if (vector.isEmpty) {
-    throw InferenceError('Embedding model "$modelId" returned an empty vector.');
+    throw InferenceError(
+        'Embedding model "$modelId" returned an empty vector.');
   }
   final option = embeddingModelById(modelId);
   final expected = option?.dimension;

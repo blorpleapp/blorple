@@ -120,14 +120,12 @@ const supportedEmbeddingModels = <EmbeddingModelOption>[
     commit: 'd32f8c040ea3b516330eeb75b72bcc2d3a780ab7',
     filename: 'bge-small-en-v1.5-q8_0.gguf',
     sizeBytes: 36806944,
-    sha256:
-        'ec38e8da142596baa913124ae50550de284b6916bf59577ef2f0cb9660c2f514',
+    sha256: 'ec38e8da142596baa913124ae50550de284b6916bf59577ef2f0cb9660c2f514',
     license: 'MIT',
     languages: 'English',
     dimension: 384,
     maxTokens: 512,
-    queryPrefix:
-        'Represent this sentence for searching relevant passages: ',
+    queryPrefix: 'Represent this sentence for searching relevant passages: ',
     documentPrefix: '',
     offeredForNewDownloads: true,
   ),
@@ -141,8 +139,7 @@ const supportedEmbeddingModels = <EmbeddingModelOption>[
     commit: '0188c9bf409793f810680a5a431e7b899c46104c',
     filename: 'nomic-embed-text-v1.5.Q8_0.gguf',
     sizeBytes: 146146432,
-    sha256:
-        '3e24342164b3d94991ba9692fdc0dd08e3fd7362e0aacc396a9a5c54a544c3b7',
+    sha256: '3e24342164b3d94991ba9692fdc0dd08e3fd7362e0aacc396a9a5c54a544c3b7',
     license: 'Apache-2.0',
     languages: 'English',
     dimension: 768,
@@ -161,8 +158,7 @@ const supportedEmbeddingModels = <EmbeddingModelOption>[
     commit: '0f741b5a6585bd53aeb15cd1372c56f2a0f65e12',
     filename: 'embeddinggemma-300M-Q8_0.gguf',
     sizeBytes: 333590944,
-    sha256:
-        'b5ce9d77a3fc4b3b39ccb5643c36777911cc4eb46a66962eadfa3f5f60490d63',
+    sha256: 'b5ce9d77a3fc4b3b39ccb5643c36777911cc4eb46a66962eadfa3f5f60490d63',
     license: 'Gemma Terms of Use',
     languages: 'Multilingual',
     dimension: 768,

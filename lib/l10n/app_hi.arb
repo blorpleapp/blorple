@@ -634,5 +634,6 @@
   "ragEmbedderBrokenNotice": "एम्बेडिंग मॉडल चल नहीं सका ({error})। इसके बजाय कीवर्ड से खोज की जा रही है।",
   "ragConnectionsTitle": "कनेक्शन",
   "ragConnectionsCount": "{count, plural, =1{1 कनेक्शन} other{{count} कनेक्शन}}",
-  "ragConnectionsFull": "{count} कनेक्शन (सीमा पूरी)"
+  "ragConnectionsFull": "{count} कनेक्शन (सीमा पूरी)",
+  "ragConnectionsNeedModel": "इस डिवाइस पर मौजूद चैट मॉडल चाहिए"
 }

@@ -474,7 +474,8 @@ void main() {
     final progressEvents = <(int, int)>[];
     final vectors = await embeddings.generateEmbeddings(
       ['one', 'two', 'three', 'four', 'five'],
-      supportedEmbeddingModels.first.id,
+      supportedEmbeddingModels.last.id,
+      purpose: EmbeddingPurpose.document,
       batchSize: 2,
       onProgress: (done, total) => progressEvents.add((done, total)),
     );
@@ -490,7 +491,8 @@ void main() {
       ..failBatch = true;
     final fallbackVectors = await embeddings.generateEmbeddings(
       ['alpha', 'beta', 'gamma'],
-      supportedEmbeddingModels.first.id,
+      supportedEmbeddingModels.last.id,
+      purpose: EmbeddingPurpose.document,
       batchSize: 2,
     );
     expect(fallbackVectors, hasLength(3));
@@ -517,7 +519,7 @@ void main() {
     );
     await rag.configure(
       mode: RagRetrievalMode.hybrid,
-      embeddingModelId: supportedEmbeddingModels.first.id,
+      embeddingModelId: supportedEmbeddingModels.last.id,
     );
 
     final bigDoc = File('${tempDir.path}/large_notes.txt');

@@ -857,5 +857,6 @@
   "ragConnectionsCount": "{count, plural, =1{1 connection} other{{count} connections}}",
   "@ragConnectionsCount": {"placeholders": {"count": {"type": "int"}}},
   "ragConnectionsFull": "{count} connections (limit reached)",
-  "@ragConnectionsFull": {"placeholders": {"count": {"type": "int"}}}
+  "@ragConnectionsFull": {"placeholders": {"count": {"type": "int"}}},
+  "ragConnectionsNeedModel": "Needs a chat model on this device"
 }

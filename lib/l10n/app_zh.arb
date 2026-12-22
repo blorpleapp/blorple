@@ -634,5 +634,6 @@
   "ragEmbedderBrokenNotice": "嵌入模型无法运行（{error}）。已改用关键词搜索。",
   "ragConnectionsTitle": "关联",
   "ragConnectionsCount": "{count, plural, other{{count} 条关联}}",
-  "ragConnectionsFull": "{count} 条关联（已达上限）"
+  "ragConnectionsFull": "{count} 条关联（已达上限）",
+  "ragConnectionsNeedModel": "需要此设备上的聊天模型"
 }

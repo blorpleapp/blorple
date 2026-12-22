@@ -634,5 +634,6 @@
   "ragEmbedderBrokenNotice": "El modelo de incrustación no pudo ejecutarse ({error}). Se buscará por palabras clave.",
   "ragConnectionsTitle": "Conexiones",
   "ragConnectionsCount": "{count, plural, =1{1 conexión} other{{count} conexiones}}",
-  "ragConnectionsFull": "{count} conexiones (límite alcanzado)"
+  "ragConnectionsFull": "{count} conexiones (límite alcanzado)",
+  "ragConnectionsNeedModel": "Requiere un modelo de chat en este dispositivo"
 }

@@ -2073,4 +2073,46 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ollamaVisionBadge => '视觉 · 由你设置';
+
+  @override
+  String get ragIndexAgain => '重新索引';
+
+  @override
+  String ragDocumentsNeedReindex(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 篇文档需要重新索引',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ragEmbedderMissingNotice => '尚未安装嵌入模型。下载完成前将使用关键词搜索。';
+
+  @override
+  String ragEmbedderBrokenNotice(String error) {
+    return '嵌入模型无法运行（$error）。已改用关键词搜索。';
+  }
+
+  @override
+  String get ragConnectionsTitle => '关联';
+
+  @override
+  String ragConnectionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条关联',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ragConnectionsFull(int count) {
+    return '$count 条关联（已达上限）';
+  }
+
+  @override
+  String get ragConnectionsNeedModel => '需要此设备上的聊天模型';
 }

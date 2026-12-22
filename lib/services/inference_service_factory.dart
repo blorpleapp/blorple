@@ -72,14 +72,13 @@ class InferenceServiceFactory {
       loadedChatModelBytes: () => _llamaService?.loadedModelBytes,
       loadedChatContextSize: () => _llamaService?.contextSize ?? 4096,
       unloadChatModel: () async {
-        if (_llamaService?.hasLoadedModel == true &&
-            !(_llamaService?.isGenerating ?? false)) {
-          await _llamaService!.unloadAll();
+        if ((_llamaService?.isGenerating ?? false) ||
+            (_localService?.isGenerating ?? false)) {
+          return false;
         }
-        if (_localService?.hasLoadedModel == true &&
-            !(_localService?.isGenerating ?? false)) {
-          await _localService!.unloadAll();
-        }
+        await _llamaService?.unloadAll();
+        await _localService?.unloadAll();
+        return true;
       },
       errorLogService: errorLogService,
     );

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/app_constants.dart';
@@ -14,6 +15,7 @@ import '../features/rag/domain/document.dart';
 import '../features/rag/domain/rag_models.dart';
 import 'background_task_service.dart';
 import 'document_connections_extractor.dart';
+import 'local_runtime_router.dart';
 import 'document_connections_graph.dart';
 import 'document_connections_store.dart';
 import 'document_ingestion_service.dart';
@@ -188,6 +190,7 @@ class RAGService {
   final DocumentConnectionsStore? _connectionsStore;
   final DocumentConnectionsExtractor? _connectionsExtractor;
   final String? Function()? _selectedChatModelId;
+  final Future<bool> Function(String modelId)? _isOnDeviceModel;
   static const defaultLlmStepTimeout = Duration(seconds: 15);
 
   final RagTextGenerator? _textGenerator;
@@ -198,6 +201,7 @@ class RAGService {
   MemoryChangeListener? _memoryListener;
   final Map<String, IndexingCancellationToken> _activeTokens = {};
   String? _lastEmbedderError;
+  bool _connectionsRunAgain = false;
 
   RAGService(
     this._ingestionService,
@@ -208,6 +212,7 @@ class RAGService {
     DocumentConnectionsStore? connectionsStore,
     DocumentConnectionsExtractor? connectionsExtractor,
     String? Function()? selectedChatModelId,
+    Future<bool> Function(String modelId)? isOnDeviceModel,
     RagTextGenerator? textGenerator,
     LocalMemoryService? memoryService,
     Duration llmStepTimeout = defaultLlmStepTimeout,
@@ -215,6 +220,7 @@ class RAGService {
   })  : _connectionsStore = connectionsStore ?? _vectorStore.connectionsStore,
         _connectionsExtractor = connectionsExtractor,
         _selectedChatModelId = selectedChatModelId,
+        _isOnDeviceModel = isOnDeviceModel,
         _textGenerator = textGenerator,
         _llmStepTimeout = llmStepTimeout,
         _embeddingBatchSize = embeddingBatchSize {
@@ -357,8 +363,7 @@ class RAGService {
         ? (embeddingModelId ?? this.embeddingModelId ?? defaultEmbeddingModelId)
         : embeddingModelId;
     if (mode.requiresEmbedding &&
-        !supportedEmbeddingModels
-            .any((model) => model.id == resolvedModelId)) {
+        !supportedEmbeddingModels.any((model) => model.id == resolvedModelId)) {
       throw ArgumentError('Choose a compatible embedding model.');
     }
     _lastEmbedderError = null;
@@ -395,6 +400,15 @@ class RAGService {
     return store.edgeCount;
   }
 
+  /// Reading whole documents with a remote model would send all of them away
+  /// and could cost money, so only a model on this device finds connections.
+  Future<bool> connectionsNeedOnDeviceModel() async {
+    final check = _isOnDeviceModel;
+    if (!searchOptions.connectionsEnabled || check == null) return false;
+    final modelId = _selectedChatModelId?.call();
+    return modelId == null || modelId.isEmpty || !await check(modelId);
+  }
+
   Future<bool> isConnectionsFull() async {
     final store = _connectionsStore;
     if (store == null) return false;
@@ -409,12 +423,24 @@ class RAGService {
     if (!searchOptions.connectionsEnabled || _connectionsExtractor == null) {
       return;
     }
-    unawaited(
-      extractConnectionsNow(
-        chatModelId: chatModelId,
-        onGraphChanged: onGraphChanged,
-      ),
-    );
+    if (_connectionsExtractor.isRunning) {
+      // The run in progress has its list already; go again for what is new.
+      _connectionsRunAgain = true;
+      return;
+    }
+    unawaited(() async {
+      try {
+        do {
+          _connectionsRunAgain = false;
+          await extractConnectionsNow(
+            chatModelId: chatModelId,
+            onGraphChanged: onGraphChanged,
+          );
+        } while (_connectionsRunAgain && searchOptions.connectionsEnabled);
+      } catch (error) {
+        debugPrint('Connections were not updated: $error');
+      }
+    }());
   }
 
   Future<ConnectionsExtractionResult> extractConnectionsNow({
@@ -429,6 +455,14 @@ class RAGService {
         addedEdges: 0,
       );
     }
+    final modelId = chatModelId ?? _selectedChatModelId?.call();
+    if (modelId == null ||
+        (_isOnDeviceModel != null && !await _isOnDeviceModel(modelId))) {
+      return const ConnectionsExtractionResult(
+        processedChunks: 0,
+        addedEdges: 0,
+      );
+    }
     final docs = await _vectorStore.getAllDocuments();
     if (docs.isEmpty) {
       return const ConnectionsExtractionResult(
@@ -436,7 +470,8 @@ class RAGService {
         addedEdges: 0,
       );
     }
-    final payload = <({IngestedDocument document, List<DocumentChunk> chunks})>[];
+    final payload =
+        <({IngestedDocument document, List<DocumentChunk> chunks})>[];
     for (final doc in docs) {
       final chunks = await _vectorStore.getChunksForDocument(doc.id);
       if (chunks.isNotEmpty) {
@@ -445,8 +480,12 @@ class RAGService {
     }
     return extractor.extractForDocuments(
       documents: payload,
-      chatModelId: chatModelId ?? _selectedChatModelId?.call(),
+      chatModelId: modelId,
       cancellationToken: cancellationToken,
+      isChunkCurrent: (chunk) async {
+        final stored = await _vectorStore.getChunksByIds([chunk.id]);
+        return stored.isNotEmpty && stored.single.content == chunk.content;
+      },
       onGraphChanged: onGraphChanged,
     );
   }
@@ -1056,7 +1095,8 @@ class RAGService {
       await _tasks.fail(
         task.id,
         message: 'Re-indexing stopped.',
-        action: 'Completed documents kept their new index; others kept the old one.',
+        action:
+            'Completed documents kept their new index; others kept the old one.',
         details: error.toString(),
       );
       rethrow;
@@ -1098,10 +1138,9 @@ class RAGService {
 
     if (setup.mode.requiresEmbedding && !setup.ready) {
       effectiveMode = RagRetrievalMode.keyword;
-      final modelName =
-          embeddingModelById(setup.embeddingModelId)?.name ??
-              setup.embeddingModelId ??
-              'selected embedding model';
+      final modelName = embeddingModelById(setup.embeddingModelId)?.name ??
+          setup.embeddingModelId ??
+          'selected embedding model';
       retrievalNotice =
           'Embedding model ($modelName) is not installed; answered using '
           'keyword search.';
@@ -1226,7 +1265,7 @@ class RAGService {
       if (rewrittenQuery != null) {
         final outcome = await _searchOnceWithFallback(
           queryText: rewrittenQuery,
-          mode: fellBackToKeyword ? RagRetrievalMode.keyword : effectiveMode,
+          mode: effectiveMode,
           embeddingModelId: setup.embeddingModelId,
           topK: candidateTopK,
           filterDocIds: effectiveDocIds,
@@ -1234,7 +1273,7 @@ class RAGService {
           allowMemoriesWithDocFilter: allowMemoriesWithDocFilter,
         );
         recordNotice(outcome.notice);
-        fellBackToKeyword = fellBackToKeyword || outcome.fellBackToKeyword;
+        fellBackToKeyword = outcome.fellBackToKeyword;
         resultLists.add(outcome.results);
       }
       if (hydePassage != null) {
@@ -1820,6 +1859,7 @@ final ragServiceProvider = Provider<RAGService>((ref) {
     required String userPrompt,
     required String modelId,
     int maxTokens = 160,
+    Duration limit = const Duration(seconds: 30),
   }) async {
     final inference = await factory.chooseForModel(modelId);
     final request = ChatRequest(
@@ -1838,7 +1878,7 @@ final ragServiceProvider = Provider<RAGService>((ref) {
     final elapsed = Stopwatch()..start();
     await for (final token in inference.chatStream(request)) {
       // The caller stopped waiting; leaving the loop stops the model.
-      if (elapsed.elapsed > const Duration(seconds: 30)) break;
+      if (elapsed.elapsed > limit) break;
       if (!token.isThinking) buffer.write(token.text);
     }
     return buffer.toString();
@@ -1847,7 +1887,19 @@ final ragServiceProvider = Provider<RAGService>((ref) {
   final connectionsExtractor = DocumentConnectionsExtractor(
     store: connectionsStore,
     tasks: tasks,
-    textGenerator: runBackgroundModelCall,
+    textGenerator: ({
+      required systemPrompt,
+      required userPrompt,
+      required modelId,
+      int maxTokens = 256,
+    }) =>
+        runBackgroundModelCall(
+      systemPrompt: systemPrompt,
+      userPrompt: userPrompt,
+      modelId: modelId,
+      maxTokens: maxTokens,
+      limit: const Duration(minutes: 2),
+    ),
     isReplyInProgress: () => ref.read(chatProvider).isGenerating,
     readThermalState: () async => (await ref
             .read(deviceSpecServiceProvider)
@@ -1864,6 +1916,11 @@ final ragServiceProvider = Provider<RAGService>((ref) {
     connectionsStore: connectionsStore,
     connectionsExtractor: connectionsExtractor,
     selectedChatModelId: () => ref.read(chatProvider).selectedModel,
+    isOnDeviceModel: (modelId) async {
+      final local = factory.local();
+      return local is LocalRuntimeRouter &&
+          await local.runtimeFor(modelId) != null;
+    },
     memoryService: LocalMemoryService(),
     textGenerator: runBackgroundModelCall,
   );

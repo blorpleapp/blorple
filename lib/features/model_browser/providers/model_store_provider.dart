@@ -24,9 +24,8 @@ final modelStoreCatalogProvider =
   var remote = const <ModelStoreModel>[];
   try {
     final fetched = await ref.watch(modelStoreServiceProvider).fetchCatalog();
-    remote = fetched
-        .where((model) => !model.isEmbedding)
-        .toList(growable: false);
+    remote =
+        fetched.where((model) => !model.isEmbedding).toList(growable: false);
   } catch (_) {
     // The curated list below still works without the remote catalog.
   }

@@ -466,11 +466,12 @@ final openAiServerServiceProvider = Provider<OpenAiServerService>((ref) {
       }
       return models;
     },
-    embed: (text, modelId) => ref.read(embeddingServiceProvider).generateEmbedding(
-          text,
-          modelId,
-          purpose: EmbeddingPurpose.document,
-        ),
+    embed: (text, modelId) =>
+        ref.read(embeddingServiceProvider).generateEmbedding(
+              text,
+              modelId,
+              purpose: EmbeddingPurpose.raw,
+            ),
     isStrictOffline: () => NetworkPolicyService().isStrictOfflineMode,
   );
   ref.onDispose(service.stopServer);

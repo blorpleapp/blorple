@@ -227,7 +227,8 @@ class DocumentConnectionsGraph {
   /// (`the`, `a`, `an`), and strips simple English plural suffixes.
   static String normalizeEntityName(String raw) {
     var text = raw.trim().toLowerCase();
-    text = text.replaceAll(RegExp(r'^[\s"\x27`(\[{.,;:]+|[\s"\x27`)\]}.,;:]+$'), '');
+    text = text.replaceAll(
+        RegExp(r'^[\s"\x27`(\[{.,;:]+|[\s"\x27`)\]}.,;:]+$'), '');
     text = text.replaceAll(RegExp(r'\s+'), ' ').trim();
     text = text.replaceFirst(RegExp(r'^(?:the|a|an)\s+'), '');
     text = text.trim();
@@ -269,10 +270,18 @@ class DocumentConnectionsGraph {
   static String _cleanField(String raw) {
     var cleaned = raw.trim();
     // Strip markdown bold/code wrappers or quotes around fields.
-    cleaned = cleaned.replaceAll(RegExp(r'^[*_`"\x27]+|[*_`"\x27]+$'), '').trim();
+    cleaned =
+        cleaned.replaceAll(RegExp(r'^[*_`"\x27]+|[*_`"\x27]+$'), '').trim();
     cleaned = cleaned.replaceAll(RegExp(r'\s+'), ' ');
     return cleaned;
   }
+
+  /// Chinese and Japanese have no spaces between words, and Korean attaches
+  /// particles to them, so a whole-word match would never succeed.
+  static final RegExp _noWordSpaces = RegExp(
+    r'[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]',
+    unicode: true,
+  );
 
   /// Checks whether [entity] appears in [chunkText] (case-insensitive, whole
   /// words) and has length 2..80 characters.
@@ -282,6 +291,9 @@ class DocumentConnectionsGraph {
       return false;
     }
     if (chunkText.isEmpty) return false;
+    if (_noWordSpaces.hasMatch(trimmed)) {
+      return chunkText.toLowerCase().contains(trimmed.toLowerCase());
+    }
     final parts = trimmed.split(RegExp(r'\s+')).map(RegExp.escape).join(r'\s+');
     final pattern = RegExp(
       '(?<![\\p{L}\\p{N}_])$parts(?![\\p{L}\\p{N}_])',
@@ -608,13 +620,19 @@ class DocumentConnectionsGraph {
 
     if (adjacency.isEmpty) return GraphQueryResult.empty;
 
-    bool isHub(String nodeId) => (adjacency[nodeId]?.length ?? 0) > hubEdgeLimit;
+    bool isHub(String nodeId) =>
+        (adjacency[nodeId]?.length ?? 0) > hubEdgeLimit;
 
     // Build first-token lookup for fast node name matching.
     final nodesByFirstToken = <String, List<String>>{};
     final nodeTokenSeqs = <String, List<List<String>>>{};
+    final unspacedNodeIds = <String>[];
     for (final node in _nodes.values) {
       if (!adjacency.containsKey(node.id)) continue;
+      if (_noWordSpaces.hasMatch(node.id)) {
+        unspacedNodeIds.add(node.id);
+        continue;
+      }
       final sequences = <List<String>>[];
       final seenSeq = <String>{};
       void addSurface(String text) {
@@ -638,7 +656,11 @@ class DocumentConnectionsGraph {
     Set<String> matchNodesInText(String text) {
       final tokens = _normalizedTokens(text);
       if (tokens.isEmpty) return const {};
-      final matched = <String>{};
+      final lower = text.toLowerCase();
+      final matched = <String>{
+        for (final id in unspacedNodeIds)
+          if (lower.contains(id)) id,
+      };
       for (var i = 0; i < tokens.length; i++) {
         final candidates = nodesByFirstToken[tokens[i]];
         if (candidates == null) continue;

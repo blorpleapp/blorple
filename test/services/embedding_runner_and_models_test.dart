@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:dio/dio.dart';
+import 'package:dio/dio.dart' hide ProgressCallback;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:path/path.dart' as p;
@@ -331,7 +331,8 @@ void main() {
       );
     });
 
-    test('applies exact query and document prefixes per model and none for Cactus or remote',
+    test(
+        'applies exact query and document prefixes per model and none for Cactus or remote',
         () {
       expect(
         applyEmbeddingPrefix(
@@ -691,7 +692,8 @@ void main() {
       await runner.dispose();
     });
 
-    test('unloads chat model briefly with notice when memory is too tight for both',
+    test(
+        'unloads chat model briefly with notice when memory is too tight for both',
         () async {
       final engine = _FakeEmbeddingEngine(dimension: 384);
       var chatUnloaded = false;
@@ -716,10 +718,12 @@ void main() {
         loadedChatContextSize: () => 4096,
         unloadChatModel: () async {
           chatUnloaded = true;
+          return true;
         },
       );
 
-      final vector = await runner.embed('low ram check', 'bge-small-en-v1.5-q8_0');
+      final vector =
+          await runner.embed('low ram check', 'bge-small-en-v1.5-q8_0');
       expect(vector, hasLength(384));
       expect(chatUnloaded, isTrue);
       // Freed immediately after embedding so chat model can reload cleanly.
@@ -916,7 +920,8 @@ void main() {
       }
     });
 
-    test('missing or broken embedder falls back to keyword search with clear notice',
+    test(
+        'missing or broken embedder falls back to keyword search with clear notice',
         () async {
       final docFile = File(p.join(docsDir.path, 'guide.txt'));
       await docFile.writeAsString(

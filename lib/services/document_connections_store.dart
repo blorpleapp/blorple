@@ -124,9 +124,11 @@ class DocumentConnectionsStore {
     ];
     final updates = <String, Map>{
       for (final eid in result.updatedEdgeIds)
-        if (_graph.edges[eid] case final edge?) '$_edgePrefix$eid': edge.toJson(),
+        if (_graph.edges[eid] case final edge?)
+          '$_edgePrefix$eid': edge.toJson(),
       for (final nid in result.updatedNodeIds)
-        if (_graph.nodes[nid] case final node?) '$_nodePrefix$nid': node.toJson(),
+        if (_graph.nodes[nid] case final node?)
+          '$_nodePrefix$nid': node.toJson(),
     };
     if (updates.isNotEmpty) await _box!.putAll(updates);
     if (deletes.isNotEmpty) await _box!.deleteAll(deletes);

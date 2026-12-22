@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:pocketllm_lite/features/rag/domain/document.dart';
 import 'package:pocketllm_lite/features/rag/domain/rag_models.dart';
 import 'package:pocketllm_lite/services/background_task_service.dart';
 import 'package:pocketllm_lite/services/document_connections_extractor.dart';
@@ -140,9 +141,10 @@ void main() {
     }
   });
 
-  test('plain search misses the second document and connections find it without model calls',
+  test(
+      'plain search misses the second document and connections find it without model calls',
       () async {
-    const question = 'Who sets the rules for Clause 14B?';
+    const question = 'Who oversees Clause 14B?';
 
     // 1. Plain search (Connections OFF by default) finds only clause_policy.md
     //    and misses governance.md.
@@ -154,7 +156,8 @@ void main() {
         plain.results.map((r) => r.chunk.metadata['filename']).toSet();
     expect(plainFilenames, contains('clause_policy.md'));
     expect(plainFilenames, isNot(contains('governance.md')));
-    expect(plain.promptContext, isNot(contains('Northwater Accreditation Council')));
+    expect(plain.promptContext,
+        isNot(contains('Northwater Accreditation Council')));
     expect(plain.connectionFacts, isEmpty);
 
     // 2. With Connections ON, query-time traversal makes ZERO model calls,
@@ -185,8 +188,92 @@ void main() {
     // Connection facts section appears before the retrieved passages.
     final factsIndex =
         connected.promptContext.indexOf('Connections between documents:');
-    final firstSourceIndex = connected.promptContext.indexOf('[Source 1]');
+    final firstSourceIndex = connected.promptContext.indexOf('\n[Source 1]');
     expect(factsIndex, greaterThanOrEqualTo(0));
     expect(firstSourceIndex, greaterThan(factsIndex));
+  });
+
+  test('a document deleted while the model reads it leaves no connections',
+      () async {
+    final document = IngestedDocument(
+      id: 'gone',
+      title: 'Gone',
+      filename: 'gone.md',
+      totalChunks: 1,
+      sizeBytes: 20,
+      ingestedAt: DateTime.utc(2026, 1, 1),
+      metadata: const {'retrievalMode': 'keyword'},
+    );
+    const chunk = DocumentChunk(
+      id: 'gone-1',
+      documentId: 'gone',
+      content: 'Harbor Desk reports to Port Office.',
+      index: 0,
+    );
+    await vectorStore.replaceDocument(document, const [chunk], null);
+    final before = connectionsStore.edgeCount;
+    final service = RAGService(
+      DocumentIngestionService(),
+      EmbeddingService.custom(
+        resolveService: (_) async => _UnusedInference(),
+        isModelInstalled: (_) async => false,
+      ),
+      vectorStore,
+      storage,
+      tasks,
+      connectionsStore: connectionsStore,
+      connectionsExtractor: DocumentConnectionsExtractor(
+        store: connectionsStore,
+        tasks: tasks,
+        textGenerator: ({
+          required systemPrompt,
+          required userPrompt,
+          required modelId,
+          int maxTokens = 256,
+        }) async {
+          await vectorStore.deleteDocument('gone');
+          return 'Harbor Desk | reports to | Port Office';
+        },
+      ),
+      selectedChatModelId: () => 'chat',
+    );
+    await service.extractConnectionsNow();
+    expect(connectionsStore.edgeCount, before);
+  });
+
+  test('a remote chat model never reads the documents', () async {
+    var calls = 0;
+    final service = RAGService(
+      DocumentIngestionService(),
+      EmbeddingService.custom(
+        resolveService: (_) async => _UnusedInference(),
+        isModelInstalled: (_) async => false,
+      ),
+      vectorStore,
+      storage,
+      tasks,
+      connectionsStore: DocumentConnectionsStore(),
+      connectionsExtractor: DocumentConnectionsExtractor(
+        store: DocumentConnectionsStore(),
+        tasks: tasks,
+        textGenerator: ({
+          required systemPrompt,
+          required userPrompt,
+          required modelId,
+          int maxTokens = 256,
+        }) async {
+          calls++;
+          return '';
+        },
+      ),
+      selectedChatModelId: () => 'remote:model',
+      isOnDeviceModel: (_) async => false,
+    );
+    await service.configureSearchOptions(
+      const RagSearchOptions(connectionsEnabled: true),
+    );
+    await service.extractConnectionsNow();
+    expect(calls, 0);
+    expect(await service.connectionsNeedOnDeviceModel(), isTrue);
   });
 }

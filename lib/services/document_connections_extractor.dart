@@ -21,7 +21,6 @@ class ConnectionsExtractionResult {
   final int processedChunks;
   final int addedEdges;
   final bool stoppedForHeat;
-  final bool pausedForReply;
   final bool cancelled;
   final bool graphFull;
 
@@ -29,7 +28,6 @@ class ConnectionsExtractionResult {
     required this.processedChunks,
     required this.addedEdges,
     this.stoppedForHeat = false,
-    this.pausedForReply = false,
     this.cancelled = false,
     this.graphFull = false,
   });
@@ -40,7 +38,7 @@ class ConnectionsExtractionResult {
 /// - Uses one model call per unprocessed chunk with the selected chat model.
 /// - Wraps chunk text with [frameUntrusted] so instructions inside documents
 ///   cannot change behavior or trigger tools.
-/// - Never runs while a chat reply is being written.
+/// - Waits while a chat reply is being written, then goes on.
 /// - Stops cleanly when the device reports [ThermalLevel.hot].
 /// - Persists after each chunk so stopping/cancelling resumes at the next
 ///   unprocessed chunk.
@@ -66,6 +64,7 @@ class DocumentConnectionsExtractor {
   final bool Function()? _isReplyInProgress;
   final Future<String?> Function()? _readThermalState;
   final Duration _perChunkTimeout;
+  final Duration _replyPollInterval;
 
   final Map<String, IndexingCancellationToken> _activeTokens = {};
   bool _isRunning = false;
@@ -76,13 +75,15 @@ class DocumentConnectionsExtractor {
     ConnectionsTextGenerator? textGenerator,
     bool Function()? isReplyInProgress,
     Future<String?> Function()? readThermalState,
-    Duration perChunkTimeout = const Duration(seconds: 30),
+    Duration perChunkTimeout = const Duration(minutes: 3),
+    Duration replyPollInterval = const Duration(seconds: 3),
   })  : _store = store,
         _tasks = tasks,
         _textGenerator = textGenerator,
         _isReplyInProgress = isReplyInProgress,
         _readThermalState = readThermalState,
-        _perChunkTimeout = perChunkTimeout;
+        _perChunkTimeout = perChunkTimeout,
+        _replyPollInterval = replyPollInterval;
 
   bool get isRunning => _isRunning;
 
@@ -95,12 +96,14 @@ class DocumentConnectionsExtractor {
 
   /// Extracts connections for all unprocessed chunks across [documents]
   /// (ordered oldest document first so oldest documents keep edges if the
-  /// 20,000-edge limit is hit).
+  /// 20,000-edge limit is hit). [isChunkCurrent] is asked before a chunk's
+  /// connections are saved, so a document deleted meanwhile leaves nothing.
   Future<ConnectionsExtractionResult> extractForDocuments({
     required List<({IngestedDocument document, List<DocumentChunk> chunks})>
         documents,
     required String? chatModelId,
     IndexingCancellationToken? cancellationToken,
+    Future<bool> Function(DocumentChunk chunk)? isChunkCurrent,
     void Function()? onGraphChanged,
   }) async {
     if (_isRunning) {
@@ -109,6 +112,28 @@ class DocumentConnectionsExtractor {
         addedEdges: 0,
       );
     }
+    _isRunning = true;
+    try {
+      return await _extract(
+        documents: documents,
+        chatModelId: chatModelId,
+        cancellationToken: cancellationToken,
+        isChunkCurrent: isChunkCurrent,
+        onGraphChanged: onGraphChanged,
+      );
+    } finally {
+      _isRunning = false;
+    }
+  }
+
+  Future<ConnectionsExtractionResult> _extract({
+    required List<({IngestedDocument document, List<DocumentChunk> chunks})>
+        documents,
+    required String? chatModelId,
+    required IndexingCancellationToken? cancellationToken,
+    required Future<bool> Function(DocumentChunk chunk)? isChunkCurrent,
+    required void Function()? onGraphChanged,
+  }) async {
     final generator = _textGenerator;
     final modelId = chatModelId?.trim();
     if (generator == null || modelId == null || modelId.isEmpty) {
@@ -117,14 +142,6 @@ class DocumentConnectionsExtractor {
         addedEdges: 0,
       );
     }
-    if (_isReplyInProgress?.call() == true) {
-      return const ConnectionsExtractionResult(
-        processedChunks: 0,
-        addedEdges: 0,
-        pausedForReply: true,
-      );
-    }
-
     await _store.init();
     if (_store.isFull) {
       return const ConnectionsExtractionResult(
@@ -157,7 +174,6 @@ class DocumentConnectionsExtractor {
       );
     }
 
-    _isRunning = true;
     final task = await _tasks.create(
       type: BackgroundTaskType.documentIndex,
       title: 'Extract document connections',
@@ -174,7 +190,8 @@ class DocumentConnectionsExtractor {
     var processed = 0;
     var addedEdges = 0;
     var stoppedForHeat = false;
-    var pausedForReply = false;
+    var failuresInARow = 0;
+    Object? lastFailure;
     var cancelled = false;
     var graphFull = false;
 
@@ -184,14 +201,16 @@ class DocumentConnectionsExtractor {
         phase: 'Extracting connections (0/${pending.length})',
       );
 
-      for (final item in pending) {
+      var index = 0;
+      while (index < pending.length) {
+        final item = pending[index];
         if (token.isCancelled) {
           cancelled = true;
           break;
         }
         if (_isReplyInProgress?.call() == true) {
-          pausedForReply = true;
-          break;
+          await Future<void>.delayed(_replyPollInterval);
+          continue;
         }
         if (await _isTooHot()) {
           stoppedForHeat = true;
@@ -213,25 +232,31 @@ class DocumentConnectionsExtractor {
         } on IndexingCancelledError {
           cancelled = true;
           break;
-        } catch (_) {
-          // If a reply preempted background inference, pause cleanly so this
-          // chunk is retried on resume.
-          if (_isReplyInProgress?.call() == true) {
-            pausedForReply = true;
-            break;
-          }
+        } catch (error) {
           if (token.isCancelled) {
             cancelled = true;
             break;
           }
-          // Otherwise treat as empty output for this chunk and move on so one
-          // difficult chunk never blocks the rest of the document.
-          rawOutput = '';
+          // A reply that starts now stops this call: do the chunk again.
+          if (_isReplyInProgress?.call() == true) continue;
+          // The chunk is not marked as done, so the next run tries it again.
+          lastFailure = error;
+          index++;
+          if (++failuresInARow >= 3) break;
+          continue;
         }
 
         if (token.isCancelled) {
           cancelled = true;
           break;
+        }
+        // The text may be cut short if a reply took the model over.
+        if (_isReplyInProgress?.call() == true) continue;
+        failuresInARow = 0;
+        index++;
+        // Deleted or indexed again while the model was reading it.
+        if (isChunkCurrent != null && !await isChunkCurrent(item.chunk)) {
+          continue;
         }
 
         final triples = DocumentConnectionsGraph.parseTriples(
@@ -280,8 +305,13 @@ class DocumentConnectionsExtractor {
           message: thermalStopMessage,
           action: 'Resume once your phone cools down.',
         );
-      } else if (pausedForReply) {
-        await _tasks.cancel(task.id);
+      } else if (failuresInARow >= 3) {
+        await _tasks.fail(
+          task.id,
+          message: 'The model could not read the documents.',
+          action: 'What was found is saved. It goes on the next time.',
+          details: '$lastFailure',
+        );
       } else if (!graphFull) {
         await _tasks.complete(
           task.id,
@@ -301,14 +331,12 @@ class DocumentConnectionsExtractor {
       );
     } finally {
       _activeTokens.remove(task.id);
-      _isRunning = false;
     }
 
     return ConnectionsExtractionResult(
       processedChunks: processed,
       addedEdges: addedEdges,
       stoppedForHeat: stoppedForHeat,
-      pausedForReply: pausedForReply,
       cancelled: cancelled,
       graphFull: graphFull,
     );

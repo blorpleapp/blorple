@@ -634,5 +634,6 @@
   "ragEmbedderBrokenNotice": "埋め込みモデルを実行できませんでした（{error}）。代わりにキーワード検索を使用します。",
   "ragConnectionsTitle": "つながり",
   "ragConnectionsCount": "{count, plural, other{{count}件のつながり}}",
-  "ragConnectionsFull": "{count}件のつながり（上限に達しました）"
+  "ragConnectionsFull": "{count}件のつながり（上限に達しました）",
+  "ragConnectionsNeedModel": "この端末にあるチャットモデルが必要です"
 }

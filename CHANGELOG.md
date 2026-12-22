@@ -48,7 +48,7 @@ We use a specific versioning pattern:
 - **A clear message on phones that cannot run models.** 32-bit phones are told before a download starts, and pointed to online models.
 - **Images for Ollama models.** Ollama does not say which models can read images. You can now switch it on for a model yourself.
 - **Small embedding models on llama.cpp.** Knowledge Base now runs BGE-small, Nomic Embed and EmbeddingGemma on llama.cpp with SHA-256 verification, automatic idle unload, and one-tap re-indexing when you switch models. Keyword search still answers with a clear notice if the embedding model is missing or cannot run.
-- **Connections between documents.** Turn on Connections in Knowledge Base to link facts across documents in the background while your phone is idle and cool, and use those links during search without running the chat model.
+- **Connections between documents.** Turn on Connections in Knowledge Base and a chat model on your phone notes how things in your documents relate. Search then follows those links to passages that share no words with your question. It waits while a reply is written, stops when the phone is hot, and never uses a remote model.
 
 ### Changed
 - A reply from an on-device model stops after five minutes of work or about 4,000 tokens, so a stuck model cannot keep heating the phone. What it wrote stays, and "continue" picks it up. Lite mode stops sooner; Code mode gets more room.

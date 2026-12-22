@@ -1,5 +1,6 @@
 import 'inference_service.dart';
 import 'llama_cpp_inference_service.dart';
+import '../features/rag/domain/rag_models.dart';
 import 'llama_embedding_runner.dart';
 import 'local_inference_service.dart';
 
@@ -157,12 +158,19 @@ class LocalRuntimeRouter
     yield* service.chatStream(request);
   }
 
+  /// A chat model asked for embeddings stays in the chat engine: loading it a
+  /// second time would double its memory.
+  Future<LlamaEmbeddingRunner?> _embeddingRunnerFor(String modelId) async {
+    if (embeddingModelById(modelId)?.isGguf != true) return null;
+    return await runtimeFor(modelId) == LocalRuntime.llamaCpp
+        ? embeddingRunner
+        : null;
+  }
+
   @override
   Future<List<double>> generateEmbeddings(String text, String modelId) async {
-    final runtime = await runtimeFor(modelId);
-    if (runtime == LocalRuntime.llamaCpp && embeddingRunner != null) {
-      return embeddingRunner!.embed(text, modelId);
-    }
+    final runner = await _embeddingRunnerFor(modelId);
+    if (runner != null) return runner.embed(text, modelId);
     final service = await _serviceFor(modelId);
     return service.generateEmbeddings(text, modelId);
   }
@@ -173,10 +181,8 @@ class LocalRuntimeRouter
     String modelId,
   ) async {
     if (texts.isEmpty) return const [];
-    final runtime = await runtimeFor(modelId);
-    if (runtime == LocalRuntime.llamaCpp && embeddingRunner != null) {
-      return embeddingRunner!.embedBatch(texts, modelId);
-    }
+    final runner = await _embeddingRunnerFor(modelId);
+    if (runner != null) return runner.embedBatch(texts, modelId);
     final service = await _serviceFor(modelId);
     if (service is BatchEmbeddingSupport) {
       return (service as BatchEmbeddingSupport).generateEmbeddingsBatch(
