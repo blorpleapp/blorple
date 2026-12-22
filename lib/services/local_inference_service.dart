@@ -200,10 +200,10 @@ class LocalInferenceService
         handle,
         messages,
         cactus.CactusCompletionParams(
-          temperature: request.temperature,
-          topK: request.topK,
-          topP: request.topP,
-          maxTokens: request.maxTokens,
+          temperature: request.sampler?.temperature ?? request.temperature,
+          topK: request.sampler?.topK ?? request.topK,
+          topP: request.sampler?.topP ?? request.topP,
+          maxTokens: request.sampler?.maxTokens ?? request.maxTokens,
         ),
         _loadedQuantization,
       );

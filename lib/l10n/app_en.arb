@@ -668,5 +668,78 @@
   "usageStrictOffline": "Strict Offline Mode is on, so limits are not checked",
   "usageUnreachable": "Could not reach {name}",
   "@usageUnreachable": {"placeholders": {"name": {"type": "String"}}},
-  "usageUpdateBridge": "Update the bridge to see usage"
+  "usageUpdateBridge": "Update the bridge to see usage",
+  "replySettingsTitle": "Reply settings",
+  "replySettingsAdvanced": "Advanced",
+  "replySettingsReset": "Reset",
+  "replySettingsMinP": "Min-P",
+  "replySettingsTopK": "Top-K",
+  "replySettingsRepeatPenalty": "Repeat penalty",
+  "replySettingsPresencePenalty": "Presence penalty",
+  "replySettingsFrequencyPenalty": "Frequency penalty",
+  "replySettingsSeed": "Seed",
+  "replySettingsMaxTokens": "Max tokens",
+  "replySettingsUnsupported": "Sampling settings are managed by this model.",
+  "replySettingsApply": "Apply",
+  "chatTemplateLabel": "Chat template",
+  "chatTemplateFromFile": "From the file",
+  "chatTemplateChatMl": "ChatML",
+  "chatTemplateLlama3": "Llama 3",
+  "chatTemplateMistral": "Mistral",
+  "chatTemplateGemma": "Gemma",
+  "chatTemplatePhi": "Phi",
+  "chatTemplateAlpaca": "Alpaca",
+  "chatTemplatePlain": "Plain completion",
+  "chatTemplateOverrideWarning": "Wrong template, worse replies.",
+  "lorebooksTitle": "Lorebooks",
+  "lorebooksEmpty": "No lorebooks yet",
+  "lorebooksCreate": "Create lorebook",
+  "lorebooksImport": "Import lorebook",
+  "lorebooksEdit": "Edit lorebook",
+  "lorebooksDelete": "Delete lorebook",
+  "lorebooksDeleteTitle": "Delete lorebook?",
+  "lorebooksDeleteMessage": "Delete \"{name}\" and all of its entries?",
+  "@lorebooksDeleteMessage": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "lorebooksNameLabel": "Name",
+  "lorebooksScanDepth": "Scan depth",
+  "lorebooksBudgetPercent": "Token budget",
+  "lorebooksRecursive": "Recursive scan",
+  "lorebooksEntryCount": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@lorebooksEntryCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "lorebooksEntriesEmpty": "No entries yet",
+  "lorebooksAddEntry": "Add entry",
+  "lorebooksEditEntry": "Edit entry",
+  "lorebooksDeleteEntryTitle": "Delete entry?",
+  "lorebooksDeleteEntryMessage": "Remove this lorebook entry?",
+  "lorebooksEntryKeys": "Keys",
+  "lorebooksEntryContent": "Text",
+  "lorebooksEntryConstant": "Always on",
+  "lorebooksEntryOrder": "Order",
+  "lorebooksEntryTitle": "Title",
+  "lorebooksEntrySecondaryKeys": "Secondary keys",
+  "lorebooksEntrySelectiveLogic": "Secondary logic",
+  "lorebooksEntryCaseSensitive": "Case sensitive",
+  "lorebooksEntryMatchWholeWords": "Match whole words",
+  "lorebooksLogicAndAny": "AND ANY",
+  "lorebooksLogicAndAll": "AND ALL",
+  "lorebooksLogicNotAny": "NOT ANY",
+  "lorebooksLogicNotAll": "NOT ALL",
+  "lorebooksImported": "Imported \"{name}\"",
+  "@lorebooksImported": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "lorebooksLinkedSection": "Linked lorebooks",
+  "lorebooksManage": "Manage lorebooks",
+  "lorebooksSave": "Save",
+  "lorebooksDeleteAction": "Delete"
 }

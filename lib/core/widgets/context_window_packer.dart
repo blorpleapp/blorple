@@ -10,12 +10,14 @@ import '../design_system/pocket_controls.dart';
 /// Segment kind packed inside [ContextWindowPacker].
 enum ContextBlockKind {
   system,
+  lorebook,
   history,
   chunk,
   user;
 
   String get label => switch (this) {
         ContextBlockKind.system => 'System',
+        ContextBlockKind.lorebook => 'Lorebooks',
         ContextBlockKind.history => 'History',
         ContextBlockKind.chunk => 'Chunk',
         ContextBlockKind.user => 'Question',
@@ -46,6 +48,7 @@ List<ContextBlockItem> buildLiveContextBlocks({
   String? systemPrompt,
   required List<ChatMessage> messages,
   int toolSchemaTokens = 0,
+  int lorebookTokens = 0,
 }) {
   int est(String text) {
     final trimmed = text.trim();
@@ -65,6 +68,16 @@ List<ContextBlockItem> buildLiveContextBlocks({
       label: toolSchemaTokens > 0 ? 'System & tools' : 'System',
     ),
   );
+
+  if (lorebookTokens > 0) {
+    items.add(
+      ContextBlockItem(
+        id: nextId++,
+        kind: ContextBlockKind.lorebook,
+        tokens: lorebookTokens,
+      ),
+    );
+  }
 
   if (messages.isEmpty) {
     items.add(
@@ -180,6 +193,7 @@ class ContextWindowPacker extends StatelessWidget {
   ) =>
       switch (kind) {
         ContextBlockKind.system => colors.onSurface.withValues(alpha: 0.38),
+        ContextBlockKind.lorebook => colors.onSurface.withValues(alpha: 0.60),
         ContextBlockKind.history => colors.onSurface.withValues(alpha: 0.82),
         ContextBlockKind.chunk => tokens.warning,
         ContextBlockKind.user => tokens.success,

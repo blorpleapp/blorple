@@ -9,6 +9,8 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../core/presets/performance_preset.dart';
+import '../features/chat/domain/models/sampler_settings.dart';
+import 'chat_template_presets.dart';
 import 'context_fit.dart';
 import 'error_log_service.dart';
 import 'gguf_header_parser.dart';
@@ -37,6 +39,19 @@ typedef LlamaConfiguredEngineLoader = Future<LlamaEngine> Function(
   KvCacheType cacheTypeV,
   ComputeDevice computeDevice,
   bool isLiteRtLm,
+});
+
+/// Extended loader that also receives an optional Jinja chat template override
+/// for GGUF models (`null` keeps the file's embedded template).
+typedef LlamaTemplatedEngineLoader = Future<LlamaEngine> Function(
+  String modelPath,
+  int contextSize,
+  String? projectorPath, {
+  KvCacheType cacheTypeK,
+  KvCacheType cacheTypeV,
+  ComputeDevice computeDevice,
+  bool isLiteRtLm,
+  String? chatTemplate,
 });
 
 /// Where a GGUF or LiteRT-LM model lives and what it is called.
@@ -226,7 +241,8 @@ class LlamaCppInferenceService
   ComputeDevice _computeDevice;
   PerformancePreset _performancePreset;
   final Future<Directory> Function()? _modelsDirectoryOverride;
-  final LlamaConfiguredEngineLoader _loader;
+  final LlamaTemplatedEngineLoader _loader;
+  final ChatTemplatePreset Function(String modelId)? _chatTemplateResolver;
   LoadRecoveryGuard? _recoveryGuard;
   LoadRecoveryEvent? _lastRecoveryEvent;
 
@@ -234,6 +250,7 @@ class LlamaCppInferenceService
   String? _loadedModelId;
   bool _loadedIsLiteRtLm = false;
   PerformancePreset? _loadedPreset;
+  String? _loadedChatTemplateId;
   bool _isGenerating = false;
   bool _visionReady = false;
   bool _audioReady = false;
@@ -295,7 +312,30 @@ class LlamaCppInferenceService
   PerformancePreset? get loadedPreset => _loadedPreset;
   String? get loadedModelId => _loadedModelId;
   bool get loadedIsLiteRtLm => _loadedIsLiteRtLm;
+  String? get loadedChatTemplateId => _loadedChatTemplateId;
   LoadRecoveryEvent? get lastRecoveryEvent => _lastRecoveryEvent;
+
+  /// Effective chat template preset configured for [modelId].
+  ChatTemplatePreset activeTemplateFor(String modelId) =>
+      _chatTemplateResolver?.call(modelId) ?? ChatTemplatePreset.fromFile;
+
+  /// Whether [modelId]'s active chat template override disables native tool
+  /// schema injection (Plain completion and Alpaca).
+  bool disablesNativeToolsFor(String modelId) =>
+      activeTemplateFor(modelId).disablesNativeTools;
+
+  /// Whether [modelId] is already loaded with the current performance preset
+  /// and (for GGUF models) the currently configured chat template.
+  bool isLoadedAndCurrent(String modelId, {PerformancePreset? preset}) {
+    if (_engine == null) return false;
+    final targetPreset = preset ?? _performancePreset;
+    if (_loadedPreset != targetPreset) return false;
+    final sameModel = _loadedModelId == modelId ||
+        _loadedModelId?.toLowerCase() == modelId.toLowerCase();
+    if (!sameModel) return false;
+    if (_loadedIsLiteRtLm) return true;
+    return _loadedChatTemplateId == activeTemplateFor(modelId).id;
+  }
 
   static ComputeDevice parseComputeDevice(String? raw) =>
       switch (raw?.toLowerCase()) {
@@ -325,6 +365,8 @@ class LlamaCppInferenceService
     LoadRecoveryGuard? recoveryGuard,
     LlamaEngineLoader? loader,
     LlamaConfiguredEngineLoader? configuredLoader,
+    LlamaTemplatedEngineLoader? templatedLoader,
+    ChatTemplatePreset Function(String modelId)? chatTemplateResolver,
   })  : _errorLogService = errorLogService,
         _contextSize = contextSize,
         _cacheTypeK = cacheTypeK,
@@ -332,16 +374,34 @@ class LlamaCppInferenceService
         _computeDevice = computeDevice,
         _performancePreset = performancePreset,
         _modelsDirectoryOverride = modelsDirectory,
+        _chatTemplateResolver = chatTemplateResolver,
         _recoveryGuard = recoveryGuard,
-        _loader = configuredLoader ??
-            (loader != null
+        _loader = templatedLoader ??
+            (configuredLoader != null
                 ? (path, ctx, proj,
                         {cacheTypeK = KvCacheType.f16,
                         cacheTypeV = KvCacheType.f16,
                         computeDevice = ComputeDevice.auto,
-                        isLiteRtLm = false}) =>
-                    loader(path, ctx, proj)
-                : _defaultLoader);
+                        isLiteRtLm = false,
+                        chatTemplate}) =>
+                    configuredLoader(
+                      path,
+                      ctx,
+                      proj,
+                      cacheTypeK: cacheTypeK,
+                      cacheTypeV: cacheTypeV,
+                      computeDevice: computeDevice,
+                      isLiteRtLm: isLiteRtLm,
+                    )
+                : (loader != null
+                    ? (path, ctx, proj,
+                            {cacheTypeK = KvCacheType.f16,
+                            cacheTypeV = KvCacheType.f16,
+                            computeDevice = ComputeDevice.auto,
+                            isLiteRtLm = false,
+                            chatTemplate}) =>
+                        loader(path, ctx, proj)
+                    : _defaultLoader));
 
   Future<LoadRecoveryGuard> _resolveRecoveryGuard() async {
     final existing = _recoveryGuard;
@@ -519,6 +579,7 @@ class LlamaCppInferenceService
     KvCacheType cacheTypeV = KvCacheType.f16,
     ComputeDevice computeDevice = ComputeDevice.auto,
     bool isLiteRtLm = false,
+    String? chatTemplate,
   }) async {
     if (isLiteRtLm) {
       final cacheDir = await _resolveLiteRtCacheDir();
@@ -551,6 +612,7 @@ class LlamaCppInferenceService
         cacheTypeV: cacheTypeV,
         flashAttention:
             quantizedKv ? FlashAttention.enabled : FlashAttention.auto,
+        chatTemplate: chatTemplate,
       ),
     );
   }
@@ -677,10 +739,7 @@ class LlamaCppInferenceService
     String modelId, {
     ProgressCallback? onProgress,
   }) async {
-    if (_engine != null &&
-        _loadedPreset == _performancePreset &&
-        (_loadedModelId == modelId ||
-            _loadedModelId?.toLowerCase() == modelId.toLowerCase())) {
+    if (isLoadedAndCurrent(modelId)) {
       onProgress?.call(
         const InferenceProgress(progress: 1, status: 'Model already loaded'),
       );
@@ -752,6 +811,9 @@ class LlamaCppInferenceService
       _audioReady = false;
       final projector =
           _performancePreset.loadVisionProjector ? location.projector : null;
+      final desiredTemplate =
+          location.isLiteRtLm ? null : activeTemplateFor(modelId);
+      final chatTemplateSource = desiredTemplate?.jinjaTemplate;
       if (!location.isLiteRtLm && projector != null) {
         // A projector that fails to load must not take the whole model down:
         // log it and load the text model alone.
@@ -764,6 +826,7 @@ class LlamaCppInferenceService
             cacheTypeV: loadKv,
             computeDevice: loadDevice,
             isLiteRtLm: false,
+            chatTemplate: chatTemplateSource,
           );
           _visionReady = true;
         } catch (error, stackTrace) {
@@ -780,6 +843,7 @@ class LlamaCppInferenceService
             cacheTypeV: loadKv,
             computeDevice: loadDevice,
             isLiteRtLm: location.isLiteRtLm,
+            chatTemplate: chatTemplateSource,
           );
           if (_performancePreset.loadVisionProjector &&
               location.isLiteRtLm &&
@@ -806,6 +870,7 @@ class LlamaCppInferenceService
               cacheTypeV: loadKv,
               computeDevice: ComputeDevice.auto,
               isLiteRtLm: location.isLiteRtLm,
+              chatTemplate: chatTemplateSource,
             );
             if (_performancePreset.loadVisionProjector &&
                 location.isLiteRtLm &&
@@ -838,6 +903,7 @@ class LlamaCppInferenceService
                 cacheTypeV: loadKv,
                 computeDevice: loadDevice,
                 isLiteRtLm: location.isLiteRtLm,
+                chatTemplate: chatTemplateSource,
               );
               _contextSize = 2048;
             } else {
@@ -849,6 +915,7 @@ class LlamaCppInferenceService
       _loadedModelId = modelId;
       _loadedIsLiteRtLm = location.isLiteRtLm;
       _loadedPreset = _performancePreset;
+      _loadedChatTemplateId = desiredTemplate?.id;
       _engineGeneration++;
       _syncTokenCounterScope();
       guard.markLoadSucceeded(modelId);
@@ -900,9 +967,10 @@ class LlamaCppInferenceService
   /// Default min-P sampling floor for GGUF llama.cpp chat generations.
   static const double defaultGgufMinP = 0.05;
 
-  /// Builds `GenerationParams` for local chat turns. Applies min-P sampling
-  /// only for GGUF (llama.cpp); LiteRT-LM does not support min-P and keeps
-  /// llamadart's default (`0.0`).
+  /// Builds `GenerationParams` for local chat turns. Applies min-P, repeat
+  /// penalty, and presence penalty only for GGUF (llama.cpp); LiteRT-LM honours
+  /// temperature, top-K, top-P, and seed only, keeping llamadart's defaults for
+  /// the rest.
   @visibleForTesting
   static GenerationParams buildChatGenerationParams({
     required int maxTokens,
@@ -911,23 +979,33 @@ class LlamaCppInferenceService
     required double topP,
     required bool isLiteRtLm,
     int? thinkingBudgetTokens,
-  }) =>
-      GenerationParams(
-        maxTokens: maxTokens,
-        temp: temperature,
-        topK: topK,
-        topP: topP,
-        minP: isLiteRtLm ? const GenerationParams().minP : defaultGgufMinP,
-        thinkingBudget: thinkingBudgetTokens == null
-            ? null
-            : ThinkingBudget(
-                maxTokens: thinkingBudgetTokens,
-                // LiteRT-LM closes an exhausted thinking channel with its own
-                // end marker and rejects a forced message.
-                forcedMessage:
-                    isLiteRtLm ? null : '\n\nI have enough to answer now.',
-              ),
-      );
+    SamplerSettings? sampler,
+  }) {
+    const defaults = GenerationParams();
+    return GenerationParams(
+      maxTokens: maxTokens,
+      temp: sampler?.temperature ?? temperature,
+      topK: sampler?.topK ?? topK,
+      topP: sampler?.topP ?? topP,
+      minP: isLiteRtLm ? defaults.minP : (sampler?.minP ?? defaultGgufMinP),
+      penalty: isLiteRtLm
+          ? defaults.penalty
+          : (sampler?.repeatPenalty ?? defaults.penalty),
+      presencePenalty: isLiteRtLm
+          ? defaults.presencePenalty
+          : (sampler?.presencePenalty ?? defaults.presencePenalty),
+      seed: sampler?.seed,
+      thinkingBudget: thinkingBudgetTokens == null
+          ? null
+          : ThinkingBudget(
+              maxTokens: thinkingBudgetTokens,
+              // LiteRT-LM closes an exhausted thinking channel with its own
+              // end marker and rejects a forced message.
+              forcedMessage:
+                  isLiteRtLm ? null : '\n\nI have enough to answer now.',
+            ),
+    );
+  }
 
   /// Serializes [tools] identically to what `chatStream` sends so the pipeline
   /// and runtime reserve the exact same tool-schema token budget.
@@ -1170,10 +1248,7 @@ class LlamaCppInferenceService
         throw const InferenceCancelledError();
       }
       // Background work must reuse the already-loaded model; never load/switch.
-      final sameLoaded = _engine != null &&
-          _loadedPreset == _performancePreset &&
-          _loadedModelId != null &&
-          _loadedModelId!.toLowerCase() == request.modelId.toLowerCase();
+      final sameLoaded = isLoadedAndCurrent(request.modelId);
       if (!sameLoaded) {
         throw const InferenceCancelledError(
           'Model changed before background generation started.',
@@ -1210,7 +1285,9 @@ class LlamaCppInferenceService
     _isGenerating = true;
     final generationDone = beginGeneration(isBackground: request.isBackground);
     try {
-      final llamaTools = request.tools.isEmpty
+      final templateDisablesNativeTools =
+          !_loadedIsLiteRtLm && disablesNativeToolsFor(request.modelId);
+      final llamaTools = (request.tools.isEmpty || templateDisablesNativeTools)
           ? null
           : [for (final tool in request.tools) toLlamaToolDefinition(tool)];
 
@@ -1257,10 +1334,13 @@ class LlamaCppInferenceService
           systemCost -
           toolsCost -
           TokenCounter.baseTemplateOverhead;
-      var effectiveMaxTokens = request.maxTokens;
+      final requestedMaxTokens =
+          (!_loadedIsLiteRtLm ? request.sampler?.maxTokens : null) ??
+              request.maxTokens;
+      var effectiveMaxTokens = requestedMaxTokens;
       if (availableWithoutReply - effectiveMaxTokens < newestCost + 32) {
         effectiveMaxTokens = (availableWithoutReply - newestCost - 32)
-            .clamp(128, request.maxTokens);
+            .clamp(128, requestedMaxTokens);
       }
       final rawBudget = availableWithoutReply - effectiveMaxTokens;
       final fitted = fitToContext<ChatRequestMessage>(
@@ -1320,6 +1400,7 @@ class LlamaCppInferenceService
               topP: request.topP,
               isLiteRtLm: _loadedIsLiteRtLm,
               thinkingBudgetTokens: useNativeBudget ? budget : null,
+              sampler: request.sampler,
             ),
             // Structured tool definitions let llama.cpp constrain the model's
             // output to a valid call, which small models need to call tools
@@ -1647,6 +1728,7 @@ class LlamaCppInferenceService
     _loadedModelId = null;
     _loadedIsLiteRtLm = false;
     _loadedPreset = null;
+    _loadedChatTemplateId = null;
     _visionReady = false;
     _audioReady = false;
     _engineGeneration++;

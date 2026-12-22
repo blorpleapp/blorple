@@ -1611,4 +1611,190 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => '사용량을 보려면 브리지를 업데이트하세요';
+
+  @override
+  String get replySettingsTitle => '응답 설정';
+
+  @override
+  String get replySettingsAdvanced => '고급';
+
+  @override
+  String get replySettingsReset => '초기화';
+
+  @override
+  String get replySettingsMinP => 'Min-P';
+
+  @override
+  String get replySettingsTopK => 'Top-K';
+
+  @override
+  String get replySettingsRepeatPenalty => '반복 페널티';
+
+  @override
+  String get replySettingsPresencePenalty => '존재 페널티';
+
+  @override
+  String get replySettingsFrequencyPenalty => '빈도 페널티';
+
+  @override
+  String get replySettingsSeed => '시드';
+
+  @override
+  String get replySettingsMaxTokens => '최대 토큰';
+
+  @override
+  String get replySettingsUnsupported => '이 모델은 샘플링 설정을 자체적으로 관리합니다.';
+
+  @override
+  String get replySettingsApply => '적용';
+
+  @override
+  String get chatTemplateLabel => '채팅 템플릿';
+
+  @override
+  String get chatTemplateFromFile => '파일 기본값';
+
+  @override
+  String get chatTemplateChatMl => 'ChatML';
+
+  @override
+  String get chatTemplateLlama3 => 'Llama 3';
+
+  @override
+  String get chatTemplateMistral => 'Mistral';
+
+  @override
+  String get chatTemplateGemma => 'Gemma';
+
+  @override
+  String get chatTemplatePhi => 'Phi';
+
+  @override
+  String get chatTemplateAlpaca => 'Alpaca';
+
+  @override
+  String get chatTemplatePlain => '단순 완성';
+
+  @override
+  String get chatTemplateOverrideWarning => '잘못된 템플릿은 응답 품질을 떨어뜨립니다.';
+
+  @override
+  String get lorebooksTitle => '로어북';
+
+  @override
+  String get lorebooksEmpty => '아직 로어북이 없습니다';
+
+  @override
+  String get lorebooksCreate => '로어북 만들기';
+
+  @override
+  String get lorebooksImport => '로어북 가져오기';
+
+  @override
+  String get lorebooksEdit => '로어북 편집';
+
+  @override
+  String get lorebooksDelete => '로어북 삭제';
+
+  @override
+  String get lorebooksDeleteTitle => '로어북을 삭제할까요?';
+
+  @override
+  String lorebooksDeleteMessage(String name) {
+    return '\"$name\"과(와) 모든 항목을 삭제할까요?';
+  }
+
+  @override
+  String get lorebooksNameLabel => '이름';
+
+  @override
+  String get lorebooksScanDepth => '스캔 깊이';
+
+  @override
+  String get lorebooksBudgetPercent => '토큰 예산';
+
+  @override
+  String get lorebooksRecursive => '재귀 스캔';
+
+  @override
+  String lorebooksEntryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '항목 $count개',
+      one: '항목 1개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lorebooksEntriesEmpty => '아직 항목이 없습니다';
+
+  @override
+  String get lorebooksAddEntry => '항목 추가';
+
+  @override
+  String get lorebooksEditEntry => '항목 편집';
+
+  @override
+  String get lorebooksDeleteEntryTitle => '항목을 삭제할까요?';
+
+  @override
+  String get lorebooksDeleteEntryMessage => '이 로어북 항목을 삭제할까요?';
+
+  @override
+  String get lorebooksEntryKeys => '키';
+
+  @override
+  String get lorebooksEntryContent => '텍스트';
+
+  @override
+  String get lorebooksEntryConstant => '항상 켜기';
+
+  @override
+  String get lorebooksEntryOrder => '순서';
+
+  @override
+  String get lorebooksEntryTitle => '제목';
+
+  @override
+  String get lorebooksEntrySecondaryKeys => '보조 키';
+
+  @override
+  String get lorebooksEntrySelectiveLogic => '보조 조건';
+
+  @override
+  String get lorebooksEntryCaseSensitive => '대소문자 구분';
+
+  @override
+  String get lorebooksEntryMatchWholeWords => '전체 단어 일치';
+
+  @override
+  String get lorebooksLogicAndAny => 'AND ANY';
+
+  @override
+  String get lorebooksLogicAndAll => 'AND ALL';
+
+  @override
+  String get lorebooksLogicNotAny => 'NOT ANY';
+
+  @override
+  String get lorebooksLogicNotAll => 'NOT ALL';
+
+  @override
+  String lorebooksImported(String name) {
+    return '\"$name\"을(를) 가져왔습니다';
+  }
+
+  @override
+  String get lorebooksLinkedSection => '연결된 로어북';
+
+  @override
+  String get lorebooksManage => '로어북 관리';
+
+  @override
+  String get lorebooksSave => '저장';
+
+  @override
+  String get lorebooksDeleteAction => '삭제';
 }

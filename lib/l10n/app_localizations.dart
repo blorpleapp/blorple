@@ -2993,6 +2993,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update the bridge to see usage'**
   String get usageUpdateBridge;
+
+  /// No description provided for @replySettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply settings'**
+  String get replySettingsTitle;
+
+  /// No description provided for @replySettingsAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get replySettingsAdvanced;
+
+  /// No description provided for @replySettingsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get replySettingsReset;
+
+  /// No description provided for @replySettingsMinP.
+  ///
+  /// In en, this message translates to:
+  /// **'Min-P'**
+  String get replySettingsMinP;
+
+  /// No description provided for @replySettingsTopK.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-K'**
+  String get replySettingsTopK;
+
+  /// No description provided for @replySettingsRepeatPenalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat penalty'**
+  String get replySettingsRepeatPenalty;
+
+  /// No description provided for @replySettingsPresencePenalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Presence penalty'**
+  String get replySettingsPresencePenalty;
+
+  /// No description provided for @replySettingsFrequencyPenalty.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency penalty'**
+  String get replySettingsFrequencyPenalty;
+
+  /// No description provided for @replySettingsSeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed'**
+  String get replySettingsSeed;
+
+  /// No description provided for @replySettingsMaxTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Max tokens'**
+  String get replySettingsMaxTokens;
+
+  /// No description provided for @replySettingsUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Sampling settings are managed by this model.'**
+  String get replySettingsUnsupported;
+
+  /// No description provided for @replySettingsApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get replySettingsApply;
+
+  /// No description provided for @chatTemplateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat template'**
+  String get chatTemplateLabel;
+
+  /// No description provided for @chatTemplateFromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'From the file'**
+  String get chatTemplateFromFile;
+
+  /// No description provided for @chatTemplateChatMl.
+  ///
+  /// In en, this message translates to:
+  /// **'ChatML'**
+  String get chatTemplateChatMl;
+
+  /// No description provided for @chatTemplateLlama3.
+  ///
+  /// In en, this message translates to:
+  /// **'Llama 3'**
+  String get chatTemplateLlama3;
+
+  /// No description provided for @chatTemplateMistral.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistral'**
+  String get chatTemplateMistral;
+
+  /// No description provided for @chatTemplateGemma.
+  ///
+  /// In en, this message translates to:
+  /// **'Gemma'**
+  String get chatTemplateGemma;
+
+  /// No description provided for @chatTemplatePhi.
+  ///
+  /// In en, this message translates to:
+  /// **'Phi'**
+  String get chatTemplatePhi;
+
+  /// No description provided for @chatTemplateAlpaca.
+  ///
+  /// In en, this message translates to:
+  /// **'Alpaca'**
+  String get chatTemplateAlpaca;
+
+  /// No description provided for @chatTemplatePlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain completion'**
+  String get chatTemplatePlain;
+
+  /// No description provided for @chatTemplateOverrideWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong template, worse replies.'**
+  String get chatTemplateOverrideWarning;
+
+  /// No description provided for @lorebooksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lorebooks'**
+  String get lorebooksTitle;
+
+  /// No description provided for @lorebooksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No lorebooks yet'**
+  String get lorebooksEmpty;
+
+  /// No description provided for @lorebooksCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create lorebook'**
+  String get lorebooksCreate;
+
+  /// No description provided for @lorebooksImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import lorebook'**
+  String get lorebooksImport;
+
+  /// No description provided for @lorebooksEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit lorebook'**
+  String get lorebooksEdit;
+
+  /// No description provided for @lorebooksDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete lorebook'**
+  String get lorebooksDelete;
+
+  /// No description provided for @lorebooksDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete lorebook?'**
+  String get lorebooksDeleteTitle;
+
+  /// No description provided for @lorebooksDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\" and all of its entries?'**
+  String lorebooksDeleteMessage(String name);
+
+  /// No description provided for @lorebooksNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get lorebooksNameLabel;
+
+  /// No description provided for @lorebooksScanDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan depth'**
+  String get lorebooksScanDepth;
+
+  /// No description provided for @lorebooksBudgetPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Token budget'**
+  String get lorebooksBudgetPercent;
+
+  /// No description provided for @lorebooksRecursive.
+  ///
+  /// In en, this message translates to:
+  /// **'Recursive scan'**
+  String get lorebooksRecursive;
+
+  /// No description provided for @lorebooksEntryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry} other{{count} entries}}'**
+  String lorebooksEntryCount(int count);
+
+  /// No description provided for @lorebooksEntriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet'**
+  String get lorebooksEntriesEmpty;
+
+  /// No description provided for @lorebooksAddEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Add entry'**
+  String get lorebooksAddEntry;
+
+  /// No description provided for @lorebooksEditEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit entry'**
+  String get lorebooksEditEntry;
+
+  /// No description provided for @lorebooksDeleteEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete entry?'**
+  String get lorebooksDeleteEntryTitle;
+
+  /// No description provided for @lorebooksDeleteEntryMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this lorebook entry?'**
+  String get lorebooksDeleteEntryMessage;
+
+  /// No description provided for @lorebooksEntryKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys'**
+  String get lorebooksEntryKeys;
+
+  /// No description provided for @lorebooksEntryContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get lorebooksEntryContent;
+
+  /// No description provided for @lorebooksEntryConstant.
+  ///
+  /// In en, this message translates to:
+  /// **'Always on'**
+  String get lorebooksEntryConstant;
+
+  /// No description provided for @lorebooksEntryOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get lorebooksEntryOrder;
+
+  /// No description provided for @lorebooksEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get lorebooksEntryTitle;
+
+  /// No description provided for @lorebooksEntrySecondaryKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary keys'**
+  String get lorebooksEntrySecondaryKeys;
+
+  /// No description provided for @lorebooksEntrySelectiveLogic.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary logic'**
+  String get lorebooksEntrySelectiveLogic;
+
+  /// No description provided for @lorebooksEntryCaseSensitive.
+  ///
+  /// In en, this message translates to:
+  /// **'Case sensitive'**
+  String get lorebooksEntryCaseSensitive;
+
+  /// No description provided for @lorebooksEntryMatchWholeWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Match whole words'**
+  String get lorebooksEntryMatchWholeWords;
+
+  /// No description provided for @lorebooksLogicAndAny.
+  ///
+  /// In en, this message translates to:
+  /// **'AND ANY'**
+  String get lorebooksLogicAndAny;
+
+  /// No description provided for @lorebooksLogicAndAll.
+  ///
+  /// In en, this message translates to:
+  /// **'AND ALL'**
+  String get lorebooksLogicAndAll;
+
+  /// No description provided for @lorebooksLogicNotAny.
+  ///
+  /// In en, this message translates to:
+  /// **'NOT ANY'**
+  String get lorebooksLogicNotAny;
+
+  /// No description provided for @lorebooksLogicNotAll.
+  ///
+  /// In en, this message translates to:
+  /// **'NOT ALL'**
+  String get lorebooksLogicNotAll;
+
+  /// No description provided for @lorebooksImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported \"{name}\"'**
+  String lorebooksImported(String name);
+
+  /// No description provided for @lorebooksLinkedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked lorebooks'**
+  String get lorebooksLinkedSection;
+
+  /// No description provided for @lorebooksManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage lorebooks'**
+  String get lorebooksManage;
+
+  /// No description provided for @lorebooksSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get lorebooksSave;
+
+  /// No description provided for @lorebooksDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get lorebooksDeleteAction;
 }
 
 class _AppLocalizationsDelegate

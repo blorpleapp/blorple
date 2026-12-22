@@ -334,6 +334,7 @@ class GenerationOptions {
   final Iterable<String> skillIndexEntries;
   final Iterable<String> skillInstructions;
   final String? projectMemory;
+  final String? lorebookContext;
   final String? documentContext;
 
   /// Ephemeral per-turn runtime context (date/time/device telemetry) attached
@@ -404,6 +405,7 @@ class GenerationOptions {
     this.skillIndexEntries = const [],
     this.skillInstructions = const [],
     this.projectMemory,
+    this.lorebookContext,
     this.documentContext,
     this.runtimeContext,
     this.forceCompaction = false,
@@ -681,7 +683,7 @@ class GenerationPipeline {
     if (service is LlamaCppInferenceService) {
       return (
         contextLength: cap(service.contextSize),
-        usesNativeToolSchemas: true,
+        usesNativeToolSchemas: !service.disablesNativeToolsFor(modelId),
         llamaService: service,
       );
     }
@@ -694,9 +696,11 @@ class GenerationPipeline {
           llamaService: null,
         );
       }
+      final nativeTools = runtime == LocalRuntime.liteRtLm ||
+          !service.llama.disablesNativeToolsFor(modelId);
       return (
         contextLength: cap(service.llama.contextSize),
-        usesNativeToolSchemas: true,
+        usesNativeToolSchemas: nativeTools,
         llamaService: service.llama,
       );
     }
@@ -765,9 +769,7 @@ class GenerationPipeline {
     if (llama.isGenerating) {
       throw LlamaCppInferenceService.alreadyGeneratingError;
     }
-    final alreadyLoaded = llama.hasLoadedModel &&
-        llama.loadedPreset == llama.performancePreset &&
-        llama.loadedModelId?.toLowerCase() == modelId.toLowerCase();
+    final alreadyLoaded = llama.isLoadedAndCurrent(modelId);
     if (!alreadyLoaded) {
       await service.loadModel(modelId);
     }
@@ -824,6 +826,7 @@ class GenerationPipeline {
             : (rawProjectMemory.length > 1600
                 ? '${rawProjectMemory.substring(0, 1600)}…'
                 : rawProjectMemory);
+    String? currentLorebookContext = options.lorebookContext;
     String? currentDocumentContext = options.documentContext;
 
     final toolsEnabled = options.effectiveEnableTools;
@@ -914,6 +917,7 @@ class GenerationPipeline {
               offersLoadSkill ? options.skillIndexEntries : const <String>[],
           skills: options.skillInstructions,
           toolInstructions: toolInstructions,
+          lorebookContext: currentLorebookContext,
           memoryContext: currentMemoryContext,
           projectMemory: currentProjectMemory,
           documentContext: currentDocumentContext,
@@ -1080,6 +1084,13 @@ class GenerationPipeline {
       composed = composePrompt();
       await warmComposed(composed);
     }
+    if (estimateStaticTokens(composed) + newestTokens + minReplyHeadroom >=
+            availableWithoutTools &&
+        currentLorebookContext != null) {
+      currentLorebookContext = null;
+      composed = composePrompt();
+      await warmComposed(composed);
+    }
 
     final ephemeralTokens =
         estimateEphemeralTokens(composed.ephemeralTurnContext);
@@ -1100,7 +1111,9 @@ class GenerationPipeline {
           previousSummary,
           modelId: request.modelId,
         );
-    final requestedMaxTokens = options.effectiveMaxTokensFor(request.maxTokens);
+    final requestedMaxTokens = options.effectiveMaxTokensFor(
+      request.sampler?.maxTokens ?? request.maxTokens,
+    );
     var effectiveMaxTokens = requestedMaxTokens;
     final maxSafeReservation =
         availableForBudgetManager - staticTokens - newestTokens - 16;
@@ -1233,7 +1246,8 @@ class GenerationPipeline {
         topP: request.topP,
         topK: request.topK,
         maxTokens: effectiveMaxTokens,
-        tools: nativeToolSchemas,
+        sampler: request.sampler,
+        tools: runtimeInfo.usesNativeToolSchemas ? nativeToolSchemas : const [],
         webGrounding: request.webGrounding,
         groundingRegion: request.groundingRegion,
         enableThinking: request.enableThinking,
@@ -1721,6 +1735,7 @@ class GenerationPipeline {
           topP: initialRequest.topP,
           topK: initialRequest.topK,
           maxTokens: initialRequest.maxTokens,
+          sampler: initialRequest.sampler,
           tools: repeatGuard.offer(turnTools.currentSchemas),
           webGrounding: initialRequest.webGrounding,
           groundingRegion: initialRequest.groundingRegion,
@@ -2001,6 +2016,7 @@ class GenerationPipeline {
             topP: initialRequest.topP,
             topK: initialRequest.topK,
             maxTokens: initialRequest.maxTokens,
+            sampler: initialRequest.sampler,
             tools: repeatGuard.offer(turnTools.currentSchemas),
             webGrounding: initialRequest.webGrounding,
             groundingRegion: initialRequest.groundingRegion,

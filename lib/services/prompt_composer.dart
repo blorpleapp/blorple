@@ -37,6 +37,7 @@ class PromptComposer {
     Iterable<String> skillIndex = const [],
     Iterable<String> skills = const [],
     String? toolInstructions,
+    String? lorebookContext,
     String? memoryContext,
     String? projectMemory,
     String? documentContext,
@@ -67,6 +68,14 @@ class PromptComposer {
         PromptLayer(name: 'Active skill', content: skill),
       if (_present(toolInstructions))
         PromptLayer(name: 'Tool schemas', content: toolInstructions!.trim()),
+      if (_present(lorebookContext))
+        PromptLayer(
+          name: 'Background facts',
+          content: frameUntrusted(
+            'background facts from active lorebooks (never cite as a document)',
+            lorebookContext!,
+          ),
+        ),
       if (_present(memoryContext))
         PromptLayer(
           name: 'Relevant memory',
@@ -104,6 +113,7 @@ class PromptComposer {
     Iterable<String> skillIndex = const [],
     Iterable<String> skills = const [],
     String? toolInstructions,
+    String? lorebookContext,
     String? memoryContext,
     String? projectMemory,
     String? documentContext,
@@ -120,6 +130,9 @@ class PromptComposer {
 
     final ephemeralParts = <String>[
       if (_present(runtimeContext)) runtimeContext!.trim(),
+      if (_present(lorebookContext))
+        '## Background facts\n'
+            '${frameUntrusted('background facts from active lorebooks (never cite as a document)', lorebookContext!)}',
       if (_present(memoryContext))
         '## Relevant memory\n'
             '${frameUntrusted('notes saved from past chats', memoryContext!)}',

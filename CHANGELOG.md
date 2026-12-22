@@ -30,6 +30,9 @@ We use a specific versioning pattern:
 - **Usage in Code mode.** Open the three dots, then Usage, to see how much of your Claude Code, Codex and Antigravity limits is left and when they reset, and the tokens each model used today, this week or this month. Token counts also cover OpenCode, Gemini CLI, Qwen Code and pi. Needs bridge 1.4.0 (`blorple update`).
 - HTML in a reply previews in place, with a button for full screen.
 - **Report a bug** opens a form. Describe the problem, then open a prefilled GitHub issue or share it with the error log attached.
+- **Reply settings for one chat.** Set the temperature, length and other sampling values for a single chat from its menu. You only see the settings the model's engine can use.
+- **Chat template for GGUF models.** If a model answers with odd symbols or never stops, choose another template in its settings.
+- **Lorebooks.** Write facts about a world or a project once, and Blorple adds them when their keywords come up. You can import SillyTavern lorebooks and the ones inside character cards.
 
 ### Changed
 - A reply from an on-device model stops after five minutes of work or about 4,000 tokens, so a stuck model cannot keep heating the phone. What it wrote stays, and "continue" picks it up. Lite mode stops sooner; Code mode gets more room.

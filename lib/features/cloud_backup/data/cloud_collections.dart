@@ -546,6 +546,9 @@ class CloudSettings extends CloudCollection {
     if (key.startsWith(AppConstants.rollingSummaryPrefixKey)) {
       return value is Map || value is String;
     }
+    if (key.startsWith(AppConstants.lorebookSyncPrefixKey)) {
+      return value is Map;
+    }
     return _types[key]?.call(value) ?? false;
   }
 
@@ -566,11 +569,29 @@ class CloudSettings extends CloudCollection {
       }
       out[entry.key] = CloudItem.of({'value': value});
     }
+    for (final book in _storage.getLorebooks()) {
+      out['${AppConstants.lorebookSyncPrefixKey}${book.id}'] =
+          CloudItem.of({'value': cloudJson(book.toJson())});
+    }
     return out;
   }
 
   @override
   Future<void> apply(String id, CloudPayload? payload) async {
+    if (id.startsWith(AppConstants.lorebookSyncPrefixKey)) {
+      final bookId = id.substring(AppConstants.lorebookSyncPrefixKey.length);
+      if (payload == null) {
+        await _storage.deleteLorebook(bookId, log: false);
+        return;
+      }
+      final value = payload.data['value'];
+      if (value is! Map) throw FormatException('Lorebook $id');
+      await _storage.restoreLorebook({
+        ...Map<String, dynamic>.from(value),
+        'id': bookId,
+      });
+      return;
+    }
     if (payload == null) {
       if (_types.containsKey(id) ||
           id.startsWith(AppConstants.modelSettingsPrefixKey) ||
@@ -853,6 +874,7 @@ bool isBackedUpSetting(String key) =>
     CloudSettings._types.containsKey(key) ||
     key.startsWith(AppConstants.modelSettingsPrefixKey) ||
     key.startsWith(AppConstants.rollingSummaryPrefixKey) ||
+    key.startsWith(AppConstants.lorebookSyncPrefixKey) ||
     const {
       AppConstants.localMemoryRecordsKey,
       AppConstants.localNotesKey,

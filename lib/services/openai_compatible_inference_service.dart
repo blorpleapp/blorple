@@ -156,6 +156,7 @@ class OpenAiCompatibleInferenceService implements InferenceService {
     var promptTokens = 0;
     var completionTokens = 0;
     var completionCharacters = 0;
+    final sampler = request.sampler;
     final body = <String, dynamic>{
       'model': _modelFromSelection(request.modelId),
       'messages': [
@@ -163,9 +164,19 @@ class OpenAiCompatibleInferenceService implements InferenceService {
           {'role': 'system', 'content': request.systemPrompt},
         ...request.messages.map((message) => _messageJson(message)),
       ],
-      'temperature': request.temperature,
-      'top_p': request.topP,
-      'max_tokens': request.maxTokens,
+      // A chat sends only what the person set, because some models refuse the
+      // rest. Background steps carry no sampler and need their own values.
+      if (sampler == null) ...{
+        'temperature': request.temperature,
+        'top_p': request.topP,
+      },
+      if (sampler?.temperature case final value?) 'temperature': value,
+      if (sampler?.topP case final value?) 'top_p': value,
+      if (sampler?.presencePenalty case final value?) 'presence_penalty': value,
+      if (sampler?.frequencyPenalty case final value?)
+        'frequency_penalty': value,
+      if (sampler?.seed case final value?) 'seed': value,
+      'max_tokens': sampler?.maxTokens ?? request.maxTokens,
       'stream': config.streaming,
       if (config.streaming) 'stream_options': {'include_usage': true},
     };

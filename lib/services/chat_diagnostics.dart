@@ -1,4 +1,5 @@
 import '../core/constants/app_constants.dart';
+import 'chat_template_presets.dart';
 import 'chatgpt_responses_inference_service.dart';
 import 'device_spec_service.dart';
 import 'remote_provider_registry.dart';
@@ -109,6 +110,9 @@ class ChatDiagnosticEntry {
   final List<String> toolSteps;
   final String? thermalState;
 
+  /// Short preset id of the GGUF chat template (never raw Jinja text).
+  final String? chatTemplate;
+
   const ChatDiagnosticEntry._({
     required this.timestampUtc,
     required this.appVersion,
@@ -131,6 +135,7 @@ class ChatDiagnosticEntry {
     required this.toolCallsCount,
     required this.toolSteps,
     required this.thermalState,
+    required this.chatTemplate,
   });
 
   factory ChatDiagnosticEntry({
@@ -157,6 +162,7 @@ class ChatDiagnosticEntry {
     int toolCallsCount = 0,
     Iterable<String> toolSteps = const [],
     String? thermalState,
+    String? chatTemplate,
   }) {
     final cleanModel = sanitizeModelName(modelName);
     final cleanError = outcome == ChatDiagnosticOutcome.error
@@ -204,6 +210,7 @@ class ChatDiagnosticEntry {
         toolSteps.where(_toolStepPattern.hasMatch).take(24),
       ),
       thermalState: sanitizeThermalState(thermalState),
+      chatTemplate: sanitizeChatTemplate(chatTemplate),
     );
   }
 
@@ -334,6 +341,16 @@ class ChatDiagnosticEntry {
     return null;
   }
 
+  /// Allow-lists short chat template preset ids only; never records Jinja text.
+  static String? sanitizeChatTemplate(String? raw) {
+    final normalized = raw?.trim().toLowerCase();
+    if (normalized != null &&
+        ChatTemplatePreset.allowedDiagnosticIds.contains(normalized)) {
+      return normalized;
+    }
+    return null;
+  }
+
   Map<String, Object?> toJson() => {
         'schemaVersion': schemaVersion,
         'timestampUtc': timestampUtc.toUtc().toIso8601String(),
@@ -357,6 +374,7 @@ class ChatDiagnosticEntry {
         'toolCallsCount': toolCallsCount,
         'toolSteps': toolSteps,
         'thermalState': thermalState,
+        if (chatTemplate != null) 'chatTemplate': chatTemplate,
       };
 
   static ChatDiagnosticEntry? tryFromJson(Object? raw) {
@@ -410,6 +428,9 @@ class ChatDiagnosticEntry {
             : const [],
         thermalState: raw['thermalState'] is String
             ? raw['thermalState'] as String
+            : null,
+        chatTemplate: raw['chatTemplate'] is String
+            ? raw['chatTemplate'] as String
             : null,
       );
     } catch (_) {
@@ -564,7 +585,11 @@ class ChatDiagnosticsReport {
           )
           ..writeln('- **Model:** $modelLabel')
           ..writeln('- **Backend:** ${entry.backend}')
-          ..writeln('- **Context window:** $ctx')
+          ..writeln(
+            entry.chatTemplate == null
+                ? '- **Context window:** $ctx'
+                : '- **Chat template:** ${entry.chatTemplate}\n- **Context window:** $ctx',
+          )
           ..writeln('- **Outcome:** $outcomeLabel')
           ..writeln(
             '- **Tokens ($tokenTag):** '

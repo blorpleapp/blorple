@@ -1612,4 +1612,190 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => '使用量を見るにはブリッジを更新してください';
+
+  @override
+  String get replySettingsTitle => '応答設定';
+
+  @override
+  String get replySettingsAdvanced => '詳細設定';
+
+  @override
+  String get replySettingsReset => 'リセット';
+
+  @override
+  String get replySettingsMinP => 'Min-P';
+
+  @override
+  String get replySettingsTopK => 'Top-K';
+
+  @override
+  String get replySettingsRepeatPenalty => '繰り返しペナルティ';
+
+  @override
+  String get replySettingsPresencePenalty => '出現ペナルティ';
+
+  @override
+  String get replySettingsFrequencyPenalty => '頻度ペナルティ';
+
+  @override
+  String get replySettingsSeed => 'シード';
+
+  @override
+  String get replySettingsMaxTokens => '最大トークン数';
+
+  @override
+  String get replySettingsUnsupported => 'サンプリング設定はこのモデル側で管理されています。';
+
+  @override
+  String get replySettingsApply => '適用';
+
+  @override
+  String get chatTemplateLabel => 'チャットテンプレート';
+
+  @override
+  String get chatTemplateFromFile => 'ファイルから';
+
+  @override
+  String get chatTemplateChatMl => 'ChatML';
+
+  @override
+  String get chatTemplateLlama3 => 'Llama 3';
+
+  @override
+  String get chatTemplateMistral => 'Mistral';
+
+  @override
+  String get chatTemplateGemma => 'Gemma';
+
+  @override
+  String get chatTemplatePhi => 'Phi';
+
+  @override
+  String get chatTemplateAlpaca => 'Alpaca';
+
+  @override
+  String get chatTemplatePlain => 'プレーン補完';
+
+  @override
+  String get chatTemplateOverrideWarning => 'テンプレートが合わないと応答品質が下がります。';
+
+  @override
+  String get lorebooksTitle => 'ロアブック';
+
+  @override
+  String get lorebooksEmpty => 'ロアブックはまだありません';
+
+  @override
+  String get lorebooksCreate => 'ロアブックを作成';
+
+  @override
+  String get lorebooksImport => 'ロアブックをインポート';
+
+  @override
+  String get lorebooksEdit => 'ロアブックを編集';
+
+  @override
+  String get lorebooksDelete => 'ロアブックを削除';
+
+  @override
+  String get lorebooksDeleteTitle => 'ロアブックを削除しますか？';
+
+  @override
+  String lorebooksDeleteMessage(String name) {
+    return '「$name」とすべての項目を削除しますか？';
+  }
+
+  @override
+  String get lorebooksNameLabel => '名前';
+
+  @override
+  String get lorebooksScanDepth => 'スキャン深度';
+
+  @override
+  String get lorebooksBudgetPercent => 'トークン上限';
+
+  @override
+  String get lorebooksRecursive => '再帰スキャン';
+
+  @override
+  String lorebooksEntryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の項目',
+      one: '1件の項目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lorebooksEntriesEmpty => '項目はまだありません';
+
+  @override
+  String get lorebooksAddEntry => '項目を追加';
+
+  @override
+  String get lorebooksEditEntry => '項目を編集';
+
+  @override
+  String get lorebooksDeleteEntryTitle => '項目を削除しますか？';
+
+  @override
+  String get lorebooksDeleteEntryMessage => 'このロアブック項目を削除しますか？';
+
+  @override
+  String get lorebooksEntryKeys => 'キー';
+
+  @override
+  String get lorebooksEntryContent => 'テキスト';
+
+  @override
+  String get lorebooksEntryConstant => '常に有効';
+
+  @override
+  String get lorebooksEntryOrder => '順序';
+
+  @override
+  String get lorebooksEntryTitle => 'タイトル';
+
+  @override
+  String get lorebooksEntrySecondaryKeys => '補助キー';
+
+  @override
+  String get lorebooksEntrySelectiveLogic => '補助条件';
+
+  @override
+  String get lorebooksEntryCaseSensitive => '大文字小文字を区別';
+
+  @override
+  String get lorebooksEntryMatchWholeWords => '単語単位で一致';
+
+  @override
+  String get lorebooksLogicAndAny => 'AND ANY';
+
+  @override
+  String get lorebooksLogicAndAll => 'AND ALL';
+
+  @override
+  String get lorebooksLogicNotAny => 'NOT ANY';
+
+  @override
+  String get lorebooksLogicNotAll => 'NOT ALL';
+
+  @override
+  String lorebooksImported(String name) {
+    return '「$name」をインポートしました';
+  }
+
+  @override
+  String get lorebooksLinkedSection => 'リンク済みのロアブック';
+
+  @override
+  String get lorebooksManage => 'ロアブックを管理';
+
+  @override
+  String get lorebooksSave => '保存';
+
+  @override
+  String get lorebooksDeleteAction => '削除';
 }

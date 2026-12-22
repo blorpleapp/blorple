@@ -1653,4 +1653,193 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => 'Actualiza el puente para ver el uso';
+
+  @override
+  String get replySettingsTitle => 'Ajustes de respuesta';
+
+  @override
+  String get replySettingsAdvanced => 'Avanzado';
+
+  @override
+  String get replySettingsReset => 'Restablecer';
+
+  @override
+  String get replySettingsMinP => 'Min-P';
+
+  @override
+  String get replySettingsTopK => 'Top-K';
+
+  @override
+  String get replySettingsRepeatPenalty => 'Penalización de repetición';
+
+  @override
+  String get replySettingsPresencePenalty => 'Penalización de presencia';
+
+  @override
+  String get replySettingsFrequencyPenalty => 'Penalización de frecuencia';
+
+  @override
+  String get replySettingsSeed => 'Semilla';
+
+  @override
+  String get replySettingsMaxTokens => 'Tokens máximos';
+
+  @override
+  String get replySettingsUnsupported =>
+      'Este modelo gestiona sus propios ajustes de muestreo.';
+
+  @override
+  String get replySettingsApply => 'Aplicar';
+
+  @override
+  String get chatTemplateLabel => 'Plantilla de chat';
+
+  @override
+  String get chatTemplateFromFile => 'Del archivo';
+
+  @override
+  String get chatTemplateChatMl => 'ChatML';
+
+  @override
+  String get chatTemplateLlama3 => 'Llama 3';
+
+  @override
+  String get chatTemplateMistral => 'Mistral';
+
+  @override
+  String get chatTemplateGemma => 'Gemma';
+
+  @override
+  String get chatTemplatePhi => 'Phi';
+
+  @override
+  String get chatTemplateAlpaca => 'Alpaca';
+
+  @override
+  String get chatTemplatePlain => 'Completado simple';
+
+  @override
+  String get chatTemplateOverrideWarning =>
+      'Plantilla incorrecta, peores respuestas.';
+
+  @override
+  String get lorebooksTitle => 'Libros de lore';
+
+  @override
+  String get lorebooksEmpty => 'Aún no hay libros de lore';
+
+  @override
+  String get lorebooksCreate => 'Crear libro de lore';
+
+  @override
+  String get lorebooksImport => 'Importar libro de lore';
+
+  @override
+  String get lorebooksEdit => 'Editar libro de lore';
+
+  @override
+  String get lorebooksDelete => 'Eliminar libro de lore';
+
+  @override
+  String get lorebooksDeleteTitle => '¿Eliminar libro de lore?';
+
+  @override
+  String lorebooksDeleteMessage(String name) {
+    return '¿Eliminar «$name» y todas sus entradas?';
+  }
+
+  @override
+  String get lorebooksNameLabel => 'Nombre';
+
+  @override
+  String get lorebooksScanDepth => 'Profundidad de búsqueda';
+
+  @override
+  String get lorebooksBudgetPercent => 'Límite de tokens';
+
+  @override
+  String get lorebooksRecursive => 'Búsqueda recursiva';
+
+  @override
+  String lorebooksEntryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entradas',
+      one: '1 entrada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lorebooksEntriesEmpty => 'Aún no hay entradas';
+
+  @override
+  String get lorebooksAddEntry => 'Añadir entrada';
+
+  @override
+  String get lorebooksEditEntry => 'Editar entrada';
+
+  @override
+  String get lorebooksDeleteEntryTitle => '¿Eliminar entrada?';
+
+  @override
+  String get lorebooksDeleteEntryMessage =>
+      '¿Quitar esta entrada del libro de lore?';
+
+  @override
+  String get lorebooksEntryKeys => 'Claves';
+
+  @override
+  String get lorebooksEntryContent => 'Texto';
+
+  @override
+  String get lorebooksEntryConstant => 'Siempre activa';
+
+  @override
+  String get lorebooksEntryOrder => 'Orden';
+
+  @override
+  String get lorebooksEntryTitle => 'Título';
+
+  @override
+  String get lorebooksEntrySecondaryKeys => 'Claves secundarias';
+
+  @override
+  String get lorebooksEntrySelectiveLogic => 'Lógica secundaria';
+
+  @override
+  String get lorebooksEntryCaseSensitive => 'Distinguir mayúsculas';
+
+  @override
+  String get lorebooksEntryMatchWholeWords => 'Palabras completas';
+
+  @override
+  String get lorebooksLogicAndAny => 'Y CUALQUIERA';
+
+  @override
+  String get lorebooksLogicAndAll => 'Y TODAS';
+
+  @override
+  String get lorebooksLogicNotAny => 'NINGUNA';
+
+  @override
+  String get lorebooksLogicNotAll => 'NO TODAS';
+
+  @override
+  String lorebooksImported(String name) {
+    return '«$name» importado';
+  }
+
+  @override
+  String get lorebooksLinkedSection => 'Libros de lore vinculados';
+
+  @override
+  String get lorebooksManage => 'Gestionar libros de lore';
+
+  @override
+  String get lorebooksSave => 'Guardar';
+
+  @override
+  String get lorebooksDeleteAction => 'Eliminar';
 }

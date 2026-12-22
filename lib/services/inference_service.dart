@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../features/chat/domain/models/sampler_settings.dart';
+
 typedef ProgressCallback = void Function(InferenceProgress progress);
 
 enum InferenceBackend { local, ollama, remote }
@@ -94,6 +96,11 @@ class ChatRequest {
   final int topK;
   final int maxTokens;
 
+  /// Optional per-chat / explicit sampling overrides carried through to each
+  /// backend. Backends apply only the fields they support; OpenAI-compatible
+  /// servers send a field only when non-null here.
+  final SamplerSettings? sampler;
+
   /// Ask the model provider to search the web itself (native grounding),
   /// when the remote runtime supports it. Ignored by local runtimes.
   final bool webGrounding;
@@ -132,6 +139,7 @@ class ChatRequest {
     this.topP = 0.9,
     this.topK = 40,
     this.maxTokens = 512,
+    this.sampler,
     this.tools = const [],
     this.webGrounding = false,
     this.groundingRegion,
@@ -151,6 +159,7 @@ class ChatRequest {
         topP: topP,
         topK: topK,
         maxTokens: maxTokens,
+        sampler: sampler,
         tools: tools,
         webGrounding: webGrounding,
         groundingRegion: groundingRegion,

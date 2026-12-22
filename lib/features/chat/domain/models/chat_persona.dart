@@ -29,6 +29,11 @@ class ChatPersona {
   @HiveField(6)
   final String? avatarSeed;
 
+  /// IDs of [Lorebook]s linked to this persona (active by default when chatting
+  /// with this persona unless toggled off in the chat).
+  @HiveField(7)
+  final List<String> lorebookIds;
+
   ChatPersona({
     required this.id,
     required this.name,
@@ -37,6 +42,7 @@ class ChatPersona {
     this.avatarIcon = '🤖',
     this.modelId,
     this.avatarSeed,
+    this.lorebookIds = const [],
   });
 
   ChatPersona copyWith({
@@ -47,6 +53,7 @@ class ChatPersona {
     String? avatarIcon,
     String? modelId,
     String? avatarSeed,
+    List<String>? lorebookIds,
   }) {
     return ChatPersona(
       id: id ?? this.id,
@@ -56,6 +63,7 @@ class ChatPersona {
       avatarIcon: avatarIcon ?? this.avatarIcon,
       modelId: modelId ?? this.modelId,
       avatarSeed: avatarSeed ?? this.avatarSeed,
+      lorebookIds: lorebookIds ?? this.lorebookIds,
     );
   }
 }
