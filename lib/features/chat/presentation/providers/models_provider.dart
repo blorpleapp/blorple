@@ -13,6 +13,7 @@ import '../../../../services/network_policy_service.dart';
 import '../../../../services/openai_compatible_inference_service.dart';
 import '../../../../services/ollama_service.dart';
 import '../../../../services/remote_provider_registry.dart';
+import '../../../../services/storage_service.dart';
 
 const _defaultModelDiscoveryTimeout = Duration(seconds: 4);
 
@@ -27,6 +28,11 @@ class UnifiedModel {
   final int size;
   final String backend;
   final bool supportsVision;
+
+  /// True when [supportsVision] was explicitly asserted by the user for a
+  /// remote Ollama model rather than confirmed by server metadata or a local
+  /// manifest.
+  final bool visionUserAsserted;
   final String providerId;
   final String providerLabel;
 
@@ -46,6 +52,7 @@ class UnifiedModel {
     required this.size,
     required this.backend,
     this.supportsVision = false,
+    this.visionUserAsserted = false,
     String? providerId,
     String? providerLabel,
     String? engine,
@@ -73,6 +80,7 @@ class UnifiedModel {
       size: size,
       backend: backend,
       supportsVision: supportsVision,
+      visionUserAsserted: visionUserAsserted,
       providerId: providerId,
       providerLabel: providerLabel,
       engine: engine,
@@ -193,6 +201,7 @@ final unifiedModelsProvider = FutureProvider<List<UnifiedModel>>((ref) async {
 
   final discoveryTimeout = ref.watch(modelDiscoveryTimeoutProvider);
   final ollama = ref.watch(ollamaServiceProvider);
+  final storage = ref.watch(storageServiceProvider);
   final registry = ref.watch(remoteProviderRegistryProvider);
   final strictOffline = NetworkPolicyService().isStrictOfflineMode;
   ref.watch(chatGptAccountProvider);
@@ -208,6 +217,7 @@ final unifiedModelsProvider = FutureProvider<List<UnifiedModel>>((ref) async {
   final discoveries = <Future<List<UnifiedModel>>>[
     _discoverOllamaModels(
       ollama,
+      storage,
       discoveryTimeout,
       strictOffline: strictOffline,
     ),
@@ -249,6 +259,7 @@ final unifiedModelsProvider = FutureProvider<List<UnifiedModel>>((ref) async {
 
 Future<List<UnifiedModel>> _discoverOllamaModels(
   OllamaService ollama,
+  StorageService storage,
   Duration timeout, {
   required bool strictOffline,
 }) async {
@@ -265,22 +276,29 @@ Future<List<UnifiedModel>> _discoverOllamaModels(
     final leavesDevice = !isLoopback;
     return [
       for (final model in ollamaModels)
-        UnifiedModel(
-          id: model.name,
-          name: model.name,
-          isLocal: false,
-          size: model.size,
-          backend: 'ollama',
-          providerId: 'ollama',
-          providerLabel: isLoopback ? 'Ollama (this device)' : 'Ollama server',
-          engine: 'remote',
-          leavesDevice: leavesDevice,
-          // The Ollama tags response does not declare input capabilities.
-          // Keep image input unavailable until the runtime confirms it.
-          supportsVision: false,
-          availabilityState:
-              strictOffline && leavesDevice ? 'strict_offline' : 'ready',
-        ),
+        () {
+          // Ollama's /api/tags response does not report vision capability.
+          // Stay fail-closed by default; honor only an explicit per-model
+          // user override, marked as user-asserted.
+          final userAssertedVision =
+              OllamaVisionOverride.isEnabled(storage, model.name);
+          return UnifiedModel(
+            id: model.name,
+            name: model.name,
+            isLocal: false,
+            size: model.size,
+            backend: 'ollama',
+            providerId: 'ollama',
+            providerLabel:
+                isLoopback ? 'Ollama (this device)' : 'Ollama server',
+            engine: 'remote',
+            leavesDevice: leavesDevice,
+            supportsVision: userAssertedVision,
+            visionUserAsserted: userAssertedVision,
+            availabilityState:
+                strictOffline && leavesDevice ? 'strict_offline' : 'ready',
+          );
+        }(),
     ];
   } catch (_) {
     return const [];

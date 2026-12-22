@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart' show ImageSource;
 import '../../../../core/avatar/pixel_orb_avatar.dart';
 import '../../../../core/avatar/pixel_orb_engine.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../domain/models/chat_persona.dart';
 
 /// What the person picked in the composer's plus sheet.
@@ -42,6 +43,7 @@ enum PlusAction {
 Future<PlusSheetResult?> showComposerPlusSheet({
   required BuildContext context,
   required bool supportsImageInput,
+  bool visionUserAsserted = false,
   required bool isGenerating,
   required bool hasEnhancer,
   required bool isEnhancing,
@@ -56,6 +58,7 @@ Future<PlusSheetResult?> showComposerPlusSheet({
     isScrollControlled: true,
     builder: (sheetContext) => _PlusSheet(
       supportsImageInput: supportsImageInput,
+      visionUserAsserted: visionUserAsserted,
       isGenerating: isGenerating,
       hasEnhancer: hasEnhancer,
       isEnhancing: isEnhancing,
@@ -135,6 +138,7 @@ Future<ImageSource?> showImageSourceSheet({
 class _PlusSheet extends StatelessWidget {
   const _PlusSheet({
     required this.supportsImageInput,
+    required this.visionUserAsserted,
     required this.isGenerating,
     required this.hasEnhancer,
     required this.isEnhancing,
@@ -146,6 +150,7 @@ class _PlusSheet extends StatelessWidget {
   });
 
   final bool supportsImageInput;
+  final bool visionUserAsserted;
   final bool isGenerating;
   final bool hasEnhancer;
   final bool isEnhancing;
@@ -217,6 +222,16 @@ class _PlusSheet extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
               child: Text(
                 'This model cannot read images.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            )
+          else if (visionUserAsserted)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+              child: Text(
+                AppLocalizations.of(context).ollamaVisionSetByYouNotice,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),

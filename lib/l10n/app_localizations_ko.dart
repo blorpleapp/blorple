@@ -1655,4 +1655,150 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get temporaryChatDelete => '삭제';
+
+  @override
+  String get modelFitFilterChip => '내 기기에 맞음';
+
+  @override
+  String get modelFitSortOption => '내 기기에 맞음';
+
+  @override
+  String get modelFitBadgeFits => '적합 (추정)';
+
+  @override
+  String get modelFitBadgeTight => '여유 적음 (추정)';
+
+  @override
+  String get modelFitBadgeTooLarge => '너무 큼 (추정)';
+
+  @override
+  String get modelFitBadgeUnknown => '알 수 없음';
+
+  @override
+  String get modelFitEstimateNote => '파일 크기와 기기 RAM을 기반으로 한 추정치입니다.';
+
+  @override
+  String get storageTitle => '저장소';
+
+  @override
+  String get storageFreeSpace => '여유 공간';
+
+  @override
+  String get storageFreeSpaceUnknown => '알 수 없음';
+
+  @override
+  String get storageModelsUsed => '모델';
+
+  @override
+  String get storageLeftoversSection => '남아 있는 미완료 다운로드';
+
+  @override
+  String get storageInstalledSection => '설치된 모델';
+
+  @override
+  String get storageNoModels => '저장된 모델 없음';
+
+  @override
+  String get storageQuantUnknown => '양자화 알 수 없음';
+
+  @override
+  String get storageVerified => '검증됨';
+
+  @override
+  String get storageHashAvailable => '미확인';
+
+  @override
+  String get storageNoHashKnown => '해시 알 수 없음';
+
+  @override
+  String get storageChecksumMismatch => '체크섬 불일치';
+
+  @override
+  String get storageVerifyFile => '파일 검증';
+
+  @override
+  String get storageVerifying => '검증 중…';
+
+  @override
+  String get storageVerifyPassed => 'SHA-256 검증 완료';
+
+  @override
+  String get storageVerifyFailed => 'SHA-256 불일치 — 파일이 불완전하거나 손상되었을 수 있습니다';
+
+  @override
+  String get storageVerifyNoHash => '이 파일에 대해 알려진 신뢰할 수 있는 SHA-256 해시가 없습니다';
+
+  @override
+  String storageVerifyError(String error) {
+    return '검증 실패: $error';
+  }
+
+  @override
+  String storageDeleteModelTitle(String name) {
+    return '$name을(를) 삭제할까요?';
+  }
+
+  @override
+  String storageDeleteModelBody(String size) {
+    return '기기 저장소에서 $size를 제거합니다.';
+  }
+
+  @override
+  String get storageDeleteLeftoverTitle => '미완료 파일을 삭제할까요?';
+
+  @override
+  String storageDeleteLeftoverBody(String name, String size) {
+    return '남아 있는 파일 $name($size)을(를) 제거합니다.';
+  }
+
+  @override
+  String get storageDeleteAllLeftovers => '모두 정리';
+
+  @override
+  String get storageDeleteAllLeftoversTitle => '남아 있는 미완료 파일을 모두 삭제할까요?';
+
+  @override
+  String storageDeleteAllLeftoversBody(int count, String size) {
+    return '남아 있는 미완료 파일 $count개($size)를 제거합니다.';
+  }
+
+  @override
+  String get storageDeleteAction => '삭제';
+
+  @override
+  String storageDeletedMessage(String name) {
+    return '$name 삭제됨';
+  }
+
+  @override
+  String get abiUnsupportedTitle => '온디바이스 모델 사용 불가';
+
+  @override
+  String abiUnsupportedBody(String abi) {
+    return '이 기기($abi)에는 온디바이스 모델 런타임이 없습니다. 대신 Ollama 또는 OpenAI 호환 서버 같은 원격 공급자를 사용하세요.';
+  }
+
+  @override
+  String get abiCactusUnsupportedTitle => 'Cactus 런타임 사용 불가';
+
+  @override
+  String abiCactusUnsupportedBody(String abi) {
+    return '이 기기($abi)에는 Cactus 런타임이 포함되어 있지 않습니다. 대신 GGUF 모델을 다운로드하거나 원격 공급자를 사용하세요.';
+  }
+
+  @override
+  String get abiOpenProvidersAction => '공급자 열기';
+
+  @override
+  String get ollamaTreatAsVisionTitle => '비전 모델로 취급';
+
+  @override
+  String get ollamaVisionSetByYou => '직접 설정함';
+
+  @override
+  String get ollamaVisionSetByYouNotice =>
+      '사용자가 비전을 활성화했습니다(Ollama에서 확인되지 않음).';
+
+  @override
+  String get ollamaVisionBadge => '비전 · 직접 설정함';
 }

@@ -32,6 +32,10 @@ We use a specific versioning pattern:
 - **Usage in Code mode.** Open the three dots, then Usage, to see how much of your Claude Code, Codex and Antigravity limits is left and when they reset, and the tokens each model used today, this week or this month. Token counts also cover OpenCode, Gemini CLI, Qwen Code and pi. Needs bridge 1.4.0 (`blorple update`).
 - HTML in a reply previews in place, with a button for full screen.
 - **Report a bug** opens a form. Describe the problem, then open a prefilled GitHub issue or share it with the error log attached.
+- **Fits your phone.** Models in the store show an estimate of whether they fit in your phone's memory before you download them. You can filter and sort by it. When the size is not known, the badge says Unknown.
+- **Storage screen.** Settings now lists every installed model with its size, the free space on the phone and leftover downloads. You can delete them there and check a model file against its published hash.
+- **A clear message on phones that cannot run models.** 32-bit phones are told before a download starts, and pointed to online models.
+- **Images for Ollama models.** Ollama does not say which models can read images. You can now switch it on for a model yourself.
 
 ### Changed
 - A reply from an on-device model stops after five minutes of work or about 4,000 tokens, so a stuck model cannot keep heating the phone. What it wrote stays, and "continue" picks it up. Lite mode stops sooner; Code mode gets more room.
@@ -43,6 +47,7 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- The Hugging Face search in the model store no longer lists models that Blorple cannot run.
 - On-device models with strict chat formats, such as Gemma, no longer fail with "Local inference failed" when they use a tool.
 - On-device models can reach a connected service. Asking a small model to find pages in Notion used to search for tools for minutes and then give up.
 - Asking an on-device model about the battery or memory no longer reads the phone's status over and over.
