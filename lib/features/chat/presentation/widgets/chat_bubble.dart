@@ -1006,6 +1006,7 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                   textColor,
                                 ),
                                 skillIds: skillIds,
+                                retrievalNotice: message.retrievalNotice,
                                 onOpenSkill: (skillId) {
                                   context.push(
                                     '/settings/skills/details/$skillId',
@@ -1116,7 +1117,9 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                       for (final path in workspaceFileLinks(rawBody).take(4))
                         WorkspaceFileCard(key: ValueKey(path), path: path),
                     if (citedDoc == null &&
-                        (citations.isNotEmpty || message.hasNoRetrievedSources))
+                        (citations.isNotEmpty ||
+                            message.hasNoRetrievedSources ||
+                            message.retrievalNotice != null))
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: CitationChips(
@@ -1124,6 +1127,7 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                           textColor: textColor,
                           fontSize: fontSize,
                           ragAttempted: message.ragWasAttempted,
+                          retrievalNotice: message.retrievalNotice,
                         ),
                       ),
                     if (widget.showActions &&

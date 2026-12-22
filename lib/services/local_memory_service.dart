@@ -60,6 +60,7 @@ class UserMemoryEntry {
   final DateTime updatedAt;
   final DateTime? lastUsedAt;
   final List<double>? embedding;
+  final String? embeddingModelId;
   final String? memoryKey;
   final DateTime? supersededAt;
   final String? supersededById;
@@ -78,6 +79,7 @@ class UserMemoryEntry {
     DateTime? updatedAt,
     this.lastUsedAt,
     this.embedding,
+    this.embeddingModelId,
     this.memoryKey,
     this.supersededAt,
     this.supersededById,
@@ -91,6 +93,7 @@ class UserMemoryEntry {
     DateTime? updatedAt,
     DateTime? lastUsedAt,
     List<double>? embedding,
+    String? embeddingModelId,
     String? memoryKey,
     DateTime? supersededAt,
     String? supersededById,
@@ -109,6 +112,7 @@ class UserMemoryEntry {
         updatedAt: updatedAt ?? this.updatedAt,
         lastUsedAt: lastUsedAt ?? this.lastUsedAt,
         embedding: embedding ?? this.embedding,
+        embeddingModelId: embeddingModelId ?? this.embeddingModelId,
         memoryKey: memoryKey ?? this.memoryKey,
         supersededAt: supersededAt ?? this.supersededAt,
         supersededById: supersededById ?? this.supersededById,
@@ -128,6 +132,7 @@ class UserMemoryEntry {
         'updatedAt': updatedAt.toIso8601String(),
         'lastUsedAt': lastUsedAt?.toIso8601String(),
         'embedding': embedding,
+        if (embeddingModelId != null) 'embeddingModelId': embeddingModelId,
         'memoryKey': memoryKey,
         'supersededAt': supersededAt?.toIso8601String(),
         'supersededById': supersededById,
@@ -158,6 +163,7 @@ class UserMemoryEntry {
       embedding: (json['embedding'] as List?)
           ?.map((value) => (value as num).toDouble())
           .toList(growable: false),
+      embeddingModelId: json['embeddingModelId'] as String?,
       memoryKey: json['memoryKey'] as String?,
       supersededAt: json['supersededAt'] == null
           ? null
@@ -252,12 +258,18 @@ class LocalMemoryService {
     if (isSensitive(entry.fact)) return false;
     final normalized = _normalize(entry.fact);
     final normalizedKey = entry.memoryKey?.trim().toLowerCase();
+    bool sameEmbeddingModel(UserMemoryEntry memory) =>
+        memory.embeddingModelId == null ||
+        entry.embeddingModelId == null ||
+        memory.embeddingModelId == entry.embeddingModelId;
     bool semanticDuplicate(UserMemoryEntry memory) =>
         memory.supersededAt == null &&
         memory.type == entry.type &&
         memory.subject.toLowerCase() == entry.subject.toLowerCase() &&
+        sameEmbeddingModel(memory) &&
         memory.embedding != null &&
         entry.embedding != null &&
+        memory.embedding!.length == entry.embedding!.length &&
         _cosineSimilarity(memory.embedding!, entry.embedding!) >= 0.94;
     final index = _memories.indexWhere(
       (memory) =>
@@ -283,6 +295,7 @@ class LocalMemoryService {
               ? entry.confidence
               : current.confidence,
           embedding: entry.embedding,
+          embeddingModelId: entry.embeddingModelId,
           memoryKey: entry.memoryKey,
           updatedAt: DateTime.now(),
         );
@@ -322,12 +335,14 @@ class LocalMemoryService {
     required String fact,
     MemoryType? type,
     List<double>? embedding,
+    String? embeddingModelId,
   }) async {
     final trimmed = fact.trim();
     if (trimmed.isEmpty || isSensitive(trimmed)) return false;
     final index = _memories.indexWhere((memory) => memory.id == id);
     if (index < 0) return false;
     final current = _memories[index];
+    final sameFact = _normalize(current.fact) == _normalize(trimmed);
     final updated = UserMemoryEntry(
       id: current.id,
       type: type ?? current.type,
@@ -342,10 +357,10 @@ class LocalMemoryService {
       updatedAt: DateTime.now(),
       lastUsedAt: current.lastUsedAt,
       // Drop stale embedding if fact changed and caller did not supply a new one.
-      embedding: embedding ??
-          (_normalize(current.fact) == _normalize(trimmed)
-              ? current.embedding
-              : null),
+      embedding: embedding ?? (sameFact ? current.embedding : null),
+      embeddingModelId: embedding != null
+          ? embeddingModelId
+          : (sameFact ? current.embeddingModelId : null),
       memoryKey: current.memoryKey,
       supersededAt: current.supersededAt,
       supersededById: current.supersededById,

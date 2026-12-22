@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'chat_template_presets.dart';
 import 'chatgpt_auth_service.dart';
 import 'chatgpt_responses_inference_service.dart';
+import 'device_spec_service.dart';
 import 'error_log_service.dart';
 import 'inference_service.dart';
 import 'llama_cpp_inference_service.dart';
+import 'llama_embedding_runner.dart';
 import 'local_inference_service.dart';
 import 'local_runtime_router.dart';
 import 'ollama_inference_service.dart';
@@ -18,11 +20,13 @@ class InferenceServiceFactory {
   final ErrorLogService errorLogService;
   final RemoteProviderRegistry remoteProviderRegistry;
   final ChatGptAuthService? chatGptAuthService;
+  final DeviceSpecService? deviceSpecService;
 
   /// Serves `agent:<engine>:<model>` ids through a coding agent on the bridge.
   final InferenceService? agentChat;
   LocalInferenceService? _localService;
   LlamaCppInferenceService? _llamaService;
+  LlamaEmbeddingRunner? _embeddingRunner;
   LocalRuntimeRouter? _localRouter;
   OllamaInferenceService? _ollamaInferenceService;
   ChatGptResponsesInferenceService? _chatGptService;
@@ -37,6 +41,7 @@ class InferenceServiceFactory {
     required this.errorLogService,
     RemoteProviderRegistry? remoteProviderRegistry,
     this.chatGptAuthService,
+    this.deviceSpecService,
     this.agentChat,
     this.savedContextLength,
     this.chatGptReasoningLevel,
@@ -51,6 +56,32 @@ class InferenceServiceFactory {
     return _localRouter ??= LocalRuntimeRouter(
       llama: llamaCpp(),
       cactus: cactusRuntime(),
+      embeddingRunner: embeddingRunner(),
+    );
+  }
+
+  LlamaEmbeddingRunner embeddingRunner() {
+    return _embeddingRunner ??= LlamaEmbeddingRunner(
+      locateModel: (modelId) => llamaCpp().findLocation(modelId),
+      readHardwareProfile: deviceSpecService == null
+          ? null
+          : () => deviceSpecService!.getHardwareProfile(refresh: true),
+      isChatModelLoaded: () =>
+          (_llamaService?.hasLoadedModel ?? false) ||
+          (_localService?.hasLoadedModel ?? false),
+      loadedChatModelBytes: () => _llamaService?.loadedModelBytes,
+      loadedChatContextSize: () => _llamaService?.contextSize ?? 4096,
+      unloadChatModel: () async {
+        if (_llamaService?.hasLoadedModel == true &&
+            !(_llamaService?.isGenerating ?? false)) {
+          await _llamaService!.unloadAll();
+        }
+        if (_localService?.hasLoadedModel == true &&
+            !(_localService?.isGenerating ?? false)) {
+          await _localService!.unloadAll();
+        }
+      },
+      errorLogService: errorLogService,
     );
   }
 

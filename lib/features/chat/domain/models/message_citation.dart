@@ -9,6 +9,7 @@ import 'dart:convert';
 class MessageCitation {
   static const String sourceTypeDocument = 'document';
   static const String sourceTypeMemory = 'memory';
+  static const String sourceTypeNotice = 'notice';
 
   const MessageCitation({
     required this.filename,
@@ -23,6 +24,18 @@ class MessageCitation {
     this.memoryType,
   });
 
+  const MessageCitation.notice(String message)
+      : filename = 'Retrieval notice',
+        excerpt = message,
+        documentId = null,
+        chunkId = null,
+        page = null,
+        section = null,
+        headingPath = null,
+        rowRange = null,
+        sourceType = sourceTypeNotice,
+        memoryType = null;
+
   final String filename;
   final String excerpt;
   final String? documentId;
@@ -35,6 +48,7 @@ class MessageCitation {
   final String? memoryType;
 
   bool get isMemory => sourceType == sourceTypeMemory;
+  bool get isNotice => sourceType == sourceTypeNotice;
 
   /// Short label for a chip, e.g. `report.pdf, p. 3`,
   /// `guide.md · Setup > Android`, `sales.csv, rows 1-20`, or

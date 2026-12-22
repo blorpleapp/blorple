@@ -8,23 +8,29 @@ import '../../../services/gguf_starter_catalog.dart';
 import '../../../services/llama_cpp_inference_service.dart';
 import '../../../services/model_bundle_validator.dart';
 import '../../../services/model_storage_service.dart';
+import '../../rag/domain/rag_models.dart';
 import '../domain/model_store_model.dart';
 
 /// The curated GGUF models first (they need no catalog server), then the
-/// Cactus catalog. A Cactus catalog outage no longer empties the store.
+/// Cactus catalog. Legacy Cactus embedding bundles are filtered out so only
+/// llama.cpp GGUF embedding models are offered for new downloads.
 final modelStoreCatalogProvider =
     FutureProvider<List<ModelStoreModel>>((ref) async {
   final preset = ref.watch(performancePresetProvider);
+  final ggufEmbeddings = ggufEmbeddingStoreModels();
   if (preset.isLite) {
-    return ggufStarterStoreModels(liteOnly: true);
+    return [...ggufStarterStoreModels(liteOnly: true), ...ggufEmbeddings];
   }
   var remote = const <ModelStoreModel>[];
   try {
-    remote = await ref.watch(modelStoreServiceProvider).fetchCatalog();
+    final fetched = await ref.watch(modelStoreServiceProvider).fetchCatalog();
+    remote = fetched
+        .where((model) => !model.isEmbedding)
+        .toList(growable: false);
   } catch (_) {
     // The curated list below still works without the remote catalog.
   }
-  return [...ggufStarterStoreModels(), ...remote];
+  return [...ggufStarterStoreModels(), ...ggufEmbeddings, ...remote];
 });
 
 final installedStoreModelIdsProvider = FutureProvider<Set<String>>((ref) async {

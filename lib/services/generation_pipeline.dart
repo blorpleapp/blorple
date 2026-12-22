@@ -9,6 +9,7 @@ import '../features/chat/domain/models/chat_message.dart';
 import '../features/chat/domain/models/handoff_snapshot.dart';
 import 'context_budget_manager.dart';
 import 'context_compactor.dart';
+import 'embedding_service.dart';
 import 'hybrid_retrieval_service.dart';
 import 'inference_service.dart';
 import 'inference_service_factory.dart';
@@ -556,6 +557,8 @@ class GenerationPipeline {
   final ConversationSnapshotLoader? _conversationSnapshotLoader;
   final ToolSelector _toolSelector;
   final NetworkPolicyService _networkPolicy;
+  final EmbeddingService? _embeddingService;
+  final String? Function()? _activeEmbeddingModelId;
 
   int _foregroundRequestsInFlight = 0;
   final List<_BackgroundJob> _activeBackgroundJobs = [];
@@ -574,6 +577,8 @@ class GenerationPipeline {
     ConversationSnapshotLoader? conversationSnapshotLoader,
     ToolSelector? toolSelector,
     NetworkPolicyService? networkPolicy,
+    EmbeddingService? embeddingService,
+    String? Function()? activeEmbeddingModelId,
   })  : assert(inferenceFactory != null || resolveInference != null),
         _resolveInference =
             resolveInference ?? inferenceFactory!.chooseForModel,
@@ -589,7 +594,9 @@ class GenerationPipeline {
         _summaryRepository = summaryRepository,
         _conversationSnapshotLoader = conversationSnapshotLoader,
         _toolSelector = toolSelector ?? const ToolSelector(),
-        _networkPolicy = networkPolicy ?? NetworkPolicyService();
+        _networkPolicy = networkPolicy ?? NetworkPolicyService(),
+        _embeddingService = embeddingService,
+        _activeEmbeddingModelId = activeEmbeddingModelId;
 
   /// Cancels any in-flight background work for [conversationId] and
   /// ensures its result is discarded even if already running.
@@ -801,14 +808,33 @@ class GenerationPipeline {
     var memories = const <UserMemoryEntry>[];
     if (options.enableMemory && query != null && query.trim().isNotEmpty) {
       List<double>? queryEmbedding;
+      String? queryEmbeddingModelId;
       if (_memoryService
           .getMemories(enabledOnly: true)
           .any((memory) => memory.embedding != null)) {
         try {
-          queryEmbedding = await service.generateEmbeddings(
-            query,
-            request.modelId,
-          );
+          final configuredEmbedModel = _activeEmbeddingModelId?.call();
+          if (_embeddingService != null &&
+              configuredEmbedModel != null &&
+              configuredEmbedModel.isNotEmpty &&
+              await _embeddingService.isModelInstalled(configuredEmbedModel)) {
+            queryEmbedding = await _embeddingService.generateEmbedding(
+              query,
+              configuredEmbedModel,
+              purpose: EmbeddingPurpose.query,
+            );
+            queryEmbeddingModelId = configuredEmbedModel;
+          } else {
+            queryEmbedding = await service.generateEmbeddings(
+              applyEmbeddingPrefix(
+                query,
+                request.modelId,
+                EmbeddingPurpose.query,
+              ),
+              request.modelId,
+            );
+            queryEmbeddingModelId = request.modelId;
+          }
         } catch (_) {
           // A backend without embeddings still gets real lexical BM25.
         }
@@ -817,6 +843,7 @@ class GenerationPipeline {
         userQuery: query,
         candidateMemories: _memoryService.getMemories(enabledOnly: true),
         queryEmbedding: queryEmbedding,
+        queryEmbeddingModelId: queryEmbeddingModelId,
         topK: 5,
       );
       memories =
@@ -2544,11 +2571,31 @@ class GenerationPipeline {
           // embedding one memory does not cancel the remaining loop.
           _removeLocalPreemptListener(service, onPreempt);
           final List<double> embedding;
+          final String usedEmbeddingModelId;
           try {
-            embedding = await service.generateEmbeddings(
-              memory.fact,
-              request.modelId,
-            );
+            final configuredEmbedModel = _activeEmbeddingModelId?.call();
+            if (_embeddingService != null &&
+                configuredEmbedModel != null &&
+                configuredEmbedModel.isNotEmpty &&
+                await _embeddingService
+                    .isModelInstalled(configuredEmbedModel)) {
+              embedding = await _embeddingService.generateEmbedding(
+                memory.fact,
+                configuredEmbedModel,
+                purpose: EmbeddingPurpose.document,
+              );
+              usedEmbeddingModelId = configuredEmbedModel;
+            } else {
+              embedding = await service.generateEmbeddings(
+                applyEmbeddingPrefix(
+                  memory.fact,
+                  request.modelId,
+                  EmbeddingPurpose.document,
+                ),
+                request.modelId,
+              );
+              usedEmbeddingModelId = request.modelId;
+            }
           } finally {
             _addLocalPreemptListener(service, onPreempt);
           }
@@ -2557,7 +2604,11 @@ class GenerationPipeline {
           }
           if (embedding.isNotEmpty) {
             await _memoryService.saveMemory(
-              memory.copyWith(embedding: embedding, updatedAt: DateTime.now()),
+              memory.copyWith(
+                embedding: embedding,
+                embeddingModelId: usedEmbeddingModelId,
+                updatedAt: DateTime.now(),
+              ),
             );
           }
         } catch (_) {

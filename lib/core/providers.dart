@@ -27,6 +27,7 @@ import '../services/automation_checker.dart';
 import '../services/automation_runner.dart';
 import '../services/automation_scheduler.dart';
 import '../services/project_service.dart';
+import '../services/embedding_service.dart';
 import '../services/rag_service.dart';
 import '../services/tool_permission_store.dart';
 import '../services/background_task_service.dart';
@@ -189,6 +190,7 @@ final inferenceServiceFactoryProvider = Provider<InferenceServiceFactory>((
     errorLogService: ref.watch(errorLogServiceProvider),
     remoteProviderRegistry: ref.watch(remoteProviderRegistryProvider),
     chatGptAuthService: ref.watch(chatGptAuthServiceProvider),
+    deviceSpecService: ref.watch(deviceSpecServiceProvider),
     agentChat: ref.watch(agentChatInferenceServiceProvider),
     savedContextLength: () {
       final saved = ref
@@ -419,6 +421,9 @@ final generationPipelineProvider = Provider<GenerationPipeline>((ref) {
     inferenceFactory: ref.watch(inferenceServiceFactoryProvider),
     toolService: ref.watch(toolCallingServiceProvider),
     summaryRepository: StorageRollingSummaryRepository(storage),
+    embeddingService: ref.watch(embeddingServiceProvider),
+    activeEmbeddingModelId: () =>
+        storage.getSetting(AppConstants.ragEmbeddingModelKey) as String?,
     conversationSnapshotLoader: (conversationId) {
       if (conversationId.startsWith('code_')) {
         final codeId = conversationId.substring(5);
@@ -461,10 +466,11 @@ final openAiServerServiceProvider = Provider<OpenAiServerService>((ref) {
       }
       return models;
     },
-    embed: (text, modelId) async {
-      final service = await factory.chooseForModel(modelId);
-      return service.generateEmbeddings(text, modelId);
-    },
+    embed: (text, modelId) => ref.read(embeddingServiceProvider).generateEmbedding(
+          text,
+          modelId,
+          purpose: EmbeddingPurpose.document,
+        ),
     isStrictOffline: () => NetworkPolicyService().isStrictOfflineMode,
   );
   ref.onDispose(service.stopServer);

@@ -25,6 +25,7 @@ class CitedAnswerView extends StatefulWidget {
     required this.fontSize,
     required this.markdownStyleSheet,
     this.skillIds = const <String>[],
+    this.retrievalNotice,
     this.onOpenUrl,
     this.onOpenSkill,
   });
@@ -34,6 +35,7 @@ class CitedAnswerView extends StatefulWidget {
   final double fontSize;
   final MarkdownStyleSheet markdownStyleSheet;
   final List<String> skillIds;
+  final String? retrievalNotice;
   final Future<void> Function(Uri uri)? onOpenUrl;
   final ValueChanged<String>? onOpenSkill;
 
@@ -385,6 +387,39 @@ class _CitedAnswerViewState extends State<CitedAnswerView>
               ],
             ),
             const SizedBox(height: 6),
+            if (widget.retrievalNotice != null &&
+                widget.retrievalNotice!.trim().isNotEmpty) ...[
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: colors.outlineVariant.withValues(alpha: 0.6),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      size: 14,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        widget.retrievalNotice!.trim(),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
 
             // ── Horizontal lifting Source cards row ──
             SingleChildScrollView(

@@ -627,5 +627,12 @@
   "ollamaTreatAsVisionTitle": "विज़न मॉडल मानें",
   "ollamaVisionSetByYou": "आपके द्वारा सेट",
   "ollamaVisionSetByYouNotice": "विज़न आपके द्वारा सक्षम किया गया है (Ollama द्वारा सत्यापित नहीं)।",
-  "ollamaVisionBadge": "विज़न · आपके द्वारा सेट"
+  "ollamaVisionBadge": "विज़न · आपके द्वारा सेट",
+  "ragIndexAgain": "फिर से इंडेक्स करें",
+  "ragDocumentsNeedReindex": "{count, plural, =1{1 दस्तावेज़ को फिर से इंडेक्स करना होगा} other{{count} दस्तावेज़ों को फिर से इंडेक्स करना होगा}}",
+  "ragEmbedderMissingNotice": "एम्बेडिंग मॉडल इंस्टॉल नहीं है। डाउनलोड होने तक कीवर्ड से खोज की जा रही है।",
+  "ragEmbedderBrokenNotice": "एम्बेडिंग मॉडल चल नहीं सका ({error})। इसके बजाय कीवर्ड से खोज की जा रही है।",
+  "ragConnectionsTitle": "कनेक्शन",
+  "ragConnectionsCount": "{count, plural, =1{1 कनेक्शन} other{{count} कनेक्शन}}",
+  "ragConnectionsFull": "{count} कनेक्शन (सीमा पूरी)"
 }

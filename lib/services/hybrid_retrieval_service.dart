@@ -31,6 +31,7 @@ class HybridRetrievalService {
     required String userQuery,
     required List<UserMemoryEntry> candidateMemories,
     List<double>? queryEmbedding,
+    String? queryEmbeddingModelId,
     int topK = 5,
     double lambdaMmr = 0.7,
   }) {
@@ -55,7 +56,14 @@ class HybridRetrievalService {
 
     for (var i = 0; i < enabled.length; i++) {
       final memory = enabled[i];
-      final dense = queryEmbedding != null && memory.embedding != null
+      final modelCompatible = queryEmbeddingModelId == null ||
+          memory.embeddingModelId == null ||
+          memory.embeddingModelId == queryEmbeddingModelId;
+      final dense = queryEmbedding != null &&
+              memory.embedding != null &&
+              modelCompatible &&
+              queryEmbedding.isNotEmpty &&
+              queryEmbedding.length == memory.embedding!.length
           ? cosineSimilarity(queryEmbedding, memory.embedding!)
           : null;
       final bm25 = _bm25(
@@ -156,7 +164,14 @@ class HybridRetrievalService {
     for (final existing in selected) {
       final left = candidate.memory.embedding;
       final right = existing.memory.embedding;
-      final similarity = left != null && right != null
+      final modelsCompatible = candidate.memory.embeddingModelId == null ||
+          existing.memory.embeddingModelId == null ||
+          candidate.memory.embeddingModelId == existing.memory.embeddingModelId;
+      final similarity = left != null &&
+              right != null &&
+              modelsCompatible &&
+              left.isNotEmpty &&
+              left.length == right.length
           ? cosineSimilarity(left, right).abs()
           : _jaccard(
               _terms(candidate.memory.fact), _terms(existing.memory.fact));

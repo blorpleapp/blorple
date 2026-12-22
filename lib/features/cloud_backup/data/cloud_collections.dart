@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/image_actions.dart';
 import '../../../services/background_task_service.dart';
+import '../../../services/document_connections_graph.dart';
 import '../../../services/error_log_service.dart';
 import '../../../services/reply_run_log.dart';
 import '../../../services/search/search_settings.dart';
@@ -302,6 +303,7 @@ class CloudDocuments extends CloudCollection {
   CloudItem _item(Map<String, dynamic> data) =>
       CloudItem(hashJson(data), () async {
         final parts = <CloudPart>[];
+        final connectionsStore = _store.connectionsStore;
         for (final entry in await _store.exportChunks(data['id'] as String)) {
           final chunk = cloudJson(entry.chunk)! as Map<String, dynamic>;
           final content = chunk.remove('content') as String? ?? '';
@@ -311,6 +313,22 @@ class CloudDocuments extends CloudCollection {
             chunk['vector'] = base64Encode(
               Float32List.fromList(vector).buffer.asUint8List(),
             );
+          }
+          if (connectionsStore != null) {
+            final chunkId = chunk['id'] as String?;
+            if (chunkId != null) {
+              final triples = await connectionsStore.triplesForChunk(chunkId);
+              if (triples.isNotEmpty) {
+                chunk['connections'] = [
+                  for (final t in triples)
+                    {
+                      'subject': t.subject,
+                      'relation': t.relation,
+                      'object': t.object,
+                    },
+                ];
+              }
+            }
           }
           parts.add(CloudPart(
             content: content,
@@ -327,27 +345,65 @@ class CloudDocuments extends CloudCollection {
     if (payload == null) return;
     final chunks = <String, dynamic>{};
     final embeddings = <String, dynamic>{};
+    final restoredTriples = <String, List<ExtractedTriple>>{};
+    final docModelId = (payload.data['metadata'] as Map?)?['embeddingModelId'];
     for (final part in payload.parts!) {
       final data = Map.of(part.data);
       final chunkId = data['id'] as String;
       final vector = data.remove('vector');
+      final rawConnections = data.remove('connections');
       chunks[chunkId] = {...data, 'content': part.content};
       if (vector is String) {
         embeddings[chunkId] = {
           'vector': Float32List.view(
             Uint8List.fromList(base64Decode(vector)).buffer,
           ).map((value) => value.toDouble()).toList(),
+          if (docModelId is String && docModelId.isNotEmpty)
+            'embeddingModelId': docModelId,
           'schemaVersion': 2,
         };
       }
+      if (rawConnections is List) {
+        final parsed = <ExtractedTriple>[];
+        for (final item in rawConnections) {
+          if (item is Map) {
+            final s = item['subject'];
+            final r = item['relation'];
+            final o = item['object'];
+            if (s is String && r is String && o is String) {
+              parsed.add(ExtractedTriple(subject: s, relation: r, object: o));
+            }
+          }
+        }
+        if (parsed.isNotEmpty) {
+          restoredTriples[chunkId] = parsed;
+        }
+      }
     }
     try {
-      await _store.restoreArchiveAtomically({
-        'schemaVersion': 2,
-        'documents': {id: payload.data},
-        'chunks': chunks,
-        'embeddings': embeddings,
-      });
+      await _store.restoreArchiveAtomically(
+        {
+          'schemaVersion': 2,
+          'documents': {id: payload.data},
+          'chunks': chunks,
+          'embeddings': embeddings,
+        },
+        resetConnectionsIfMissing: false,
+      );
+      final connectionsStore = _store.connectionsStore;
+      if (connectionsStore != null && restoredTriples.isNotEmpty) {
+        final ingestedAt = payload.data['ingestedAt'] is String
+            ? DateTime.tryParse(payload.data['ingestedAt'] as String)
+            : null;
+        for (final entry in restoredTriples.entries) {
+          await connectionsStore.addChunkTriples(
+            documentId: id,
+            chunkId: entry.key,
+            triples: entry.value,
+            timestamp: ingestedAt,
+          );
+        }
+      }
     } on StateError {
       rethrow;
     } catch (error) {
@@ -507,6 +563,7 @@ class CloudSettings extends CloudCollection {
       AppConstants.ragQueryRewriteEnabledKey,
       AppConstants.ragHydeEnabledKey,
       AppConstants.ragRerankingEnabledKey,
+      AppConstants.ragConnectionsEnabledKey,
       AppConstants.healthPersonaSeededKey,
     ])
       key: (value) => value is bool,

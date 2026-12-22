@@ -1,6 +1,48 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../core/providers.dart';
+import '../core/providers.dart';
+import '../features/rag/domain/rag_models.dart';
 import 'inference_service.dart';
+
+/// Explicit purpose for an embedding request so query- and document-specific
+/// instruction prefixes are always chosen intentionally rather than guessed.
+enum EmbeddingPurpose {
+  query,
+  document,
+}
+
+/// Applies the model-specific query or document prefix when [modelId] is a
+/// known llama.cpp GGUF embedding model. Cactus and remote models receive no
+/// prefix.
+String applyEmbeddingPrefix(
+  String text,
+  String modelId,
+  EmbeddingPurpose purpose,
+) {
+  final option = embeddingModelById(modelId);
+  if (option == null || option.runtime != EmbeddingModelRuntime.llamaCpp) {
+    return text;
+  }
+  final prefix =
+      purpose == EmbeddingPurpose.query ? option.queryPrefix : option.documentPrefix;
+  if (prefix.isEmpty) return text;
+  return '$prefix$text';
+}
+
+/// Throws a clear [InferenceError] when [vector] is empty or does not match
+/// the expected vector dimension for [modelId] in [supportedEmbeddingModels].
+void validateEmbeddingDimension(List<double> vector, String modelId) {
+  if (vector.isEmpty) {
+    throw InferenceError('Embedding model "$modelId" returned an empty vector.');
+  }
+  final option = embeddingModelById(modelId);
+  final expected = option?.dimension;
+  if (expected != null && vector.length != expected) {
+    throw InferenceError(
+      'Embedding model "${option!.name}" returned ${vector.length} dimensions, '
+      'expected $expected.',
+    );
+  }
+}
 
 class IndexingCancelledError implements Exception {
   final String message;
@@ -61,9 +103,26 @@ class EmbeddingService {
     return models.any((model) => model.id == modelId && model.isDownloaded);
   }
 
-  Future<List<double>> generateEmbedding(String text, String modelId) async {
+  /// Consumes any low-memory notice emitted by the dedicated embedding runner.
+  String? takeMemoryNotice() {
+    final currentRef = ref;
+    if (currentRef == null) return null;
+    return currentRef
+        .read(inferenceServiceFactoryProvider)
+        .embeddingRunner()
+        .takeMemoryNotice();
+  }
+
+  Future<List<double>> generateEmbedding(
+    String text,
+    String modelId, {
+    required EmbeddingPurpose purpose,
+  }) async {
     final service = await _serviceFor(modelId);
-    return await service.generateEmbeddings(text, modelId);
+    final prefixed = applyEmbeddingPrefix(text, modelId, purpose);
+    final vector = await service.generateEmbeddings(prefixed, modelId);
+    validateEmbeddingDimension(vector, modelId);
+    return vector;
   }
 
   /// Generates embeddings in batches when the active runtime implements
@@ -73,6 +132,7 @@ class EmbeddingService {
   Future<List<List<double>>> generateEmbeddings(
     List<String> texts,
     String modelId, {
+    required EmbeddingPurpose purpose,
     int batchSize = defaultBatchSize,
     void Function(int completed, int total)? onProgress,
     IndexingCancellationToken? cancellationToken,
@@ -88,28 +148,44 @@ class EmbeddingService {
     for (var start = 0; start < texts.length; start += effectiveBatchSize) {
       cancellationToken?.throwIfCancelled();
       final end = (start + effectiveBatchSize).clamp(0, texts.length);
-      final slice = texts.sublist(start, end);
+      final slice = [
+        for (final text in texts.sublist(start, end))
+          applyEmbeddingPrefix(text, modelId, purpose),
+      ];
 
       if (allowBatch && slice.length > 1 && service is BatchEmbeddingSupport) {
+        List<List<double>>? vectors;
         try {
-          final vectors =
+          vectors =
               await (service as BatchEmbeddingSupport).generateEmbeddingsBatch(
             slice,
             modelId,
           );
           cancellationToken?.throwIfCancelled();
+        } on IndexingCancelledError {
+          rethrow;
+        } on InsufficientMemoryError {
+          rethrow;
+        } on ModelCorruptedError {
+          rethrow;
+        } on ModelFormatUnsupportedError {
+          rethrow;
+        } catch (_) {
+          // Batch API unavailable or failed on this backend: fall back cleanly.
+          allowBatch = false;
+          vectors = null;
+        }
+        if (vectors != null) {
           if (vectors.length == slice.length &&
               vectors.every((vector) => vector.isNotEmpty)) {
+            for (final vector in vectors) {
+              validateEmbeddingDimension(vector, modelId);
+            }
             results.addAll(vectors);
             onProgress?.call(results.length, texts.length);
             continue;
           }
           // Malformed batch output: fall back to one at a time.
-          allowBatch = false;
-        } on IndexingCancelledError {
-          rethrow;
-        } catch (_) {
-          // Batch API unavailable or failed on this backend: fall back cleanly.
           allowBatch = false;
         }
       }
@@ -118,6 +194,7 @@ class EmbeddingService {
         cancellationToken?.throwIfCancelled();
         final vector = await service.generateEmbeddings(text, modelId);
         cancellationToken?.throwIfCancelled();
+        validateEmbeddingDimension(vector, modelId);
         results.add(vector);
         onProgress?.call(results.length, texts.length);
       }

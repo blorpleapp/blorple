@@ -91,12 +91,46 @@ class IngestedDocument {
     return raw is String && raw.isNotEmpty ? raw : null;
   }
 
+  String? get embeddingModelId {
+    final raw = metadata['embeddingModelId'];
+    return raw is String && raw.isNotEmpty ? raw : null;
+  }
+
+  String? get retrievalModeName {
+    final raw = metadata['retrievalMode'];
+    return raw is String && raw.isNotEmpty ? raw : null;
+  }
+
   int get schemaVersion => (metadata['schemaVersion'] as num?)?.toInt() ?? 1;
 
   int get chunkMetadataVersion =>
       (metadata['chunkMetadataVersion'] as num?)?.toInt() ?? 1;
 
   bool get needsMetadataReindex => !isMemory && chunkMetadataVersion < 2;
+
+  /// True when this document was indexed with a different embedding model than
+  /// [activeEmbeddingModelId] while semantic/hybrid retrieval is active.
+  bool needsModelReindex(String? activeEmbeddingModelId) {
+    if (isMemory) return false;
+    if (activeEmbeddingModelId == null || activeEmbeddingModelId.isEmpty) {
+      return false;
+    }
+    return embeddingModelId != activeEmbeddingModelId;
+  }
+
+  /// True when this document should be re-indexed for the active retrieval
+  /// setup (either stale chunk metadata or a switched embedding model).
+  bool needsReindexFor({
+    required bool requiresEmbedding,
+    required String? activeEmbeddingModelId,
+  }) {
+    if (isMemory) return false;
+    if (needsMetadataReindex) return true;
+    if (requiresEmbedding) {
+      return needsModelReindex(activeEmbeddingModelId);
+    }
+    return false;
+  }
 
   /// Per-page OCR confidence scores (1-based page number -> 0.0..1.0).
   /// Only contains pages where native OCR reported a confidence score.

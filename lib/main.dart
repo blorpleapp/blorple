@@ -225,6 +225,18 @@ class _PocketLLMAppState extends ConsumerState<PocketLLMApp>
   }
 
   @override
+  void didHaveMemoryPressure() {
+    // Only release the dedicated embedding runner; the active chat model stays
+    // loaded until the user unloads or switches it.
+    unawaited(
+      ref
+          .read(inferenceServiceFactoryProvider)
+          .embeddingRunner()
+          .onMemoryPressure(),
+    );
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final cloud = ref.read(cloudBackupProvider.notifier);
     if (state == AppLifecycleState.paused) cloud.onAppPaused();

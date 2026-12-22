@@ -627,5 +627,12 @@
   "ollamaTreatAsVisionTitle": "Tratar como modelo de visión",
   "ollamaVisionSetByYou": "Configurado por ti",
   "ollamaVisionSetByYouNotice": "Visión activada por ti (no verificada por Ollama).",
-  "ollamaVisionBadge": "Visión · Configurado por ti"
+  "ollamaVisionBadge": "Visión · Configurado por ti",
+  "ragIndexAgain": "Indexar de nuevo",
+  "ragDocumentsNeedReindex": "{count, plural, =1{1 documento necesita indexarse de nuevo} other{{count} documentos necesitan indexarse de nuevo}}",
+  "ragEmbedderMissingNotice": "El modelo de incrustación no está instalado. Se buscará por palabras clave hasta que se descargue.",
+  "ragEmbedderBrokenNotice": "El modelo de incrustación no pudo ejecutarse ({error}). Se buscará por palabras clave.",
+  "ragConnectionsTitle": "Conexiones",
+  "ragConnectionsCount": "{count, plural, =1{1 conexión} other{{count} conexiones}}",
+  "ragConnectionsFull": "{count} conexiones (límite alcanzado)"
 }

@@ -627,5 +627,12 @@
   "ollamaTreatAsVisionTitle": "视为视觉模型",
   "ollamaVisionSetByYou": "由你设置",
   "ollamaVisionSetByYouNotice": "视觉功能由你开启（未经 Ollama 验证）。",
-  "ollamaVisionBadge": "视觉 · 由你设置"
+  "ollamaVisionBadge": "视觉 · 由你设置",
+  "ragIndexAgain": "重新索引",
+  "ragDocumentsNeedReindex": "{count, plural, other{有 {count} 篇文档需要重新索引}}",
+  "ragEmbedderMissingNotice": "尚未安装嵌入模型。下载完成前将使用关键词搜索。",
+  "ragEmbedderBrokenNotice": "嵌入模型无法运行（{error}）。已改用关键词搜索。",
+  "ragConnectionsTitle": "关联",
+  "ragConnectionsCount": "{count, plural, other{{count} 条关联}}",
+  "ragConnectionsFull": "{count} 条关联（已达上限）"
 }

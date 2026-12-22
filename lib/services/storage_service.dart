@@ -1720,6 +1720,7 @@ class StorageService {
       case AppConstants.ragQueryRewriteEnabledKey:
       case AppConstants.ragHydeEnabledKey:
       case AppConstants.ragRerankingEnabledKey:
+      case AppConstants.ragConnectionsEnabledKey:
         return value is bool;
       case AppConstants.userMsgColorKey:
       case AppConstants.aiMsgColorKey:
@@ -1788,6 +1789,7 @@ class StorageService {
       AppConstants.ragQueryRewriteEnabledKey,
       AppConstants.ragHydeEnabledKey,
       AppConstants.ragRerankingEnabledKey,
+      AppConstants.ragConnectionsEnabledKey,
       AppConstants.ragSourceFilterKey,
       AppConstants.audioLanguageKey,
       AppConstants.runtimeContextEnabledKey,

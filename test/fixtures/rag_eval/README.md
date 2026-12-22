@@ -12,6 +12,10 @@ real people, no third-party text and no personal data.
   hit rate at 3 and mean reciprocal rank for **keyword** retrieval, plus
   document isolation. Semantic and hybrid modes need an embedding runtime and
   are not covered here.
+- `connections_eval/*.md` & `test/services/rag_connections_eval_test.dart`:
+  two-document fixture (`clause_policy.md` and `governance.md`) with a scripted
+  extractor verifying that plain search misses the second document while
+  Connections finds and cites it with zero query-time model calls.
 
 The thresholds in the test guard against regressions in chunking and keyword
 ranking. They are not a quality claim about semantic retrieval or any model.

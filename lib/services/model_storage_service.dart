@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 
 import '../core/domain/background_task.dart';
+import '../features/rag/domain/rag_models.dart';
 import '../models/model_manifest.dart';
 import 'gguf_starter_catalog.dart';
 import 'llama_cpp_inference_service.dart'
@@ -340,6 +341,12 @@ class ModelStorageService {
     });
   }
 
+  static EmbeddingModelOption? _findEmbeddingModelMatch(
+    String id,
+    String filename,
+  ) =>
+      embeddingModelById(id) ?? embeddingModelByFilename(p.basename(filename));
+
   static GgufStarterModel? _findStarterCatalogMatch(
     String id,
     String filename,
@@ -447,7 +454,9 @@ class ModelStorageService {
               if (primary == null) continue;
               final projector = isLiteRt ? null : findProjector(files);
               final starter = _findStarterCatalogMatch(id, primary.path);
+              final embedder = _findEmbeddingModelMatch(id, primary.path);
               final trustedHash = starter?.sha256 ??
+                  embedder?.sha256 ??
                   (isValidSha256Hex(manifest?.sha256)
                       ? manifest!.sha256
                       : null);
@@ -464,6 +473,7 @@ class ModelStorageService {
                   id: id,
                   name: manifest?.displayName ??
                       starter?.name ??
+                      embedder?.name ??
                       p.basenameWithoutExtension(primary.path),
                   localPath: primary.path,
                   sizeBytes: inspection.totalBytes,
@@ -485,7 +495,9 @@ class ModelStorageService {
             final id = p.basenameWithoutExtension(entity.path);
             final manifest = manifests[id];
             final starter = _findStarterCatalogMatch(id, entity.path);
+            final embedder = _findEmbeddingModelMatch(id, entity.path);
             final trustedHash = starter?.sha256 ??
+                embedder?.sha256 ??
                 (isValidSha256Hex(manifest?.sha256) ? manifest!.sha256 : null);
             final quant = manifest?.quantization ??
                 _parseQuantizationFromFilename(entryName);
@@ -496,7 +508,10 @@ class ModelStorageService {
             models.add(
               StoredModelItem(
                 id: id,
-                name: manifest?.displayName ?? starter?.name ?? id,
+                name: manifest?.displayName ??
+                    starter?.name ??
+                    embedder?.name ??
+                    id,
                 localPath: entity.path,
                 sizeBytes: await entity.length(),
                 format: isLiteRt ? 'LiteRT-LM' : 'GGUF',

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/domain/background_task.dart';
@@ -12,62 +13,111 @@ class RagDocumentsState {
   final List<IngestedDocument> documents;
   final String? error;
   final RagSetupStatus? setup;
+  final Set<String> installedEmbeddingModelIds;
   final RagSearchOptions searchOptions;
   final List<BackgroundTask> tasks;
   final bool lastOperationCancelled;
+  final int connectionsCount;
+  final bool connectionsFull;
+  final String? embedderError;
 
   RagDocumentsState({
     this.isLoading = false,
     this.documents = const [],
     this.error,
     this.setup,
+    this.installedEmbeddingModelIds = const {},
     this.searchOptions = const RagSearchOptions(),
     this.tasks = const [],
     this.lastOperationCancelled = false,
+    this.connectionsCount = 0,
+    this.connectionsFull = false,
+    this.embedderError,
   });
 
-  int get outdatedDocumentsCount =>
-      documents.where((doc) => doc.needsMetadataReindex).length;
+  /// Documents that need re-indexing due to either a switched embedding model
+  /// or outdated chunk metadata.
+  int get outdatedDocumentsCount {
+    final activeSetup = setup;
+    final requiresEmbedding = activeSetup?.mode.requiresEmbedding ?? false;
+    final activeModelId = activeSetup?.embeddingModelId;
+    return documents
+        .where(
+          (doc) => doc.needsReindexFor(
+            requiresEmbedding: requiresEmbedding,
+            activeEmbeddingModelId: activeModelId,
+          ),
+        )
+        .length;
+  }
+
+  /// Embedding models to show in the picker: GGUF models first, plus legacy
+  /// Cactus models only when already installed or currently selected.
+  List<EmbeddingModelOption> get availableEmbeddingModels => [
+        for (final model in supportedEmbeddingModels)
+          if (model.offeredForNewDownloads ||
+              installedEmbeddingModelIds.contains(model.id) ||
+              setup?.embeddingModelId == model.id)
+            model,
+      ];
 
   RagDocumentsState copyWith({
     bool? isLoading,
     List<IngestedDocument>? documents,
     String? error,
     RagSetupStatus? setup,
+    Set<String>? installedEmbeddingModelIds,
     RagSearchOptions? searchOptions,
     List<BackgroundTask>? tasks,
     bool? lastOperationCancelled,
+    int? connectionsCount,
+    bool? connectionsFull,
+    String? embedderError,
+    bool clearEmbedderError = false,
   }) {
     return RagDocumentsState(
       isLoading: isLoading ?? this.isLoading,
       documents: documents ?? this.documents,
       error: error,
       setup: setup ?? this.setup,
+      installedEmbeddingModelIds:
+          installedEmbeddingModelIds ?? this.installedEmbeddingModelIds,
       searchOptions: searchOptions ?? this.searchOptions,
       tasks: tasks ?? this.tasks,
       lastOperationCancelled:
           lastOperationCancelled ?? this.lastOperationCancelled,
+      connectionsCount: connectionsCount ?? this.connectionsCount,
+      connectionsFull: connectionsFull ?? this.connectionsFull,
+      embedderError:
+          clearEmbedderError ? null : (embedderError ?? this.embedderError),
     );
   }
 }
 
 class RagDocumentsNotifier extends Notifier<RagDocumentsState> {
   late final RAGService _ragService;
+  bool _disposed = false;
 
   @override
   RagDocumentsState build() {
+    _disposed = false;
     _ragService = ref.watch(ragServiceProvider);
     final taskService = ref.watch(backgroundTaskServiceProvider);
     void syncTasks() {
+      if (_disposed) return;
       state = state.copyWith(
         tasks: taskService.snapshot
             .where((task) => task.type == BackgroundTaskType.documentIndex)
             .toList(growable: false),
       );
+      unawaited(_refreshConnectionsStats());
     }
 
     taskService.tasks.addListener(syncTasks);
-    ref.onDispose(() => taskService.tasks.removeListener(syncTasks));
+    ref.onDispose(() {
+      _disposed = true;
+      taskService.tasks.removeListener(syncTasks);
+    });
     Future.microtask(_loadDocuments);
     return RagDocumentsState(
       searchOptions: _ragService.searchOptions,
@@ -77,24 +127,49 @@ class RagDocumentsNotifier extends Notifier<RagDocumentsState> {
     );
   }
 
+  Future<void> _refreshConnectionsStats() async {
+    try {
+      final count = await _ragService.getConnectionsCount();
+      final full = await _ragService.isConnectionsFull();
+      if (_disposed) return;
+      if (state.connectionsCount != count || state.connectionsFull != full) {
+        state = state.copyWith(
+          connectionsCount: count,
+          connectionsFull: full,
+        );
+      }
+    } catch (_) {}
+  }
+
   Future<void> _loadDocuments() async {
+    if (_disposed) return;
     state = state.copyWith(
       isLoading: true,
       error: null,
       lastOperationCancelled: false,
     );
     try {
-      final values = await Future.wait([
+      final values = await Future.wait<Object?>([
         _ragService.getDocuments(),
         _ragService.getSetupStatus(),
+        _ragService.getInstalledEmbeddingModelIds(),
+        _ragService.getConnectionsCount(),
+        _ragService.isConnectionsFull(),
       ]);
+      if (_disposed) return;
       state = state.copyWith(
         isLoading: false,
         documents: values[0] as List<IngestedDocument>,
         setup: values[1] as RagSetupStatus,
+        installedEmbeddingModelIds: values[2] as Set<String>,
+        connectionsCount: values[3] as int,
+        connectionsFull: values[4] as bool,
+        embedderError: _ragService.lastEmbedderError,
+        clearEmbedderError: _ragService.lastEmbedderError == null,
         searchOptions: _ragService.searchOptions,
       );
     } catch (e) {
+      if (_disposed) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -105,7 +180,11 @@ class RagDocumentsNotifier extends Notifier<RagDocumentsState> {
     required RagRetrievalMode mode,
     String? embeddingModelId,
   }) async {
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(
+      isLoading: true,
+      error: null,
+      clearEmbedderError: true,
+    );
     try {
       await _ragService.configure(
         mode: mode,
@@ -118,9 +197,16 @@ class RagDocumentsNotifier extends Notifier<RagDocumentsState> {
   }
 
   Future<void> updateSearchOptions(RagSearchOptions options) async {
+    final turnedOnConnections =
+        options.connectionsEnabled && !state.searchOptions.connectionsEnabled;
     state = state.copyWith(searchOptions: options, error: null);
     try {
       await _ragService.configureSearchOptions(options);
+      if (turnedOnConnections) {
+        _ragService.scheduleConnectionsExtraction(
+          onGraphChanged: () => unawaited(_refreshConnectionsStats()),
+        );
+      }
     } catch (error) {
       state = state.copyWith(error: error.toString());
     }
@@ -134,12 +220,16 @@ class RagDocumentsNotifier extends Notifier<RagDocumentsState> {
     );
     try {
       await _ragService.ingestDocument(file);
-      await _loadDocuments(); // Reload to get the new list
+      await _loadDocuments();
     } on IndexingCancelledError {
       await _loadDocuments();
       state = state.copyWith(lastOperationCancelled: true, error: null);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+        embedderError: _ragService.lastEmbedderError,
+      );
     }
   }
 
@@ -164,7 +254,11 @@ class RagDocumentsNotifier extends Notifier<RagDocumentsState> {
       await _loadDocuments();
       state = state.copyWith(lastOperationCancelled: true, error: null);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+        embedderError: _ragService.lastEmbedderError,
+      );
     }
   }
 
@@ -187,7 +281,11 @@ class RagDocumentsNotifier extends Notifier<RagDocumentsState> {
       state = state.copyWith(lastOperationCancelled: true, error: null);
       return null;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+        embedderError: _ragService.lastEmbedderError,
+      );
       return null;
     }
   }

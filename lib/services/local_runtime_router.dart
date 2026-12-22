@@ -1,5 +1,6 @@
 import 'inference_service.dart';
 import 'llama_cpp_inference_service.dart';
+import 'llama_embedding_runner.dart';
 import 'local_inference_service.dart';
 
 /// Which on-device runtime serves a model.
@@ -10,14 +11,19 @@ enum LocalRuntime { llamaCpp, liteRtLm, cactus }
 /// GGUF models run through llama.cpp and `.litertlm` bundles run through
 /// LiteRT-LM (with Android GPU/NPU delegates) via `llamadart`'s unified
 /// `NativeAutoBackend`. Cactus-format bundles keep using the Cactus runtime.
-/// Only one runtime holds a model in memory at a time: switching runtimes
-/// unloads the other first so a phone is never asked to keep two models
-/// resident.
-class LocalRuntimeRouter implements InferenceService, BackgroundPreemptible {
+/// GGUF embedding models run through a dedicated [LlamaEmbeddingRunner] so a
+/// search never unloads the active chat model.
+class LocalRuntimeRouter
+    implements InferenceService, BackgroundPreemptible, BatchEmbeddingSupport {
   final LlamaCppInferenceService llama;
   final LocalInferenceService cactus;
+  final LlamaEmbeddingRunner? embeddingRunner;
 
-  LocalRuntimeRouter({required this.llama, required this.cactus});
+  LocalRuntimeRouter({
+    required this.llama,
+    required this.cactus,
+    this.embeddingRunner,
+  });
 
   @override
   Future<bool> isAvailable() async =>
@@ -153,8 +159,34 @@ class LocalRuntimeRouter implements InferenceService, BackgroundPreemptible {
 
   @override
   Future<List<double>> generateEmbeddings(String text, String modelId) async {
+    final runtime = await runtimeFor(modelId);
+    if (runtime == LocalRuntime.llamaCpp && embeddingRunner != null) {
+      return embeddingRunner!.embed(text, modelId);
+    }
     final service = await _serviceFor(modelId);
     return service.generateEmbeddings(text, modelId);
+  }
+
+  @override
+  Future<List<List<double>>> generateEmbeddingsBatch(
+    List<String> texts,
+    String modelId,
+  ) async {
+    if (texts.isEmpty) return const [];
+    final runtime = await runtimeFor(modelId);
+    if (runtime == LocalRuntime.llamaCpp && embeddingRunner != null) {
+      return embeddingRunner!.embedBatch(texts, modelId);
+    }
+    final service = await _serviceFor(modelId);
+    if (service is BatchEmbeddingSupport) {
+      return (service as BatchEmbeddingSupport).generateEmbeddingsBatch(
+        texts,
+        modelId,
+      );
+    }
+    return [
+      for (final text in texts) await service.generateEmbeddings(text, modelId),
+    ];
   }
 
   @override
