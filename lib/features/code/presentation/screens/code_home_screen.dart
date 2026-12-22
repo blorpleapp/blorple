@@ -411,6 +411,11 @@ class _CodeHomeScreenState extends ConsumerState<CodeHomeScreen> {
                 label: 'Terminals',
                 icon: LucideIcons.terminal,
               ),
+              GlassMenuItem(
+                value: 'usage',
+                label: AppLocalizations.of(context).usageTitle,
+                icon: LucideIcons.chartNoAxesColumn,
+              ),
               const GlassMenuItem(
                 value: 'refresh',
                 label: 'Refresh devices',
@@ -457,6 +462,8 @@ class _CodeHomeScreenState extends ConsumerState<CodeHomeScreen> {
                   );
                 case 'terminal':
                   _openTerminalForActiveDevice();
+                case 'usage':
+                  context.push('/code/usage');
                 case 'refresh':
                   ref.read(codeDevicesProvider.notifier).refreshAll();
                 case 'guide':

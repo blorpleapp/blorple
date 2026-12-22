@@ -51,6 +51,12 @@ const appPages = <AppPageInfo>[
     summary: 'Setting up the local shell bridge.',
   ),
   AppPageInfo(
+    title: 'Usage',
+    route: '/code/usage',
+    group: 'Chat',
+    summary: 'Plan limits left and tokens by model for coding agents.',
+  ),
+  AppPageInfo(
     title: 'Voice conversation',
     route: '/voice',
     group: 'Chat',

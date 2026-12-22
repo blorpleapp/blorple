@@ -90,6 +90,8 @@ func (s *BridgeServer) registerRoutes() {
 	s.mux.HandleFunc("/v1/sessions/", s.handleSessionByID)
 	s.mux.HandleFunc("/v1/agents", s.handleAgents)
 	s.mux.HandleFunc("/v1/agents/", s.handleAgentRoutes)
+	s.mux.HandleFunc("/v1/usage/limits", s.handleUsageLimits)
+	s.mux.HandleFunc("/v1/usage/tokens", s.handleUsageTokens)
 	s.mux.HandleFunc("/v1/exec", s.handleExec)
 	s.mux.HandleFunc("/v1/jobs", s.handleJobs)
 	s.mux.HandleFunc("/v1/jobs/", s.handleJobByID)
@@ -127,7 +129,7 @@ func (s *BridgeServer) handleHealth(w http.ResponseWriter, r *http.Request) {
 		"wakeLockActive": s.wakeLockActive,
 		"allowBroad":     s.allowBroad,
 		"agentRelay":     true,
-		"capabilities":   []string{"pty", "jobs", "files", "agents", "egress_filter"},
+		"capabilities":   []string{"pty", "jobs", "files", "agents", "egress_filter", "usage"},
 		"activeSessions": s.sessions.ActiveCount(),
 		"activeJobs":     s.jobs.ActiveCount(),
 		"activeAgents":   s.agents.ActiveCount(),
@@ -587,6 +589,28 @@ func (s *BridgeServer) handleAgents(w http.ResponseWriter, r *http.Request) {
 		"backend":       s.backend,
 		"agents":        s.agents.ListAgents(),
 	})
+}
+
+// handleUsageLimits returns how much of each agent's plan is left.
+func (s *BridgeServer) handleUsageLimits(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	writeJSON(w, http.StatusOK, s.agents.UsageLimits(r.URL.Query().Get("refresh") == "1"))
+}
+
+// handleUsageTokens returns the last 30 days of token counts by model and day.
+func (s *BridgeServer) handleUsageTokens(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return
+	}
+	offset, _ := strconv.Atoi(r.URL.Query().Get("utcOffsetMinutes"))
+	if offset < -24*60 || offset > 24*60 {
+		offset = 0
+	}
+	writeJSON(w, http.StatusOK, s.agents.UsageTokens(time.Duration(offset)*time.Minute))
 }
 
 func (s *BridgeServer) handleAgentRoutes(w http.ResponseWriter, r *http.Request) {

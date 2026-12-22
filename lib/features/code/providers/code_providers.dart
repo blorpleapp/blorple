@@ -652,6 +652,9 @@ class CodeDevicesNotifier extends Notifier<CodeDevicesState> {
 
   Future<void> removeDevice(String deviceId) async {
     await ref.read(appSecretServiceProvider).deleteBridgeToken(deviceId);
+    await ref
+        .read(storageServiceProvider)
+        .deleteSetting('${AppConstants.codeUsagePrefixKey}$deviceId');
     final nextDevices =
         state.devices.where((d) => d.id != deviceId).toList(growable: false);
     final nextActive = state.activeDeviceId == deviceId

@@ -1049,6 +1049,11 @@ class _CodeSessionScreenState extends ConsumerState<CodeSessionScreen>
                 label: 'Background tasks',
                 icon: LucideIcons.layers,
               ),
+              GlassMenuItem(
+                value: 'usage',
+                label: AppLocalizations.of(context).usageTitle,
+                icon: LucideIcons.chartNoAxesColumn,
+              ),
               const GlassMenuItem(
                 value: 'device',
                 label: 'Switch device',
@@ -1087,6 +1092,8 @@ class _CodeSessionScreenState extends ConsumerState<CodeSessionScreen>
                       toolSchemaTokens: device != null ? 520 : 0,
                     ),
                   );
+                case 'usage':
+                  await context.push('/code/usage');
                 case 'tasks':
                   await showBackgroundTasksSheet(
                     context,

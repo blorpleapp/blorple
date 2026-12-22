@@ -476,6 +476,43 @@ class LocalBridgeClient {
     ];
   }
 
+  /// How much of each installed agent's plan is left. The bridge asks the
+  /// agents themselves; [refresh] skips its one-minute memory.
+  Future<Map<String, dynamic>> getUsageLimits({
+    required BridgeDevice device,
+    required String token,
+    bool refresh = false,
+  }) async {
+    final resp = await _client
+        .get(
+          _uri(device.host, device.port, '/v1/usage/limits', {
+            if (refresh) 'refresh': '1',
+          }),
+          headers: _headers(token),
+        )
+        // Agents answer in parallel, each within 45 seconds on the bridge.
+        .timeout(const Duration(seconds: 100));
+    return _decodeJson(resp);
+  }
+
+  /// Tokens used in the last 30 days by agent, model and day. The first read
+  /// goes through every recent session log, so it can take a while.
+  Future<Map<String, dynamic>> getUsageTokens({
+    required BridgeDevice device,
+    required String token,
+    required Duration utcOffset,
+  }) async {
+    final resp = await _client
+        .get(
+          _uri(device.host, device.port, '/v1/usage/tokens', {
+            'utcOffsetMinutes': '${utcOffset.inMinutes}',
+          }),
+          headers: _headers(token),
+        )
+        .timeout(const Duration(minutes: 3));
+    return _decodeJson(resp);
+  }
+
   /// Registers or clears a custom install path for an allow-listed agent ID.
   Future<BridgeAgentDescriptor> setAgentCustomPath({
     required BridgeDevice device,

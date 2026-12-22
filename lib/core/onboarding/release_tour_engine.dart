@@ -146,6 +146,15 @@ class ReleaseTourRegistry {
                 'Pick a ChatGPT model here and the reasoning pill appears next to the message box.',
             spotlightRadius: 24,
           ),
+          ReleaseTourStep(
+            targetKey: codeKey ?? sidebarToolsKey,
+            title: 'See what is left',
+            description:
+                'Code mode shows how much of your Claude, Codex and Antigravity limits is left, and how many tokens each model used.',
+            tip: 'Open Code, tap the three dots, then Usage.',
+            onBeforeEnter: onOpenSidebar,
+            settleDelay: const Duration(milliseconds: 380),
+          ),
         ],
       ),
       '1.0.68': ReleaseTourDefinition(

@@ -2771,6 +2771,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not found'**
   String get connectorFolderMissing;
+
+  /// No description provided for @usageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage'**
+  String get usageTitle;
+
+  /// No description provided for @usageRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh usage'**
+  String get usageRefresh;
+
+  /// No description provided for @usageLimitsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits'**
+  String get usageLimitsTab;
+
+  /// No description provided for @usageModelsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'By model'**
+  String get usageModelsTab;
+
+  /// No description provided for @usageNoDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'No device connected'**
+  String get usageNoDevice;
+
+  /// No description provided for @usageConnectDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect device'**
+  String get usageConnectDevice;
+
+  /// No description provided for @usageNoAgents.
+  ///
+  /// In en, this message translates to:
+  /// **'No coding agents on this device'**
+  String get usageNoAgents;
+
+  /// No description provided for @usageNoTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'No tokens used in this period'**
+  String get usageNoTokens;
+
+  /// No description provided for @usageToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get usageToday;
+
+  /// No description provided for @usageDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String usageDays(int count);
+
+  /// No description provided for @usageHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hours'**
+  String usageHours(int count);
+
+  /// No description provided for @usageDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get usageDaily;
+
+  /// No description provided for @usageWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get usageWeekly;
+
+  /// No description provided for @usageMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get usageMonthly;
+
+  /// No description provided for @usageLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit'**
+  String get usageLimit;
+
+  /// No description provided for @usageLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% left'**
+  String usageLeft(int percent);
+
+  /// No description provided for @usageResetsIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Resets in {time}'**
+  String usageResetsIn(String time);
+
+  /// No description provided for @usageHasReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Has reset. Refresh to check.'**
+  String get usageHasReset;
+
+  /// No description provided for @usageChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {time}'**
+  String usageChecked(String time);
+
+  /// No description provided for @usageJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get usageJustNow;
+
+  /// No description provided for @usageAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} ago'**
+  String usageAgo(String time);
+
+  /// No description provided for @usageSpanDaysHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d {hours}h'**
+  String usageSpanDaysHours(int days, int hours);
+
+  /// No description provided for @usageSpanDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d'**
+  String usageSpanDays(int days);
+
+  /// No description provided for @usageSpanHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h {minutes}m'**
+  String usageSpanHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @usageSpanHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h'**
+  String usageSpanHours(int hours);
+
+  /// No description provided for @usageSpanMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}m'**
+  String usageSpanMinutes(int minutes);
+
+  /// No description provided for @usageTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tokens'**
+  String usageTokens(String count);
+
+  /// No description provided for @usageInput.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in'**
+  String usageInput(String count);
+
+  /// No description provided for @usageOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} out'**
+  String usageOutput(String count);
+
+  /// No description provided for @usageCached.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} cached'**
+  String usageCached(String count);
+
+  /// No description provided for @usageNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'No plan limits on this sign-in'**
+  String get usageNoPlan;
+
+  /// No description provided for @usageNotReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not report limits'**
+  String get usageNotReported;
+
+  /// No description provided for @usageSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to this agent to see its limits'**
+  String get usageSignIn;
+
+  /// No description provided for @usageNoModelCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} does not report tokens by model'**
+  String usageNoModelCounts(String name);
+
+  /// No description provided for @usageStrictOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict Offline Mode is on, so limits are not checked'**
+  String get usageStrictOffline;
+
+  /// No description provided for @usageUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach {name}'**
+  String usageUnreachable(String name);
+
+  /// No description provided for @usageUpdateBridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the bridge to see usage'**
+  String get usageUpdateBridge;
 }
 
 class _AppLocalizationsDelegate
