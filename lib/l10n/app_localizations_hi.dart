@@ -1639,4 +1639,45 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => 'उपयोग देखने के लिए ब्रिज अपडेट करें';
+
+  @override
+  String get serverAllowedDevices => 'अनुमति वाले डिवाइस';
+
+  @override
+  String get connectDeviceTitle => 'डिवाइस कनेक्ट करें';
+
+  @override
+  String get connectDeviceScanHint =>
+      'दूसरे डिवाइस के ब्राउज़र में चैट करने के लिए स्कैन करें';
+
+  @override
+  String get connectDeviceNotEncrypted =>
+      'आपके नेटवर्क पर ट्रैफ़िक एन्क्रिप्ट नहीं होता';
+
+  @override
+  String get connectDeviceQrLabel => 'पते और कुंजी वाला QR कोड';
+
+  @override
+  String get connectDeviceAddress => 'पता';
+
+  @override
+  String get connectDeviceKey => 'API कुंजी';
+
+  @override
+  String get connectDeviceVariables => 'वेरिएबल';
+
+  @override
+  String get connectDeviceCopySettings => 'सेटिंग कॉपी करें';
+
+  @override
+  String get connectDeviceCopied => 'कॉपी हो गया';
+
+  @override
+  String get connectDeviceRecent => 'हाल के डिवाइस';
+
+  @override
+  String get connectDeviceBlocked => 'ब्लॉक किया गया';
+
+  @override
+  String get connectDeviceNoNetwork => 'पहले वाई-फ़ाई से कनेक्ट करें';
 }

@@ -75,11 +75,13 @@ class _SilentInference extends _ServerInference {
 void main() {
   late OpenAiServerService server;
   late Uri baseUri;
+  var strictOffline = false;
   const key = 'test-server-key';
 
   setUp(() async {
     final inference = _ServerInference();
     server = OpenAiServerService(
+      isStrictOffline: () => strictOffline,
       pipeline: GenerationPipeline(resolveInference: (_) async => inference),
       listModels: () async => const [
         LLMModel(
@@ -98,7 +100,10 @@ void main() {
     baseUri = Uri.parse('http://127.0.0.1:${server.boundPort}');
   });
 
-  tearDown(() => server.stopServer());
+  tearDown(() {
+    strictOffline = false;
+    return server.stopServer();
+  });
 
   test('rejects unauthenticated requests and lists actual models', () async {
     final rejected = await http.get(baseUri.resolve('/v1/models'));
@@ -188,6 +193,7 @@ void main() {
     await server.stopServer();
     final inference = _BlockingInference();
     server = OpenAiServerService(
+      isStrictOffline: () => strictOffline,
       pipeline: GenerationPipeline(resolveInference: (_) async => inference),
       listModels: () async => const [],
       embed: inference.generateEmbeddings,
@@ -237,6 +243,7 @@ void main() {
     await server.stopServer();
     final inference = _FailingInference();
     server = OpenAiServerService(
+      isStrictOffline: () => strictOffline,
       pipeline: GenerationPipeline(resolveInference: (_) async => inference),
       listModels: () async => const [],
       embed: inference.generateEmbeddings,
@@ -312,6 +319,7 @@ void main() {
       await server.stopServer();
       final inference = with_ ?? _ServerInference();
       server = OpenAiServerService(
+        isStrictOffline: () => strictOffline,
         pipeline: GenerationPipeline(resolveInference: (_) async => inference),
         listModels: () async => const [],
         embed: inference.generateEmbeddings,
@@ -558,6 +566,112 @@ void main() {
       expect(await reasonFor(_ServerInference()), 'stop');
     });
 
+    test('a streamed reply reports length only for a measured token cap',
+        () async {
+      Future<String> reasonFor(_ServerInference inference) async {
+        await restart(
+          const OpenAiServerConfig(enabled: true, port: 0, apiKey: key),
+          with_: inference,
+        );
+        final response = await http.post(
+          baseUri.resolve('/v1/chat/completions'),
+          headers: {
+            'Authorization': 'Bearer $key',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({
+            'model': 'local-test',
+            'stream': true,
+            'max_completion_tokens': 16,
+            'messages': [
+              {'role': 'user', 'content': 'hi'}
+            ],
+          }),
+        );
+        return RegExp('"finish_reason":"([a-z]+)"')
+            .firstMatch(response.body)!
+            .group(1)!;
+      }
+
+      expect(await reasonFor(_CappedInference()), 'length');
+      expect(await reasonFor(_CappedInference(estimated: true)), 'stop');
+      expect(await reasonFor(_ServerInference()), 'stop');
+    });
+
+    test('only listed devices and this device may connect', () async {
+      await restart(OpenAiServerConfig(
+        enabled: true,
+        port: 0,
+        apiKey: key,
+        localhostOnly: false,
+        allowedClients: parseAllowedClients('192.168.1.0/24, 10.0.0.7'),
+      ));
+      String? reason(String ip) => server.clientBlockReason(
+            InternetAddress(ip),
+          );
+      expect(reason('192.168.1.200'), isNull);
+      expect(reason('::ffff:192.168.1.200'), isNull);
+      expect(reason('10.0.0.7'), isNull);
+      expect(reason('127.0.0.1'), isNull);
+      expect(reason('::1'), isNull);
+      expect(reason('192.168.2.1'), 'Device not allowed');
+      expect(reason('10.0.0.8'), 'Device not allowed');
+      expect(server.clientBlockReason(null), 'Device not allowed');
+      final local = await http.get(
+        baseUri.resolve('/v1/models'),
+        headers: {'Authorization': 'Bearer $key'},
+      );
+      expect(local.statusCode, 200);
+    });
+
+    test('an empty list allows any device on the network', () async {
+      await restart(const OpenAiServerConfig(
+        enabled: true,
+        port: 0,
+        apiKey: key,
+        localhostOnly: false,
+      ));
+      expect(server.clientBlockReason(InternetAddress('10.1.2.3')), isNull);
+    });
+
+    test('Strict Offline keeps the server on this device', () async {
+      const lan = OpenAiServerConfig(
+        enabled: true,
+        port: 0,
+        apiKey: key,
+        localhostOnly: false,
+      );
+      await restart(lan);
+      // Switched on while the server runs.
+      strictOffline = true;
+      expect(
+        server.clientBlockReason(InternetAddress('192.168.1.2')),
+        'Strict Offline Mode is on',
+      );
+      expect(server.clientBlockReason(InternetAddress('127.0.0.1')), isNull);
+
+      await expectLater(server.startServer(lan), throwsStateError);
+      expect(server.isRunning, isFalse);
+      // A range that covers everything does not get around it.
+      await expectLater(
+        server.startServer(OpenAiServerConfig(
+          enabled: true,
+          port: 0,
+          apiKey: key,
+          localhostOnly: false,
+          allowedClients: parseAllowedClients('0.0.0.0/0'),
+        )),
+        throwsStateError,
+      );
+      // Loopback still works.
+      expect(
+        await server.startServer(
+          const OpenAiServerConfig(enabled: true, port: 0, apiKey: key),
+        ),
+        isTrue,
+      );
+    });
+
     test('IPv6 loopback is served when the platform supports it', () async {
       if (!server.listensOnIpv6) {
         markTestSkipped('IPv6 loopback unavailable on this host');
@@ -594,6 +708,42 @@ void main() {
         expect(
           () => parseAllowedOrigins(bad),
           throwsA(isA<FormatException>()),
+          reason: bad,
+        );
+      }
+    });
+  });
+
+  group('parseAllowedClients', () {
+    test('matches ranges on the bit boundary', () {
+      final range = parseAllowedClients('172.16.32.0/20').single;
+      expect(range.contains(InternetAddress('172.16.47.255')), isTrue);
+      expect(range.contains(InternetAddress('172.16.48.0')), isFalse);
+      final v6 = parseAllowedClients('fd00:abcd::/32').single;
+      expect(v6.contains(InternetAddress('fd00:abcd::1')), isTrue);
+      expect(v6.contains(InternetAddress('fd00:abce::1')), isFalse);
+      expect(v6.contains(InternetAddress('192.168.1.1')), isFalse);
+    });
+
+    test('0.0.0.0/0 is every IPv4 device and blanks are ignored', () {
+      final all = parseAllowedClients(' 0.0.0.0/0 , ').single;
+      expect(all.contains(InternetAddress('8.8.8.8')), isTrue);
+      expect(parseAllowedClients('  '), isEmpty);
+    });
+
+    test('names the entry it cannot read', () {
+      for (final bad in [
+        'laptop',
+        '192.168.1',
+        '192.168.1.0/33',
+        '192.168.1.0/-1',
+        '192.168.1.0/x',
+        '192.168.1.0/24/1',
+      ]) {
+        expect(
+          () => parseAllowedClients(bad),
+          throwsA(isA<FormatException>()
+              .having((e) => e.message, 'message', contains(bad))),
           reason: bad,
         );
       }

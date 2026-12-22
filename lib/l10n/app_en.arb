@@ -668,5 +668,18 @@
   "usageStrictOffline": "Strict Offline Mode is on, so limits are not checked",
   "usageUnreachable": "Could not reach {name}",
   "@usageUnreachable": {"placeholders": {"name": {"type": "String"}}},
-  "usageUpdateBridge": "Update the bridge to see usage"
+  "usageUpdateBridge": "Update the bridge to see usage",
+  "serverAllowedDevices": "Allowed devices",
+  "connectDeviceTitle": "Connect a device",
+  "connectDeviceScanHint": "Scan to chat from another device’s browser",
+  "connectDeviceNotEncrypted": "Traffic on your network isn’t encrypted",
+  "connectDeviceQrLabel": "QR code with the address and key",
+  "connectDeviceAddress": "Address",
+  "connectDeviceKey": "API key",
+  "connectDeviceVariables": "Variables",
+  "connectDeviceCopySettings": "Copy settings",
+  "connectDeviceCopied": "Copied",
+  "connectDeviceRecent": "Recent devices",
+  "connectDeviceBlocked": "Blocked",
+  "connectDeviceNoNetwork": "Connect to Wi-Fi first"
 }

@@ -452,6 +452,7 @@ final openAiServerServiceProvider = Provider<OpenAiServerService>((ref) {
       final service = await factory.chooseForModel(modelId);
       return service.generateEmbeddings(text, modelId);
     },
+    isStrictOffline: () => NetworkPolicyService().isStrictOfflineMode,
   );
   ref.onDispose(service.stopServer);
   return service;

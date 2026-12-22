@@ -1611,4 +1611,43 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => '사용량을 보려면 브리지를 업데이트하세요';
+
+  @override
+  String get serverAllowedDevices => '허용된 기기';
+
+  @override
+  String get connectDeviceTitle => '기기 연결';
+
+  @override
+  String get connectDeviceScanHint => '스캔하면 다른 기기의 브라우저에서 채팅할 수 있습니다';
+
+  @override
+  String get connectDeviceNotEncrypted => '네트워크 내 트래픽은 암호화되지 않습니다';
+
+  @override
+  String get connectDeviceQrLabel => '주소와 키가 담긴 QR 코드';
+
+  @override
+  String get connectDeviceAddress => '주소';
+
+  @override
+  String get connectDeviceKey => 'API 키';
+
+  @override
+  String get connectDeviceVariables => '환경 변수';
+
+  @override
+  String get connectDeviceCopySettings => '설정 복사';
+
+  @override
+  String get connectDeviceCopied => '복사됨';
+
+  @override
+  String get connectDeviceRecent => '최근 기기';
+
+  @override
+  String get connectDeviceBlocked => '차단됨';
+
+  @override
+  String get connectDeviceNoNetwork => '먼저 Wi-Fi에 연결하세요';
 }

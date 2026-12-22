@@ -155,6 +155,15 @@ class ReleaseTourRegistry {
             onBeforeEnter: onOpenSidebar,
             settleDelay: const Duration(milliseconds: 380),
           ),
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: 'Use this phone from other devices',
+            description:
+                'Scan a QR code to chat with the models on this phone from the browser of a laptop or tablet.',
+            tip: 'Open Settings, then Providers, and start the Local API '
+                'server with Localhost only off.',
+            onBeforeEnter: onCloseSidebar,
+          ),
         ],
       ),
       '1.0.68': ReleaseTourDefinition(

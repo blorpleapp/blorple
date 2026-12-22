@@ -480,5 +480,18 @@
   "usageNoModelCounts": "{name} 不提供按模型统计的 token",
   "usageStrictOffline": "严格离线模式已开启，未检查限额",
   "usageUnreachable": "无法连接 {name}",
-  "usageUpdateBridge": "更新桥接程序以查看用量"
+  "usageUpdateBridge": "更新桥接程序以查看用量",
+  "serverAllowedDevices": "允许的设备",
+  "connectDeviceTitle": "连接设备",
+  "connectDeviceScanHint": "扫码即可在其他设备的浏览器中聊天",
+  "connectDeviceNotEncrypted": "局域网内的流量未加密",
+  "connectDeviceQrLabel": "包含地址和密钥的二维码",
+  "connectDeviceAddress": "地址",
+  "connectDeviceKey": "API 密钥",
+  "connectDeviceVariables": "环境变量",
+  "connectDeviceCopySettings": "复制设置",
+  "connectDeviceCopied": "已复制",
+  "connectDeviceRecent": "最近的设备",
+  "connectDeviceBlocked": "已阻止",
+  "connectDeviceNoNetwork": "请先连接 Wi-Fi"
 }

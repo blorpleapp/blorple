@@ -9,6 +9,10 @@ class AppConstants {
   static const String openAiServerAllowedOriginsKey =
       'openai_server_allowed_origins';
 
+  /// Comma-separated addresses and ranges that may use the local API server.
+  static const String openAiServerAllowedClientsKey =
+      'openai_server_allowed_clients';
+
   static const String appName = 'Blorple';
   static const String defaultOllamaBaseUrl = 'http://127.0.0.1:11434';
 

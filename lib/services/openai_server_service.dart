@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'generation_pipeline.dart';
@@ -18,6 +19,8 @@ import 'openai_server_web_ui.dart';
 ///   IPv6) and accepts only loopback `Host` names, which defeats DNS
 ///   rebinding from a web page.
 /// * Browsers are refused unless their exact `Origin` is allow-listed.
+/// * LAN mode can be limited to listed devices. Loopback is always allowed.
+/// * Under Strict Offline only this device may connect.
 /// * There is no TLS. LAN mode is for a network you trust and exposes the
 ///   server (and your key in transit) to that network.
 class OpenAiServerConfig {
@@ -36,6 +39,10 @@ class OpenAiServerConfig {
   /// hostname). IP literals are accepted in LAN mode without listing.
   final Set<String> allowedHosts;
 
+  /// Devices that may connect in LAN mode. Empty means any device on the
+  /// network. This device is always allowed.
+  final List<ClientRange> allowedClients;
+
   /// Longest silence allowed while generating (idle timeout for streaming,
   /// total time for non-streaming).
   final Duration requestTimeout;
@@ -51,6 +58,7 @@ class OpenAiServerConfig {
     this.maxConcurrentRequests = 2,
     this.allowedOrigins = const {},
     this.allowedHosts = const {},
+    this.allowedClients = const [],
     this.requestTimeout = const Duration(minutes: 5),
     this.bodyTimeout = const Duration(seconds: 30),
   });
@@ -85,6 +93,58 @@ Set<String> parseAllowedOrigins(String input) {
   return origins;
 }
 
+/// One IP address or a range such as `192.168.1.0/24`.
+class ClientRange {
+  final List<int> _bytes;
+  final int prefixLength;
+
+  const ClientRange._(this._bytes, this.prefixLength);
+
+  /// Throws [FormatException] when [entry] is not an address or a range.
+  factory ClientRange.parse(String entry) {
+    final parts = entry.split('/');
+    final address = InternetAddress.tryParse(parts.first);
+    if (address == null || parts.length > 2) {
+      throw FormatException('Not a valid address: $entry');
+    }
+    final bytes = _addressBytes(address);
+    final prefix =
+        parts.length == 1 ? bytes.length * 8 : int.tryParse(parts.last);
+    if (prefix == null || prefix < 0 || prefix > bytes.length * 8) {
+      throw FormatException('Not a valid range: $entry');
+    }
+    return ClientRange._(bytes, prefix);
+  }
+
+  bool contains(InternetAddress address) {
+    final other = _addressBytes(address);
+    if (other.length != _bytes.length) return false;
+    for (var bit = 0; bit < prefixLength; bit += 8) {
+      final left = prefixLength - bit;
+      final mask = left >= 8 ? 0xff : (0xff << (8 - left)) & 0xff;
+      if ((_bytes[bit ~/ 8] ^ other[bit ~/ 8]) & mask != 0) return false;
+    }
+    return true;
+  }
+
+  /// `::ffff:a.b.c.d` is the IPv4 address a.b.c.d.
+  static List<int> _addressBytes(InternetAddress address) {
+    final raw = address.rawAddress;
+    final isMapped = raw.length == 16 &&
+        raw.take(10).every((byte) => byte == 0) &&
+        raw[10] == 0xff &&
+        raw[11] == 0xff;
+    return isMapped ? raw.sublist(12) : raw;
+  }
+}
+
+/// Parses a comma or space separated list of addresses and ranges. Throws
+/// [FormatException] naming the first invalid entry.
+List<ClientRange> parseAllowedClients(String input) => [
+      for (final entry in input.split(RegExp(r'[,\s]+')))
+        if (entry.isNotEmpty) ClientRange.parse(entry),
+    ];
+
 class _PayloadTooLarge implements Exception {
   const _PayloadTooLarge();
 }
@@ -100,8 +160,17 @@ class OpenAiServerLog {
   final String clientIp;
   final String path;
   final int statusCode;
+
+  /// Why the device was turned away before its request was read.
+  final String? blockReason;
+
   const OpenAiServerLog(
-      this.timestamp, this.clientIp, this.path, this.statusCode);
+    this.timestamp,
+    this.clientIp,
+    this.path,
+    this.statusCode, {
+    this.blockReason,
+  });
 }
 
 class OpenAiServerService {
@@ -113,6 +182,7 @@ class OpenAiServerService {
   final Future<List<LLMModel>> Function() _listModels;
   final Future<List<double>> Function(String text, String modelId) _embed;
   final FlutterSecureStorage _secureStorage;
+  final bool Function() _isStrictOffline;
   final List<HttpServer> _servers = [];
   OpenAiServerConfig _config = const OpenAiServerConfig();
   String? _activeApiKey;
@@ -124,8 +194,10 @@ class OpenAiServerService {
     required GenerationPipeline pipeline,
     required Future<List<LLMModel>> Function() listModels,
     required Future<List<double>> Function(String text, String modelId) embed,
+    required bool Function() isStrictOffline,
     FlutterSecureStorage? secureStorage,
   })  : _pipeline = pipeline,
+        _isStrictOffline = isStrictOffline,
         _listModels = listModels,
         _embed = embed,
         _secureStorage = secureStorage ?? const FlutterSecureStorage();
@@ -156,6 +228,9 @@ class OpenAiServerService {
     }
     _config = config;
     if (!config.enabled) return false;
+    if (!config.localhostOnly && _isStrictOffline()) {
+      throw StateError('Strict Offline Mode keeps the server on this device.');
+    }
     if (config.apiKey?.trim().isNotEmpty == true) {
       _activeApiKey = config.apiKey!.trim();
     } else {
@@ -199,11 +274,36 @@ class OpenAiServerService {
     }
   }
 
+  /// Null when a device at [address] may connect, otherwise the reason it may
+  /// not. Checked per request, so Strict Offline applies to a running server.
+  @visibleForTesting
+  String? clientBlockReason(InternetAddress? address) {
+    if (address != null && address.isLoopback) return null;
+    if (_isStrictOffline()) return 'Strict Offline Mode is on';
+    final allowed = _config.allowedClients;
+    if (allowed.isEmpty) return null;
+    if (address != null && allowed.any((range) => range.contains(address))) {
+      return null;
+    }
+    return 'Device not allowed';
+  }
+
   Future<void> _handleRequest(HttpRequest request) async {
     var status = HttpStatus.internalServerError;
     var acquiredSlot = false;
+    String? blockReason;
     try {
       request.response.headers.contentType = ContentType.json;
+
+      // 0. Only devices the owner allowed.
+      blockReason = clientBlockReason(request.connectionInfo?.remoteAddress);
+      if (blockReason != null) {
+        status = HttpStatus.forbidden;
+        await _json(request.response, status, {
+          'error': {'message': blockReason, 'type': 'permission_error'}
+        });
+        return;
+      }
 
       // 1. DNS-rebinding defence: the Host header must be one we expect.
       final hostHeader = request.headers.value(HttpHeaders.hostHeader);
@@ -365,7 +465,7 @@ class OpenAiServerService {
       await _tryJson(request.response, status, error.toString());
     } finally {
       if (acquiredSlot) _activeRequests--;
-      _log(request, status);
+      _log(request, status, blockReason);
     }
   }
 
@@ -392,7 +492,11 @@ class OpenAiServerService {
         content: content,
       );
     }).toList(growable: false);
-    final maxTokens = (body['max_tokens'] as num?)?.toInt() ?? 512;
+    // `max_completion_tokens` is OpenAI's newer name for the same limit.
+    final maxTokens =
+        ((body['max_completion_tokens'] ?? body['max_tokens']) as num?)
+                ?.toInt() ??
+            512;
     final generation = ChatRequest(
       modelId: model,
       messages: messages,
@@ -413,11 +517,15 @@ class OpenAiServerService {
           ContentType('text', 'event-stream', charset: 'utf-8');
       request.response.headers.set('Cache-Control', 'no-cache');
       var failed = false;
+      InferenceMetrics? metrics;
       try {
         final source = _withIdleTimeout(
           _pipeline.stream(
             generation,
-            options: GenerationOptions(cancellationToken: cancellation),
+            options: GenerationOptions(
+              cancellationToken: cancellation,
+              onMetrics: (value) => metrics = value,
+            ),
           ),
           _config.requestTimeout,
           onTimeout: cancellation.cancel,
@@ -454,16 +562,17 @@ class OpenAiServerService {
         }
       }
       if (!failed) {
-        // A streamed response carries no measured token count, so the server
-        // cannot tell a natural stop from a token-cap stop. It reports "stop"
-        // rather than guess.
         request.response.write('data: ${jsonEncode({
               'id': id,
               'object': 'chat.completion.chunk',
               'created': created,
               'model': model,
               'choices': [
-                {'index': 0, 'delta': {}, 'finish_reason': 'stop'}
+                {
+                  'index': 0,
+                  'delta': {},
+                  'finish_reason': _finishReason(metrics, maxTokens),
+                }
               ],
             })}\n\n');
       }
@@ -481,12 +590,7 @@ class OpenAiServerService {
         'Generation timed out.',
       );
     }
-    // "length" only when the runtime measured (not estimated) that it emitted
-    // exactly the requested number of tokens.
     final metrics = result.metrics;
-    final hitTokenCap = !metrics.tokenCountsEstimated &&
-        maxTokens > 0 &&
-        metrics.completionTokens >= maxTokens;
     await _json(request.response, HttpStatus.ok, {
       'id': id,
       'object': 'chat.completion',
@@ -496,7 +600,7 @@ class OpenAiServerService {
         {
           'index': 0,
           'message': {'role': 'assistant', 'content': result.text},
-          'finish_reason': hitTokenCap ? 'length' : 'stop',
+          'finish_reason': _finishReason(metrics, maxTokens),
         }
       ],
       'usage': {
@@ -507,6 +611,16 @@ class OpenAiServerService {
     });
     return HttpStatus.ok;
   }
+
+  /// "length" only when the runtime measured, not estimated, that the reply
+  /// used all the tokens it was allowed.
+  static String _finishReason(InferenceMetrics? metrics, int maxTokens) =>
+      metrics != null &&
+              !metrics.tokenCountsEstimated &&
+              maxTokens > 0 &&
+              metrics.completionTokens >= maxTokens
+          ? 'length'
+          : 'stop';
 
   Future<int> _embeddings(HttpRequest request) async {
     final body = await _body(request);
@@ -694,7 +808,7 @@ class OpenAiServerService {
     await response.close();
   }
 
-  void _log(HttpRequest request, int status) {
+  void _log(HttpRequest request, int status, String? blockReason) {
     _logs.insert(
       0,
       OpenAiServerLog(
@@ -702,6 +816,7 @@ class OpenAiServerService {
         request.connectionInfo?.remoteAddress.address ?? 'unknown',
         request.uri.path,
         status,
+        blockReason: blockReason,
       ),
     );
     if (_logs.length > 100) _logs.removeLast();

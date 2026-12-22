@@ -1612,4 +1612,43 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => '使用量を見るにはブリッジを更新してください';
+
+  @override
+  String get serverAllowedDevices => '許可するデバイス';
+
+  @override
+  String get connectDeviceTitle => 'デバイスを接続';
+
+  @override
+  String get connectDeviceScanHint => 'スキャンすると別のデバイスのブラウザでチャットできます';
+
+  @override
+  String get connectDeviceNotEncrypted => 'ネットワーク内の通信は暗号化されません';
+
+  @override
+  String get connectDeviceQrLabel => 'アドレスとキーの QR コード';
+
+  @override
+  String get connectDeviceAddress => 'アドレス';
+
+  @override
+  String get connectDeviceKey => 'API キー';
+
+  @override
+  String get connectDeviceVariables => '環境変数';
+
+  @override
+  String get connectDeviceCopySettings => '設定をコピー';
+
+  @override
+  String get connectDeviceCopied => 'コピーしました';
+
+  @override
+  String get connectDeviceRecent => '最近のデバイス';
+
+  @override
+  String get connectDeviceBlocked => 'ブロック済み';
+
+  @override
+  String get connectDeviceNoNetwork => '先に Wi-Fi に接続してください';
 }

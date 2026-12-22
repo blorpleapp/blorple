@@ -1592,4 +1592,43 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => '更新桥接程序以查看用量';
+
+  @override
+  String get serverAllowedDevices => '允许的设备';
+
+  @override
+  String get connectDeviceTitle => '连接设备';
+
+  @override
+  String get connectDeviceScanHint => '扫码即可在其他设备的浏览器中聊天';
+
+  @override
+  String get connectDeviceNotEncrypted => '局域网内的流量未加密';
+
+  @override
+  String get connectDeviceQrLabel => '包含地址和密钥的二维码';
+
+  @override
+  String get connectDeviceAddress => '地址';
+
+  @override
+  String get connectDeviceKey => 'API 密钥';
+
+  @override
+  String get connectDeviceVariables => '环境变量';
+
+  @override
+  String get connectDeviceCopySettings => '复制设置';
+
+  @override
+  String get connectDeviceCopied => '已复制';
+
+  @override
+  String get connectDeviceRecent => '最近的设备';
+
+  @override
+  String get connectDeviceBlocked => '已阻止';
+
+  @override
+  String get connectDeviceNoNetwork => '请先连接 Wi-Fi';
 }

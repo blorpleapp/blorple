@@ -11,6 +11,7 @@ import 'package:pocketllm_lite/features/code/providers/code_providers.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/network_audit_log_screen.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/privacy_network_screen.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/providers_settings_screen.dart';
+import 'package:pocketllm_lite/l10n/app_localizations.dart';
 import 'package:pocketllm_lite/services/chatgpt_auth_service.dart';
 import 'package:pocketllm_lite/services/openai_server_service.dart';
 import 'package:pocketllm_lite/services/remote_provider_registry.dart';
@@ -148,6 +149,8 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.lightTheme,
           home: const ProvidersSettingsScreen(),
         ),
@@ -231,6 +234,8 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.darkTheme,
           home: const ProvidersSettingsScreen(),
         ),

@@ -221,7 +221,12 @@ const String openAiServerWebUiHtml = r'''<!DOCTYPE html>
   const stopBtn = document.getElementById('stopBtn');
   const clearBtn = document.getElementById('clearBtn');
 
-  let apiKey = sessionStorage.getItem(KEY_STORAGE) || '';
+  // The QR code in Blorple carries the key after the #, which browsers never
+  // send to a server. It is taken out of the address at once.
+  const fromQr = new URLSearchParams(location.hash.slice(1)).get('key');
+  if (fromQr) window.history.replaceState(null, '', location.pathname);
+
+  let apiKey = fromQr || sessionStorage.getItem(KEY_STORAGE) || '';
   let history = [];
   let controller = null;
 

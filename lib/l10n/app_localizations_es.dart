@@ -1653,4 +1653,44 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get usageUpdateBridge => 'Actualiza el puente para ver el uso';
+
+  @override
+  String get serverAllowedDevices => 'Dispositivos permitidos';
+
+  @override
+  String get connectDeviceTitle => 'Conectar un dispositivo';
+
+  @override
+  String get connectDeviceScanHint =>
+      'Escanéalo para chatear desde el navegador de otro dispositivo';
+
+  @override
+  String get connectDeviceNotEncrypted => 'El tráfico en tu red no va cifrado';
+
+  @override
+  String get connectDeviceQrLabel => 'Código QR con la dirección y la clave';
+
+  @override
+  String get connectDeviceAddress => 'Dirección';
+
+  @override
+  String get connectDeviceKey => 'Clave API';
+
+  @override
+  String get connectDeviceVariables => 'Variables';
+
+  @override
+  String get connectDeviceCopySettings => 'Copiar ajustes';
+
+  @override
+  String get connectDeviceCopied => 'Copiado';
+
+  @override
+  String get connectDeviceRecent => 'Dispositivos recientes';
+
+  @override
+  String get connectDeviceBlocked => 'Bloqueado';
+
+  @override
+  String get connectDeviceNoNetwork => 'Conéctate primero a una red Wi-Fi';
 }

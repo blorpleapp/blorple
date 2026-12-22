@@ -384,6 +384,9 @@ class GenerationOptions {
   final void Function(ToolSelectionResult selection)? onToolSelection;
 
   final GenerationCancellationToken? cancellationToken;
+
+  /// Called once after a streamed reply ends normally, with its token counts.
+  final void Function(InferenceMetrics metrics)? onMetrics;
   final void Function(CompactionEvent event)? onCompactionEvent;
   final Future<void> Function(GenerationToolEvent event)? onToolEvent;
   final Future<bool> Function(ToolDefinition tool, ParsedToolCall call)?
@@ -417,6 +420,7 @@ class GenerationOptions {
     this.onDevice = false,
     this.onToolSelection,
     this.cancellationToken,
+    this.onMetrics,
     this.onCompactionEvent,
     this.onToolEvent,
     this.confirmTool,
@@ -1281,6 +1285,9 @@ class GenerationPipeline {
         }
       }
       completedNormally = options.cancellationToken?.isCancelled != true;
+      if (completedNormally && options.onMetrics != null) {
+        options.onMetrics!(await service.getMetrics());
+      }
     } finally {
       _foregroundRequestsInFlight--;
       if (completedNormally && service != null && prepared != null) {
