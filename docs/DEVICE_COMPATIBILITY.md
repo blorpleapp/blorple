@@ -42,4 +42,4 @@ No other phone has been measured. Other devices, the emulator (about 12 tok/s on
 | `x86_64` (Android emulator) | Supported (GGUF emulator path) | Not packaged | Supported |
 | `armeabi-v7a` (32-bit ARM) | Not packaged | Not packaged | Supported |
 
-On `armeabi-v7a` phones (and for Cactus bundles on `x86_64`), Blorple shows an unsupported-runtime notice before any model download and points to Settings › Providers. Cactus is not ported to `x86_64` or `armeabi-v7a`.
+On `armeabi-v7a` phones (and for Cactus bundles on `x86_64`), Blorple shows an unsupported-runtime notice before any model download and points to Settings › Providers. Cactus stays `arm64-v8a` only: its plugin is archived upstream, and llama.cpp already covers `x86_64`. No model runtime is planned for `armeabi-v7a`; `llamadart` publishes no 32-bit Android build, and a 32-bit app cannot address enough memory for most models.

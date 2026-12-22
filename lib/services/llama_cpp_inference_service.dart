@@ -1674,7 +1674,8 @@ class LlamaCppInferenceService
   /// Strict chat templates, Gemma's among them, fail unless there is at most
   /// one system message and user and assistant turns alternate. Tool results,
   /// tool nudges and rolling summaries break that, so neighbours with the same
-  /// role are joined.
+  /// role are joined. A chat can also open with the assistant, after its first
+  /// message was deleted for example; those templates want a user turn first.
   @visibleForTesting
   static List<ChatRequestMessage> alternatingTurns(
     List<ChatRequestMessage> messages,
@@ -1691,6 +1692,13 @@ class LlamaCppInferenceService
         content: '${previous!.content}\n\n${message.content}',
         images: [...?previous.images, ...?message.images],
         audioPaths: [...?previous.audioPaths, ...?message.audioPaths],
+      );
+    }
+    final opening = turns.indexWhere((turn) => turn.role != 'system');
+    if (opening >= 0 && turns[opening].role == 'assistant') {
+      turns.insert(
+        opening,
+        const ChatRequestMessage(role: 'user', content: "Let's get started."),
       );
     }
     return turns;

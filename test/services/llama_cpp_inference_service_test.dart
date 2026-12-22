@@ -338,6 +338,19 @@ void main() {
       );
     });
 
+    test('puts a user turn before a chat that opens with the assistant', () {
+      const opener = "user:Let's get started.";
+      expect(
+        shape([msg('assistant', 'hello'), msg('user', 'q')]),
+        [opener, 'assistant:hello', 'user:q'],
+      );
+      expect(
+        shape(
+            [msg('system', 's'), msg('assistant', 'hello'), msg('user', 'q')]),
+        ['system:s', opener, 'assistant:hello', 'user:q'],
+      );
+    });
+
     test('keeps pictures from joined messages', () {
       final joined = LlamaCppInferenceService.alternatingTurns([
         const ChatRequestMessage(role: 'user', content: 'a', images: ['one']),
