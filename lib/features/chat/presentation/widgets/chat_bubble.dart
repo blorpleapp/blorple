@@ -9,6 +9,7 @@ import '../../../../core/widgets/glass_message_bubble.dart';
 import '../../../../core/widgets/liquid_glass_chat/user_message_focus_overlay.dart';
 import 'citation_chips.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -92,6 +93,23 @@ class ChatBubble extends ConsumerStatefulWidget {
   /// Defaults to `chatProvider.isModelLoading`.
   final bool? isModelLoading;
 
+  /// True while a reply is being written; disables version switching and
+  /// regeneration controls.
+  final bool isBusy;
+
+  /// True inside a temporary chat; hides persistent actions such as starring.
+  final bool isTemporary;
+
+  /// Regenerates this assistant message, keeping its current content as a
+  /// version.
+  final VoidCallback? onRegenerate;
+
+  /// Switches the active reply version to the given zero-based index.
+  final ValueChanged<int>? onSelectVersion;
+
+  /// Deletes the currently active version of this reply.
+  final VoidCallback? onDeleteVersion;
+
   const ChatBubble({
     super.key,
     required this.message,
@@ -106,6 +124,11 @@ class ChatBubble extends ConsumerStatefulWidget {
     this.onRequestEdit,
     this.reportModelName,
     this.isModelLoading,
+    this.isBusy = false,
+    this.isTemporary = false,
+    this.onRegenerate,
+    this.onSelectVersion,
+    this.onDeleteVersion,
   });
 
   @override
@@ -119,6 +142,7 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
   List<Uint8List>? _decodedImages;
   bool _userExpanded = false;
   bool _restoredExpandedState = false;
+  double _horizontalDragDelta = 0;
 
   // Cached line-overflow check for collapsible user messages (avoids per-frame
   // TextPainter layout during scroll).
@@ -711,254 +735,352 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
           citations: citations,
         );
         final showHeaderSourceBadge = citations.isNotEmpty && citedDoc == null;
+        final versionCount = message.versionCount;
+        final activeVersionIdx = message.activeVersionIndex;
+        final hasMultipleVersions = versionCount > 1;
+        final canSwipeVersions = !widget.isStreaming &&
+            hasMultipleVersions &&
+            !widget.isBusy &&
+            widget.onSelectVersion != null;
+
+        void handleHorizontalDragEnd(DragEndDetails details) {
+          final velocity = details.primaryVelocity ?? 0;
+          final delta = _horizontalDragDelta;
+          _horizontalDragDelta = 0;
+          if (velocity.abs() < 250 && delta.abs() < 56) return;
+          final isRtl = Directionality.of(context) == TextDirection.rtl;
+          final negative = velocity.abs() >= 250 ? velocity < 0 : delta < 0;
+          final goNext = isRtl ? !negative : negative;
+          if (goNext && activeVersionIdx < versionCount - 1) {
+            HapticFeedback.selectionClick();
+            widget.onSelectVersion?.call(activeVersionIdx + 1);
+          } else if (!goNext && activeVersionIdx > 0) {
+            HapticFeedback.selectionClick();
+            widget.onSelectVersion?.call(activeVersionIdx - 1);
+          }
+        }
 
         return Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
           child: Semantics(
             container: true,
-            child: Container(
-              key: _bubbleKey,
-              width: double.infinity,
-              color: Colors.transparent,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Optional author orb (Settings › Appearance & Themes).
-                  // Off by default; when enabled, always matches the active
-                  // persona's orb shown in the chat app bar.
-                  if (appearance.showAvatars && widget.showAuthor)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Builder(
-                        builder: (context) {
-                          final personaId = ref.watch(
-                                chatProvider.select((s) => s.activePersonaId),
-                              ) ??
-                              'general_assistant';
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onHorizontalDragStart:
+                  canSwipeVersions ? (_) => _horizontalDragDelta = 0 : null,
+              onHorizontalDragUpdate: canSwipeVersions
+                  ? (details) =>
+                      _horizontalDragDelta += details.primaryDelta ?? 0
+                  : null,
+              onHorizontalDragEnd:
+                  canSwipeVersions ? handleHorizontalDragEnd : null,
+              child: Container(
+                key: _bubbleKey,
+                width: double.infinity,
+                color: Colors.transparent,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Optional author orb (Settings › Appearance & Themes).
+                    // Off by default; when enabled, always matches the active
+                    // persona's orb shown in the chat app bar.
+                    if (appearance.showAvatars && widget.showAuthor)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Builder(
+                          builder: (context) {
+                            final personaId = ref.watch(
+                                  chatProvider.select((s) => s.activePersonaId),
+                                ) ??
+                                'general_assistant';
 
-                          Widget buildOrb() {
-                            String? resolvedSeed;
-                            final persona = storage
-                                .getPersonas()
-                                .where((p) => p.id == personaId)
-                                .firstOrNull;
-                            if (persona != null) {
-                              resolvedSeed = const AvatarIdentityService()
-                                  .ensureSeed(persona)
-                                  .avatarSeed;
-                            } else if (PixelOrbSeedGenerator.isValidSeed(
-                              message.avatarSeed,
-                            )) {
-                              resolvedSeed = message.avatarSeed;
+                            Widget buildOrb() {
+                              String? resolvedSeed;
+                              final persona = storage
+                                  .getPersonas()
+                                  .where((p) => p.id == personaId)
+                                  .firstOrNull;
+                              if (persona != null) {
+                                resolvedSeed = const AvatarIdentityService()
+                                    .ensureSeed(persona)
+                                    .avatarSeed;
+                              } else if (PixelOrbSeedGenerator.isValidSeed(
+                                message.avatarSeed,
+                              )) {
+                                resolvedSeed = message.avatarSeed;
+                              }
+                              return PixelOrbAvatar(
+                                seed: resolvedSeed,
+                                fallbackKey: personaId,
+                                size: 24,
+                                ringWidth: 0,
+                                pulseOnTap: false,
+                                motion: !widget.isStreaming
+                                    ? PixelOrbMotion.staticFrame
+                                    : (message.content.isEmpty
+                                        ? PixelOrbMotion.thinking
+                                        : PixelOrbMotion.streaming),
+                              );
                             }
-                            return PixelOrbAvatar(
-                              seed: resolvedSeed,
-                              fallbackKey: personaId,
-                              size: 24,
-                              ringWidth: 0,
-                              pulseOnTap: false,
-                              motion: !widget.isStreaming
-                                  ? PixelOrbMotion.staticFrame
-                                  : (message.content.isEmpty
-                                      ? PixelOrbMotion.thinking
-                                      : PixelOrbMotion.streaming),
-                            );
-                          }
 
-                          try {
-                            return ValueListenableBuilder(
-                              valueListenable: storage.personaBoxListenable,
-                              builder: (_, __, ___) => buildOrb(),
-                            );
-                          } catch (_) {
-                            return buildOrb();
-                          }
-                        },
+                            try {
+                              return ValueListenableBuilder(
+                                valueListenable: storage.personaBoxListenable,
+                                builder: (_, __, ___) => buildOrb(),
+                              );
+                            } catch (_) {
+                              return buildOrb();
+                            }
+                          },
+                        ),
                       ),
-                    ),
-                  if (hasToolCalls)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: ToolCallsTimeline(
-                              records: toolCalls,
-                              thinking: message.thinkingContent ?? '',
-                              live:
-                                  widget.isStreaming && message.content.isEmpty,
-                              onConfirmStep: widget.onConfirmToolStep,
-                              onOpenUrl: (uri) async {
-                                try {
-                                  await ref
-                                      .read(externalNavigationServiceProvider)
-                                      .openHttpUrl(
-                                        uri,
-                                        trigger: 'tool_source',
-                                      );
-                                } catch (error) {
-                                  if (!context.mounted) return;
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text(error.toString())),
-                                  );
-                                }
-                              },
-                            ),
-                          ),
-                          if (showHeaderSourceBadge) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: scheme.surfaceContainerHigh,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    LucideIcons.bookOpen,
-                                    size: 13,
-                                    color: scheme.primary,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    '${citations.length} ${citations.length == 1 ? 'source' : 'sources'}',
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: scheme.onSurfaceVariant,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    )
-                  else if (hasThinking || showHeaderSourceBadge)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (hasThinking)
+                    if (hasToolCalls)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Expanded(
-                              child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(
-                                    milliseconds: 260,
-                                  ),
-                                  layoutBuilder: (current, previous) => Stack(
-                                    alignment: Alignment.topLeft,
-                                    children: [
-                                      ...previous,
-                                      if (current != null) current,
-                                    ],
-                                  ),
-                                  child: widget.detailedTrace
-                                      ? ActivityTrace(
-                                          key: const ValueKey('rail'),
-                                          nodes: [
-                                            ThoughtNode(
-                                              message.thinkingContent!,
-                                            ),
-                                          ],
-                                          live: widget.isStreaming &&
-                                              message.content.isEmpty,
-                                        )
-                                      : widget.isStreaming &&
-                                              message.content.isEmpty
-                                          ? LiveThinking(
-                                              key: const ValueKey('live'),
-                                              thinking:
-                                                  message.thinkingContent!,
-                                              fontSize: fontSize,
-                                            )
-                                          : ShowThinkingButton(
-                                              key: const ValueKey('settled'),
-                                              thinking:
-                                                  message.thinkingContent!,
-                                              fontSize: fontSize,
-                                            ),
+                              child: ToolCallsTimeline(
+                                records: toolCalls,
+                                thinking: message.thinkingContent ?? '',
+                                live: widget.isStreaming &&
+                                    message.content.isEmpty,
+                                onConfirmStep: widget.onConfirmToolStep,
+                                onOpenUrl: (uri) async {
+                                  try {
+                                    await ref
+                                        .read(externalNavigationServiceProvider)
+                                        .openHttpUrl(
+                                          uri,
+                                          trigger: 'tool_source',
+                                        );
+                                  } catch (error) {
+                                    if (!context.mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(error.toString())),
+                                    );
+                                  }
+                                },
+                              ),
+                            ),
+                            if (showHeaderSourceBadge) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: scheme.surfaceContainerHigh,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      LucideIcons.bookOpen,
+                                      size: 13,
+                                      color: scheme.primary,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      '${citations.length} ${citations.length == 1 ? 'source' : 'sources'}',
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            )
-                          else
-                            const Spacer(),
-                          if (showHeaderSourceBadge)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: scheme.surfaceContainerHigh,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    LucideIcons.bookOpen,
-                                    size: 13,
-                                    color: scheme.primary,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    '${citations.length} ${citations.length == 1 ? 'source' : 'sources'}',
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: scheme.onSurfaceVariant,
-                                      fontWeight: FontWeight.w600,
+                            ],
+                          ],
+                        ),
+                      )
+                    else if (hasThinking || showHeaderSourceBadge)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (hasThinking)
+                              Expanded(
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: AnimatedSwitcher(
+                                    duration: const Duration(
+                                      milliseconds: 260,
                                     ),
+                                    layoutBuilder: (current, previous) => Stack(
+                                      alignment: Alignment.topLeft,
+                                      children: [
+                                        ...previous,
+                                        if (current != null) current,
+                                      ],
+                                    ),
+                                    child: widget.detailedTrace
+                                        ? ActivityTrace(
+                                            key: const ValueKey('rail'),
+                                            nodes: [
+                                              ThoughtNode(
+                                                message.thinkingContent!,
+                                              ),
+                                            ],
+                                            live: widget.isStreaming &&
+                                                message.content.isEmpty,
+                                          )
+                                        : widget.isStreaming &&
+                                                message.content.isEmpty
+                                            ? LiveThinking(
+                                                key: const ValueKey('live'),
+                                                thinking:
+                                                    message.thinkingContent!,
+                                                fontSize: fontSize,
+                                              )
+                                            : ShowThinkingButton(
+                                                key: const ValueKey('settled'),
+                                                thinking:
+                                                    message.thinkingContent!,
+                                                fontSize: fontSize,
+                                              ),
                                   ),
-                                ],
+                                ),
+                              )
+                            else
+                              const Spacer(),
+                            if (showHeaderSourceBadge)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: scheme.surfaceContainerHigh,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      LucideIcons.bookOpen,
+                                      size: 13,
+                                      color: scheme.primary,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      '${citations.length} ${citations.length == 1 ? 'source' : 'sources'}',
+                                      style:
+                                          theme.textTheme.labelSmall?.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  if (!widget.isStreaming &&
-                      hasThinking &&
-                      message.content.trim().isEmpty)
-                    _NoAnswerNote(color: textColor, fontSize: fontSize),
-                  if (rawBody.isNotEmpty)
-                    Builder(
-                      builder: (context) {
-                        final skillIds =
-                            storage.getSkills().map((s) => s.id).toList();
-                        if (citedDoc != null) {
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: CitedAnswerView(
-                              document: citedDoc,
-                              textColor: textColor,
-                              fontSize: fontSize,
-                              markdownStyleSheet: _getStyleSheet(
-                                theme,
-                                fontSize,
-                                textColor,
+                    if (!widget.isStreaming &&
+                        hasThinking &&
+                        message.content.trim().isEmpty)
+                      _NoAnswerNote(color: textColor, fontSize: fontSize),
+                    if (rawBody.isNotEmpty)
+                      Builder(
+                        builder: (context) {
+                          final skillIds =
+                              storage.getSkills().map((s) => s.id).toList();
+                          if (citedDoc != null) {
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: CitedAnswerView(
+                                document: citedDoc,
+                                textColor: textColor,
+                                fontSize: fontSize,
+                                markdownStyleSheet: _getStyleSheet(
+                                  theme,
+                                  fontSize,
+                                  textColor,
+                                ),
+                                skillIds: skillIds,
+                                onOpenSkill: (skillId) {
+                                  context.push(
+                                    '/settings/skills/details/$skillId',
+                                  );
+                                },
+                                onOpenUrl: (uri) async {
+                                  if (!UrlValidator.isSecureUrl(uri)) return;
+                                  try {
+                                    await ref
+                                        .read(externalNavigationServiceProvider)
+                                        .openHttpUrl(
+                                          uri,
+                                          trigger: 'cited_answer_source',
+                                        );
+                                  } catch (error) {
+                                    if (!context.mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(error.toString())),
+                                    );
+                                  }
+                                },
                               ),
-                              skillIds: skillIds,
-                              onOpenSkill: (skillId) {
+                            );
+                          }
+                          final processed = linkInlineCitations(
+                            _preprocessContent(rawBody, skillIds),
+                            citations,
+                          );
+                          final styleSheet = _getStyleSheet(
+                            theme,
+                            fontSize,
+                            textColor,
+                          );
+                          Future<void> handleTapLink(
+                            String text,
+                            String? href,
+                            String title,
+                          ) async {
+                            if (href != null) {
+                              if (href.startsWith('citation://')) {
+                                final index = int.tryParse(
+                                  href.replaceFirst('citation://', ''),
+                                );
+                                if (index != null &&
+                                    index >= 0 &&
+                                    index < citations.length) {
+                                  await showCitationSheet(
+                                    context,
+                                    citations[index],
+                                  );
+                                }
+                                return;
+                              }
+                              if (href.startsWith('skill://')) {
+                                final skillId =
+                                    href.replaceFirst('skill://', '');
                                 context.push(
                                   '/settings/skills/details/$skillId',
                                 );
-                              },
-                              onOpenUrl: (uri) async {
-                                if (!UrlValidator.isSecureUrl(uri)) return;
+                                return;
+                              }
+                              final path = workspaceFilePath(href);
+                              if (path != null) {
+                                await openWorkspaceFile(context, ref, path);
+                                return;
+                              }
+                              final uri = Uri.tryParse(href);
+                              if (uri != null &&
+                                  UrlValidator.isSecureUrl(uri)) {
                                 try {
                                   await ref
                                       .read(externalNavigationServiceProvider)
                                       .openHttpUrl(
                                         uri,
-                                        trigger: 'cited_answer_source',
+                                        trigger: 'chat_message_link',
                                       );
                                 } catch (error) {
                                   if (!context.mounted) return;
@@ -966,233 +1088,263 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                     SnackBar(content: Text(error.toString())),
                                   );
                                 }
-                              },
-                            ),
-                          );
-                        }
-                        final processed = linkInlineCitations(
-                          _preprocessContent(rawBody, skillIds),
-                          citations,
-                        );
-                        final styleSheet = _getStyleSheet(
-                          theme,
-                          fontSize,
-                          textColor,
-                        );
-                        Future<void> handleTapLink(
-                          String text,
-                          String? href,
-                          String title,
-                        ) async {
-                          if (href != null) {
-                            if (href.startsWith('citation://')) {
-                              final index = int.tryParse(
-                                href.replaceFirst('citation://', ''),
-                              );
-                              if (index != null &&
-                                  index >= 0 &&
-                                  index < citations.length) {
-                                await showCitationSheet(
-                                  context,
-                                  citations[index],
-                                );
-                              }
-                              return;
-                            }
-                            if (href.startsWith('skill://')) {
-                              final skillId = href.replaceFirst('skill://', '');
-                              context.push(
-                                '/settings/skills/details/$skillId',
-                              );
-                              return;
-                            }
-                            final path = workspaceFilePath(href);
-                            if (path != null) {
-                              await openWorkspaceFile(context, ref, path);
-                              return;
-                            }
-                            final uri = Uri.tryParse(href);
-                            if (uri != null && UrlValidator.isSecureUrl(uri)) {
-                              try {
-                                await ref
-                                    .read(externalNavigationServiceProvider)
-                                    .openHttpUrl(
-                                      uri,
-                                      trigger: 'chat_message_link',
-                                    );
-                              } catch (error) {
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(error.toString())),
-                                );
                               }
                             }
                           }
-                        }
 
-                        if (widget.isStreaming) {
-                          return StreamingMarkdownBody(
+                          if (widget.isStreaming) {
+                            return StreamingMarkdownBody(
+                              data: processed,
+                              builders: _markdownBuilders,
+                              // ignore: deprecated_member_use
+                              imageBuilder: MarkdownHandlers.imageBuilder,
+                              onTapLink: handleTapLink,
+                              styleSheet: styleSheet,
+                            );
+                          }
+                          return MarkdownBody(
                             data: processed,
-                            builders: _markdownBuilders,
+                            builders: pocketMarkdownBuilders(),
                             // ignore: deprecated_member_use
                             imageBuilder: MarkdownHandlers.imageBuilder,
                             onTapLink: handleTapLink,
                             styleSheet: styleSheet,
                           );
-                        }
-                        return MarkdownBody(
-                          data: processed,
-                          builders: pocketMarkdownBuilders(),
-                          // ignore: deprecated_member_use
-                          imageBuilder: MarkdownHandlers.imageBuilder,
-                          onTapLink: handleTapLink,
-                          styleSheet: styleSheet,
-                        );
-                      },
-                    ),
-                  if (!widget.isStreaming)
-                    for (final path in workspaceFileLinks(rawBody).take(4))
-                      WorkspaceFileCard(key: ValueKey(path), path: path),
-                  if (citedDoc == null &&
-                      (citations.isNotEmpty || message.hasNoRetrievedSources))
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: CitationChips(
-                        citations: citations,
-                        textColor: textColor,
-                        fontSize: fontSize,
-                        ragAttempted: message.ragWasAttempted,
+                        },
                       ),
-                    ),
-                  if (widget.showActions &&
-                      !widget.isStreaming &&
-                      message.content.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Row(
-                        children: [
-                          _AssistantInlineAction(
-                            icon: LucideIcons.copy,
-                            tooltip: 'Copy',
-                            color: textColor,
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              Clipboard.setData(
-                                ClipboardData(text: message.content),
-                              );
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Copied to clipboard'),
-                                  behavior: SnackBarBehavior.floating,
+                    if (!widget.isStreaming)
+                      for (final path in workspaceFileLinks(rawBody).take(4))
+                        WorkspaceFileCard(key: ValueKey(path), path: path),
+                    if (citedDoc == null &&
+                        (citations.isNotEmpty || message.hasNoRetrievedSources))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: CitationChips(
+                          citations: citations,
+                          textColor: textColor,
+                          fontSize: fontSize,
+                          ragAttempted: message.ragWasAttempted,
+                        ),
+                      ),
+                    if (widget.showActions &&
+                        !widget.isStreaming &&
+                        message.content.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Builder(
+                          builder: (context) {
+                            final l10n = Localizations.of<AppLocalizations>(
+                              context,
+                              AppLocalizations,
+                            );
+                            final regenLabel =
+                                l10n?.replyRegenerate ?? 'Regenerate';
+                            final moreLabel =
+                                l10n?.replyMoreActions ?? 'More reply actions';
+                            final deleteVersionLabel =
+                                l10n?.replyDeleteVersion ??
+                                    'Delete this version';
+                            return Row(
+                              children: [
+                                _AssistantInlineAction(
+                                  icon: LucideIcons.copy,
+                                  tooltip: 'Copy',
+                                  color: textColor,
+                                  onTap: () {
+                                    HapticFeedback.lightImpact();
+                                    Clipboard.setData(
+                                      ClipboardData(text: message.content),
+                                    );
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('Copied to clipboard'),
+                                        behavior: SnackBarBehavior.floating,
+                                      ),
+                                    );
+                                  },
                                 ),
-                              );
-                            },
-                          ),
-                          const SizedBox(width: 4),
-                          _AssistantInlineAction(
-                            icon: LucideIcons.volume2,
-                            tooltip: 'Read aloud',
-                            color: textColor,
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              ref.read(ttsProvider.notifier).speak(
-                                    message.content,
-                                    '${message.timestamp.millisecondsSinceEpoch}',
-                                  );
-                            },
-                          ),
-                          const SizedBox(width: 4),
-                          _AssistantInlineAction(
-                            icon: LucideIcons.share2,
-                            tooltip: 'Share',
-                            color: textColor,
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              SharePlus.instance.share(
-                                ShareParams(text: message.content),
-                              );
-                            },
-                          ),
-                          const SizedBox(width: 4),
-                          _AssistantInlineAction(
-                            icon: LucideIcons.flag,
-                            tooltip: 'Report response',
-                            color: textColor,
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              showReportResponseDialog(
-                                context,
-                                ref,
-                                response: message.content,
-                                modelName: widget.reportModelName ??
-                                    ref.read(chatProvider).selectedModel,
-                              );
-                            },
-                          ),
-                          Container(
-                            width: 1,
-                            height: 14,
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            color: textColor.withValues(alpha: 0.16),
-                          ),
-                          InkWell(
-                            borderRadius: BorderRadius.circular(8),
-                            onTap: () async {
-                              HapticFeedback.selectionClick();
-                              final chatId = widget.starSessionId ??
-                                  ref.read(chatProvider).currentSessionId;
-                              if (chatId != null) {
-                                await storage.toggleStarMessage(
-                                  chatId,
-                                  message,
-                                );
-                              }
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 4,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    isStarred
-                                        ? Icons.star_rounded
-                                        : LucideIcons.star,
-                                    size: 15,
-                                    color: isStarred
-                                        ? scheme.tertiary
-                                        : textColor.withValues(alpha: 0.55),
+                                const SizedBox(width: 2),
+                                _AssistantInlineAction(
+                                  icon: LucideIcons.volume2,
+                                  tooltip: 'Read aloud',
+                                  color: textColor,
+                                  onTap: () {
+                                    HapticFeedback.selectionClick();
+                                    ref.read(ttsProvider.notifier).speak(
+                                          message.content,
+                                          '${message.timestamp.millisecondsSinceEpoch}',
+                                        );
+                                  },
+                                ),
+                                const SizedBox(width: 2),
+                                _AssistantInlineAction(
+                                  icon: LucideIcons.share2,
+                                  tooltip: 'Share',
+                                  color: textColor,
+                                  onTap: () {
+                                    HapticFeedback.selectionClick();
+                                    SharePlus.instance.share(
+                                      ShareParams(text: message.content),
+                                    );
+                                  },
+                                ),
+                                if (widget.onRegenerate != null) ...[
+                                  const SizedBox(width: 2),
+                                  _AssistantInlineAction(
+                                    icon: LucideIcons.refreshCw,
+                                    tooltip: regenLabel,
+                                    color: textColor,
+                                    enabled: !widget.isBusy,
+                                    onTap: () {
+                                      HapticFeedback.selectionClick();
+                                      widget.onRegenerate?.call();
+                                    },
                                   ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    isStarred ? 'Saved' : 'Save',
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: textColor.withValues(alpha: 0.58),
+                                ],
+                                const SizedBox(width: 2),
+                                GlassMenuButton<_ReplyOverflowAction>(
+                                  tooltip: moreLabel,
+                                  itemBuilder: (_) => [
+                                    const GlassMenuItem(
+                                      value: _ReplyOverflowAction.report,
+                                      label: 'Report response',
+                                      icon: LucideIcons.flag,
+                                    ),
+                                    if (hasMultipleVersions &&
+                                        widget.onDeleteVersion != null) ...[
+                                      const GlassMenuItem.divider(),
+                                      GlassMenuItem(
+                                        value:
+                                            _ReplyOverflowAction.deleteVersion,
+                                        label: deleteVersionLabel,
+                                        icon: LucideIcons.trash2,
+                                        destructive: true,
+                                        enabled: !widget.isBusy,
+                                      ),
+                                    ],
+                                  ],
+                                  onSelected: (action) {
+                                    HapticFeedback.selectionClick();
+                                    switch (action) {
+                                      case _ReplyOverflowAction.report:
+                                        showReportResponseDialog(
+                                          context,
+                                          ref,
+                                          response: message.content,
+                                          modelName: widget.reportModelName ??
+                                              ref
+                                                  .read(chatProvider)
+                                                  .selectedModel,
+                                          disableLocalSave: widget.isTemporary,
+                                        );
+                                      case _ReplyOverflowAction.deleteVersion:
+                                        widget.onDeleteVersion?.call();
+                                    }
+                                  },
+                                  child: Tooltip(
+                                    message: moreLabel,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(6),
+                                      child: Icon(
+                                        LucideIcons.ellipsis,
+                                        size: 16,
+                                        color:
+                                            textColor.withValues(alpha: 0.55),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                if (!widget.isTemporary) ...[
+                                  Container(
+                                    width: 1,
+                                    height: 14,
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                    ),
+                                    color: textColor.withValues(alpha: 0.16),
+                                  ),
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(8),
+                                    onTap: () async {
+                                      HapticFeedback.selectionClick();
+                                      final chatId = widget.starSessionId ??
+                                          ref
+                                              .read(chatProvider)
+                                              .currentSessionId;
+                                      if (chatId != null) {
+                                        await storage.toggleStarMessage(
+                                          chatId,
+                                          message,
+                                        );
+                                      }
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 4,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            isStarred
+                                                ? Icons.star_rounded
+                                                : LucideIcons.star,
+                                            size: 15,
+                                            color: isStarred
+                                                ? scheme.tertiary
+                                                : textColor.withValues(
+                                                    alpha: 0.55,
+                                                  ),
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Text(
+                                            isStarred ? 'Saved' : 'Save',
+                                            style: theme.textTheme.labelSmall
+                                                ?.copyWith(
+                                              color: textColor.withValues(
+                                                alpha: 0.58,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ],
-                              ),
-                            ),
-                          ),
-                          if (message.tokensPerSecond != null &&
-                              message.tokensPerSecond! > 0) ...[
-                            const Spacer(),
-                            Text(
-                              '${message.tokensPerSecond!.toStringAsFixed(1)} tok/s',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: textColor.withValues(alpha: 0.52),
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
+                                if (message.tokensPerSecond != null &&
+                                    message.tokensPerSecond! > 0) ...[
+                                  const Spacer(),
+                                  Text(
+                                    '${message.tokensPerSecond!.toStringAsFixed(1)} tok/s',
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: textColor.withValues(alpha: 0.52),
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
                                 ],
-                              ),
-                            ),
-                          ],
-                        ],
+                              ],
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                ],
+                    if (!widget.isStreaming &&
+                        hasMultipleVersions &&
+                        widget.onSelectVersion != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: _ReplyVersionBar(
+                          activeIndex: activeVersionIdx,
+                          totalVersions: versionCount,
+                          disabled: widget.isBusy,
+                          color: textColor,
+                          onSelect: widget.onSelectVersion!,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1226,9 +1378,10 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
       bubbleTextColor: textColor,
       bubbleRadius: bubbleRadius,
       isStarred: isStarred,
+      showStar: !widget.isTemporary,
       isEdited: widget.message.isEdited == true,
       onToggleStar: (_) async {
-        if (chatId != null) {
+        if (!widget.isTemporary && chatId != null) {
           await storage.toggleStarMessage(chatId, widget.message);
         }
       },
@@ -1448,18 +1601,106 @@ class _SentImages extends StatelessWidget {
   }
 }
 
+enum _ReplyOverflowAction { report, deleteVersion }
+
+class _ReplyVersionBar extends StatelessWidget {
+  const _ReplyVersionBar({
+    required this.activeIndex,
+    required this.totalVersions,
+    required this.disabled,
+    required this.color,
+    required this.onSelect,
+  });
+
+  final int activeIndex;
+  final int totalVersions;
+  final bool disabled;
+  final Color color;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final prevLabel = l10n?.replyVersionPrevious ?? 'Previous version';
+    final nextLabel = l10n?.replyVersionNext ?? 'Next version';
+    final counterLabel = l10n?.replyVersionCounter(
+          activeIndex + 1,
+          totalVersions,
+        ) ??
+        'Version ${activeIndex + 1} of $totalVersions';
+    final canGoPrev = !disabled && activeIndex > 0;
+    final canGoNext = !disabled && activeIndex < totalVersions - 1;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          key: const ValueKey('reply_version_prev'),
+          tooltip: prevLabel,
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          padding: EdgeInsets.zero,
+          icon: Icon(
+            LucideIcons.chevronLeft,
+            size: 18,
+            color: color.withValues(alpha: canGoPrev ? 0.78 : 0.25),
+          ),
+          onPressed: canGoPrev
+              ? () {
+                  HapticFeedback.selectionClick();
+                  onSelect(activeIndex - 1);
+                }
+              : null,
+        ),
+        Semantics(
+          label: counterLabel,
+          excludeSemantics: true,
+          child: Text(
+            '${activeIndex + 1}/$totalVersions',
+            key: const ValueKey('reply_version_counter'),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: color.withValues(alpha: disabled ? 0.35 : 0.76),
+              fontWeight: FontWeight.w600,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+        IconButton(
+          key: const ValueKey('reply_version_next'),
+          tooltip: nextLabel,
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          padding: EdgeInsets.zero,
+          icon: Icon(
+            LucideIcons.chevronRight,
+            size: 18,
+            color: color.withValues(alpha: canGoNext ? 0.78 : 0.25),
+          ),
+          onPressed: canGoNext
+              ? () {
+                  HapticFeedback.selectionClick();
+                  onSelect(activeIndex + 1);
+                }
+              : null,
+        ),
+      ],
+    );
+  }
+}
+
 class _AssistantInlineAction extends StatelessWidget {
   const _AssistantInlineAction({
     required this.icon,
     required this.tooltip,
     required this.color,
     required this.onTap,
+    this.enabled = true,
   });
 
   final IconData icon;
   final String tooltip;
   final Color color;
   final VoidCallback onTap;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -1467,13 +1708,13 @@ class _AssistantInlineAction extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
-        onTap: onTap,
+        onTap: enabled ? onTap : null,
         child: Padding(
           padding: const EdgeInsets.all(6),
           child: Icon(
             icon,
             size: 16,
-            color: color.withValues(alpha: 0.55),
+            color: color.withValues(alpha: enabled ? 0.55 : 0.24),
           ),
         ),
       ),

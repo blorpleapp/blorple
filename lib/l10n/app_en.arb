@@ -669,6 +669,26 @@
   "usageUnreachable": "Could not reach {name}",
   "@usageUnreachable": {"placeholders": {"name": {"type": "String"}}},
   "usageUpdateBridge": "Update the bridge to see usage",
+  "replyVersionPrevious": "Previous version",
+  "replyVersionNext": "Next version",
+  "replyVersionCounter": "Version {current} of {total}",
+  "@replyVersionCounter": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "replyRegenerate": "Regenerate",
+  "replyDeleteVersion": "Delete this version",
+  "replyMoreActions": "More reply actions",
+  "temporaryChat": "Temporary chat",
+  "temporaryChatBadge": "Temporary",
+  "temporaryChatTurnOff": "Exit temporary chat",
+  "temporaryChatEmptyHint": "Not saved to history or memory.",
+  "temporaryChatKeep": "Keep chat",
+  "temporaryChatLeaveTitle": "Leave temporary chat?",
+  "temporaryChatLeaveBody": "This chat is not saved. Keep it in your history or delete it?",
+  "temporaryChatDelete": "Delete",
   "modelFitFilterChip": "Fits your phone",
   "modelFitSortOption": "Fits your phone",
   "modelFitBadgeFits": "Fits (est.)",

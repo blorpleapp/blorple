@@ -1655,6 +1655,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String get usageUpdateBridge => 'Actualiza el puente para ver el uso';
 
   @override
+  String get replyVersionPrevious => 'Versión anterior';
+
+  @override
+  String get replyVersionNext => 'Versión siguiente';
+
+  @override
+  String replyVersionCounter(int current, int total) {
+    return 'Versión $current de $total';
+  }
+
+  @override
+  String get replyRegenerate => 'Regenerar';
+
+  @override
+  String get replyDeleteVersion => 'Eliminar esta versión';
+
+  @override
+  String get replyMoreActions => 'Más acciones de respuesta';
+
+  @override
+  String get temporaryChat => 'Chat temporal';
+
+  @override
+  String get temporaryChatBadge => 'Temporal';
+
+  @override
+  String get temporaryChatTurnOff => 'Salir del chat temporal';
+
+  @override
+  String get temporaryChatEmptyHint =>
+      'No se guarda en el historial ni en la memoria.';
+
+  @override
+  String get temporaryChatKeep => 'Guardar chat';
+
+  @override
+  String get temporaryChatLeaveTitle => '¿Salir del chat temporal?';
+
+  @override
+  String get temporaryChatLeaveBody =>
+      'Este chat no está guardado. ¿Quieres conservarlo en el historial o eliminarlo?';
+
+  @override
+  String get temporaryChatDelete => 'Eliminar';
+
+  @override
   String get modelFitFilterChip => 'Cabe en tu teléfono';
 
   @override

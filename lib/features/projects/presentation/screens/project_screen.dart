@@ -15,6 +15,7 @@ import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../services/rag_service.dart';
 import '../../../chat/domain/models/chat_session.dart';
+import '../../../chat/presentation/dialogs/temporary_chat_dialog.dart';
 import '../../../chat/presentation/providers/chat_provider.dart';
 import '../../../rag/domain/document.dart';
 import '../../../rag/providers/rag_provider.dart';
@@ -95,14 +96,18 @@ class _ProjectScreenState extends ConsumerState<ProjectScreen> {
     }
   }
 
-  void _startNewChat(Project project) {
+  Future<void> _startNewChat(Project project) async {
     HapticFeedback.selectionClick();
+    if (!await confirmLeaveTemporaryChat(context, ref)) return;
+    if (!mounted) return;
     ref.read(chatProvider.notifier).newChat(projectId: project.id);
     context.go('/chat');
   }
 
-  void _openChat(ChatSession session) {
+  Future<void> _openChat(ChatSession session) async {
     HapticFeedback.selectionClick();
+    if (!await confirmLeaveTemporaryChat(context, ref)) return;
+    if (!mounted) return;
     ref.read(chatProvider.notifier).loadSession(session);
     context.go('/chat');
   }

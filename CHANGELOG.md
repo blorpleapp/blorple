@@ -18,6 +18,8 @@ We use a specific versioning pattern:
 ## [Unreleased]
 
 ### Added
+- **Reply versions.** Write a reply again and the earlier one stays. Swipe or use the arrows to go between them, and delete the ones you do not want. The model continues from the version you see.
+- **Temporary chats.** Start one from the chat menu and nothing in it is saved. When you leave, you can still keep it.
 - **Supabase backup.** Connect your own Supabase project and Blorple keeps a copy of everything there: chats, Code sessions, documents, pictures, recordings, profile, settings, memories, notes, models, and every reply attempt with its timing and the reason it failed. Open the tables in Supabase to read it all.
 - Log in from the welcome screen to get everything back on a new phone. Two phones on one account stay in step, and if both changed the same chat, both versions are kept.
 - API keys and connection tokens are encrypted on the phone before they are backed up.

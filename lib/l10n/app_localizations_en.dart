@@ -1641,6 +1641,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usageUpdateBridge => 'Update the bridge to see usage';
 
   @override
+  String get replyVersionPrevious => 'Previous version';
+
+  @override
+  String get replyVersionNext => 'Next version';
+
+  @override
+  String replyVersionCounter(int current, int total) {
+    return 'Version $current of $total';
+  }
+
+  @override
+  String get replyRegenerate => 'Regenerate';
+
+  @override
+  String get replyDeleteVersion => 'Delete this version';
+
+  @override
+  String get replyMoreActions => 'More reply actions';
+
+  @override
+  String get temporaryChat => 'Temporary chat';
+
+  @override
+  String get temporaryChatBadge => 'Temporary';
+
+  @override
+  String get temporaryChatTurnOff => 'Exit temporary chat';
+
+  @override
+  String get temporaryChatEmptyHint => 'Not saved to history or memory.';
+
+  @override
+  String get temporaryChatKeep => 'Keep chat';
+
+  @override
+  String get temporaryChatLeaveTitle => 'Leave temporary chat?';
+
+  @override
+  String get temporaryChatLeaveBody =>
+      'This chat is not saved. Keep it in your history or delete it?';
+
+  @override
+  String get temporaryChatDelete => 'Delete';
+
+  @override
   String get modelFitFilterChip => 'Fits your phone';
 
   @override
