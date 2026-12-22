@@ -8,12 +8,14 @@ enum ChatDiagnosticOutcome {
   completed,
   cancelled,
   thermalStop,
+  budgetStop,
   error;
 
   String get label => switch (this) {
         ChatDiagnosticOutcome.completed => 'Completed',
         ChatDiagnosticOutcome.cancelled => 'Cancelled',
         ChatDiagnosticOutcome.thermalStop => 'Thermal stop',
+        ChatDiagnosticOutcome.budgetStop => 'Reply limit',
         ChatDiagnosticOutcome.error => 'Error',
       };
 
@@ -102,6 +104,9 @@ class ChatDiagnosticEntry {
   final String? compactionMode;
   final int? compactionDurationMs;
   final int toolCallsCount;
+
+  /// One line per finished tool call, in order: `calculator ok 12 ms`.
+  final List<String> toolSteps;
   final String? thermalState;
 
   const ChatDiagnosticEntry._({
@@ -124,6 +129,7 @@ class ChatDiagnosticEntry {
     required this.compactionMode,
     required this.compactionDurationMs,
     required this.toolCallsCount,
+    required this.toolSteps,
     required this.thermalState,
   });
 
@@ -149,6 +155,7 @@ class ChatDiagnosticEntry {
     String? compactionMode,
     int? compactionDurationMs,
     int toolCallsCount = 0,
+    Iterable<String> toolSteps = const [],
     String? thermalState,
   }) {
     final cleanModel = sanitizeModelName(modelName);
@@ -193,11 +200,30 @@ class ChatDiagnosticEntry {
               ? compactionDurationMs
               : null,
       toolCallsCount: toolCallsCount < 0 ? 0 : toolCallsCount,
+      toolSteps: List.unmodifiable(
+        toolSteps.where(_toolStepPattern.hasMatch).take(24),
+      ),
       thermalState: sanitizeThermalState(thermalState),
     );
   }
 
   bool get toolsRan => toolCallsCount > 0;
+
+  static final RegExp _toolStepPattern =
+      RegExp(r'^[a-z0-9_]{1,48} (?:ok|failed|blocked)(?: \d{1,9} ms)?$');
+
+  /// A connector tool is recorded as `connector`: its full name carries the
+  /// name the person gave the server.
+  static String toolStep(
+    String tool, {
+    required bool success,
+    required bool blocked,
+    int? durationMs,
+  }) {
+    final name = tool.startsWith('mcp__') ? 'connector' : tool.toLowerCase();
+    final result = success ? 'ok' : (blocked ? 'blocked' : 'failed');
+    return '$name $result${durationMs == null ? '' : ' $durationMs ms'}';
+  }
 
   static String sanitizeAppVersion(String? raw) {
     final trimmed = raw?.trim() ?? '';
@@ -329,6 +355,7 @@ class ChatDiagnosticEntry {
         'compactionMode': compactionMode,
         'compactionDurationMs': compactionDurationMs,
         'toolCallsCount': toolCallsCount,
+        'toolSteps': toolSteps,
         'thermalState': thermalState,
       };
 
@@ -378,6 +405,9 @@ class ChatDiagnosticEntry {
             : null,
         compactionDurationMs: (raw['compactionDurationMs'] as num?)?.toInt(),
         toolCallsCount: (raw['toolCallsCount'] as num?)?.toInt() ?? 0,
+        toolSteps: raw['toolSteps'] is List
+            ? (raw['toolSteps'] as List).whereType<String>()
+            : const [],
         thermalState: raw['thermalState'] is String
             ? raw['thermalState'] as String
             : null,
@@ -547,7 +577,10 @@ class ChatDiagnosticsReport {
             '- **History:** ${entry.historyMessageCount} messages · '
             'Compaction: $compaction',
           )
-          ..writeln('- **Tools:** $tools')
+          ..writeln(
+            '- **Tools:** $tools'
+            '${entry.toolSteps.isEmpty ? '' : ' (${entry.toolSteps.join(', ')})'}',
+          )
           ..writeln(
             '- **Thermal:** ${entry.thermalState ?? 'not available'}',
           )

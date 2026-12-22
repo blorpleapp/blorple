@@ -277,6 +277,8 @@ class _DiagnosticEntryCard extends StatelessWidget {
               runSpacing: 6,
               children: [
                 for (final fact in facts) _FlatPill(label: fact),
+                for (final (i, step) in entry.toolSteps.indexed)
+                  _FlatPill(label: '${i + 1}. $step'),
                 if (entry.outcome == ChatDiagnosticOutcome.error &&
                     entry.errorType != null)
                   _FlatPill(label: entry.errorType!, destructive: true),
@@ -293,6 +295,7 @@ class _DiagnosticEntryCard extends StatelessWidget {
         ChatDiagnosticOutcome.completed => Icons.check_circle_outline_rounded,
         ChatDiagnosticOutcome.cancelled => Icons.cancel_outlined,
         ChatDiagnosticOutcome.thermalStop => Icons.thermostat_outlined,
+        ChatDiagnosticOutcome.budgetStop => Icons.timer_outlined,
         ChatDiagnosticOutcome.error => Icons.error_outline_rounded,
       };
 

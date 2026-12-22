@@ -36,9 +36,13 @@ We use a specific versioning pattern:
 - **Images for Ollama models.** Ollama does not say which models can read images. You can now switch it on for a model yourself.
 
 ### Changed
+- A reply from an on-device model stops after five minutes of work or about 4,000 tokens, so a stuck model cannot keep heating the phone. What it wrote stays, and "continue" picks it up. Lite mode stops sooner; Code mode gets more room.
+- Diagnostics lists each tool a reply used, with its result and time.
 - On-device models are offered connectors and skills only when your recent messages ask for them. Small models used to call them for ordinary questions.
 - The context window of an online model is read from its server, or shown as unknown. It used to say 8192 for every model. You can still enter it yourself.
 - The error log now shows filters, controls and diagnostic labels in the selected app language. Recorded messages and exported logs stay unchanged.
+- PDFs are read with PDFium, the open-source engine in Chrome. It replaces a library whose licence was not open source.
+- A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
 - The Hugging Face search in the model store no longer lists models that Blorple cannot run.

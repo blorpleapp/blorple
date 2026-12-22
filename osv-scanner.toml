@@ -1,0 +1,7 @@
+# Findings we looked at and accept for now. Give each one a reason and an end
+# date, so it comes back for another look.
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2027-03-31
+# reason = "Build-time only: no untrusted input reaches it."
