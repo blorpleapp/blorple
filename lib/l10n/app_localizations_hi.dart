@@ -1493,4 +1493,150 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get connectorFolderMissing => 'नहीं मिला';
+
+  @override
+  String get usageTitle => 'उपयोग';
+
+  @override
+  String get usageRefresh => 'उपयोग रीफ़्रेश करें';
+
+  @override
+  String get usageLimitsTab => 'सीमाएँ';
+
+  @override
+  String get usageModelsTab => 'मॉडल के अनुसार';
+
+  @override
+  String get usageNoDevice => 'कोई डिवाइस कनेक्ट नहीं है';
+
+  @override
+  String get usageConnectDevice => 'डिवाइस कनेक्ट करें';
+
+  @override
+  String get usageNoAgents => 'इस डिवाइस पर कोई कोडिंग एजेंट नहीं है';
+
+  @override
+  String get usageNoTokens => 'इस अवधि में कोई टोकन उपयोग नहीं हुआ';
+
+  @override
+  String get usageToday => 'आज';
+
+  @override
+  String usageDays(int count) {
+    return '$count दिन';
+  }
+
+  @override
+  String usageHours(int count) {
+    return '$count घंटे';
+  }
+
+  @override
+  String get usageDaily => 'दैनिक';
+
+  @override
+  String get usageWeekly => 'साप्ताहिक';
+
+  @override
+  String get usageMonthly => 'मासिक';
+
+  @override
+  String get usageLimit => 'सीमा';
+
+  @override
+  String usageLeft(int percent) {
+    return '$percent% बाकी';
+  }
+
+  @override
+  String usageResetsIn(String time) {
+    return '$time में रीसेट होगा';
+  }
+
+  @override
+  String get usageHasReset => 'रीसेट हो चुका है। देखने के लिए रीफ़्रेश करें।';
+
+  @override
+  String usageChecked(String time) {
+    return 'जाँचा गया: $time';
+  }
+
+  @override
+  String get usageJustNow => 'अभी';
+
+  @override
+  String usageAgo(String time) {
+    return '$time पहले';
+  }
+
+  @override
+  String usageSpanDaysHours(int days, int hours) {
+    return '$days दिन $hours घं';
+  }
+
+  @override
+  String usageSpanDays(int days) {
+    return '$days दिन';
+  }
+
+  @override
+  String usageSpanHoursMinutes(int hours, int minutes) {
+    return '$hours घं $minutes मि';
+  }
+
+  @override
+  String usageSpanHours(int hours) {
+    return '$hours घं';
+  }
+
+  @override
+  String usageSpanMinutes(int minutes) {
+    return '$minutes मि';
+  }
+
+  @override
+  String usageTokens(String count) {
+    return '$count टोकन';
+  }
+
+  @override
+  String usageInput(String count) {
+    return '$count इनपुट';
+  }
+
+  @override
+  String usageOutput(String count) {
+    return '$count आउटपुट';
+  }
+
+  @override
+  String usageCached(String count) {
+    return '$count कैश';
+  }
+
+  @override
+  String get usageNoPlan => 'इस साइन-इन पर कोई प्लान सीमा नहीं है';
+
+  @override
+  String get usageNotReported => 'सीमाएँ नहीं बताता';
+
+  @override
+  String get usageSignIn => 'सीमाएँ देखने के लिए इस एजेंट में साइन इन करें';
+
+  @override
+  String usageNoModelCounts(String name) {
+    return '$name मॉडल के अनुसार टोकन नहीं बताता';
+  }
+
+  @override
+  String get usageStrictOffline =>
+      'सख़्त ऑफ़लाइन मोड चालू है, इसलिए सीमाएँ नहीं जाँची गईं';
+
+  @override
+  String usageUnreachable(String name) {
+    return '$name से कनेक्ट नहीं हो सका';
+  }
+
+  @override
+  String get usageUpdateBridge => 'उपयोग देखने के लिए ब्रिज अपडेट करें';
 }

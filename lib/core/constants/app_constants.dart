@@ -121,6 +121,8 @@ class AppConstants {
   static const String activeCodeDeviceIdKey = 'code_active_device_id_v1';
   static const String defaultCodePermissionModeKey =
       'code_default_permission_mode_v1';
+  /// Followed by the device ID. Read from the device again, so not backed up.
+  static const String codeUsagePrefixKey = 'code_usage_v1_';
   static const String cloudAgentConsentsKey = 'cloud_agent_consents_v1';
   static const String cloudAgentCatalogCacheKey =
       'cloud_agent_catalog_cache_v1';

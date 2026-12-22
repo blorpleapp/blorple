@@ -1507,4 +1507,150 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get connectorFolderMissing => 'No encontrada';
+
+  @override
+  String get usageTitle => 'Uso';
+
+  @override
+  String get usageRefresh => 'Actualizar uso';
+
+  @override
+  String get usageLimitsTab => 'Límites';
+
+  @override
+  String get usageModelsTab => 'Por modelo';
+
+  @override
+  String get usageNoDevice => 'Ningún dispositivo conectado';
+
+  @override
+  String get usageConnectDevice => 'Conectar dispositivo';
+
+  @override
+  String get usageNoAgents => 'No hay agentes de código en este dispositivo';
+
+  @override
+  String get usageNoTokens => 'No se usaron tokens en este periodo';
+
+  @override
+  String get usageToday => 'Hoy';
+
+  @override
+  String usageDays(int count) {
+    return '$count días';
+  }
+
+  @override
+  String usageHours(int count) {
+    return '$count horas';
+  }
+
+  @override
+  String get usageDaily => 'Diario';
+
+  @override
+  String get usageWeekly => 'Semanal';
+
+  @override
+  String get usageMonthly => 'Mensual';
+
+  @override
+  String get usageLimit => 'Límite';
+
+  @override
+  String usageLeft(int percent) {
+    return 'Queda $percent%';
+  }
+
+  @override
+  String usageResetsIn(String time) {
+    return 'Se restablece en $time';
+  }
+
+  @override
+  String get usageHasReset => 'Ya se restableció. Actualiza para comprobarlo.';
+
+  @override
+  String usageChecked(String time) {
+    return 'Comprobado $time';
+  }
+
+  @override
+  String get usageJustNow => 'ahora mismo';
+
+  @override
+  String usageAgo(String time) {
+    return 'hace $time';
+  }
+
+  @override
+  String usageSpanDaysHours(int days, int hours) {
+    return '$days d $hours h';
+  }
+
+  @override
+  String usageSpanDays(int days) {
+    return '$days d';
+  }
+
+  @override
+  String usageSpanHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String usageSpanHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String usageSpanMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String usageTokens(String count) {
+    return '$count tokens';
+  }
+
+  @override
+  String usageInput(String count) {
+    return '$count entrada';
+  }
+
+  @override
+  String usageOutput(String count) {
+    return '$count salida';
+  }
+
+  @override
+  String usageCached(String count) {
+    return '$count en caché';
+  }
+
+  @override
+  String get usageNoPlan => 'Este inicio de sesión no tiene límites de plan';
+
+  @override
+  String get usageNotReported => 'No informa de sus límites';
+
+  @override
+  String get usageSignIn => 'Inicia sesión en este agente para ver sus límites';
+
+  @override
+  String usageNoModelCounts(String name) {
+    return '$name no informa de tokens por modelo';
+  }
+
+  @override
+  String get usageStrictOffline =>
+      'El modo sin conexión estricto está activado; no se comprueban los límites';
+
+  @override
+  String usageUnreachable(String name) {
+    return 'No se pudo conectar con $name';
+  }
+
+  @override
+  String get usageUpdateBridge => 'Actualiza el puente para ver el uso';
 }

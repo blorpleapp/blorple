@@ -46,6 +46,7 @@ import '../features/translator/presentation/screens/translator_screen.dart';
 import '../features/code/presentation/screens/code_home_screen.dart';
 import '../features/code/presentation/screens/code_session_screen.dart';
 import '../features/code/presentation/screens/code_docs_screen.dart';
+import '../features/code/presentation/screens/code_usage_screen.dart';
 import '../features/projects/presentation/screens/project_screen.dart';
 import '../features/automations/presentation/screens/automations_screen.dart';
 import 'navigation.dart';
@@ -122,6 +123,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'docs',
             builder: (context, state) => const CodeDocsScreen(),
+          ),
+          GoRoute(
+            path: 'usage',
+            builder: (context, state) => const CodeUsageScreen(),
           ),
           GoRoute(
             path: 'session/:id',

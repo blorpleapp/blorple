@@ -1493,4 +1493,150 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectorFolderMissing => 'Not found';
+
+  @override
+  String get usageTitle => 'Usage';
+
+  @override
+  String get usageRefresh => 'Refresh usage';
+
+  @override
+  String get usageLimitsTab => 'Limits';
+
+  @override
+  String get usageModelsTab => 'By model';
+
+  @override
+  String get usageNoDevice => 'No device connected';
+
+  @override
+  String get usageConnectDevice => 'Connect device';
+
+  @override
+  String get usageNoAgents => 'No coding agents on this device';
+
+  @override
+  String get usageNoTokens => 'No tokens used in this period';
+
+  @override
+  String get usageToday => 'Today';
+
+  @override
+  String usageDays(int count) {
+    return '$count days';
+  }
+
+  @override
+  String usageHours(int count) {
+    return '$count hours';
+  }
+
+  @override
+  String get usageDaily => 'Daily';
+
+  @override
+  String get usageWeekly => 'Weekly';
+
+  @override
+  String get usageMonthly => 'Monthly';
+
+  @override
+  String get usageLimit => 'Limit';
+
+  @override
+  String usageLeft(int percent) {
+    return '$percent% left';
+  }
+
+  @override
+  String usageResetsIn(String time) {
+    return 'Resets in $time';
+  }
+
+  @override
+  String get usageHasReset => 'Has reset. Refresh to check.';
+
+  @override
+  String usageChecked(String time) {
+    return 'Checked $time';
+  }
+
+  @override
+  String get usageJustNow => 'just now';
+
+  @override
+  String usageAgo(String time) {
+    return '$time ago';
+  }
+
+  @override
+  String usageSpanDaysHours(int days, int hours) {
+    return '${days}d ${hours}h';
+  }
+
+  @override
+  String usageSpanDays(int days) {
+    return '${days}d';
+  }
+
+  @override
+  String usageSpanHoursMinutes(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String usageSpanHours(int hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String usageSpanMinutes(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String usageTokens(String count) {
+    return '$count tokens';
+  }
+
+  @override
+  String usageInput(String count) {
+    return '$count in';
+  }
+
+  @override
+  String usageOutput(String count) {
+    return '$count out';
+  }
+
+  @override
+  String usageCached(String count) {
+    return '$count cached';
+  }
+
+  @override
+  String get usageNoPlan => 'No plan limits on this sign-in';
+
+  @override
+  String get usageNotReported => 'Does not report limits';
+
+  @override
+  String get usageSignIn => 'Sign in to this agent to see its limits';
+
+  @override
+  String usageNoModelCounts(String name) {
+    return '$name does not report tokens by model';
+  }
+
+  @override
+  String get usageStrictOffline =>
+      'Strict Offline Mode is on, so limits are not checked';
+
+  @override
+  String usageUnreachable(String name) {
+    return 'Could not reach $name';
+  }
+
+  @override
+  String get usageUpdateBridge => 'Update the bridge to see usage';
 }

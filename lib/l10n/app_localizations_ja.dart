@@ -1467,4 +1467,149 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get connectorFolderMissing => '見つかりません';
+
+  @override
+  String get usageTitle => '使用量';
+
+  @override
+  String get usageRefresh => '使用量を更新';
+
+  @override
+  String get usageLimitsTab => '上限';
+
+  @override
+  String get usageModelsTab => 'モデル別';
+
+  @override
+  String get usageNoDevice => 'デバイスが接続されていません';
+
+  @override
+  String get usageConnectDevice => 'デバイスを接続';
+
+  @override
+  String get usageNoAgents => 'このデバイスにコーディングエージェントはありません';
+
+  @override
+  String get usageNoTokens => 'この期間に使用したトークンはありません';
+
+  @override
+  String get usageToday => '今日';
+
+  @override
+  String usageDays(int count) {
+    return '$count日間';
+  }
+
+  @override
+  String usageHours(int count) {
+    return '$count時間';
+  }
+
+  @override
+  String get usageDaily => '1日';
+
+  @override
+  String get usageWeekly => '1週間';
+
+  @override
+  String get usageMonthly => '1か月';
+
+  @override
+  String get usageLimit => '上限';
+
+  @override
+  String usageLeft(int percent) {
+    return '残り$percent%';
+  }
+
+  @override
+  String usageResetsIn(String time) {
+    return '$time後にリセット';
+  }
+
+  @override
+  String get usageHasReset => 'リセット済みです。更新して確認してください。';
+
+  @override
+  String usageChecked(String time) {
+    return '確認: $time';
+  }
+
+  @override
+  String get usageJustNow => 'たった今';
+
+  @override
+  String usageAgo(String time) {
+    return '$time前';
+  }
+
+  @override
+  String usageSpanDaysHours(int days, int hours) {
+    return '$days日$hours時間';
+  }
+
+  @override
+  String usageSpanDays(int days) {
+    return '$days日';
+  }
+
+  @override
+  String usageSpanHoursMinutes(int hours, int minutes) {
+    return '$hours時間$minutes分';
+  }
+
+  @override
+  String usageSpanHours(int hours) {
+    return '$hours時間';
+  }
+
+  @override
+  String usageSpanMinutes(int minutes) {
+    return '$minutes分';
+  }
+
+  @override
+  String usageTokens(String count) {
+    return '$countトークン';
+  }
+
+  @override
+  String usageInput(String count) {
+    return '入力 $count';
+  }
+
+  @override
+  String usageOutput(String count) {
+    return '出力 $count';
+  }
+
+  @override
+  String usageCached(String count) {
+    return 'キャッシュ $count';
+  }
+
+  @override
+  String get usageNoPlan => 'このサインインにはプランの上限がありません';
+
+  @override
+  String get usageNotReported => '上限を報告しません';
+
+  @override
+  String get usageSignIn => '上限を見るにはこのエージェントにサインインしてください';
+
+  @override
+  String usageNoModelCounts(String name) {
+    return '$nameはモデル別のトークンを報告しません';
+  }
+
+  @override
+  String get usageStrictOffline => '厳格オフラインモードがオンのため、上限は確認していません';
+
+  @override
+  String usageUnreachable(String name) {
+    return '$nameに接続できませんでした';
+  }
+
+  @override
+  String get usageUpdateBridge => '使用量を見るにはブリッジを更新してください';
 }

@@ -1447,4 +1447,149 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get connectorFolderMissing => '未找到';
+
+  @override
+  String get usageTitle => '用量';
+
+  @override
+  String get usageRefresh => '刷新用量';
+
+  @override
+  String get usageLimitsTab => '限额';
+
+  @override
+  String get usageModelsTab => '按模型';
+
+  @override
+  String get usageNoDevice => '未连接设备';
+
+  @override
+  String get usageConnectDevice => '连接设备';
+
+  @override
+  String get usageNoAgents => '此设备上没有编程代理';
+
+  @override
+  String get usageNoTokens => '此时段没有使用 token';
+
+  @override
+  String get usageToday => '今天';
+
+  @override
+  String usageDays(int count) {
+    return '$count 天';
+  }
+
+  @override
+  String usageHours(int count) {
+    return '$count 小时';
+  }
+
+  @override
+  String get usageDaily => '每日';
+
+  @override
+  String get usageWeekly => '每周';
+
+  @override
+  String get usageMonthly => '每月';
+
+  @override
+  String get usageLimit => '限额';
+
+  @override
+  String usageLeft(int percent) {
+    return '剩余 $percent%';
+  }
+
+  @override
+  String usageResetsIn(String time) {
+    return '$time后重置';
+  }
+
+  @override
+  String get usageHasReset => '已重置，请刷新查看。';
+
+  @override
+  String usageChecked(String time) {
+    return '检查于$time';
+  }
+
+  @override
+  String get usageJustNow => '刚刚';
+
+  @override
+  String usageAgo(String time) {
+    return '$time前';
+  }
+
+  @override
+  String usageSpanDaysHours(int days, int hours) {
+    return '$days 天 $hours 小时';
+  }
+
+  @override
+  String usageSpanDays(int days) {
+    return '$days 天';
+  }
+
+  @override
+  String usageSpanHoursMinutes(int hours, int minutes) {
+    return '$hours 小时 $minutes 分钟';
+  }
+
+  @override
+  String usageSpanHours(int hours) {
+    return '$hours 小时';
+  }
+
+  @override
+  String usageSpanMinutes(int minutes) {
+    return '$minutes 分钟';
+  }
+
+  @override
+  String usageTokens(String count) {
+    return '$count token';
+  }
+
+  @override
+  String usageInput(String count) {
+    return '输入 $count';
+  }
+
+  @override
+  String usageOutput(String count) {
+    return '输出 $count';
+  }
+
+  @override
+  String usageCached(String count) {
+    return '缓存 $count';
+  }
+
+  @override
+  String get usageNoPlan => '此登录没有套餐限额';
+
+  @override
+  String get usageNotReported => '不提供限额信息';
+
+  @override
+  String get usageSignIn => '登录此代理以查看限额';
+
+  @override
+  String usageNoModelCounts(String name) {
+    return '$name 不提供按模型统计的 token';
+  }
+
+  @override
+  String get usageStrictOffline => '严格离线模式已开启，未检查限额';
+
+  @override
+  String usageUnreachable(String name) {
+    return '无法连接 $name';
+  }
+
+  @override
+  String get usageUpdateBridge => '更新桥接程序以查看用量';
 }

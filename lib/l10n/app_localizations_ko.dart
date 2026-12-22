@@ -1466,4 +1466,149 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get connectorFolderMissing => '찾을 수 없음';
+
+  @override
+  String get usageTitle => '사용량';
+
+  @override
+  String get usageRefresh => '사용량 새로고침';
+
+  @override
+  String get usageLimitsTab => '한도';
+
+  @override
+  String get usageModelsTab => '모델별';
+
+  @override
+  String get usageNoDevice => '연결된 기기 없음';
+
+  @override
+  String get usageConnectDevice => '기기 연결';
+
+  @override
+  String get usageNoAgents => '이 기기에 코딩 에이전트가 없습니다';
+
+  @override
+  String get usageNoTokens => '이 기간에 사용한 토큰이 없습니다';
+
+  @override
+  String get usageToday => '오늘';
+
+  @override
+  String usageDays(int count) {
+    return '$count일';
+  }
+
+  @override
+  String usageHours(int count) {
+    return '$count시간';
+  }
+
+  @override
+  String get usageDaily => '일간';
+
+  @override
+  String get usageWeekly => '주간';
+
+  @override
+  String get usageMonthly => '월간';
+
+  @override
+  String get usageLimit => '한도';
+
+  @override
+  String usageLeft(int percent) {
+    return '$percent% 남음';
+  }
+
+  @override
+  String usageResetsIn(String time) {
+    return '$time 후 초기화';
+  }
+
+  @override
+  String get usageHasReset => '초기화되었습니다. 새로고침하여 확인하세요.';
+
+  @override
+  String usageChecked(String time) {
+    return '확인: $time';
+  }
+
+  @override
+  String get usageJustNow => '방금';
+
+  @override
+  String usageAgo(String time) {
+    return '$time 전';
+  }
+
+  @override
+  String usageSpanDaysHours(int days, int hours) {
+    return '$days일 $hours시간';
+  }
+
+  @override
+  String usageSpanDays(int days) {
+    return '$days일';
+  }
+
+  @override
+  String usageSpanHoursMinutes(int hours, int minutes) {
+    return '$hours시간 $minutes분';
+  }
+
+  @override
+  String usageSpanHours(int hours) {
+    return '$hours시간';
+  }
+
+  @override
+  String usageSpanMinutes(int minutes) {
+    return '$minutes분';
+  }
+
+  @override
+  String usageTokens(String count) {
+    return '토큰 $count';
+  }
+
+  @override
+  String usageInput(String count) {
+    return '입력 $count';
+  }
+
+  @override
+  String usageOutput(String count) {
+    return '출력 $count';
+  }
+
+  @override
+  String usageCached(String count) {
+    return '캐시 $count';
+  }
+
+  @override
+  String get usageNoPlan => '이 로그인에는 요금제 한도가 없습니다';
+
+  @override
+  String get usageNotReported => '한도를 제공하지 않습니다';
+
+  @override
+  String get usageSignIn => '한도를 보려면 이 에이전트에 로그인하세요';
+
+  @override
+  String usageNoModelCounts(String name) {
+    return '$name은(는) 모델별 토큰을 제공하지 않습니다';
+  }
+
+  @override
+  String get usageStrictOffline => '엄격한 오프라인 모드가 켜져 있어 한도를 확인하지 않습니다';
+
+  @override
+  String usageUnreachable(String name) {
+    return '$name에 연결할 수 없습니다';
+  }
+
+  @override
+  String get usageUpdateBridge => '사용량을 보려면 브리지를 업데이트하세요';
 }

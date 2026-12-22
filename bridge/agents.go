@@ -483,6 +483,9 @@ type AgentManager struct {
 	// versionCache remembers successful native --version probes by file
 	// identity: a Node CLI can take seconds to print its version on a phone.
 	versionCache map[string]string
+
+	limits usageLimitsCache
+	usage  *usageScanner
 }
 
 func NewAgentManager(workspaceRoot, configDir, backend string, allowBroad bool, maxSessions int) *AgentManager {
@@ -498,6 +501,7 @@ func NewAgentManager(workspaceRoot, configDir, backend string, allowBroad bool, 
 		replayMaxFrames: agentReplayMaxFrames,
 		replayMaxBytes:  agentReplayMaxBytes,
 		sessions:        make(map[string]*AgentSession),
+		usage:           &usageScanner{path: filepath.Join(configDir, "usage-cache.json")},
 	}
 }
 
@@ -1170,32 +1174,15 @@ func probeSignInStatus(spec agentAllowSpec, resolved resolvedAgentBinary) (signe
 	if len(spec.statusArgs) == 0 {
 		return false, false
 	}
-	env := mergePathEnv(os.Environ(), resolved.extraDirs...)
+	// Container agents are asked inside the container. API keys are not passed,
+	// so this reports the agent's own sign-in only.
 	timeout := nativeProbeTimeout
-	var bin string
-	var args []string
 	if resolved.prootDistro != "" {
-		// Container agents: ask inside the container. API keys are not passed,
-		// so this reports the agent's own sign-in only.
 		timeout = prootProbeTimeout
-		quoted := make([]string, 0, len(spec.statusArgs)+1)
-		quoted = append(quoted, shellSingleQuote(resolved.execBinary))
-		for _, a := range spec.statusArgs {
-			quoted = append(quoted, shellSingleQuote(a))
-		}
-		bin = "proot-distro"
-		args = []string{"login", resolved.prootDistro, "--", "bash", "-lc",
-			fmt.Sprintf(`export PATH="%s:$PATH"; exec %s >/dev/null 2>&1`, prootAgentPath, strings.Join(quoted, " "))}
-	} else {
-		var prefixArgs []string
-		bin, prefixArgs = scriptCommand(resolved.execBinary, env)
-		args = append(prefixArgs, spec.statusArgs...)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, bin, args...)
-	cmd.Env = env
-	cmd.WaitDelay = time.Second
+	cmd := agentCommand(ctx, resolved, spec.statusArgs, nil)
 	err := cmd.Run()
 	if err == nil || errors.Is(err, exec.ErrWaitDelay) {
 		return true, true
