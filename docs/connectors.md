@@ -10,6 +10,7 @@ Connectors let a model use your other apps and files while it answers. Open them
 | GitHub | Paste a personal access token |
 | Context7 | No account needed |
 | Any other MCP server | Paste its address, and a token if it needs one |
+| An MCP server that runs as a program | Paste its command, and approve it. It runs on a device connected in Code. See [MCP programs](MCP_PROGRAMS.md) |
 
 Blorple has no server in between. The app talks to the service directly, using the service's own MCP server. What the model reads from a service becomes part of the chat, so it is sent to the model you are using. A model on your phone keeps it on your phone.
 
