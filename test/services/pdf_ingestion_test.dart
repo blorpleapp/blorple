@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:pocketllm_lite/features/rag/domain/document.dart';
 import 'package:pocketllm_lite/services/document_ingestion_service.dart';
 import 'package:pocketllm_lite/services/local_ocr_service.dart';
+import 'package:pocketllm_lite/services/pdfium_text_backend.dart';
 import 'package:pocketllm_lite/services/scanned_pdf_reader.dart';
 
 /// Builds a PDF with one distinct sentence per page.
@@ -29,6 +30,11 @@ class _FakePdfBackend implements PdfTextBackend {
 }
 
 void main() {
+  if (Platform.isLinux) {
+    PdfiumTextBackend.modulePath =
+        File('build/native_assets/linux/libpdfium.so').absolute.path;
+  }
+
   late Directory directory;
 
   setUp(() async {
@@ -99,6 +105,60 @@ void main() {
       DocumentIngestionService().ingestFile(file),
       throwsA(isA<DocumentParseError>()),
     );
+  });
+
+  test('a password-protected PDF says so', () async {
+    // A page tree plus a standard encryption dictionary whose password check
+    // cannot succeed.
+    final zeros = '00' * 32;
+    final file = File('${directory.path}/locked.pdf');
+    await file.writeAsString('%PDF-1.4\n'
+        '1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n'
+        '2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
+        '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 9 9]>>endobj\n'
+        '4 0 obj<</Filter/Standard/V 1/R 2/O<$zeros>/U<$zeros>/P -4>>endobj\n'
+        'trailer<</Root 1 0 R/Encrypt 4 0 R/ID[<00><00>]/Size 5>>\n%%EOF');
+    await expectLater(
+      DocumentIngestionService().ingestFile(file),
+      throwsA(
+        isA<DocumentParseError>().having(
+          (error) => error.message,
+          'message',
+          contains('password'),
+        ),
+      ),
+    );
+  });
+
+  test('non-Latin text and long documents keep their page order', () async {
+    final font = pw.Font.ttf(
+      File('assets/fonts/CascadiaMono.ttf')
+          .readAsBytesSync()
+          .buffer
+          .asByteData(),
+    );
+    final document = pw.Document();
+    for (var i = 0; i < 150; i++) {
+      document.addPage(
+        pw.Page(
+          build: (_) => pw.Text(
+            'Страница $i. Σελίδα $i. Größe $i.',
+            style: pw.TextStyle(font: font),
+          ),
+        ),
+      );
+    }
+    final pages = const PdfiumTextBackend().extractPages(await document.save());
+    expect(pages, hasLength(150));
+    for (var i = 0; i < 150; i++) {
+      expect(pages[i], 'Страница $i. Σελίδα $i. Größe $i.');
+    }
+  });
+
+  test('words split at a line end are joined again', () {
+    expect(
+        cleanPdfText('quanti\u0002\r\nzation\r\nnext'), 'quantization\nnext');
+    expect(cleanPdfText('re\uFFFEtrieval'), 'retrieval');
   });
 
   group('scanned PDFs', () {
