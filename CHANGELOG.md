@@ -62,6 +62,9 @@ We use a specific versioning pattern:
 - Unexpected errors now appear as unknown in the error log instead of being mislabeled as storage errors.
 - Overheating advice no longer recommends a specific model that may already be in use.
 
+### Security
+- Bridge: updated the compression library to close two high-severity alerts. It reaches phones with the next bridge release.
+
 ## [1.0.68]
 
 ### Added
