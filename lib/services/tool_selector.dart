@@ -183,6 +183,165 @@ class ToolSelector {
         words.where(_topicWords(description).contains).length > 1;
   }
 
+  static const Set<String> _readWords = {
+    'fetch',
+    'find',
+    'get',
+    'list',
+    'look',
+    'open',
+    'query',
+    'read',
+    'search',
+    'show',
+  };
+
+  static const Set<String> _writeWords = {
+    'add',
+    'append',
+    'archive',
+    'assign',
+    'book',
+    'change',
+    'close',
+    'comment',
+    'create',
+    'delete',
+    'duplicate',
+    'edit',
+    'insert',
+    'make',
+    'merge',
+    'move',
+    'post',
+    'remove',
+    'rename',
+    'reply',
+    'save',
+    'send',
+    'set',
+    'update',
+    'upload',
+    'write',
+  };
+
+  static List<String> _words(String text) => Bm25Scorer.tokenize(
+        text.replaceAll('_', ' ').replaceAllMapped(
+              _camelBoundary,
+              (m) => '${m.group(1)} ${m.group(2)}',
+            ),
+      );
+
+  /// Different words for the same change, as people and connectors use them.
+  static const List<Set<String>> _sameChange = [
+    {'add', 'book', 'create', 'make', 'save', 'write'},
+    {'append', 'change', 'close', 'edit', 'rename', 'set', 'update'},
+    {'archive', 'delete', 'remove'},
+    {'comment', 'post', 'reply', 'send'},
+  ];
+
+  /// The connector tools an on-device model is offered for [messages] (newest
+  /// first), best first and at most [limit].
+  ///
+  /// A small model cannot search for a tool and then call it, and every schema
+  /// it reads costs seconds, so the choice is made here. A tool that changes
+  /// something is only offered when a message asks for a change.
+  static List<String> forOnDevice(
+    List<String> messages,
+    Iterable<({String id, String server, String tool, bool readOnly})> tools, {
+    int limit = 2,
+  }) {
+    final topic = messages
+        .where(
+          (message) => tools.any(
+            (t) => isAskedFor(message, name: '${t.server} ${t.tool}'),
+          ),
+        )
+        .firstOrNull;
+    if (topic == null) return const [];
+
+    // The newest message that names an action decides it, so "now create one"
+    // still works after a question about pages.
+    final asks = messages.take(messages.indexOf(topic) + 1).map(_words);
+    final verbs = asks
+            .map((w) => w.where(
+                (v) => _writeWords.contains(v) || _readWords.contains(v)))
+            .where((v) => v.isNotEmpty)
+            .firstOrNull
+            ?.toSet() ??
+        const <String>{};
+    final writes = verbs.any(_writeWords.contains);
+    final words = _topicWords(topic);
+    final wanted = {
+      ...verbs,
+      for (final group in _sameChange)
+        if (group.any(verbs.contains)) ...group,
+    };
+
+    final ranked = <({String id, int score})>[];
+    for (final t in tools) {
+      final server = _topicWords(t.server);
+      final things = _topicWords(t.tool).difference(server);
+      if (!words.any(server.contains) && !words.any(things.contains)) {
+        continue;
+      }
+      final actions = _words(t.tool).toSet();
+      final changes = actions.any(_writeWords.contains) ||
+          !(t.readOnly || actions.any(_readWords.contains));
+      if (changes != writes) continue;
+      // Asking for a new page must never put "delete page" within reach.
+      if (writes && !actions.any(wanted.contains)) continue;
+      ranked.add((
+        id: t.id,
+        score: 4 * words.where(server.contains).length +
+            // Looking something up starts with a search, whatever it is for.
+            (!writes && actions.contains('search') ? 5 : 0) +
+            2 * actions.where(wanted.contains).length +
+            2 * words.where(things.contains).length -
+            // "search" over "search-users" when nobody mentioned users.
+            things.difference(words).length,
+      ));
+    }
+    ranked.sort((a, b) {
+      final byScore = b.score.compareTo(a.score);
+      return byScore != 0 ? byScore : a.id.compareTo(b.id);
+    });
+    return [for (final entry in ranked.take(limit)) entry.id];
+  }
+
+  /// [parameters] cut to what a call needs: the required arguments, or the
+  /// first few when none is required, with short descriptions.
+  static Map<String, dynamic> compactParameters(
+    Map<String, dynamic> parameters,
+  ) {
+    final props = parameters['properties'];
+    if (props is! Map) return parameters;
+    final required =
+        (parameters['required'] as List? ?? const []).whereType<String>();
+    final keep = required.isNotEmpty
+        ? required.where(props.containsKey)
+        : props.keys.take(3);
+    return {
+      ...parameters,
+      'properties': {
+        for (final key in keep) '$key': _shortDescriptions(props[key]),
+      },
+    };
+  }
+
+  static Object? _shortDescriptions(Object? node) {
+    if (node is List) {
+      return [for (final item in node) _shortDescriptions(item)];
+    }
+    if (node is! Map) return node;
+    return <String, dynamic>{
+      for (final MapEntry(:key, :value) in node.entries)
+        '$key': key == 'description' && value is String && value.length > 80
+            ? '${value.substring(0, 77)}...'
+            : _shortDescriptions(value),
+    };
+  }
+
   static bool isMcpTool(String name) => name.startsWith(mcpPrefix);
 
   /// Meta-tool definition exposed when permitted MCP tools were deferred.

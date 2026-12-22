@@ -273,6 +273,10 @@ class GenerationOptions {
   /// Standard mode and 3 in Lite mode).
   final int? maxOnDemandMcpTools;
 
+  /// The model runs on this phone: connector tools are sent with only the
+  /// arguments a call needs, and their results are cut to fit its window.
+  final bool onDevice;
+
   /// Optional callback fired once per turn with the selected/deferred tools
   /// and estimated token savings.
   final void Function(ToolSelectionResult selection)? onToolSelection;
@@ -307,6 +311,7 @@ class GenerationOptions {
     this.onDemandTools = true,
     this.pinnedTools = const {},
     this.maxOnDemandMcpTools,
+    this.onDevice = false,
     this.onToolSelection,
     this.cancellationToken,
     this.onCompactionEvent,
@@ -744,10 +749,18 @@ class GenerationPipeline {
       options.onToolSelection?.call(toolSelection);
     }
 
-    final nativeToolSchemas = toolsEnabled
-        ? (toolService?.toolSchemas(allowedTools: effectiveAllowedTools) ??
-            const <ToolSchema>[])
-        : const <ToolSchema>[];
+    final nativeToolSchemas = <ToolSchema>[
+      if (toolsEnabled && toolService != null)
+        for (final tool
+            in toolService.toolSchemas(allowedTools: effectiveAllowedTools))
+          options.onDevice && ToolSelector.isMcpTool(tool.name)
+              ? ToolSchema(
+                  name: tool.name,
+                  description: tool.description,
+                  parameters: ToolSelector.compactParameters(tool.parameters),
+                )
+              : tool,
+    ];
     String? toolInstructions;
     if (toolsEnabled && nativeToolSchemas.isNotEmpty) {
       if (runtimeInfo.usesNativeToolSchemas) {
@@ -2462,11 +2475,28 @@ class _TurnToolState {
         (activeAllowedTools?.contains(ToolSelector.findToolsName) ?? false)) {
       return _executeFindTools(call, selection);
     }
-    return _toolService.execute(
+    final result = await _toolService.execute(
       call,
       allowedTools: activeAllowedTools,
       confirm: _options.confirmTool,
       policyResolver: _options.toolPolicyResolver,
+    );
+    // About a quarter of the window, at four characters a token.
+    final limit = _options.contextLength ?? 2048;
+    final output = result.output;
+    if (!_options.onDevice ||
+        !ToolSelector.isMcpTool(call.name) ||
+        output == null ||
+        output.length <= limit) {
+      return result;
+    }
+    return ToolExecutionResult(
+      call: result.call,
+      success: result.success,
+      output: '${output.substring(0, limit)}\n(cut short)',
+      error: result.error,
+      durationMs: result.durationMs,
+      blockedByPolicy: result.blockedByPolicy,
     );
   }
 

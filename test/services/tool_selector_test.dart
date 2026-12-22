@@ -162,6 +162,113 @@ void main() {
     expect(skill('List decisions from the transcript'), isTrue);
   });
 
+  group('connector tools for on-device models', () {
+    const names = [
+      'notion-create-database',
+      'notion-create-pages',
+      'notion-delete-pages',
+      'notion-fetch',
+      'notion-get-users',
+      'notion-search',
+      'notion-update-page',
+    ];
+    List<String> offered(List<String> messages) => ToolSelector.forOnDevice(
+          messages,
+          [
+            for (final tool in names)
+              (id: tool, server: 'Notion', tool: tool, readOnly: false),
+            for (final tool in ['list_issues', 'create_issue'])
+              (id: tool, server: 'Linear', tool: tool, readOnly: false),
+          ],
+        );
+
+    test('a question gets the search first and nothing that writes', () {
+      for (final ask in [
+        'Find pages in my Notion',
+        'What is in my Notion?',
+        'Search Notion for the launch plan',
+      ]) {
+        final tools = offered([ask]);
+        expect(tools.first, 'notion-search', reason: ask);
+        expect(tools.length, lessThanOrEqualTo(2));
+        expect(tools.join(), isNot(contains('create')));
+        expect(tools.join(), isNot(contains('update')));
+      }
+      expect(offered(['Show my Linear issues']).first, 'list_issues');
+    });
+
+    test('a change gets the tool that makes it', () {
+      expect(offered(['Create a page in Notion about tea']).first,
+          'notion-create-pages');
+      expect(offered(['Now create one', 'Find pages in my Notion']).first,
+          'notion-create-pages');
+      expect(offered(['Create an issue in Linear']).first, 'create_issue');
+      expect(offered(['Create a page in Notion about tea']).join(),
+          isNot(contains('delete')));
+      expect(offered(['Remove the tea page from Notion']),
+          ['notion-delete-pages']);
+    });
+
+    test('an ordinary question gets none', () {
+      expect(offered(['Suggest three names for a cat']), isEmpty);
+      expect(offered(const []), isEmpty);
+    });
+
+    test('schemas keep only what a call needs', () {
+      final compact = ToolSelector.compactParameters({
+        'type': 'object',
+        'properties': {
+          'query': {'type': 'string', 'description': 'x' * 500},
+          'filters': {'type': 'object'},
+        },
+        'required': ['query'],
+      });
+      final props = compact['properties'] as Map;
+      expect(props.keys, ['query']);
+      expect((props['query'] as Map)['description'], hasLength(80));
+    });
+
+    test('a long result is cut to fit the window', () async {
+      final policy = NetworkPolicyService.test();
+      final tools = ToolCallingService(networkPolicy: policy)
+        ..registerTool(_mcpTool(
+          'notion',
+          'notion_search',
+          'Search Notion.',
+          requiresNetwork: false,
+          handler: (_) async => 'page ' * 5000,
+        ));
+      final inference = _ScriptedInference([
+        '<tool_call name="mcp__notion__notion_search" args=\'{"query":"tea"}\' />',
+        'Done.',
+      ]);
+      final pipeline = GenerationPipeline(
+        resolveInference: (_) async => inference,
+        toolService: tools,
+        networkPolicy: policy,
+      );
+      await pipeline
+          .stream(
+            const ChatRequest(
+              modelId: 'local',
+              messages: [ChatRequestMessage(role: 'user', content: 'Find tea')],
+            ),
+            options: const GenerationOptions(
+              enableTools: true,
+              enableMemory: false,
+              onDemandTools: false,
+              onDevice: true,
+              contextLength: 2048,
+              allowedTools: {'mcp__notion__notion_search'},
+            ),
+          )
+          .drain<void>();
+      final result = inference.requests.last.messages.last.content;
+      expect(result, contains('(cut short)'));
+      expect(result.length, lessThan(2400));
+    });
+  });
+
   group('ToolSelector', () {
     const selector = ToolSelector();
 

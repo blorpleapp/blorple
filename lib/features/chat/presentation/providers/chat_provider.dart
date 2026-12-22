@@ -1409,34 +1409,40 @@ class ChatNotifier extends Notifier<ChatState> {
       // (always gated by ToolPermissionStore & Strict Offline).
       // On-device models are offered connectors and skills only when a recent
       // message asks for them: a small model calls whatever it is given.
-      final recentAsk = request.messages
+      final recentAsks = request.messages
           .where((message) => message.role == 'user')
           .map((message) => message.content)
           .toList()
           .reversed
           .take(3)
-          .join('\n');
+          .toList();
       final hasEnabledSkills = allSkills.any(
         (skill) =>
             skill.isEnabled &&
             (!isLocalModel ||
                 ToolSelector.isAskedFor(
-                  recentAsk,
+                  recentAsks.join('\n'),
                   name: '${skill.id} ${skill.title}',
                   description: skill.description,
                 )),
       );
-      final askedMcpTools = <String>{
+      final mcpTools = [
         for (final server in mcpRegistry.listServers())
           for (final tool in server.cachedTools)
-            if (!isLocalModel ||
-                pinnedMcpToolIds.contains(tool.registeredName) ||
-                ToolSelector.isAskedFor(
-                  recentAsk,
-                  name: '${server.name} ${tool.toolName}',
-                ))
-              tool.registeredName,
-      };
+            if (permittedTools.contains(tool.registeredName))
+              (
+                id: tool.registeredName,
+                server: server.name,
+                tool: tool.toolName,
+                readOnly: tool.readOnly,
+              ),
+      ];
+      final askedMcpTools = isLocalModel
+          ? {
+              ...pinnedMcpToolIds,
+              ...ToolSelector.forOnDevice(recentAsks, mcpTools),
+            }
+          : {for (final tool in mcpTools) tool.id};
       final allowedTools = <String>{
         for (final id in permittedTools)
           if (intent.tools.contains(id) ||
@@ -1488,7 +1494,9 @@ class ChatNotifier extends Notifier<ChatState> {
                   ) ==
                   true,
               allowedTools: allowedTools,
-              onDemandTools: onDemandTools,
+              // The tools for an on-device model are already chosen above.
+              onDemandTools: onDemandTools && !isLocalModel,
+              onDevice: isLocalModel,
               pinnedTools: pinnedMcpToolIds,
               onToolSelection: (selection) {
                 emit(state.copyWith(
