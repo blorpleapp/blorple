@@ -143,6 +143,25 @@ List<ToolDefinition> _sampleMcpSuite() => [
     ];
 
 void main() {
+  test('on-device models are offered only what the message asks for', () {
+    bool asked(String message) =>
+        ToolSelector.isAskedFor(message, name: 'Notion notion-create-pages');
+    expect(asked('Suggest three names for a cat'), isFalse);
+    expect(asked('Write a python function that adds two numbers'), isFalse);
+    expect(asked('Create a new list'), isFalse);
+    expect(asked('What is in my Notion?'), isTrue);
+    expect(asked('Create a page about tea'), isTrue);
+
+    bool skill(String message) => ToolSelector.isAskedFor(
+          message,
+          name: 'meeting-notes Meeting notes',
+          description: 'Turn a transcript into decisions and action items.',
+        );
+    expect(skill('Tell me about a book set at sea'), isFalse);
+    expect(skill('Summarise this meeting'), isTrue);
+    expect(skill('List decisions from the transcript'), isTrue);
+  });
+
   group('ToolSelector', () {
     const selector = ToolSelector();
 

@@ -31,12 +31,16 @@ We use a specific versioning pattern:
 - **Report a bug** opens a form. Describe the problem, then open a prefilled GitHub issue or share it with the error log attached.
 
 ### Changed
+- On-device models are offered connectors and skills only when your recent messages ask for them. Small models used to call them for ordinary questions.
 - The context window of an online model is read from its server, or shown as unknown. It used to say 8192 for every model. You can still enter it yourself.
 - The error log now shows filters, controls and diagnostic labels in the selected app language. Recorded messages and exported logs stay unchanged.
 
 ### Fixed
 - On-device models with strict chat formats, such as Gemma, no longer fail with "Local inference failed" when they use a tool.
+- A connected service whose actions have complex inputs, such as Notion, no longer stops on-device models from replying.
 - A small model that keeps repeating one tool call now gets a final reply without tools, instead of stopping at the round limit.
+- PDFs that mix typed and scanned pages now have their scanned pages read too. Those pages used to be left out.
+- When an on-device model loads but fails while replying, the message says so. It used to say the model failed to start.
 - A connector action that failed or took too long is no longer sent a second time.
 - Connectors with a long tool list show all of their tools.
 - Opening another chat while a reply was still being written put that reply in the wrong chat. The reply now stops and what it wrote stays in its own chat.

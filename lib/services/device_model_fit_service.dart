@@ -449,6 +449,18 @@ class DeviceModelFitService {
         lower.contains('oom') ||
         lower.contains('alloc') ||
         lower.contains('mmap');
+    if (!isMem && error is LocalGenerationError) {
+      return ModelFitAssessment(
+        decision: ModelFitDecision.block,
+        modelName: modelName,
+        headline: 'The Model Could Not Reply',
+        explanation: '$modelName loaded but failed while writing the reply. '
+            'Send the message again, or start a new chat. '
+            'Details: ${error.cause ?? error.message}',
+        deviceSummary: deviceSummary,
+        suggestions: suggestions,
+      );
+    }
     return ModelFitAssessment(
       decision: ModelFitDecision.block,
       modelName: modelName,

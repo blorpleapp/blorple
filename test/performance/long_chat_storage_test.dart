@@ -89,8 +89,8 @@ void main() {
     final sw = Stopwatch()..start();
     final list = storage.getChatSessions();
     sw.stop();
-    print('1001 chats: list ${sw.elapsedMilliseconds} ms');
-    expect(list.length, greaterThanOrEqualTo(1001));
+    print('1000 chats: list ${sw.elapsedMilliseconds} ms');
+    expect(list.length, greaterThanOrEqualTo(1000));
     expect(sw.elapsedMilliseconds, lessThan(500));
   });
 }

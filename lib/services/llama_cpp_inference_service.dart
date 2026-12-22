@@ -1019,16 +1019,40 @@ class LlamaCppInferenceService
       );
     }
 
-    return ToolDefinition.fromJsonSchema(
-      name: tool.name,
-      description: tool.description,
-      schema: sanitizeJsonSchemaForLlama(schema),
-    );
+    try {
+      return ToolDefinition.fromJsonSchema(
+        name: tool.name,
+        description: tool.description,
+        schema: {...sanitizeJsonSchemaForLlama(schema), 'type': 'object'},
+      );
+    } on LlamaException {
+      // Connectors bring schemas nobody here has seen. One the runtime cannot
+      // read must not stop the reply, so offer the tool by its argument names.
+      final names = props.keys.whereType<String>().where((k) => k.isNotEmpty);
+      return ToolDefinition.fromJsonSchema(
+        name: tool.name,
+        description: tool.description,
+        schema: {
+          'type': 'object',
+          'properties': {
+            for (final name in names) name: _anyValue(props[name]),
+          },
+          'required': required.where(names.contains).toList(),
+        },
+      );
+    }
   }
 
+  /// A schema that accepts any value. The runtime needs at least one key.
+  static Map<String, dynamic> _anyValue(Object? schema) => {
+        'description':
+            schema is Map ? schema['description']?.toString() ?? '' : '',
+      };
+
   /// Strips JSON Schema keywords that `llamadart`'s GBNF converter rejects
-  /// (`pattern`, `minimum`, `maximum`, `format`, `oneOf`, `allOf`, `$ref`)
-  /// and clamps length/item repetition bounds to llama.cpp's 2000 limit.
+  /// (`pattern`, `minimum`, `maximum`, `format`, `allOf`, `$ref`), reads
+  /// `oneOf` as `anyOf`, lets a part with no type left take any value, and
+  /// clamps length/item repetition bounds to llama.cpp's 2000 limit.
   @visibleForTesting
   static Map<String, dynamic> sanitizeJsonSchemaForLlama(
     Map<String, dynamic> schema,
@@ -1041,7 +1065,6 @@ class LlamaCppInferenceService
       'exclusiveMaximum',
       'multipleOf',
       'format',
-      'oneOf',
       'allOf',
       r'$ref',
       r'$defs',
@@ -1080,7 +1103,7 @@ class LlamaCppInferenceService
         );
         continue;
       }
-      if (key == 'anyOf' && value is List) {
+      if ((key == 'anyOf' || key == 'oneOf') && value is List) {
         out['anyOf'] = [
           for (final item in value)
             if (item is Map)
@@ -1090,9 +1113,29 @@ class LlamaCppInferenceService
       }
       out[key] = value;
     }
-    if (schema['type'] == 'object' && !out.containsKey('properties')) {
+    out.remove('oneOf');
+    if (out['anyOf'] case final List options) {
+      // The runtime takes no other constraint next to anyOf.
+      return options.isEmpty
+          ? _anyValue(schema)
+          : {..._anyValue(schema), 'anyOf': options};
+    }
+    if (!out.containsKey('type')) {
+      if (out.containsKey('properties')) {
+        out['type'] = 'object';
+      } else if (out.containsKey('items')) {
+        out['type'] = 'array';
+      } else if (!out.containsKey('enum') && !out.containsKey('const')) {
+        return _anyValue(schema);
+      }
+    }
+    final type = out['type'];
+    bool has(String name) =>
+        type == name || (type is List && type.contains(name));
+    if (has('object') && !out.containsKey('properties')) {
       out['properties'] = <String, dynamic>{};
     }
+    if (has('array') && out['items'] is! Map) out['items'] = _anyValue(null);
     return out;
   }
 
@@ -1493,6 +1536,7 @@ class LlamaCppInferenceService
         error,
         'Local inference failed.',
         partialOutput: '',
+        generating: true,
       );
     } finally {
       _isGenerating = false;
@@ -1649,6 +1693,7 @@ class LlamaCppInferenceService
     Object error,
     String fallback, {
     String partialOutput = '',
+    bool generating = false,
   }) {
     final text = error.toString().toLowerCase();
     if (text.contains('context is full') ||
@@ -1695,7 +1740,9 @@ class LlamaCppInferenceService
         error,
       );
     }
-    return InferenceError(fallback, error);
+    return generating
+        ? LocalGenerationError(fallback, error)
+        : InferenceError(fallback, error);
   }
 
   Future<Directory> _modelsDirectory() async {

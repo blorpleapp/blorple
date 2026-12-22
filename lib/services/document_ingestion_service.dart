@@ -3,6 +3,7 @@ import 'scanned_pdf_reader.dart';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path/path.dart' as p;
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 import 'package:uuid/uuid.dart';
@@ -238,6 +239,31 @@ class DocumentIngestionService {
           'No text could be read from this scanned PDF, even with OCR. '
           'The scan may be too faint or in an unsupported script.',
         );
+      }
+    } else if (extension == '.pdf') {
+      // Some pages have text and some are scans: read only the scans.
+      final blank = [
+        for (var index = 0; index < pages.length; index++)
+          if (pages[index].text.trim().isEmpty) index,
+      ];
+      final reader = _scannedReader;
+      if (blank.isNotEmpty && reader != null && reader.isSupported) {
+        try {
+          final texts = await reader.readPages(
+            file.path,
+            only: blank,
+            onProgress: onOcrProgress,
+          );
+          for (var index = 0; index < texts.length; index++) {
+            if (texts[index].isEmpty) continue;
+            pages[blank[index]] =
+                _ExtractedPage(blank[index] + 1, texts[index]);
+            usedOcr = true;
+          }
+        } catch (error) {
+          // Also when ML Kit is refused: the typed pages are still worth having.
+          debugPrint('Reading the scanned pages failed: $error');
+        }
       }
     }
 

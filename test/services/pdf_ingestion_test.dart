@@ -145,6 +145,46 @@ void main() {
       expect(rendered, isEmpty);
     });
 
+    test('only the scanned pages of a mixed PDF are read with OCR', () async {
+      final file = await _buildPdf(directory, ['text']);
+      final rendered = <String>[];
+      final result = await DocumentIngestionService(
+        pdfBackend: _FakePdfBackend(['Typed one.', '', 'Typed three.', ' ']),
+        scannedPdfReader: ScannedPdfReader(
+          isSupported: () => true,
+          renderer: _FakeRenderer(directory, 4, rendered),
+          ocr: _FakeOcr(['Scanned two.', '']),
+        ),
+      ).ingestFile(file);
+
+      final chunks = result['chunks'] as List<DocumentChunk>;
+      expect({
+        for (final c in chunks) c.metadata['page']: c.content
+      }, {
+        1: 'Typed one.',
+        2: 'Scanned two.',
+        3: 'Typed three.',
+      });
+      expect(
+          rendered.map((path) => path.split('page_').last), ['1.png', '3.png']);
+      expect((result['document'] as IngestedDocument).metadata['ocr'], true);
+    });
+
+    test('a mixed PDF keeps its typed pages when OCR fails', () async {
+      final file = await _buildPdf(directory, ['text']);
+      final result = await DocumentIngestionService(
+        pdfBackend: _FakePdfBackend(['Typed one.', '']),
+        scannedPdfReader: ScannedPdfReader(
+          isSupported: () => true,
+          renderer: _FakeRenderer(directory, 0, []),
+          ocr: _FakeOcr([]),
+        ),
+      ).ingestFile(file);
+      expect((result['chunks'] as List<DocumentChunk>).single.content,
+          'Typed one.');
+      expect((result['document'] as IngestedDocument).metadata['ocr'], isNull);
+    });
+
     test('a scan OCR cannot read fails with a clear message', () async {
       final file = await _buildPdf(directory, ['x']);
       await expectLater(
