@@ -12,6 +12,7 @@ import '../../../../core/widgets/liquid_glass_chat/liquid_glass_sidebar.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../projects/presentation/widgets/project_sheets.dart';
 import '../../domain/models/chat_session.dart';
+import '../dialogs/temporary_chat_dialog.dart';
 import '../providers/chat_provider.dart';
 import '../screens/chat_history_screen.dart';
 import '../../../../core/widgets/beta_badge.dart';
@@ -254,8 +255,10 @@ class PocketGlassSidebarBody extends ConsumerWidget {
       builder: (tileCtx) => LiquidGlassSidebarTile(
         title: displayTitle,
         isActive: isCurrent,
-        onTap: () {
+        onTap: () async {
           HapticFeedback.selectionClick();
+          if (!await confirmLeaveTemporaryChat(context, ref)) return;
+          if (!context.mounted) return;
           ref.read(chatProvider.notifier).loadSession(session);
           controller.close();
           if (isCodeActive) {
@@ -335,8 +338,10 @@ class PocketGlassSidebarBody extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
               child: FilledButton.tonalIcon(
-                onPressed: () {
+                onPressed: () async {
                   HapticFeedback.selectionClick();
+                  if (!await confirmLeaveTemporaryChat(context, ref)) return;
+                  if (!context.mounted) return;
                   ref.read(chatProvider.notifier).newChat();
                   controller.close();
                   if (isCodeActive) {

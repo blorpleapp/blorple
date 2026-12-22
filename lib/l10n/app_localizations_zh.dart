@@ -1778,4 +1778,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get lorebooksDeleteAction => '删除';
+
+  @override
+  String get replyVersionPrevious => '上一版本';
+
+  @override
+  String get replyVersionNext => '下一版本';
+
+  @override
+  String replyVersionCounter(int current, int total) {
+    return '第 $current / $total 个版本';
+  }
+
+  @override
+  String get replyRegenerate => '重新生成';
+
+  @override
+  String get replyDeleteVersion => '删除此版本';
+
+  @override
+  String get replyMoreActions => '更多回复操作';
+
+  @override
+  String get temporaryChat => '临时聊天';
+
+  @override
+  String get temporaryChatBadge => '临时';
+
+  @override
+  String get temporaryChatTurnOff => '退出临时聊天';
+
+  @override
+  String get temporaryChatEmptyHint => '不会保存到历史记录或记忆中。';
+
+  @override
+  String get temporaryChatKeep => '保留聊天';
+
+  @override
+  String get temporaryChatLeaveTitle => '离开临时聊天？';
+
+  @override
+  String get temporaryChatLeaveBody => '此聊天尚未保存。要保留到历史记录还是删除？';
+
+  @override
+  String get temporaryChatDelete => '删除';
 }

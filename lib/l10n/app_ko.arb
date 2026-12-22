@@ -538,5 +538,19 @@
   "lorebooksLinkedSection": "연결된 로어북",
   "lorebooksManage": "로어북 관리",
   "lorebooksSave": "저장",
-  "lorebooksDeleteAction": "삭제"
+  "lorebooksDeleteAction": "삭제",
+  "replyVersionPrevious": "이전 버전",
+  "replyVersionNext": "다음 버전",
+  "replyVersionCounter": "버전 {current} / {total}",
+  "replyRegenerate": "다시 생성",
+  "replyDeleteVersion": "이 버전 삭제",
+  "replyMoreActions": "답변 추가 작업",
+  "temporaryChat": "임시 채팅",
+  "temporaryChatBadge": "임시",
+  "temporaryChatTurnOff": "임시 채팅 종료",
+  "temporaryChatEmptyHint": "기록이나 메모리에 저장되지 않습니다.",
+  "temporaryChatKeep": "채팅 저장",
+  "temporaryChatLeaveTitle": "임시 채팅을 나갈까요?",
+  "temporaryChatLeaveBody": "이 채팅은 저장되지 않았습니다. 기록에 남길지 삭제할지 선택하세요.",
+  "temporaryChatDelete": "삭제"
 }

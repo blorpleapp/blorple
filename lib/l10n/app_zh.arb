@@ -538,5 +538,19 @@
   "lorebooksLinkedSection": "关联设定集",
   "lorebooksManage": "管理设定集",
   "lorebooksSave": "保存",
-  "lorebooksDeleteAction": "删除"
+  "lorebooksDeleteAction": "删除",
+  "replyVersionPrevious": "上一版本",
+  "replyVersionNext": "下一版本",
+  "replyVersionCounter": "第 {current} / {total} 个版本",
+  "replyRegenerate": "重新生成",
+  "replyDeleteVersion": "删除此版本",
+  "replyMoreActions": "更多回复操作",
+  "temporaryChat": "临时聊天",
+  "temporaryChatBadge": "临时",
+  "temporaryChatTurnOff": "退出临时聊天",
+  "temporaryChatEmptyHint": "不会保存到历史记录或记忆中。",
+  "temporaryChatKeep": "保留聊天",
+  "temporaryChatLeaveTitle": "离开临时聊天？",
+  "temporaryChatLeaveBody": "此聊天尚未保存。要保留到历史记录还是删除？",
+  "temporaryChatDelete": "删除"
 }

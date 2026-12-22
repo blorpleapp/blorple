@@ -94,7 +94,9 @@ class _ChatInputState extends ConsumerState<ChatInput> {
   }
 
   void _loadDraft() {
-    final sessionId = ref.read(chatProvider).currentSessionId;
+    final chat = ref.read(chatProvider);
+    if (chat.isTemporary) return;
+    final sessionId = chat.currentSessionId;
     final draftKey = sessionId ?? 'new_chat';
     final storage = ref.read(storageServiceProvider);
     final draft = storage.getDraft(draftKey);
@@ -106,7 +108,10 @@ class _ChatInputState extends ConsumerState<ChatInput> {
   void _onTextChanged() {
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 500), () {
-      final sessionId = ref.read(chatProvider).currentSessionId;
+      if (!mounted) return;
+      final chat = ref.read(chatProvider);
+      if (chat.isTemporary) return;
+      final sessionId = chat.currentSessionId;
       final draftKey = sessionId ?? 'new_chat';
       final storage = ref.read(storageServiceProvider);
       storage.saveDraft(draftKey, _controller.text);
@@ -366,9 +371,11 @@ class _ChatInputState extends ConsumerState<ChatInput> {
     final imagesToSend =
         _selectedImages.map((bytes) => base64Encode(bytes)).toList();
 
-    final sessionId = ref.read(chatProvider).currentSessionId;
-    final draftKey = sessionId ?? 'new_chat';
-    await storage.deleteDraft(draftKey);
+    final currentChat = ref.read(chatProvider);
+    if (!currentChat.isTemporary) {
+      final draftKey = currentChat.currentSessionId ?? 'new_chat';
+      await storage.deleteDraft(draftKey);
+    }
 
     // Clear the composer before sending: sending into a new chat creates a
     // session, and the session listener below saves whatever the composer
@@ -622,13 +629,21 @@ class _ChatInputState extends ConsumerState<ChatInput> {
 
     // Listen for session changes to save/load drafts
     ref.listen<ChatState>(chatProvider, (prev, next) {
-      if (prev?.currentSessionId != next.currentSessionId) {
+      if (prev?.currentSessionId != next.currentSessionId ||
+          prev?.isTemporary != next.isTemporary) {
         final storage = ref.read(storageServiceProvider);
-        final prevKey = prev?.currentSessionId ?? 'new_chat';
-        storage.saveDraft(prevKey, _controller.text);
-        final nextKey = next.currentSessionId ?? 'new_chat';
-        final newDraft = storage.getDraft(nextKey);
-        _controller.text = newDraft ?? '';
+        if (prev != null && !prev.isTemporary) {
+          final prevKey = prev.currentSessionId ?? 'new_chat';
+          storage.saveDraft(prevKey, _controller.text);
+        }
+        _debounceTimer?.cancel();
+        if (next.isTemporary) {
+          _controller.clear();
+        } else {
+          final nextKey = next.currentSessionId ?? 'new_chat';
+          final newDraft = storage.getDraft(nextKey);
+          _controller.text = newDraft ?? '';
+        }
       }
     });
 

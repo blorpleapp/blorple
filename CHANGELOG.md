@@ -18,6 +18,8 @@ We use a specific versioning pattern:
 ## [Unreleased]
 
 ### Added
+- **Reply versions.** Write a reply again and the earlier one stays. Swipe or use the arrows to go between them, and delete the ones you do not want. The model continues from the version you see.
+- **Temporary chats.** Start one from the chat menu and nothing in it is saved. When you leave, you can still keep it.
 - **Supabase backup.** Connect your own Supabase project and Blorple keeps a copy of everything there: chats, Code sessions, documents, pictures, recordings, profile, settings, memories, notes, models, and every reply attempt with its timing and the reason it failed. Open the tables in Supabase to read it all.
 - Log in from the welcome screen to get everything back on a new phone. Two phones on one account stay in step, and if both changed the same chat, both versions are kept.
 - API keys and connection tokens are encrypted on the phone before they are backed up.
@@ -40,6 +42,8 @@ We use a specific versioning pattern:
 - On-device models are offered connectors and skills only when your recent messages ask for them. Small models used to call them for ordinary questions.
 - The context window of an online model is read from its server, or shown as unknown. It used to say 8192 for every model. You can still enter it yourself.
 - The error log now shows filters, controls and diagnostic labels in the selected app language. Recorded messages and exported logs stay unchanged.
+- PDFs are read with PDFium, the open-source engine in Chrome. It replaces a library whose licence was not open source.
+- A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
 - On-device models with strict chat formats, such as Gemma, no longer fail with "Local inference failed" when they use a tool.

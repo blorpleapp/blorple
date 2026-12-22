@@ -538,5 +538,19 @@
   "lorebooksLinkedSection": "Libros de lore vinculados",
   "lorebooksManage": "Gestionar libros de lore",
   "lorebooksSave": "Guardar",
-  "lorebooksDeleteAction": "Eliminar"
+  "lorebooksDeleteAction": "Eliminar",
+  "replyVersionPrevious": "Versión anterior",
+  "replyVersionNext": "Versión siguiente",
+  "replyVersionCounter": "Versión {current} de {total}",
+  "replyRegenerate": "Regenerar",
+  "replyDeleteVersion": "Eliminar esta versión",
+  "replyMoreActions": "Más acciones de respuesta",
+  "temporaryChat": "Chat temporal",
+  "temporaryChatBadge": "Temporal",
+  "temporaryChatTurnOff": "Salir del chat temporal",
+  "temporaryChatEmptyHint": "No se guarda en el historial ni en la memoria.",
+  "temporaryChatKeep": "Guardar chat",
+  "temporaryChatLeaveTitle": "¿Salir del chat temporal?",
+  "temporaryChatLeaveBody": "Este chat no está guardado. ¿Quieres conservarlo en el historial o eliminarlo?",
+  "temporaryChatDelete": "Eliminar"
 }

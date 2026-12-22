@@ -393,6 +393,7 @@ class _IncreaseContextSheetState extends ConsumerState<_IncreaseContextSheet> {
           ),
         ],
         if (widget.modelIdOverride == null &&
+            !ref.watch(chatProvider.select((s) => s.isTemporary)) &&
             ref.watch(chatProvider.select((s) => s.currentSessionId)) != null)
           HandoffSnapshotCard(
             conversationId: ref.read(chatProvider).currentSessionId!,
