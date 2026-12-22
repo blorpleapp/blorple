@@ -1112,6 +1112,25 @@ export const SITE_PAGES: SitePage[] = [
     ],
   },
   {
+    path: '/blog/backup-ai-chats-android-supabase',
+    title: 'Back up AI chats on Android to your own Supabase',
+    description:
+      'Coming to Blorple: back up chats, files and settings to a Supabase project you own, then restore them on a new Android phone.',
+    kicker: 'News',
+    group: 'Blog',
+    priority: 0.8,
+    changeFrequency: 'monthly',
+    lastModified: '2026-12-22',
+    type: 'article',
+    publishedTime: '2026-12-22',
+    modifiedTime: '2026-12-22',
+    keywords: [
+      'backup ai chats android',
+      'supabase backup android app',
+      'sync ai chat history between phones',
+    ],
+  },
+  {
     path: '/blog/check-claude-code-codex-usage-limits-android',
     title: 'Check Claude Code and Codex usage limits from an Android phone',
     description:
