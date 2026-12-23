@@ -101,6 +101,22 @@ export function BetterRagAnswersAndroidPost() {
           not need.
         </p>
 
+        <h2>First check: is the chat using your documents at all?</h2>
+        <p>
+          Documents are off in a new chat. Open the <strong>⋯</strong> menu,
+          choose <strong>Chat settings</strong>, turn on{' '}
+          <strong>Knowledge Base (RAG)</strong> and tap{' '}
+          <strong>Apply Changes</strong>. A small model that never saw your file
+          will still answer, and the answer will be made up. If a reply has no{' '}
+          <strong>Sources</strong> row above it, no document was used.
+        </p>
+        <p>
+          We tried it with a short cabin guide and Qwen3 0.6B. With the switch
+          off, the model placed the cabin&apos;s water valve in a cockpit. With
+          it on, the same model answered &quot;under the kitchen sink&quot; and
+          linked the passage.
+        </p>
+
         <h2>Symptom to setting: how to fix RAG wrong answers</h2>
         <p>
           Start by tapping the citation chips under a bad reply to see what
