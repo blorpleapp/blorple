@@ -52,6 +52,8 @@ Measured on 2026-12-23 with real models on a computer, in keyword mode, over the
 
 These are 21 questions, so read them as a direction. The sample answer helped every model with other wording. Reranking helped from 1.7B up, and a small model gains little from it. Because small models rank unreliably, Blorple weighs their order against the search order instead of trusting it alone.
 
+Reranking also costs time, because the chat model reads the passages twice. On a Pixel 10 with Gemma 3 1B, one question about a 129 KB file took 72 seconds without it and 147 seconds with it, and the answer was the same.
+
 ## Run it yourself
 
 With the native libraries of a desktop build:

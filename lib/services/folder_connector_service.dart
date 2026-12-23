@@ -35,11 +35,19 @@ class FolderConnectorService {
   /// Whether [message] asks for something in [folders]: it names one of them,
   /// or a file, note or document. On-device models are only offered the folder
   /// tools then, because a small model calls whatever it is given.
-  static bool isAskedFor(String message, Iterable<ConnectedFolder> folders) =>
+  ///
+  /// With [documentsSearched], "my document" was answered from the Knowledge
+  /// Base already, so the message has to name a folder.
+  static bool isAskedFor(
+    String message,
+    Iterable<ConnectedFolder> folders, {
+    bool documentsSearched = false,
+  }) =>
       ToolSelector.isAskedFor(
         message,
-        name: 'file folder note document vault markdown pdf txt '
-            '${folders.map((folder) => folder.name).join(' ')}',
+        name:
+            '${documentsSearched ? '' : 'file note document markdown pdf txt '}'
+            'folder vault ${folders.map((folder) => folder.name).join(' ')}',
       );
 
   static const _pageLength = 12000;

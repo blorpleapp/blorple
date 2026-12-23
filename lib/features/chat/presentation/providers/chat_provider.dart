@@ -1947,7 +1947,11 @@ class ChatNotifier extends Notifier<ChatState> {
             }
           : {for (final tool in mcpTools) tool.id};
       final askedFolders = !isLocalModel ||
-          FolderConnectorService.isAskedFor(recentAsks.join('\n'), folders);
+          FolderConnectorService.isAskedFor(
+            recentAsks.join('\n'),
+            folders,
+            documentsSearched: replyCitations.isNotEmpty,
+          );
       // The Knowledge Base was searched for this message already. A second
       // search costs an on-device model a whole extra round.
       final wanted = isLocalModel && ragAttempted
