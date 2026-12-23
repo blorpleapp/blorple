@@ -1322,5 +1322,6 @@
   "settingsTerms": "Términos del servicio",
   "settingsAbout": "Acerca de Blorple",
   "settingsLicenses": "Licencias de código abierto",
-  "chatMenuContext": "Contexto"
+  "chatMenuContext": "Contexto",
+  "settingsBadgeOffline": "Sin conexión"
 }

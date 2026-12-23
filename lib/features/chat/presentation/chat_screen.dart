@@ -347,7 +347,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                       children: [
                         // Minimal sleek top bar
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(14, 8, 10, 6),
+                          // The tiles are 42 dp with a 48 dp touch area.
+                          padding: const EdgeInsets.fromLTRB(11, 5, 7, 3),
                           child: Row(
                             children: [
                               LiquidGlassSquareButton(
@@ -359,7 +360,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                   _sidebarController.toggle();
                                 },
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: 5),
                               const ActivePersonaOrb(size: 32),
                               const SizedBox(width: 8),
                               Expanded(
@@ -467,7 +468,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: 1),
                               LiquidGlassSquareButton(
                                 icon: LucideIcons.squarePen,
                                 tooltip: 'New chat',
@@ -482,7 +483,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                   ref.read(chatProvider.notifier).newChat();
                                 },
                               ),
-                              const SizedBox(width: 6),
                               ChatOverflowMenu(
                                 key: _chatMenuKey,
                                 modelLoaded: activeLoadedId != null,

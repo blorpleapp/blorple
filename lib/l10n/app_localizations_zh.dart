@@ -4415,4 +4415,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatMenuContext => '上下文';
+
+  @override
+  String get settingsBadgeOffline => '离线';
 }

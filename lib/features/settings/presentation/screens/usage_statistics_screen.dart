@@ -120,6 +120,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
         onBack: () => Navigator.pop(context),
         actions: [
           IconButton(
+            tooltip: l10n.settingsRefresh,
             icon: const AppIcon(AppIcons.refresh),
             onPressed: () {
               ref.invalidate(usageStatisticsProvider);

@@ -4567,4 +4567,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatMenuContext => 'कॉन्टेक्स्ट';
+
+  @override
+  String get settingsBadgeOffline => 'ऑफ़लाइन';
 }

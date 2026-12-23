@@ -8056,6 +8056,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Context'**
   String get chatMenuContext;
+
+  /// No description provided for @settingsBadgeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get settingsBadgeOffline;
 }
 
 class _AppLocalizationsDelegate

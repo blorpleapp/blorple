@@ -502,199 +502,217 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                 if (hasText)
                   Align(
                     alignment: Alignment.centerRight,
-                    child: Semantics(
-                      container: true,
-                      hint: 'Tap for quick actions',
-                      child: GestureDetector(
-                        onTap: () => _showUserFocusOverlay(
-                          context,
-                          isStarred,
-                          userBubbleTint,
-                          textColor,
-                          appearance.bubbleRadius,
-                        ),
-                        child: GlassMessageBubble(
-                          key: _bubbleKey,
-                          tint: userBubbleTint,
-                          opacity: appearance.msgOpacity,
-                          borderRadius: bubbleRadius,
-                          padding: bubblePad,
-                          elevated: appearance.bubbleElevation,
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final skillIds =
-                                  storage.getSkills().map((s) => s.id).toList();
-                              final processed =
-                                  _preprocessContent(message.content, skillIds);
-                              final isMarkdown = processed != message.content;
-                              final bodyStyle = (theme.textTheme.bodyLarge ??
-                                      const TextStyle())
-                                  .copyWith(
-                                color: textColor,
-                                fontSize: fontSize,
-                                height: 1.45,
-                              );
-                              final textScaler = MediaQuery.textScalerOf(
-                                context,
-                              );
-                              final textDirection = Directionality.of(context);
-                              final exceeds = _userTextExceedsLimit(
-                                text: message.content,
-                                style: bodyStyle,
-                                maxWidth: constraints.maxWidth,
-                                textDirection: textDirection,
-                                textScaler: textScaler,
-                              );
-
-                              Widget buildMarkdown() => MarkdownBody(
-                                    data: processed,
-                                    builders: _markdownBuilders,
-                                    onTapLink: (text, href, title) {
-                                      if (href != null &&
-                                          href.startsWith('skill://')) {
-                                        final skillId =
-                                            href.replaceFirst('skill://', '');
-                                        context.push(
-                                          '/settings/skills/details/$skillId',
-                                        );
-                                      }
-                                    },
-                                    styleSheet: _getStyleSheet(
-                                      theme,
-                                      fontSize,
-                                      textColor,
-                                    ),
+                    child: TapTarget(
+                        alignment: Alignment.centerRight,
+                        child: Semantics(
+                          hint: 'Tap for quick actions',
+                          child: GestureDetector(
+                            onTap: () => _showUserFocusOverlay(
+                              context,
+                              isStarred,
+                              userBubbleTint,
+                              textColor,
+                              appearance.bubbleRadius,
+                            ),
+                            child: GlassMessageBubble(
+                              key: _bubbleKey,
+                              tint: userBubbleTint,
+                              opacity: appearance.msgOpacity,
+                              borderRadius: bubbleRadius,
+                              padding: bubblePad,
+                              elevated: appearance.bubbleElevation,
+                              child: LayoutBuilder(
+                                builder: (context, constraints) {
+                                  final skillIds = storage
+                                      .getSkills()
+                                      .map((s) => s.id)
+                                      .toList();
+                                  final processed = _preprocessContent(
+                                      message.content, skillIds);
+                                  final isMarkdown =
+                                      processed != message.content;
+                                  final bodyStyle =
+                                      (theme.textTheme.bodyLarge ??
+                                              const TextStyle())
+                                          .copyWith(
+                                    color: textColor,
+                                    fontSize: fontSize,
+                                    height: 1.45,
+                                  );
+                                  final textScaler = MediaQuery.textScalerOf(
+                                    context,
+                                  );
+                                  final textDirection =
+                                      Directionality.of(context);
+                                  final exceeds = _userTextExceedsLimit(
+                                    text: message.content,
+                                    style: bodyStyle,
+                                    maxWidth: constraints.maxWidth,
+                                    textDirection: textDirection,
+                                    textScaler: textScaler,
                                   );
 
-                              if (!exceeds) {
-                                return isMarkdown
-                                    ? buildMarkdown()
-                                    : Text(
-                                        message.content,
-                                        style: bodyStyle,
-                                      );
-                              }
-
-                              final isCollapsed = !_userExpanded;
-                              final lineHeight = textScaler.scale(fontSize) *
-                                  (bodyStyle.height ?? 1.45);
-                              final collapsedMaxHeight =
-                                  lineHeight * _collapsedUserMaxLines;
-                              final Widget body;
-                              if (isCollapsed) {
-                                final Widget clipped = isMarkdown
-                                    ? ConstrainedBox(
-                                        constraints: BoxConstraints(
-                                          maxHeight: collapsedMaxHeight,
+                                  Widget buildMarkdown() => MarkdownBody(
+                                        data: processed,
+                                        builders: _markdownBuilders,
+                                        onTapLink: (text, href, title) {
+                                          if (href != null &&
+                                              href.startsWith('skill://')) {
+                                            final skillId = href.replaceFirst(
+                                                'skill://', '');
+                                            context.push(
+                                              '/settings/skills/details/$skillId',
+                                            );
+                                          }
+                                        },
+                                        styleSheet: _getStyleSheet(
+                                          theme,
+                                          fontSize,
+                                          textColor,
                                         ),
-                                        child: ClipRect(
-                                          child: SingleChildScrollView(
-                                            physics:
-                                                const NeverScrollableScrollPhysics(),
-                                            child: buildMarkdown(),
-                                          ),
-                                        ),
-                                      )
-                                    : Text(
-                                        message.content,
-                                        maxLines: _collapsedUserMaxLines + 1,
-                                        overflow: TextOverflow.clip,
-                                        style: bodyStyle,
                                       );
-                                body = ShaderMask(
-                                  shaderCallback: (bounds) => LinearGradient(
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                    colors: [
-                                      textColor,
-                                      textColor,
-                                      textColor.withValues(alpha: 0),
-                                    ],
-                                    stops: const [0.0, 0.72, 1.0],
-                                  ).createShader(bounds),
-                                  blendMode: BlendMode.dstIn,
-                                  child: clipped,
-                                );
-                              } else {
-                                body = isMarkdown
-                                    ? buildMarkdown()
-                                    : Text(
-                                        message.content,
-                                        style: bodyStyle,
-                                      );
-                              }
 
-                              final toggleLabel =
-                                  _userExpanded ? 'Show less' : 'Show more';
-                              final reduceMotion =
-                                  MediaQuery.disableAnimationsOf(context);
+                                  if (!exceeds) {
+                                    return isMarkdown
+                                        ? buildMarkdown()
+                                        : Text(
+                                            message.content,
+                                            style: bodyStyle,
+                                          );
+                                  }
 
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  body,
-                                  Material(
-                                    type: MaterialType.transparency,
-                                    child: Semantics(
-                                      button: true,
-                                      label: toggleLabel,
-                                      child: InkWell(
-                                        borderRadius: BorderRadius.circular(12),
-                                        onTap: _toggleUserExpanded,
-                                        child: ConstrainedBox(
-                                          constraints: const BoxConstraints(
-                                            minHeight: 48,
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 4,
+                                  final isCollapsed = !_userExpanded;
+                                  final lineHeight =
+                                      textScaler.scale(fontSize) *
+                                          (bodyStyle.height ?? 1.45);
+                                  final collapsedMaxHeight =
+                                      lineHeight * _collapsedUserMaxLines;
+                                  final Widget body;
+                                  if (isCollapsed) {
+                                    final Widget clipped = isMarkdown
+                                        ? ConstrainedBox(
+                                            constraints: BoxConstraints(
+                                              maxHeight: collapsedMaxHeight,
                                             ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Text(
-                                                  toggleLabel,
-                                                  style: theme
-                                                      .textTheme.labelMedium
-                                                      ?.copyWith(
-                                                    color: textColor.withValues(
-                                                      alpha: 0.82,
-                                                    ),
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
+                                            child: ClipRect(
+                                              child: SingleChildScrollView(
+                                                physics:
+                                                    const NeverScrollableScrollPhysics(),
+                                                child: buildMarkdown(),
+                                              ),
+                                            ),
+                                          )
+                                        : Text(
+                                            message.content,
+                                            maxLines:
+                                                _collapsedUserMaxLines + 1,
+                                            overflow: TextOverflow.clip,
+                                            style: bodyStyle,
+                                          );
+                                    body = ShaderMask(
+                                      shaderCallback: (bounds) =>
+                                          LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          textColor,
+                                          textColor,
+                                          textColor.withValues(alpha: 0),
+                                        ],
+                                        stops: const [0.0, 0.72, 1.0],
+                                      ).createShader(bounds),
+                                      blendMode: BlendMode.dstIn,
+                                      child: clipped,
+                                    );
+                                  } else {
+                                    body = isMarkdown
+                                        ? buildMarkdown()
+                                        : Text(
+                                            message.content,
+                                            style: bodyStyle,
+                                          );
+                                  }
+
+                                  final toggleLabel =
+                                      _userExpanded ? 'Show less' : 'Show more';
+                                  final reduceMotion =
+                                      MediaQuery.disableAnimationsOf(context);
+
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      body,
+                                      Material(
+                                        type: MaterialType.transparency,
+                                        child: Semantics(
+                                          button: true,
+                                          label: toggleLabel,
+                                          child: InkWell(
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                            onTap: _toggleUserExpanded,
+                                            child: ConstrainedBox(
+                                              constraints: const BoxConstraints(
+                                                minHeight: 48,
+                                              ),
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 4,
                                                 ),
-                                                const SizedBox(width: 2),
-                                                AnimatedRotation(
-                                                  turns:
-                                                      _userExpanded ? 0.5 : 0.0,
-                                                  duration: reduceMotion
-                                                      ? Duration.zero
-                                                      : const Duration(
-                                                          milliseconds: 180,
+                                                child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Text(
+                                                      toggleLabel,
+                                                      style: theme
+                                                          .textTheme.labelMedium
+                                                          ?.copyWith(
+                                                        color: textColor
+                                                            .withValues(
+                                                          alpha: 0.82,
                                                         ),
-                                                  child: AppIcon(
-                                                    AppIcons.expandMoreRounded,
-                                                    size: 16,
-                                                    color: textColor.withValues(
-                                                      alpha: 0.82,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
                                                     ),
-                                                  ),
+                                                    const SizedBox(width: 2),
+                                                    AnimatedRotation(
+                                                      turns: _userExpanded
+                                                          ? 0.5
+                                                          : 0.0,
+                                                      duration: reduceMotion
+                                                          ? Duration.zero
+                                                          : const Duration(
+                                                              milliseconds: 180,
+                                                            ),
+                                                      child: AppIcon(
+                                                        AppIcons
+                                                            .expandMoreRounded,
+                                                        size: 16,
+                                                        color: textColor
+                                                            .withValues(
+                                                          alpha: 0.82,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
-                                              ],
+                                              ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
+                                    ],
+                                  );
+                                },
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
+                        )),
                   ),
                 if (isStarred || isEdited)
                   Padding(
@@ -1160,7 +1178,7 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                         !widget.isStreaming &&
                         message.content.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(top: 10),
+                        padding: EdgeInsets.zero,
                         child: Builder(
                           builder: (context) {
                             final l10n = Localizations.of<AppLocalizations>(
@@ -1238,7 +1256,6 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                         );
                                       },
                                     ),
-                                    const SizedBox(width: 2),
                                     _AssistantInlineAction(
                                       icon: isSpeakingThis
                                           ? LucideIcons.square
@@ -1258,7 +1275,6 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                             );
                                       },
                                     ),
-                                    const SizedBox(width: 2),
                                     _AssistantInlineAction(
                                       icon: LucideIcons.share2,
                                       tooltip: 'Share',
@@ -1270,8 +1286,7 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                         );
                                       },
                                     ),
-                                    if (widget.onRegenerate != null) ...[
-                                      const SizedBox(width: 2),
+                                    if (widget.onRegenerate != null)
                                       _AssistantInlineAction(
                                         icon: LucideIcons.refreshCw,
                                         tooltip: regenLabel,
@@ -1282,76 +1297,77 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                           widget.onRegenerate?.call();
                                         },
                                       ),
-                                    ],
-                                    const SizedBox(width: 2),
-                                    GlassMenuButton<_ReplyOverflowAction>(
-                                      tooltip: moreLabel,
-                                      itemBuilder: (_) => [
-                                        const GlassMenuItem(
-                                          value: _ReplyOverflowAction.report,
-                                          label: 'Report response',
-                                          icon: LucideIcons.flag,
-                                        ),
-                                        if (hasMultipleVersions &&
-                                            widget.onDeleteVersion != null) ...[
-                                          const GlassMenuItem.divider(),
-                                          GlassMenuItem(
-                                            value: _ReplyOverflowAction
-                                                .deleteVersion,
-                                            label: deleteVersionLabel,
-                                            icon: LucideIcons.trash2,
-                                            destructive: true,
-                                            enabled: !widget.isBusy,
-                                          ),
-                                        ],
-                                      ],
-                                      onSelected: (action) {
-                                        HapticFeedback.selectionClick();
-                                        switch (action) {
-                                          case _ReplyOverflowAction.report:
-                                            showReportResponseDialog(
-                                              context,
-                                              ref,
-                                              response: message.content,
-                                              modelName:
-                                                  widget.reportModelName ??
+                                    TapTarget(
+                                        alignment: Alignment.centerLeft,
+                                        child: GlassMenuButton<
+                                            _ReplyOverflowAction>(
+                                          tooltip: moreLabel,
+                                          itemBuilder: (_) => [
+                                            const GlassMenuItem(
+                                              value:
+                                                  _ReplyOverflowAction.report,
+                                              label: 'Report response',
+                                              icon: LucideIcons.flag,
+                                            ),
+                                            if (hasMultipleVersions &&
+                                                widget.onDeleteVersion !=
+                                                    null) ...[
+                                              const GlassMenuItem.divider(),
+                                              GlassMenuItem(
+                                                value: _ReplyOverflowAction
+                                                    .deleteVersion,
+                                                label: deleteVersionLabel,
+                                                icon: LucideIcons.trash2,
+                                                destructive: true,
+                                                enabled: !widget.isBusy,
+                                              ),
+                                            ],
+                                          ],
+                                          onSelected: (action) {
+                                            HapticFeedback.selectionClick();
+                                            switch (action) {
+                                              case _ReplyOverflowAction.report:
+                                                showReportResponseDialog(
+                                                  context,
+                                                  ref,
+                                                  response: message.content,
+                                                  modelName: widget
+                                                          .reportModelName ??
                                                       ref
                                                           .read(chatProvider)
                                                           .selectedModel,
-                                              disableLocalSave:
-                                                  widget.isTemporary,
-                                            );
-                                          case _ReplyOverflowAction
-                                                .deleteVersion:
-                                            widget.onDeleteVersion?.call();
-                                        }
-                                      },
-                                      child: Tooltip(
-                                        message: moreLabel,
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(6),
-                                          child: Icon(
-                                            LucideIcons.ellipsis,
-                                            size: 16,
-                                            color: textColor.withValues(
-                                              alpha: 0.55,
+                                                  disableLocalSave:
+                                                      widget.isTemporary,
+                                                );
+                                              case _ReplyOverflowAction
+                                                    .deleteVersion:
+                                                widget.onDeleteVersion?.call();
+                                            }
+                                          },
+                                          child: Tooltip(
+                                            message: moreLabel,
+                                            child: Padding(
+                                              padding: const EdgeInsets.all(6),
+                                              child: Icon(
+                                                LucideIcons.ellipsis,
+                                                size: 16,
+                                                color: textColor.withValues(
+                                                  alpha: 0.55,
+                                                ),
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      ),
-                                    ),
-                                    if (!widget.isTemporary) ...[
-                                      Container(
-                                        width: 1,
-                                        height: 14,
-                                        margin: const EdgeInsets.symmetric(
-                                          horizontal: 6,
-                                        ),
-                                        color:
-                                            textColor.withValues(alpha: 0.16),
-                                      ),
-                                      InkWell(
-                                        borderRadius: BorderRadius.circular(8),
+                                        )),
+                                    if (!widget.isTemporary)
+                                      _AssistantInlineAction(
+                                        icon: isStarred
+                                            ? Icons.star_rounded
+                                            : LucideIcons.star,
+                                        tooltip: isStarred ? 'Saved' : 'Save',
+                                        color: isStarred
+                                            ? scheme.tertiary
+                                            : textColor,
+                                        active: isStarred,
                                         onTap: () async {
                                           HapticFeedback.selectionClick();
                                           final chatId = widget.starSessionId ??
@@ -1365,76 +1381,19 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                             );
                                           }
                                         },
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 6,
-                                            vertical: 4,
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                isStarred
-                                                    ? Icons.star_rounded
-                                                    : LucideIcons.star,
-                                                size: 15,
-                                                color: isStarred
-                                                    ? scheme.tertiary
-                                                    : textColor.withValues(
-                                                        alpha: 0.55,
-                                                      ),
-                                              ),
-                                              const SizedBox(width: 5),
-                                              Text(
-                                                isStarred ? 'Saved' : 'Save',
-                                                style: theme
-                                                    .textTheme.labelSmall
-                                                    ?.copyWith(
-                                                  color: textColor.withValues(
-                                                    alpha: 0.58,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
                                       ),
-                                    ],
-                                    if (speedText != null &&
-                                        usageSummary == null) ...[
-                                      const Spacer(),
-                                      Text(
-                                        speedText,
-                                        style: theme.textTheme.labelSmall
-                                            ?.copyWith(
-                                          color:
-                                              textColor.withValues(alpha: 0.52),
-                                          fontFeatures: const [
-                                            FontFeature.tabularFigures(),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
                                   ],
                                 ),
-                                if (usageSummary != null)
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                      top: 4,
-                                      left: 6,
-                                    ),
-                                    child: Text(
-                                      speedText != null
-                                          ? '$usageSummary · $speedText'
-                                          : usageSummary,
-                                      style:
-                                          theme.textTheme.labelSmall?.copyWith(
-                                        color:
-                                            textColor.withValues(alpha: 0.52),
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
+                                if (usageSummary != null || speedText != null)
+                                  Text(
+                                    [usageSummary, speedText]
+                                        .nonNulls
+                                        .join(' · '),
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: textColor.withValues(alpha: 0.72),
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
                                     ),
                                   ),
                               ],
@@ -1818,28 +1777,30 @@ class _AssistantInlineAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      enabled: enabled,
-      label: tooltip,
-      child: Tooltip(
-        message: tooltip,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(8),
-          onTap: enabled ? onTap : null,
-          child: Padding(
-            padding: const EdgeInsets.all(6),
-            child: Icon(
-              icon,
-              size: 16,
-              color: color.withValues(
-                alpha: !enabled ? 0.24 : (active ? 0.92 : 0.55),
+    return TapTarget(
+        alignment: Alignment.centerLeft,
+        child: Semantics(
+          button: true,
+          enabled: enabled,
+          label: tooltip,
+          child: Tooltip(
+            message: tooltip,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: enabled ? onTap : null,
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Icon(
+                  icon,
+                  size: 16,
+                  color: color.withValues(
+                    alpha: !enabled ? 0.24 : (active ? 0.92 : 0.55),
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ),
-    );
+        ));
   }
 }
 

@@ -1640,5 +1640,6 @@
   "settingsTerms": "Terms of Service",
   "settingsAbout": "About Blorple",
   "settingsLicenses": "Open-source licenses",
-  "chatMenuContext": "Context"
+  "chatMenuContext": "Context",
+  "settingsBadgeOffline": "Offline"
 }

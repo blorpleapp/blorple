@@ -587,7 +587,8 @@ class _PreviewCircleButton extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    return SizedBox(
+    return TapTarget(
+        child: SizedBox(
       width: 44,
       height: 44,
       child: Material(
@@ -607,6 +608,6 @@ class _PreviewCircleButton extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }

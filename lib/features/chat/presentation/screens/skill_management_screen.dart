@@ -204,6 +204,7 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
                           Column(
                             children: [
                               LiquidGlassToggle(
+                                semanticLabel: skill.title,
                                 value: skill.isEnabled,
                                 style: LiquidGlassToggleStyle.compact.copyWith(
                                   activeColor: colorScheme.onSurface,

@@ -4628,4 +4628,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatMenuContext => 'Contexto';
+
+  @override
+  String get settingsBadgeOffline => 'Sin conexión';
 }

@@ -4453,4 +4453,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chatMenuContext => 'コンテキスト';
+
+  @override
+  String get settingsBadgeOffline => 'オフライン';
 }

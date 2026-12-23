@@ -1322,5 +1322,6 @@
   "settingsTerms": "सेवा की शर्तें",
   "settingsAbout": "Blorple के बारे में",
   "settingsLicenses": "ओपन-सोर्स लाइसेंस",
-  "chatMenuContext": "कॉन्टेक्स्ट"
+  "chatMenuContext": "कॉन्टेक्स्ट",
+  "settingsBadgeOffline": "ऑफ़लाइन"
 }

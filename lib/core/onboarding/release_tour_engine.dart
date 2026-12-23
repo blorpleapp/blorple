@@ -946,7 +946,9 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
             final badgeFg = colors.onSurface;
 
             return Positioned.fill(
-              child: Material(
+              // A screen reader reads the card, not the screen it covers.
+              child: BlockSemantics(
+                  child: Material(
                 type: MaterialType.transparency,
                 child: Stack(
                   children: [
@@ -954,6 +956,7 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
                     Positioned.fill(
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
                         onTap: () {},
                         child: TweenAnimationBuilder<Rect?>(
                           tween: RectTween(end: targetRect),
@@ -995,7 +998,7 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
                         child: BackdropFilter(
                           filter: ui.ImageFilter.blur(sigmaX: 26, sigmaY: 26),
                           child: Container(
-                            padding: const EdgeInsets.fromLTRB(17, 15, 17, 14),
+                            padding: const EdgeInsets.fromLTRB(17, 4, 17, 14),
                             decoration: BoxDecoration(
                               color: cardBg,
                               borderRadius: BorderRadius.circular(20),
@@ -1050,8 +1053,6 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
                                           horizontal: 8,
                                           vertical: 4,
                                         ),
-                                        tapTargetSize:
-                                            MaterialTapTargetSize.shrinkWrap,
                                       ),
                                       child: Text(
                                         'Skip',
@@ -1064,7 +1065,6 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 10),
                                 Text(
                                   step.title,
                                   style: TextStyle(
@@ -1204,7 +1204,7 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
                     ),
                   ],
                 ),
-              ),
+              )),
             );
           },
         ),

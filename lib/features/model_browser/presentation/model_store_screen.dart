@@ -559,7 +559,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
               // Unified Category & Format Pills
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 3),
                 child: Row(
                   children: [
                     _StoreFilterPill(
@@ -1431,27 +1431,32 @@ class _StoreFilterPill extends StatelessWidget {
             : colors.surfaceContainerLowest);
     final fg = selected ? colors.surface : colors.onSurfaceVariant;
 
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(999),
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
-          child: Text(
-            label,
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: fg,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ),
-    );
+    return TapTarget(
+        child: Semantics(
+            button: true,
+            selected: selected,
+            child: Material(
+              color: bg,
+              borderRadius: BorderRadius.circular(999),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onTap();
+                },
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+                  child: Text(
+                    label,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: fg,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            )));
   }
 }
 
@@ -1502,6 +1507,8 @@ class _StoreProductTile extends StatelessWidget {
     }
 
     return OpenContainer<void>(
+      // The InkWell below opens it.
+      tappable: false,
       transitionType: ContainerTransitionType.fadeThrough,
       transitionDuration: const Duration(milliseconds: 360),
       closedElevation: 0,

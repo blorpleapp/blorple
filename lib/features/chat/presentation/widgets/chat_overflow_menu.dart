@@ -111,21 +111,22 @@ class ChatOverflowMenu extends StatelessWidget {
       ],
       child: Tooltip(
         message: l10n.chatMenuMoreOptions,
-        child: SizedBox(
-          width: 42,
-          height: 42,
-          child: GlassPanel(
-            radius: 14,
-            density: GlassDensity.thin,
-            shadow: true,
-            child: Center(
-              child: AppIcon(
-                AppIcons.moreVertRounded,
-                size: 19,
-                color: colors.onSurface,
-              ),
-            ),
-          ),
+        child: SizedBox.square(
+          dimension: TapTarget.size,
+          child: Padding(
+              padding: const EdgeInsets.all(LiquidGlassSquareButton.margin),
+              child: GlassPanel(
+                radius: 14,
+                density: GlassDensity.thin,
+                shadow: true,
+                child: Center(
+                  child: AppIcon(
+                    AppIcons.moreVertRounded,
+                    size: 19,
+                    color: colors.onSurface,
+                  ),
+                ),
+              )),
         ),
       ),
     );

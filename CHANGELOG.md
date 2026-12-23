@@ -60,6 +60,8 @@ We use a specific versioning pattern:
 - **Remote provider token counts and cost.** Replies from OpenAI-compatible servers now keep their reported token counts and cost, and Usage statistics shows monthly totals per provider. You can optionally enter per-million input and output prices on each provider to estimate spending when the server does not report a cost.
 
 ### Changed
+- **Easier to tap and to hear.** Buttons, switches, sliders and the actions under a reply have a larger touch area, and every one has a name TalkBack can say. A swipe up or down changes a slider.
+- Save under a reply is now a star without a word, and the reply's speed and cost have their own line.
 - A reply from an on-device model stops after five minutes of work or about 4,000 tokens, so a stuck model cannot keep heating the phone. What it wrote stays, and "continue" picks it up. Lite mode stops sooner; Code mode gets more room.
 - Diagnostics lists each tool a reply used, with its result and time.
 - On-device models are offered connectors and skills only when your recent messages ask for them. Small models used to call them for ordinary questions.

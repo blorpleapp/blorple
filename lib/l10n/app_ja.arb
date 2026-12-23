@@ -1322,5 +1322,6 @@
   "settingsTerms": "利用規約",
   "settingsAbout": "Blorple について",
   "settingsLicenses": "オープンソースライセンス",
-  "chatMenuContext": "コンテキスト"
+  "chatMenuContext": "コンテキスト",
+  "settingsBadgeOffline": "オフライン"
 }

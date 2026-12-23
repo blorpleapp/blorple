@@ -1322,5 +1322,6 @@
   "settingsTerms": "服务条款",
   "settingsAbout": "关于 Blorple",
   "settingsLicenses": "开源许可证",
-  "chatMenuContext": "上下文"
+  "chatMenuContext": "上下文",
+  "settingsBadgeOffline": "离线"
 }
