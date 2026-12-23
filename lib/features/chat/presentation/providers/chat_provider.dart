@@ -529,10 +529,12 @@ class ChatNotifier extends Notifier<ChatState> {
 
   void toggleRag() {
     state = state.copyWith(useRag: !state.useRag);
+    unawaited(_saveSession());
   }
 
   void toggleTools() {
     state = state.copyWith(useTools: !state.useTools);
+    unawaited(_saveSession());
   }
 
   /// Switches a connector on or off in the open chat only.
@@ -765,6 +767,8 @@ class ChatNotifier extends Notifier<ChatState> {
       topK: session.topK ?? 40,
       samplerOverrides: overrides,
       lorebookOverrides: loreOverrides,
+      useRag: session.useRag ?? false,
+      useTools: session.useTools ?? true,
       lastLorebookTokens: 0,
       offConnectors: {
         for (final id
@@ -3027,6 +3031,8 @@ class ChatNotifier extends Notifier<ChatState> {
       lorebookOverrides: chat.lorebookOverrides.isEmpty
           ? null
           : Map<String, bool>.from(chat.lorebookOverrides),
+      useRag: chat.useRag,
+      useTools: chat.useTools,
       projectId: chat.currentProjectId,
     );
 

@@ -336,12 +336,15 @@ void main() {
           seed: 4242,
           maxTokens: 1536,
           lorebookOverrides: const {'lb_1': true, 'lb_2': false},
+          useRag: true,
+          useTools: false,
         );
 
         await storage.saveChatSession(session, log: false);
         final reloaded = storage.getChatSession('chat-sampler-1')!;
         expect(reloaded.samplerSettings, session.samplerSettings);
         expect(reloaded.lorebookOverrides, {'lb_1': true, 'lb_2': false});
+        expect((reloaded.useRag, reloaded.useTools), (true, false));
 
         final backup = storage.exportBackupData();
         await storage.clearAllChats();
@@ -351,6 +354,7 @@ void main() {
         final restored = storage.getChatSession('chat-sampler-1')!;
         expect(restored.samplerSettings, session.samplerSettings);
         expect(restored.lorebookOverrides, {'lb_1': true, 'lb_2': false});
+        expect((restored.useRag, restored.useTools), (true, false));
       } finally {
         await Hive.close();
         if (await dir.exists()) await dir.delete(recursive: true);
