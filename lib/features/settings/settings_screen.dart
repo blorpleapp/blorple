@@ -124,7 +124,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           title: l10n.settings,
           onBack: _goBack,
         ),
-        body: SafeArea(
+        body: AppBarFade(
+            child: SafeArea(
           top: false,
           child: ListView(
             padding: EdgeInsets.fromLTRB(
@@ -469,7 +470,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }

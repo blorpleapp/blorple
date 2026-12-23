@@ -150,7 +150,8 @@ class _AppearanceThemesSettingsScreenState
                 ],
               ),
             ),
-            ListView(
+            AppBarFade(
+                child: ListView(
               padding: EdgeInsets.fromLTRB(
                 16,
                 LiquidGlassDetachedAppBar.bodyInset(context) + 12,
@@ -367,7 +368,7 @@ class _AppearanceThemesSettingsScreenState
                   ),
                 ),
               ],
-            ),
+            )),
           ],
         ),
       ),

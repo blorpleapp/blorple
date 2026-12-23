@@ -168,7 +168,8 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen> {
             ),
         ],
       ),
-      body: CustomScrollView(
+      body: AppBarFade(
+          child: CustomScrollView(
         slivers: [
           SliverPadding(padding: EdgeInsets.only(top: topInset + 8)),
           // Compact neutral import row (no giant card or paragraph clutter)
@@ -243,7 +244,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen> {
 
           const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
         ],
-      ),
+      )),
     );
   }
 

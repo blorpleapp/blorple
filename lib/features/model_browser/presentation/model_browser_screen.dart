@@ -174,7 +174,8 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
                         )
                       : entries.isEmpty
                           ? const Center(child: Text('No models found.'))
-                          : ListView.builder(
+                          : ScrollFade(
+                              child: ListView.builder(
                               itemCount: entries.length,
                               itemBuilder: (context, index) {
                                 final (model, fit) = entries[index];
@@ -185,7 +186,7 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
                                   theme,
                                 );
                               },
-                            ),
+                            )),
             ),
           ],
         ),

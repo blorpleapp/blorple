@@ -3,7 +3,7 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/utils/url_validator.dart';
 import '../../../../core/utils/markdown_handlers.dart';
-import '../../../../design_system/components/glass_app_bar.dart';
+import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../services/external_navigation_service.dart';
 
@@ -108,7 +108,8 @@ class _DocsState extends State<Docs> with SingleTickerProviderStateMixin {
   Widget _buildMarkdownTab(String content) {
     final theme = Theme.of(context);
     return SelectionArea(
-        child: Markdown(
+        child: ScrollFade(
+            child: Markdown(
       data: content,
       padding: const EdgeInsets.all(16),
       // ignore: deprecated_member_use
@@ -151,6 +152,6 @@ class _DocsState extends State<Docs> with SingleTickerProviderStateMixin {
       onTapLink: (text, url, title) {
         if (url != null) _openExternalLink(url);
       },
-    ));
+    )));
   }
 }

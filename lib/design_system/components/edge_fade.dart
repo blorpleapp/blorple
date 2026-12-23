@@ -75,3 +75,37 @@ class EdgeFade extends StatelessWidget {
     );
   }
 }
+
+/// An [EdgeFade] for a list below a pinned header. The top edge fades only
+/// once the list has scrolled, so the first row looks normal at rest.
+class ScrollFade extends StatefulWidget {
+  const ScrollFade({super.key, required this.child});
+
+  /// The vertical scroll view itself.
+  final Widget child;
+
+  static const double _height = 24;
+
+  @override
+  State<ScrollFade> createState() => _ScrollFadeState();
+}
+
+class _ScrollFadeState extends State<ScrollFade> {
+  double _top = 0;
+
+  bool _onScroll(ScrollNotification notification) {
+    final metrics = notification.metrics;
+    if (notification.depth == 0 && metrics.axis == Axis.vertical) {
+      final top = metrics.extentBefore.clamp(0.0, ScrollFade._height);
+      if (top != _top) setState(() => _top = top);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: EdgeFade(top: _top, child: widget.child),
+      );
+}

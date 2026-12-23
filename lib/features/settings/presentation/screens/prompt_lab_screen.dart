@@ -120,7 +120,8 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
       appBar: LiquidGlassDetachedAppBar(
         title: l10n.settingsPromptLabTitle,
       ),
-      body: modelsAsync.when(
+      body: AppBarFade(
+          child: modelsAsync.when(
         loading: () => Padding(
           padding: EdgeInsets.only(top: topInset),
           child: const Center(child: CircularProgressIndicator()),
@@ -326,7 +327,7 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
             ],
           );
         },
-      ),
+      )),
     );
   }
 }

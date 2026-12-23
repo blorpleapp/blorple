@@ -130,7 +130,8 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
           ),
         ],
       ),
-      body: statsAsync.when(
+      body: AppBarFade(
+          child: statsAsync.when(
         data: (stats) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(16, topInset + 16, 16, 16),
           child: Column(
@@ -184,7 +185,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 

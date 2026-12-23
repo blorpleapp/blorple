@@ -36,7 +36,8 @@ class ModelDetailScreen extends ConsumerWidget {
         title: 'Model Details',
         onBack: () => context.pop(),
       ),
-      body: detailsAsync.when(
+      body: AppBarFade(
+          child: detailsAsync.when(
         data: (model) {
           return CustomScrollView(
             slivers: [
@@ -179,7 +180,7 @@ class ModelDetailScreen extends ConsumerWidget {
           padding: EdgeInsets.only(top: topInset),
           child: Center(child: Text('Error: $e')),
         ),
-      ),
+      )),
     );
   }
 

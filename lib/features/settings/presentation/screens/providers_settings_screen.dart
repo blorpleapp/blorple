@@ -785,7 +785,8 @@ class _ProvidersSettingsScreenState
           ),
         ],
       ),
-      body: ListView(
+      body: AppBarFade(
+          child: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
           LiquidGlassDetachedAppBar.bodyInset(context) + 12,
@@ -1071,7 +1072,7 @@ class _ProvidersSettingsScreenState
           _SectionHeading(title: l10n.settingsProvidersLocalApiSection),
           _buildLocalApiCard(context, localApiServer, toggleStyle),
         ],
-      ),
+      )),
     );
   }
 

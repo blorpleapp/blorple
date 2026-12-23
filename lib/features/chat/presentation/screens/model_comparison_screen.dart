@@ -134,7 +134,8 @@ class _ModelComparisonScreenState extends ConsumerState<ModelComparisonScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(title: l10n.compareModelsTitle),
-      body: modelsAsync.when(
+      body: AppBarFade(
+          child: modelsAsync.when(
         loading: () => Padding(
           padding: EdgeInsets.only(top: topInset),
           child: const Center(child: CircularProgressIndicator()),
@@ -218,7 +219,7 @@ class _ModelComparisonScreenState extends ConsumerState<ModelComparisonScreen> {
             ],
           );
         },
-      ),
+      )),
     );
   }
 

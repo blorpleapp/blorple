@@ -212,157 +212,158 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
           title: 'Shared with Blorple',
           onBack: _close,
         ),
-        body: content == null
-            ? Padding(
-                padding: EdgeInsets.only(top: topInset),
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Text(
-                      'Nothing is waiting. Share text, a link or a document '
-                      'from another app and choose Blorple.',
-                      style: theme.textTheme.bodyLarge,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-              )
-            : ListView(
-                padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 32),
-                children: [
-                  if (content.hasText || content.files.isNotEmpty)
-                    _PreviewCard(content: content),
-                  if (content.rejected.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    GlassPanel(
-                      radius: 22,
-                      density: GlassDensity.regular,
-                      shadow: false,
-                      child: Container(
-                        color: colors.errorContainer.withValues(alpha: 0.7),
-                        padding: const EdgeInsets.all(14),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Not used',
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: colors.onErrorContainer,
-                              ),
-                            ),
-                            for (final item in content.rejected)
-                              Text(
-                                '${item.name}: ${item.reason}',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colors.onErrorContainer,
-                                ),
-                              ),
-                          ],
+        body: AppBarFade(
+            child: content == null
+                ? Padding(
+                    padding: EdgeInsets.only(top: topInset),
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Text(
+                          'Nothing is waiting. Share text, a link or a document '
+                          'from another app and choose Blorple.',
+                          style: theme.textTheme.bodyLarge,
+                          textAlign: TextAlign.center,
                         ),
                       ),
                     ),
-                  ],
-                  const SizedBox(height: 16),
-                  if (content.isEmpty)
-                    Text(
-                      'There is nothing Blorple can read in this share.',
-                      style: theme.textTheme.bodyMedium,
-                    )
-                  else ...[
-                    if (content.isLinkOnly)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(
-                          'This is only a link. Blorple does not open web '
-                          'pages on its own, so the model would see just the '
-                          'address. Paste the page text or share it as a '
-                          'document to work with its contents.',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
+                  )
+                : ListView(
+                    padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 32),
+                    children: [
+                      if (content.hasText || content.files.isNotEmpty)
+                        _PreviewCard(content: content),
+                      if (content.rejected.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        GlassPanel(
+                          radius: 22,
+                          density: GlassDensity.regular,
+                          shadow: false,
+                          child: Container(
+                            color: colors.errorContainer.withValues(alpha: 0.7),
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Not used',
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    color: colors.onErrorContainer,
+                                  ),
+                                ),
+                                for (final item in content.rejected)
+                                  Text(
+                                    '${item.name}: ${item.reason}',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: colors.onErrorContainer,
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    PocketActionButton(
-                      key: const Key('share-summarize'),
-                      label: 'Summarize',
-                      icon: AppIcons.summarizeRounded.material,
-                      height: 48,
-                      variant: PocketButtonVariant.primary,
-                      onPressed: _busy
-                          ? null
-                          : () => _sendToModel(
-                                content,
-                                'Summarize the following shared content. '
-                                'Be concise and note anything unclear.',
-                              ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      key: const Key('share-question'),
-                      controller: _question,
-                      enabled: !_busy,
-                      decoration: InputDecoration(
-                        labelText: 'Ask a question about it',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(28),
-                        ),
-                      ),
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _ask(content),
-                    ),
-                    const SizedBox(height: 8),
-                    PocketActionButton(
-                      key: const Key('share-ask'),
-                      label: 'Ask',
-                      icon: AppIcons.questionAnswerRounded.material,
-                      height: 48,
-                      variant: PocketButtonVariant.secondary,
-                      onPressed: _busy ? null : () => _ask(content),
-                    ),
-                    const SizedBox(height: 12),
-                    PocketActionButton(
-                      key: const Key('share-save'),
-                      label: 'Save to knowledge base',
-                      icon: AppIcons.libraryAddRounded.material,
-                      height: 48,
-                      variant: PocketButtonVariant.secondary,
-                      onPressed: _busy || content.isLinkOnly
-                          ? null
-                          : () => _saveToKnowledge(content),
-                    ),
-                  ],
-                  if (_status != null) ...[
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text(_status!)),
                       ],
-                    ),
-                  ],
-                  if (_error != null) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      _error!,
-                      key: const Key('share-error'),
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: colors.error),
-                    ),
-                  ],
-                  const SizedBox(height: 24),
-                  Text(
-                    'Nothing is saved unless you choose Save. Shared files '
-                    'are deleted when you leave this screen.',
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: colors.onSurfaceVariant),
-                  ),
-                ],
-              ),
+                      const SizedBox(height: 16),
+                      if (content.isEmpty)
+                        Text(
+                          'There is nothing Blorple can read in this share.',
+                          style: theme.textTheme.bodyMedium,
+                        )
+                      else ...[
+                        if (content.isLinkOnly)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Text(
+                              'This is only a link. Blorple does not open web '
+                              'pages on its own, so the model would see just the '
+                              'address. Paste the page text or share it as a '
+                              'document to work with its contents.',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        PocketActionButton(
+                          key: const Key('share-summarize'),
+                          label: 'Summarize',
+                          icon: AppIcons.summarizeRounded.material,
+                          height: 48,
+                          variant: PocketButtonVariant.primary,
+                          onPressed: _busy
+                              ? null
+                              : () => _sendToModel(
+                                    content,
+                                    'Summarize the following shared content. '
+                                    'Be concise and note anything unclear.',
+                                  ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          key: const Key('share-question'),
+                          controller: _question,
+                          enabled: !_busy,
+                          decoration: InputDecoration(
+                            labelText: 'Ask a question about it',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(28),
+                            ),
+                          ),
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => _ask(content),
+                        ),
+                        const SizedBox(height: 8),
+                        PocketActionButton(
+                          key: const Key('share-ask'),
+                          label: 'Ask',
+                          icon: AppIcons.questionAnswerRounded.material,
+                          height: 48,
+                          variant: PocketButtonVariant.secondary,
+                          onPressed: _busy ? null : () => _ask(content),
+                        ),
+                        const SizedBox(height: 12),
+                        PocketActionButton(
+                          key: const Key('share-save'),
+                          label: 'Save to knowledge base',
+                          icon: AppIcons.libraryAddRounded.material,
+                          height: 48,
+                          variant: PocketButtonVariant.secondary,
+                          onPressed: _busy || content.isLinkOnly
+                              ? null
+                              : () => _saveToKnowledge(content),
+                        ),
+                      ],
+                      if (_status != null) ...[
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(child: Text(_status!)),
+                          ],
+                        ),
+                      ],
+                      if (_error != null) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          _error!,
+                          key: const Key('share-error'),
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(color: colors.error),
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      Text(
+                        'Nothing is saved unless you choose Save. Shared files '
+                        'are deleted when you leave this screen.',
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                    ],
+                  )),
       ),
     );
   }

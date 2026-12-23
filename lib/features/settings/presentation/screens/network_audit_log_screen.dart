@@ -42,7 +42,8 @@ class _NetworkAuditLogScreenState extends State<NetworkAuditLogScreen> {
           ),
         ],
       ),
-      body: StreamBuilder<List<NetworkAuditEntry>>(
+      body: AppBarFade(
+          child: StreamBuilder<List<NetworkAuditEntry>>(
         stream: networkService.auditLogStream,
         initialData: networkService.auditLog,
         builder: (context, snapshot) {
@@ -141,7 +142,7 @@ class _NetworkAuditLogScreenState extends State<NetworkAuditLogScreen> {
             ],
           );
         },
-      ),
+      )),
     );
   }
 }

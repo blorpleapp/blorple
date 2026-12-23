@@ -194,7 +194,8 @@ class _ToolsTab extends ConsumerWidget {
           },
         );
 
-    return ListView(
+    return ScrollFade(
+        child: ListView(
       padding: const EdgeInsets.fromLTRB(0, 4, 0, 40),
       children: [
         WebSearchConnectorsSection(
@@ -358,7 +359,7 @@ class _ToolsTab extends ConsumerWidget {
           ],
         ),
       ],
-    );
+    ));
   }
 }
 
@@ -625,7 +626,8 @@ class _AppPermissionsTab extends StatelessWidget {
 
     final orderedIds = AppConnectorId.all;
 
-    return ListView(
+    return ScrollFade(
+        child: ListView(
       padding: const EdgeInsets.fromLTRB(0, 4, 0, 32),
       children: [
         Padding(
@@ -651,7 +653,7 @@ class _AppPermissionsTab extends StatelessWidget {
           ],
         ),
       ],
-    );
+    ));
   }
 
   Widget _buildAppRow(

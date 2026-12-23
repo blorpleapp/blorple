@@ -284,7 +284,8 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
                   );
                 }
 
-                return ListView.builder(
+                return ScrollFade(
+                    child: ListView.builder(
                   padding: const EdgeInsets.only(bottom: 24),
                   itemCount: filteredLogs.length,
                   itemBuilder: (context, index) {
@@ -376,7 +377,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
                       ],
                     );
                   },
-                );
+                ));
               },
             ),
           ),

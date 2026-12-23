@@ -25,7 +25,8 @@ class MediaGalleryScreen extends ConsumerWidget {
       appBar: LiquidGlassDetachedAppBar(
         title: 'Media Gallery',
       ),
-      body: ValueListenableBuilder<Box<ChatSession>>(
+      body: AppBarFade(
+          child: ValueListenableBuilder<Box<ChatSession>>(
         valueListenable: storage.chatBoxListenable,
         builder: (context, box, _) {
           final sessions = storage.getChatSessions();
@@ -86,7 +87,7 @@ class MediaGalleryScreen extends ConsumerWidget {
             },
           );
         },
-      ),
+      )),
     );
   }
 

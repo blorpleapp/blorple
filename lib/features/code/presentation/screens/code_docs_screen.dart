@@ -47,7 +47,8 @@ class CodeDocsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: ListView(
+      body: AppBarFade(
+          child: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
           LiquidGlassDetachedAppBar.bodyInset(context) + 10,
@@ -145,7 +146,7 @@ class CodeDocsScreen extends ConsumerWidget {
             ],
           ),
         ],
-      ),
+      )),
     );
   }
 }

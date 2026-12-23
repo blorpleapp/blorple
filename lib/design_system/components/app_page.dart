@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'edge_fade.dart';
 import 'glass.dart';
 import 'glass_app_bar.dart';
 
@@ -83,7 +84,7 @@ class AppPage extends StatelessWidget {
         top: false,
         child: Padding(
           padding: EdgeInsets.only(top: topInset),
-          child: body,
+          child: ScrollFade(child: body),
         ),
       ),
     );

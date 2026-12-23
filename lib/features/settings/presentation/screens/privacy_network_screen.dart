@@ -75,7 +75,8 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
         title: l10n.settingsPrivacyTitle,
         onBack: () => Navigator.pop(context),
       ),
-      body: ListView(
+      body: AppBarFade(
+          child: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
           LiquidGlassDetachedAppBar.bodyInset(context) + 12,
@@ -367,7 +368,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
             },
           ),
         ],
-      ),
+      )),
     );
   }
 }

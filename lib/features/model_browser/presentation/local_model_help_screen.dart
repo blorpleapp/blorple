@@ -16,7 +16,8 @@ class LocalModelHelpScreen extends StatelessWidget {
         title: 'GGUF Local Model Help',
         onBack: () => context.pop(),
       ),
-      body: ListView(
+      body: AppBarFade(
+          child: ListView(
         padding: EdgeInsets.fromLTRB(20, topInset + 12, 20, 24),
         children: [
           // GGUF Overview Card
@@ -60,7 +61,7 @@ class LocalModelHelpScreen extends StatelessWidget {
           ),
           const SizedBox(height: 32),
         ],
-      ),
+      )),
     );
   }
 

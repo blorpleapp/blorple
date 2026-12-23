@@ -42,7 +42,8 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
         title: l10n.settingsPromptsTemplatesTitle,
         onBack: () => Navigator.pop(context),
       ),
-      body: ListView(
+      body: AppBarFade(
+          child: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
           LiquidGlassDetachedAppBar.bodyInset(context) + 12,
@@ -224,7 +225,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -336,7 +337,8 @@ class _ChatsDataSettingsScreenState
         title: l10n.settingsChatsDataTitle,
         onBack: () => Navigator.pop(context),
       ),
-      body: ListView(
+      body: AppBarFade(
+          child: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
           LiquidGlassDetachedAppBar.bodyInset(context) + 12,
@@ -434,7 +436,7 @@ class _ChatsDataSettingsScreenState
             ],
           ),
         ],
-      ),
+      )),
     );
   }
 }
@@ -540,7 +542,8 @@ class _SystemToolsSettingsScreenState
         title: l10n.settingsSystemUpdatesTitle,
         onBack: () => Navigator.pop(context),
       ),
-      body: ListView(
+      body: AppBarFade(
+          child: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
           LiquidGlassDetachedAppBar.bodyInset(context) + 12,
@@ -680,7 +683,7 @@ class _SystemToolsSettingsScreenState
             ],
           ),
         ],
-      ),
+      )),
     );
   }
 }

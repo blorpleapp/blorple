@@ -230,7 +230,8 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
                       icon: AppIcons.psychologyOutlined.material,
                       title: l10n.memoriesEmpty,
                     )
-                  : ListView.separated(
+                  : ScrollFade(
+                      child: ListView.separated(
                       padding: const EdgeInsets.all(16),
                       itemCount: memories.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
@@ -262,7 +263,7 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
                           ),
                         );
                       },
-                    ),
+                    )),
             ),
           ],
         ),

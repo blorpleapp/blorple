@@ -69,7 +69,8 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
           ),
         ],
       ),
-      body: ValueListenableBuilder(
+      body: AppBarFade(
+          child: ValueListenableBuilder(
         valueListenable: storage.skillsBoxListenable,
         builder: (context, box, child) {
           final skills = storage.getSkills();
@@ -278,7 +279,7 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
             },
           );
         },
-      ),
+      )),
     );
   }
 
