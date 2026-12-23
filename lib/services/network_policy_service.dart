@@ -20,6 +20,12 @@ enum ConnectionPurpose {
   fontDownload,
   automationCheck,
   cloudBackup,
+
+  /// A computer the user paired, for its models.
+  pairedHost,
+
+  /// Looking for model servers on the local network.
+  hostDiscovery,
 }
 
 class NetworkPolicyResult {
@@ -325,6 +331,8 @@ class NetworkPolicyService {
       case ConnectionPurpose.externalNavigation:
       case ConnectionPurpose.automationCheck:
       case ConnectionPurpose.cloudBackup:
+      case ConnectionPurpose.pairedHost:
+      case ConnectionPurpose.hostDiscovery:
         break;
     }
 
@@ -365,8 +373,11 @@ class NetworkPolicyService {
       return;
     }
     // One backup makes many requests to the same project. Listing each would
-    // push everything else out of the log, so a run is shown once.
-    if (purpose == ConnectionPurpose.cloudBackup.name &&
+    // push everything else out of the log, so a run is shown once. The same
+    // goes for asking a paired computer whether it is still there.
+    if ((purpose == ConnectionPurpose.cloudBackup.name ||
+            purpose == ConnectionPurpose.pairedHost.name &&
+                trigger == 'remote_provider_model_list') &&
         _auditLog.take(5).any(
               (item) =>
                   item.purpose == purpose &&

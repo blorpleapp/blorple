@@ -34,6 +34,7 @@ var (
 		"status",
 		"logs",
 		"pair",
+		"share-models",
 		"agents",
 		"update",
 		"autostart",
@@ -127,6 +128,25 @@ Options:
   --config-dir DIR  Config directory override
 
 Example: blorple pair
+`, true
+	case "share-models":
+		return `Let a phone use the models of this computer (Ollama, LM Studio and others).
+Opens an encrypted port with its own key and shows a QR code for Blorple.
+Runs until Ctrl-C.
+
+Usage: blorple share-models [options]
+
+Options:
+  --url ADDRESS            Model server (default: search this computer)
+  --port N                 Port to listen on (default: 8766)
+  --host ADDRESS           Address the phone should use (default: found)
+  --name NAME              Name shown in Blorple (default: computer name)
+  --upstream-key-env NAME  Environment variable with the model server's own key
+  --allow-remote-upstream  Allow a model server on another computer
+  --new-key                New key and certificate; paired phones must pair again
+  --config-dir DIR         Config directory override
+
+Example: blorple share-models
 `, true
 	case "agents":
 		return `Add, update, or sign in to coding agents (same as setup.sh --agents-only).
@@ -546,6 +566,14 @@ func (a *cliApp) uiStderrRenderer(plainFlag bool) *ui.Renderer {
 }
 
 // Run dispatches CLI arguments and returns an exit code.
+func worksOnMac(command string) bool {
+	switch strings.ToLower(command) {
+	case "share-models", "help", "version":
+		return true
+	}
+	return false
+}
+
 func (a *cliApp) Run(args []string) int {
 	// Allow leading "--plain" before a subcommand (or alone) without breaking
 	// flag-first "serve" backward compatibility (e.g. --port ...).
@@ -569,6 +597,11 @@ func (a *cliApp) Run(args []string) int {
 	if first == "--version" || first == "-version" {
 		fmt.Fprintf(a.stdout, "blorple-bridge %s\n", bridgeVersion)
 		return 0
+	}
+	// Code mode needs Linux process handling, so a Mac only shares models.
+	if runtime.GOOS == "darwin" && !worksOnMac(first) {
+		fmt.Fprintln(a.stderr, "On a Mac this program shares models with your phone. Run: blorple share-models")
+		return 2
 	}
 	// Backward compatibility: flag-first invocations mean "serve".
 	if strings.HasPrefix(first, "-") {
@@ -604,6 +637,8 @@ func (a *cliApp) Run(args []string) int {
 		return a.cmdLogs(rest)
 	case "pair":
 		return a.cmdPair(rest)
+	case "share-models":
+		return a.cmdShareModels(rest)
 	case "token":
 		return a.cmdToken(rest)
 	case "doctor":

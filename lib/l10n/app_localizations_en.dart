@@ -2546,4 +2546,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transcriptSave => 'Save';
+
+  @override
+  String get computersTitle => 'Computers';
+
+  @override
+  String get computersEmpty => 'No computers yet';
+
+  @override
+  String get computersEmptyHint =>
+      'Run “blorple share-models” on your computer and scan its code';
+
+  @override
+  String get computersScan => 'Scan a code';
+
+  @override
+  String get computersPaste => 'Paste a link';
+
+  @override
+  String get computersFind => 'Find on this network';
+
+  @override
+  String get computersStop => 'Stop';
+
+  @override
+  String get computersFound => 'On this network';
+
+  @override
+  String get computersNoneFound => 'No model server found';
+
+  @override
+  String get computersConnected => 'Connected';
+
+  @override
+  String get computersUnreachable => 'Not reachable';
+
+  @override
+  String get computersPairAgain => 'Pair again';
+
+  @override
+  String get computersPair => 'Pair';
+
+  @override
+  String get computersPaired => 'Paired';
+
+  @override
+  String get computersNoCode => 'No QR code in this photo';
+
+  @override
+  String get computersWrongCode => 'This is not a code for a computer';
+
+  @override
+  String get computersOtherCode => 'This code belongs to another computer';
+
+  @override
+  String get computersLink => 'Link';
+
+  @override
+  String computersEncrypted(String fingerprint) {
+    return 'Encrypted · $fingerprint';
+  }
+
+  @override
+  String get computersNotEncrypted =>
+      'Not encrypted: others on this network could read your messages';
+
+  @override
+  String computersModelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count models',
+      one: '1 model',
+      zero: 'No models',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get computersName => 'Name';
+
+  @override
+  String get computersFallback => 'If it does not answer';
+
+  @override
+  String get computersFallbackNone => 'Show a message';
+
+  @override
+  String get computersVision => 'Vision support';
+
+  @override
+  String get computersTools => 'Tool support';
+
+  @override
+  String get computersRemove => 'Remove';
+
+  @override
+  String computersRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get computersRemoveBody =>
+      'This deletes its key from this phone. To use it again, pair it again.';
+
+  @override
+  String computersAnsweredHere(String computer, String model) {
+    return '$computer was not available. Answered by $model on this phone.';
+  }
+
+  @override
+  String get computersConnect => 'Connect';
+
+  @override
+  String get computersRefused => 'Refused. Get a new code from this computer.';
+
+  @override
+  String get computersRetry => 'Try again';
 }

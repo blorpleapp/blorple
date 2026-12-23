@@ -9,6 +9,7 @@
   [1m[38;2;94;154;242mstatus[0m           Is it running? Version, port, jobs
   [1m[38;2;94;154;242mlogs [-f][0m        Show the log (-f to follow)
   [1m[38;2;94;154;242mpair[0m             Open Blorple and pair again
+  [1m[38;2;94;154;242mshare-models[0m     Use this computer's models on a phone
 
 [1m[38;2;155;124;235mSetup[0m
   [1m[38;2;94;154;242magents[0m           Add or change coding agents

@@ -422,8 +422,9 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       final config = await ref
           .read(remoteProviderRegistryProvider)
           .find(remote.providerId);
-      return config?.supportsVision == true &&
-          config?.modelId == remote.modelId;
+      return config != null &&
+          config.supportsVision &&
+          config.offers(remote.modelId);
     }
 
     if (InferenceServiceFactory.isCloudSelection(selectedModel)) {
@@ -1232,8 +1233,11 @@ class _ChatInputState extends ConsumerState<ChatInput> {
                               tooltip: isGenerating
                                   ? AppLocalizations.of(context)
                                       .chatInputStopGenerating
-                                  : AppLocalizations.of(context)
-                                      .chatInputSendShortcut,
+                                  : canSend
+                                      ? AppLocalizations.of(context)
+                                          .chatInputSendShortcut
+                                      : AppLocalizations.of(context)
+                                          .chatMenuVoice,
                             ),
                           );
                         },

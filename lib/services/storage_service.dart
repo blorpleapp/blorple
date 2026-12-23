@@ -22,6 +22,7 @@ import '../features/media/domain/transcript.dart';
 import '../features/projects/domain/project.dart';
 import '../core/constants/system_prompt_presets.dart';
 import 'pdf_export_service.dart';
+import '../features/chat/domain/models/reply_fallback.dart';
 import 'remote_usage.dart';
 import 'reply_run_log.dart';
 import 'context_compactor.dart' show CompactionCheckpoint;
@@ -1744,6 +1745,7 @@ class StorageService {
         'versions': message.versions,
       if (message.activeVersion != null) 'activeVersion': message.activeVersion,
       if (message.remoteUsage != null) 'remoteUsage': message.remoteUsage,
+      if (message.fallback != null) 'fallback': message.fallback,
     };
   }
 
@@ -2343,6 +2345,7 @@ class StorageService {
               RemoteUsage.tryDecode(json['remoteUsage'] as String) != null
           ? json['remoteUsage'] as String
           : null,
+      fallback: ReplyFallback.tryDecode(json['fallback'])?.encode(),
     );
   }
 

@@ -22,6 +22,7 @@ We use a specific versioning pattern:
 - **Choose a speech model.** Whisper Tiny (42 MB) for English, or Qwen3-ASR (972 MB) for other languages. A long job shows its progress, can be stopped and goes on where it was.
 - **Notes from a recording.** A chat model writes a summary and action items with times. You can also add a transcript to Knowledge Base and open the recording from a source.
 - **Speaker changes.** Blorple can mark where the voice seems to change. It is a guess, and it does not name anyone.
+- **Computers.** Pair a computer on your network and chat with its models from the phone. Scan the code that `blorple share-models` shows for an encrypted connection, or let Blorple find Ollama, LM Studio, llama.cpp, vLLM and Jan. If the computer does not answer, a model on the phone takes over and the reply says so.
 - **MCP programs.** Servers that run as a command, such as `npx` ones, now work through a device connected in Code. You see the exact command before it runs, its keys stay on that device, and a tool that changed after you approved it does not run.
 - **Connect a device.** When the local API server is open to your network, a QR code opens the chat page on another device with the key filled in. The address, the key and settings for common clients are one tap to copy.
 - **Allowed devices.** List the addresses or ranges that may use the local API server. Everyone else is turned away and shown under recent devices.

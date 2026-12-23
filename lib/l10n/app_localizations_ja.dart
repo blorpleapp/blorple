@@ -2492,4 +2492,120 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transcriptSave => '保存';
+
+  @override
+  String get computersTitle => 'コンピューター';
+
+  @override
+  String get computersEmpty => 'コンピューターはまだありません';
+
+  @override
+  String get computersEmptyHint =>
+      'コンピューターで「blorple share-models」を実行し、表示されたコードをスキャンしてください';
+
+  @override
+  String get computersScan => 'コードをスキャン';
+
+  @override
+  String get computersPaste => 'リンクを貼り付け';
+
+  @override
+  String get computersFind => 'このネットワークで探す';
+
+  @override
+  String get computersStop => '停止';
+
+  @override
+  String get computersFound => 'このネットワーク上';
+
+  @override
+  String get computersNoneFound => 'モデルサーバーは見つかりませんでした';
+
+  @override
+  String get computersConnected => '接続済み';
+
+  @override
+  String get computersUnreachable => '応答なし';
+
+  @override
+  String get computersPairAgain => '再ペアリングが必要';
+
+  @override
+  String get computersPair => 'ペアリング';
+
+  @override
+  String get computersPaired => 'ペアリング済み';
+
+  @override
+  String get computersNoCode => 'この写真に QR コードがありません';
+
+  @override
+  String get computersWrongCode => 'コンピューター用のコードではありません';
+
+  @override
+  String get computersOtherCode => '別のコンピューターのコードです';
+
+  @override
+  String get computersLink => 'リンク';
+
+  @override
+  String computersEncrypted(String fingerprint) {
+    return '暗号化 · $fingerprint';
+  }
+
+  @override
+  String get computersNotEncrypted =>
+      '暗号化されません。このネットワークの他の人にメッセージを読まれる可能性があります';
+
+  @override
+  String computersModelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'モデル $count 個',
+      zero: 'モデルなし',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get computersName => '名前';
+
+  @override
+  String get computersFallback => '応答がないとき';
+
+  @override
+  String get computersFallbackNone => 'メッセージを表示';
+
+  @override
+  String get computersVision => '画像入力に対応';
+
+  @override
+  String get computersTools => 'ツールに対応';
+
+  @override
+  String get computersRemove => '削除';
+
+  @override
+  String computersRemoveTitle(String name) {
+    return '$name を削除しますか？';
+  }
+
+  @override
+  String get computersRemoveBody =>
+      'このスマートフォンからキーを削除します。もう一度使うには、再びペアリングしてください。';
+
+  @override
+  String computersAnsweredHere(String computer, String model) {
+    return '$computer を利用できなかったため、このスマートフォンの $model が回答しました。';
+  }
+
+  @override
+  String get computersConnect => '接続';
+
+  @override
+  String get computersRefused => '拒否されました。このコンピューターで新しいコードを表示してください。';
+
+  @override
+  String get computersRetry => '再試行';
 }

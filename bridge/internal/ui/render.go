@@ -434,6 +434,7 @@ var (
 		{"status", "Is it running? Version, port, jobs"},
 		{"logs [-f]", "Show the log (-f to follow)"},
 		{"pair", "Open Blorple and pair again"},
+		{"share-models", "Use this computer's models on a phone"},
 	}
 	setupHelpRows = []helpRow{
 		{"agents", "Add or change coding agents"},

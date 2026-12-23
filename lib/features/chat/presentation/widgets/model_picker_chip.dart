@@ -549,6 +549,7 @@ class _ModelSheetState extends State<_ModelSheet>
       'not_installed' => 'Not installed',
       'bridge_offline' => 'Open Termux',
       'strict_offline' => 'Offline mode',
+      'unreachable' => 'Not reachable',
       _ => null,
     };
     final details = <String>[

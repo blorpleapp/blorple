@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../../../services/remote_usage.dart';
 import 'chat_message.dart';
 import 'message_citation.dart';
+import 'reply_fallback.dart';
 import 'tool_call_record.dart';
 
 /// Maximum number of reply versions kept on a single assistant message.
@@ -26,6 +27,7 @@ class ReplyVersion {
   final String? modelId;
   final String? avatarSeed;
   final String? remoteUsage;
+  final String? fallback;
 
   ReplyVersion({
     required this.content,
@@ -37,6 +39,7 @@ class ReplyVersion {
     this.modelId,
     this.avatarSeed,
     this.remoteUsage,
+    this.fallback,
   })  : citations = citations != null ? List.unmodifiable(citations) : null,
         toolCalls = toolCalls != null ? List.unmodifiable(toolCalls) : null;
 
@@ -51,6 +54,7 @@ class ReplyVersion {
       modelId: modelId,
       avatarSeed: message.avatarSeed,
       remoteUsage: message.remoteUsage,
+      fallback: message.fallback,
     );
   }
 
@@ -64,6 +68,7 @@ class ReplyVersion {
         if (modelId != null) 'modelId': modelId,
         if (avatarSeed != null) 'avatarSeed': avatarSeed,
         if (remoteUsage != null) 'remoteUsage': remoteUsage,
+        if (fallback != null) 'fallback': fallback,
       };
 
   String encode() => jsonEncode(toJson());
@@ -118,6 +123,7 @@ class ReplyVersion {
                 RemoteUsage.tryDecode(decoded['remoteUsage'] as String) != null
             ? decoded['remoteUsage'] as String
             : null,
+        fallback: ReplyFallback.tryDecode(decoded['fallback'])?.encode(),
       );
     } catch (_) {
       return null;
@@ -136,7 +142,8 @@ class ReplyVersion {
         other.timestamp == timestamp &&
         other.modelId == modelId &&
         other.avatarSeed == avatarSeed &&
-        other.remoteUsage == remoteUsage;
+        other.remoteUsage == remoteUsage &&
+        other.fallback == fallback;
   }
 
   @override
@@ -150,5 +157,6 @@ class ReplyVersion {
         modelId,
         avatarSeed,
         remoteUsage,
+        fallback,
       );
 }

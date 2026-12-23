@@ -78,6 +78,11 @@ class ChatMessage {
   @HiveField(13)
   final String? remoteUsage;
 
+  /// Encoded [ReplyFallback] when a paired computer did not answer and a model
+  /// on this phone did. Null for every other message.
+  @HiveField(14)
+  final String? fallback;
+
   // Cache hashCode to avoid expensive re-calculation, especially for messages with images.
   // This is safe because the images list is made unmodifiable in the constructor.
   // ignore: prefer_final_fields
@@ -98,6 +103,7 @@ class ChatMessage {
     List<String>? versions,
     int? activeVersion,
     this.remoteUsage,
+    this.fallback,
   })  : images = images != null ? List.unmodifiable(images) : null,
         attachments =
             attachments != null ? List.unmodifiable(attachments) : null,
@@ -124,6 +130,7 @@ class ChatMessage {
     Object? versions = _chatMessageUnset,
     Object? activeVersion = _chatMessageUnset,
     Object? remoteUsage = _chatMessageUnset,
+    Object? fallback = _chatMessageUnset,
   }) {
     return ChatMessage(
       role: role ?? this.role,
@@ -146,6 +153,9 @@ class ChatMessage {
       remoteUsage: identical(remoteUsage, _chatMessageUnset)
           ? this.remoteUsage
           : remoteUsage as String?,
+      fallback: identical(fallback, _chatMessageUnset)
+          ? this.fallback
+          : fallback as String?,
     );
   }
 
@@ -167,7 +177,8 @@ class ChatMessage {
         other.tokensPerSecond == tokensPerSecond &&
         listEquals(other.versions, versions) &&
         other.activeVersion == activeVersion &&
-        other.remoteUsage == remoteUsage;
+        other.remoteUsage == remoteUsage &&
+        other.fallback == fallback;
   }
 
   @override
@@ -188,6 +199,7 @@ class ChatMessage {
       versions != null ? Object.hashAll(versions!) : null,
       activeVersion,
       remoteUsage,
+      fallback,
     );
     return _cachedHashCode!;
   }
@@ -369,6 +381,7 @@ extension ChatMessageVersions on ChatMessage {
       versions: others.isEmpty ? null : others,
       activeVersion: others.isEmpty ? null : activeIndex,
       remoteUsage: active.remoteUsage,
+      fallback: active.fallback,
     );
   }
 }

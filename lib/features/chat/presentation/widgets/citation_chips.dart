@@ -83,30 +83,19 @@ String _linkCitationsInText(String text, List<MessageCitation> citations) {
   return result;
 }
 
-/// Chips under a reply that list the document passages the model was given,
-/// or an honest ungrounded notice when retrieval ran and found nothing.
-/// Tapping a chip opens the exact passage in a Liquid Glass sheet.
-class CitationChips extends StatelessWidget {
-  const CitationChips({
-    super.key,
-    required this.citations,
-    required this.textColor,
-    this.fontSize = 14,
-    this.ragAttempted = false,
-    this.retrievalNotice,
-  });
+/// One short fact about how a reply came about.
+class ReplyNoticePill extends StatelessWidget {
+  const ReplyNoticePill(this.notice, {super.key});
 
-  final List<MessageCitation> citations;
-  final Color textColor;
-  final double fontSize;
-  final bool ragAttempted;
-  final String? retrievalNotice;
+  final String notice;
 
-  Widget _buildNoticePill(BuildContext context, String notice) {
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Semantics(
       label: notice,
+      excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
@@ -138,6 +127,26 @@ class CitationChips extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Chips under a reply that list the document passages the model was given,
+/// or an honest ungrounded notice when retrieval ran and found nothing.
+/// Tapping a chip opens the exact passage in a Liquid Glass sheet.
+class CitationChips extends StatelessWidget {
+  const CitationChips({
+    super.key,
+    required this.citations,
+    required this.textColor,
+    this.fontSize = 14,
+    this.ragAttempted = false,
+    this.retrievalNotice,
+  });
+
+  final List<MessageCitation> citations;
+  final Color textColor;
+  final double fontSize;
+  final bool ragAttempted;
+  final String? retrievalNotice;
 
   @override
   Widget build(BuildContext context) {
@@ -150,10 +159,10 @@ class CitationChips extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (hasNotice) _buildNoticePill(context, notice),
+            if (hasNotice) ReplyNoticePill(notice),
             if (ragAttempted) ...[
               if (hasNotice) const SizedBox(height: 6),
-              _buildNoticePill(context, 'No supporting sources retrieved'),
+              ReplyNoticePill('No supporting sources retrieved'),
             ],
           ],
         ),
@@ -168,7 +177,7 @@ class CitationChips extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (hasNotice) ...[
-            _buildNoticePill(context, notice),
+            ReplyNoticePill(notice),
             const SizedBox(height: 8),
           ],
           Text(

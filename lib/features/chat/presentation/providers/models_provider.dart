@@ -44,6 +44,7 @@ class UnifiedModel {
   final String? defaultReasoning;
 
   /// `'ready'` | `'sign_in'` | `'not_installed'` | `'bridge_offline'` | `'strict_offline'`
+  /// | `'unreachable'`
   final String availabilityState;
 
   UnifiedModel({
@@ -316,21 +317,7 @@ Future<List<UnifiedModel>> _discoverRemoteModels(
   final isLoopback = uri != null && NetworkPolicyService().isLoopback(uri);
   final leavesDevice = !isLoopback;
   if (strictOffline && leavesDevice) {
-    return [
-      UnifiedModel(
-        id: config.selectionId,
-        name: '${config.name} · ${config.modelId}',
-        isLocal: false,
-        size: 0,
-        backend: 'remote',
-        providerId: 'remote:${config.id}',
-        providerLabel: config.name,
-        engine: 'remote',
-        leavesDevice: true,
-        supportsVision: config.supportsVision,
-        availabilityState: 'strict_offline',
-      ),
-    ];
+    return _savedRemoteModels(config, 'strict_offline');
   }
   try {
     final remoteModels = await OpenAiCompatibleInferenceService(config)
@@ -338,7 +325,8 @@ Future<List<UnifiedModel>> _discoverRemoteModels(
         .timeout(timeout);
     return [
       for (final model in remoteModels)
-        if (model.id.endsWith(Uri.encodeComponent(config.modelId)))
+        if (config.paired ||
+            model.id.endsWith(Uri.encodeComponent(config.modelId)))
           UnifiedModel(
             id: model.id,
             name: model.name,
@@ -353,10 +341,34 @@ Future<List<UnifiedModel>> _discoverRemoteModels(
           ),
     ];
   } catch (_) {
-    // Unreachable or policy-blocked providers are not selectable.
-    return const [];
+    // Unreachable or policy-blocked providers are not selectable. A paired
+    // computer is listed as such: it is often just asleep.
+    return config.paired ? _savedRemoteModels(config, 'unreachable') : const [];
   }
 }
+
+List<UnifiedModel> _savedRemoteModels(
+  RemoteProviderConfig config,
+  String availabilityState,
+) =>
+    [
+      for (final modelId in config.pairedModels.isEmpty
+          ? [config.modelId]
+          : config.pairedModels)
+        UnifiedModel(
+          id: RemoteProviderConfig.encodeSelection(config.id, modelId),
+          name: '${config.name} · $modelId',
+          isLocal: false,
+          size: 0,
+          backend: 'remote',
+          providerId: 'remote:${config.id}',
+          providerLabel: config.name,
+          engine: 'remote',
+          leavesDevice: true,
+          supportsVision: config.supportsVision,
+          availabilityState: availabilityState,
+        ),
+    ];
 
 Future<List<UnifiedModel>> _discoverChatGptPlanModels(
   ChatGptResponsesInferenceService? service,

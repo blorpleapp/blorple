@@ -148,6 +148,7 @@ one switch. On-device inference never sends prompts or completions anywhere.
 | `r.jina.ai` or your own page reader | Reading a web page you approve | that page address |
 | MCP servers | Only servers you add | tool requests and the optional token you set |
 | Ollama / OpenAI-compatible servers | Only servers you configure | the prompt and context needed for a reply |
+| Paired computer | Your computer on the same network, encrypted when paired with a code ([guide](docs/PAIRED_COMPUTER.md)) | the prompt and context needed for a reply |
 | OpenAI (`auth.openai.com`, `api.openai.com`) | Only after you choose **Sign in with ChatGPT** in Chat | your prompts and the reply; tokens stay in Android secure storage and are left out of backups |
 | Cloud coding agents (Anthropic, OpenAI, Google, or the provider you set in `pi`) | Only when you start a Code mode session with an agent you installed in Termux and approved | the prompt, files the agent reads and tool output, sent by the agent's own CLI |
 | `raw.githubusercontent.com` | Skill import from a GitHub URL you give | the file request |
