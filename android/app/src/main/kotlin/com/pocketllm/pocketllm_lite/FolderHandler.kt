@@ -208,7 +208,7 @@ class FolderHandler(private val activity: Activity) : MethodChannel.MethodCallHa
         }
         files.sortByDescending { it.second.modified }
 
-        fun row(path: String, doc: Doc, excerpt: String?) = mapOf(
+        fun row(path: String, doc: Doc, excerpt: String?): Map<String, Any?> = mapOf(
             "path" to path,
             "modified" to doc.modified,
             "size" to doc.size,
