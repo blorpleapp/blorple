@@ -32,6 +32,37 @@ class PromptComposition {
 class PromptComposer {
   const PromptComposer();
 
+  static const String memoryExtractionSystemPrompt =
+      'List what the message says about the user: who they are, their life, '
+      'people, projects, goals, likes, and how they want replies. Copy their '
+      'words and add nothing. A task, a question or thanks gives []. '
+      'Reply with a JSON array only.\n'
+      'Types: personalFact, preference, project, people, goal, writingStyle, '
+      'reusableInstruction.';
+
+  /// Sent as earlier turns. Small models follow these better than rules.
+  static const List<(String, String)> memoryExtractionExamples = [
+    (
+      'I work as a nurse and I like tea.',
+      '[{"key":"job","type":"personalFact","fact":"I work as a nurse"},'
+          '{"key":"drink","type":"preference","fact":"I like tea"}]'
+    ),
+    ('Write a story about a dragon', '[]'),
+    (
+      'Hello! My brother Jonas is moving to Lisbon.',
+      '[{"key":"brother","type":"people",'
+          '"fact":"My brother Jonas is moving to Lisbon"}]'
+    ),
+    ('Thank you, great', '[]'),
+    ('Write an email about the meeting on Friday.', '[]'),
+    (
+      'Never use emojis. I want to run a marathon.',
+      '[{"key":"emojis","type":"reusableInstruction",'
+          '"fact":"Never use emojis"},{"key":"marathon","type":"goal",'
+          '"fact":"I want to run a marathon"}]'
+    ),
+  ];
+
   static const String queryRewriteSystemPrompt =
       'Rewrite the user question into a concise search query for local '
       'document retrieval. Include key domain terms and close synonyms that '
