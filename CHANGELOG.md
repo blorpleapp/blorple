@@ -18,7 +18,7 @@ We use a specific versioning pattern:
 ## [Unreleased]
 
 ### Added
-- **Compare CPU and GPU.** Settings > Benchmark runs a model on each processor of your phone and shows its speed, the wait for the first word, memory use and whether it still answers correctly. The compatibility report carries the table.
+- **Compare CPU and GPU.** Settings > System, Benchmark & Updates > Inference Benchmark runs a model on each processor of your phone and shows its speed, the wait for the first word, memory use and whether it still answers correctly. The compatibility report carries the table.
 - **Settings in your language.** Every settings page and sheet is now translated into Spanish, Chinese, Japanese, Korean and Hindi.
 - **Transcripts with times.** Recordings and audio files are transcribed on the phone, and every phrase shows when it was said. Tap a line to hear it, search the text, correct it, or save it as text, Markdown or subtitles (SRT).
 - **Choose a speech model.** Whisper Tiny (42 MB) for English, or Qwen3-ASR (972 MB) for other languages. A long job shows its progress, can be stopped and goes on where it was.

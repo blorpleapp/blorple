@@ -8,7 +8,7 @@ body:
       value: |
         Thank you. Please only report what you actually ran. "It crashed on load" is a valuable result.
 
-        In the app: **Settings > System, Benchmark & Updates > Benchmark**, run a test, then tap **Copy compatibility report** and paste it below. The report contains hardware facts and speed figures only: no prompts, outputs or personal identifiers. Nothing is uploaded by the app.
+        In the app: **Settings > System, Benchmark & Updates > Inference Benchmark**, run a test, then tap **Copy compatibility report** and paste it below. The report contains hardware facts and speed figures only: no prompts, outputs or personal identifiers. Nothing is uploaded by the app.
   - type: dropdown
     id: outcome
     attributes:

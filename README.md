@@ -299,5 +299,6 @@ items. Report security issues privately via [`SECURITY.md`](SECURITY.md).
 [Changelog](CHANGELOG.md) ·
 [Release notes](RELEASE_NOTES.md) ·
 [Device compatibility](docs/DEVICE_COMPATIBILITY.md) ·
+[CPU, GPU and NPU](docs/GPU_AND_NPU.md) ·
 [Known limitations](docs/KNOWN_LIMITATIONS.md) ·
 [Release signing](docs/RELEASE_SIGNING.md)
