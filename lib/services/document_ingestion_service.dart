@@ -121,6 +121,37 @@ class DocumentIngestionService {
     }
   }
 
+  /// Joins [paragraphs] into passages of about [targetTokens]. Neighbouring
+  /// passages share about [overlapTokens], so a fact on the border is found
+  /// from both sides. The passage that reaches the end is the last one.
+  Iterable<({String content, int tokens})> _passages(
+    List<String> paragraphs,
+    int targetTokens,
+    int overlapTokens,
+  ) sync* {
+    final costs = [for (final p in paragraphs) _tokenizer.estimateTokens(p)];
+    var start = 0;
+    while (start < paragraphs.length) {
+      var end = start + 1;
+      var tokens = costs[start];
+      while (end < paragraphs.length && tokens + costs[end] <= targetTokens) {
+        tokens += costs[end++];
+      }
+      yield (
+        content: paragraphs.sublist(start, end).join('\n\n'),
+        tokens: tokens,
+      );
+      if (end == paragraphs.length) return;
+
+      var shared = 0;
+      var next = end;
+      while (next > start + 1 && shared < overlapTokens) {
+        shared += costs[--next];
+      }
+      start = next;
+    }
+  }
+
   List<DocumentChunk> _chunkMarkdown(
     String documentId,
     String markdown, {
@@ -142,26 +173,8 @@ class DocumentIngestionService {
           .map((part) => part.replaceAll(RegExp(r'\s+'), ' ').trim())
           .where((part) => part.isNotEmpty)
           .toList(growable: false);
-      var cursor = 0;
-      while (cursor < paragraphs.length) {
-        final selected = <String>[];
-        var tokens = 0;
-        var index = cursor;
-        while (index < paragraphs.length) {
-          final paragraphTokens = _tokenizer.estimateTokens(paragraphs[index]);
-          if (selected.isNotEmpty && tokens + paragraphTokens > targetTokens) {
-            break;
-          }
-          selected.add(paragraphs[index]);
-          tokens += paragraphTokens;
-          index++;
-        }
-        if (selected.isEmpty) {
-          selected.add(paragraphs[cursor]);
-          index = cursor + 1;
-          tokens = _tokenizer.estimateTokens(paragraphs[cursor]);
-        }
-        final content = selected.join('\n\n');
+      final passages = _passages(paragraphs, targetTokens, overlapTokens);
+      for (final (:content, :tokens) in passages) {
         final hasHeading = section.headingPath.isNotEmpty;
         chunks.add(
           DocumentChunk(
@@ -180,14 +193,6 @@ class DocumentIngestionService {
             },
           ),
         );
-
-        var retainedTokens = 0;
-        var nextCursor = index;
-        while (nextCursor > cursor + 1 && retainedTokens < overlapTokens) {
-          nextCursor--;
-          retainedTokens += _tokenizer.estimateTokens(paragraphs[nextCursor]);
-        }
-        cursor = nextCursor > cursor ? nextCursor : index;
       }
     }
     return chunks;
@@ -394,26 +399,8 @@ class DocumentIngestionService {
       final needsReview = page.usedOcr &&
           page.ocrConfidence != null &&
           page.ocrConfidence! < lowOcrConfidenceThreshold;
-      var cursor = 0;
-      while (cursor < paragraphs.length) {
-        final selected = <String>[];
-        var tokens = 0;
-        var index = cursor;
-        while (index < paragraphs.length) {
-          final paragraphTokens = _tokenizer.estimateTokens(paragraphs[index]);
-          if (selected.isNotEmpty && tokens + paragraphTokens > targetTokens) {
-            break;
-          }
-          selected.add(paragraphs[index]);
-          tokens += paragraphTokens;
-          index++;
-        }
-        if (selected.isEmpty) {
-          selected.add(paragraphs[cursor]);
-          index = cursor + 1;
-          tokens = _tokenizer.estimateTokens(paragraphs[cursor]);
-        }
-        final content = selected.join('\n\n');
+      final passages = _passages(paragraphs, targetTokens, overlapTokens);
+      for (final (:content, :tokens) in passages) {
         chunks.add(
           DocumentChunk(
             id: _uuid.v4(),
@@ -436,14 +423,6 @@ class DocumentIngestionService {
             },
           ),
         );
-
-        var retainedTokens = 0;
-        var nextCursor = index;
-        while (nextCursor > cursor + 1 && retainedTokens < overlapTokens) {
-          nextCursor--;
-          retainedTokens += _tokenizer.estimateTokens(paragraphs[nextCursor]);
-        }
-        cursor = nextCursor > cursor ? nextCursor : index;
       }
     }
     return chunks;

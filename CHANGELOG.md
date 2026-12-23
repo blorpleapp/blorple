@@ -73,6 +73,7 @@ We use a specific versioning pattern:
 
 ### Fixed
 - **Clearer document sources.** A source shows the heading, page or rows it came from instead of a section number, and a question your documents answer no longer offers to turn on Maps.
+- **Document search repeats itself less.** The end of every section and page was stored several times, so copies of one passage could fill the results. Tap Re-index documents in Knowledge Base to clean up documents you added before.
 - When a change in a connected service or folder fails, the chat now says under the reply that nothing was saved there. Small on-device models sometimes answer as if it had worked.
 - Importing a model file on a phone that cannot run models on the device now says so first, as downloading already did.
 - Gemma and other models with a strict chat format now answer in a chat that begins with the assistant's message, for example after you delete the first one.
