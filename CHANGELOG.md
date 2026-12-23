@@ -18,6 +18,7 @@ We use a specific versioning pattern:
 ## [Unreleased]
 
 ### Added
+- **Compare CPU and GPU.** Settings > Benchmark runs a model on each processor of your phone and shows its speed, the wait for the first word, memory use and whether it still answers correctly. The compatibility report carries the table.
 - **Settings in your language.** Every settings page and sheet is now translated into Spanish, Chinese, Japanese, Korean and Hindi.
 - **Transcripts with times.** Recordings and audio files are transcribed on the phone, and every phrase shows when it was said. Tap a line to hear it, search the text, correct it, or save it as text, Markdown or subtitles (SRT).
 - **Choose a speech model.** Whisper Tiny (42 MB) for English, or Qwen3-ASR (972 MB) for other languages. A long job shows its progress, can be stopped and goes on where it was.
@@ -73,6 +74,8 @@ We use a specific versioning pattern:
 
 ### Fixed
 - **Clearer document sources.** A source shows the heading, page or rows it came from instead of a section number, and a question your documents answer no longer offers to turn on Maps.
+- **LiteRT-LM models can use the phone's GPU on Android 12 and newer.** The app had not asked Android for access to the GPU driver.
+- A model that fails to load on the GPU or NPU now loads on the CPU in the same step.
 - **Document search repeats itself less.** The end of every section and page was stored several times, so copies of one passage could fill the results. Tap Re-index documents in Knowledge Base to clean up documents you added before.
 - When a change in a connected service or folder fails, the chat now says under the reply that nothing was saved there. Small on-device models sometimes answer as if it had worked.
 - Importing a model file on a phone that cannot run models on the device now says so first, as downloading already did.

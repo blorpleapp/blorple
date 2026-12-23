@@ -68,6 +68,7 @@ void main() {
     expect((json['device'] as Map).keys.toSet(), {
       'cpuArchitecture',
       'cpuCores',
+      'chip',
       'totalRamGB',
       'availableRamGB',
       'freeStorageGB',

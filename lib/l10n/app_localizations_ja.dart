@@ -3036,6 +3036,29 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsBenchmarkStartTest => 'パフォーマンステストを開始';
 
   @override
+  String get settingsBenchmarkCompare => 'CPU と GPU を比較';
+
+  @override
+  String get settingsBenchmarkProcessorTest => 'プロセッサ';
+
+  @override
+  String settingsBenchmarkProcessorDetail(
+      String firstWord, String ready, String memory) {
+    return '最初の語 $firstWord 秒 · 準備 $ready 秒 · $memory GB';
+  }
+
+  @override
+  String settingsBenchmarkRanOn(String processor) {
+    return '$processor で実行';
+  }
+
+  @override
+  String get settingsBenchmarkWrongAnswer => '誤った回答';
+
+  @override
+  String get settingsBenchmarkDidNotRun => '実行できませんでした';
+
+  @override
   String get settingsBenchmarkSelectModelFirst => '先にモデルを選択またはダウンロードしてください。';
 
   @override

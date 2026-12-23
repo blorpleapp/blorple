@@ -15,6 +15,8 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../services/inference_service.dart';
 import '../../../../services/compatibility_report.dart';
 import '../../../../services/device_spec_service.dart';
+import '../../../../services/llama_cpp_inference_service.dart';
+import '../../../../services/processor_comparison.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../chat/presentation/providers/models_provider.dart';
 
@@ -84,6 +86,7 @@ enum BenchmarkPhase {
   connecting,
   measuringTtft,
   generating,
+  comparing,
   completed,
   error,
 }
@@ -99,6 +102,10 @@ class BenchmarkState {
   final List<BenchmarkRun> history;
   final BenchmarkRun? latestResult;
 
+  /// The last comparison of processors and the model it was made with.
+  final List<ProcessorResult> processors;
+  final String? processorsModel;
+
   BenchmarkState({
     this.isRunning = false,
     this.status = '',
@@ -109,6 +116,8 @@ class BenchmarkState {
     this.liveTokensPerSecond = 0.0,
     this.history = const [],
     this.latestResult,
+    this.processors = const [],
+    this.processorsModel,
   });
 
   BenchmarkState copyWith({
@@ -121,6 +130,8 @@ class BenchmarkState {
     double? liveTokensPerSecond,
     List<BenchmarkRun>? history,
     BenchmarkRun? latestResult,
+    List<ProcessorResult>? processors,
+    String? processorsModel,
   }) {
     return BenchmarkState(
       isRunning: isRunning ?? this.isRunning,
@@ -132,6 +143,8 @@ class BenchmarkState {
       liveTokensPerSecond: liveTokensPerSecond ?? this.liveTokensPerSecond,
       history: history ?? this.history,
       latestResult: latestResult ?? this.latestResult,
+      processors: processors ?? this.processors,
+      processorsModel: processorsModel ?? this.processorsModel,
     );
   }
 }
@@ -268,13 +281,7 @@ class BenchmarkNotifier extends Notifier<BenchmarkState> {
             metrics.completionTokens <= 0 || metrics.tokenCountsEstimated,
       );
 
-      final updatedHistory = [result, ...state.history];
-
-      final storage = ref.read(storageServiceProvider);
-      await storage.saveSetting(
-        'benchmark_history_runs',
-        updatedHistory.map((e) => e.toJson()).toList(),
-      );
+      final updatedHistory = await _addToHistory([result]);
 
       state = state.copyWith(
         isRunning: false,
@@ -293,10 +300,96 @@ class BenchmarkNotifier extends Notifier<BenchmarkState> {
     }
   }
 
+  Future<List<BenchmarkRun>> _addToHistory(List<BenchmarkRun> runs) async {
+    final history = [...runs, ...state.history];
+    await ref.read(storageServiceProvider).saveSetting(
+          'benchmark_history_runs',
+          history.map((run) => run.toJson()).toList(),
+        );
+    return history;
+  }
+
+  ProcessorComparison? _comparison;
+
+  /// Runs [modelId] on the CPU and the GPU, and on the NPU where it can.
+  Future<void> compareProcessors(String modelId) async {
+    if (state.isRunning) return;
+    state = state.copyWith(
+      isRunning: true,
+      status: '',
+      phase: BenchmarkPhase.connecting,
+    );
+    try {
+      final service = await ref
+          .read(inferenceServiceFactoryProvider)
+          .chooseForModel(modelId);
+      if (service is! LlamaCppInferenceService) {
+        throw const InferenceError('This model does not run on the phone.');
+      }
+      final device = ref.read(deviceSpecServiceProvider);
+      final comparison = _comparison = ProcessorComparison(
+        service: service,
+        readDevice: () => device.getHardwareProfile(refresh: true),
+      );
+      final results = await comparison.run(
+        modelId,
+        onRound: (processor, round) => state = state.copyWith(
+          phase: BenchmarkPhase.comparing,
+          status: round == 0
+              ? processor.name.toUpperCase()
+              : '${processor.name.toUpperCase()} · $round/${comparison.rounds}',
+        ),
+      );
+      final profile = await device.getHardwareProfile();
+      final runs = [
+        for (final result in results)
+          if (result.error == null)
+            BenchmarkRun(
+              id: const Uuid().v4(),
+              modelName: modelId,
+              timestamp: DateTime.now(),
+              timeToFirstTokenMs: result.firstWordMs,
+              tokensPerSecond: result.tokensPerSecond,
+              totalTokens: result.tokens,
+              totalTimeMs: result.totalMs,
+              promptType: 'Processor Test',
+              backend: (result.used ?? result.requested).name.toUpperCase(),
+              deviceArchitecture: profile.cpuArchitecture,
+              thermalState: result.thermalState,
+              tokenCountsEstimated: false,
+            ),
+      ];
+      final history = runs.isEmpty ? state.history : await _addToHistory(runs);
+      state = state.copyWith(
+        isRunning: false,
+        phase: BenchmarkPhase.completed,
+        history: history,
+        processors: results,
+        processorsModel: modelId,
+        latestResult: runs.isEmpty
+            ? null
+            : runs.reduce(
+                (a, b) => b.tokensPerSecond > a.tokensPerSecond ? b : a,
+              ),
+      );
+    } catch (error) {
+      state = state.copyWith(
+        isRunning: false,
+        status: 'Error: $error',
+        phase: BenchmarkPhase.error,
+        errorMessage: '$error',
+      );
+    } finally {
+      _comparison = null;
+    }
+  }
+
+  void stopComparison() => _comparison?.cancel();
+
   Future<void> clearHistory() async {
     final storage = ref.read(storageServiceProvider);
     await storage.saveSetting('benchmark_history_runs', []);
-    state = state.copyWith(history: [], latestResult: null);
+    state = BenchmarkState();
   }
 }
 
@@ -342,6 +435,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
         return l10n.settingsBenchmarkCompleted;
       case BenchmarkPhase.error:
         return l10n.settingsErrorPrefix(state.errorMessage ?? '');
+      case BenchmarkPhase.comparing:
       case BenchmarkPhase.idle:
         return state.status;
     }
@@ -355,6 +449,8 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
         return l10n.settingsBenchmarkComplexReasoning;
       case 'Custom Prompt':
         return l10n.settingsBenchmarkCustomPrompt;
+      case 'Processor Test':
+        return l10n.settingsBenchmarkProcessorTest;
       default:
         return promptType;
     }
@@ -644,7 +740,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
             const SizedBox(height: 24),
 
             // Start Test Button
-            if (!state.isRunning)
+            if (!state.isRunning) ...[
               SizedBox(
                 width: double.infinity,
                 child: PocketActionButton(
@@ -676,8 +772,60 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                         );
                   },
                 ),
-              )
-            else ...[
+              ),
+              if (availableModels.any(
+                (model) => model.id == _selectedModelId && model.isLocal,
+              )) ...[
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: PocketActionButton(
+                    label: l10n.settingsBenchmarkCompare,
+                    icon: Icons.compare_arrows_rounded,
+                    variant: PocketButtonVariant.secondary,
+                    height: 50,
+                    onPressed: () => ref
+                        .read(benchmarkProvider.notifier)
+                        .compareProcessors(_selectedModelId!),
+                  ),
+                ),
+              ],
+            ] else if (state.phase == BenchmarkPhase.comparing) ...[
+              GlassPanel(
+                radius: 22,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          state.status,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      PocketActionButton(
+                        label: l10n.cancel,
+                        variant: PocketButtonVariant.secondary,
+                        height: 48,
+                        onPressed:
+                            ref.read(benchmarkProvider.notifier).stopComparison,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ] else ...[
               // Live Progress Panel
               GlassPanel(
                 radius: 22,
@@ -734,6 +882,21 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
               ),
             ],
             const SizedBox(height: 24),
+
+            if (state.processors.isNotEmpty) ...[
+              Text(
+                l10n.settingsBenchmarkProcessorTest,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              for (final result in state.processors) ...[
+                _ProcessorCard(result),
+                const SizedBox(height: 10),
+              ],
+              const SizedBox(height: 14),
+            ],
 
             // Latest Result Display
             if (state.latestResult != null) ...[
@@ -939,14 +1102,17 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
   Future<void> _copyCompatibilityReport(BenchmarkRun run) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final state = ref.read(benchmarkProvider);
     try {
       final profile = await ref.read(deviceHardwareProfileProvider.future);
       final info = await PackageInfo.fromPlatform();
       final report = CompatibilityReport(
         generatedAtUtc: DateTime.now().toUtc(),
         appVersion: info.version,
+        androidRelease: profile.androidVersion,
         cpuArchitecture: profile.cpuArchitecture,
         cpuCores: profile.cpuCores,
+        chip: profile.socModel,
         totalRamGB: profile.totalRamGB,
         availableRamGB: profile.availableRamGB,
         freeStorageGB: profile.availableStorageGB,
@@ -959,6 +1125,9 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
         totalTokens: run.totalTokens,
         totalTimeMs: run.totalTimeMs,
         tokenCountsEstimated: run.tokenCountsEstimated,
+        processors: state.processorsModel == run.modelName
+            ? state.processors
+            : const [],
       );
       await Clipboard.setData(ClipboardData(text: report.toMarkdown()));
       messenger.showSnackBar(
@@ -1025,6 +1194,84 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProcessorCard extends StatelessWidget {
+  final ProcessorResult result;
+
+  const _ProcessorCard(this.result);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    String seconds(int ms) => (ms / 1000).toStringAsFixed(1);
+    final ran = result.error == null;
+    final note = !ran
+        ? l10n.settingsBenchmarkDidNotRun
+        : !result.answeredCorrectly
+            ? l10n.settingsBenchmarkWrongAnswer
+            : result.fellBack
+                ? l10n.settingsBenchmarkRanOn(result.used!.name.toUpperCase())
+                : null;
+    return GlassPanel(
+      radius: 20,
+      shadow: false,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    result.requested.name.toUpperCase(),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (ran)
+                  Text(
+                    '${result.tokensPerSecond.toStringAsFixed(1)} t/s',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+              ],
+            ),
+            if (ran) ...[
+              const SizedBox(height: 4),
+              Text(
+                l10n.settingsBenchmarkProcessorDetail(
+                  seconds(result.firstWordMs),
+                  seconds(result.readyMs),
+                  (result.peakMemoryBytes / 1e9).toStringAsFixed(1),
+                ),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+            if (note != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                note,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: ran && result.answeredCorrectly
+                      ? colors.onSurfaceVariant
+                      : colors.error,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ],
         ),
       ),
