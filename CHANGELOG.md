@@ -76,8 +76,9 @@ We use a specific versioning pattern:
 
 ### Fixed
 - **Small context windows keep the conversation.** With a 2K or 3K window the reply took all the room, so the model forgot your previous message and then said the window was full.
+- **The Context sheet counts what is sent.** It also counted the thinking of earlier replies, which is not sent again, and warned too early that messages do not fit.
 - **Deleting a chat deletes all of it.** The summary of a long chat stayed on the phone and went into exports. It now goes with the chat, and summaries left behind by earlier versions are removed at the next start.
-- **Remembered facts are your own.** "Remember facts from chats" saves only what you wrote, never something the model made up, and questions no longer turn into facts. Small models now find the facts they used to miss.
+- **Remembered facts are your own.** "Remember facts from chats" saves only what you wrote, never something the model made up, and questions and requests no longer turn into facts. Small models now find the facts they used to miss.
 - On-device models get only the saved facts that fit your message, so an answer no longer mentions something unrelated.
 - **A chat keeps its Knowledge Base and tools switches.** They were lost when the app closed, and came along when you opened another chat.
 - **Clearer document sources.** A source shows the heading, page or rows it came from instead of a section number, and a question your documents answer no longer offers to turn on Maps.

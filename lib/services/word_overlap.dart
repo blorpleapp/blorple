@@ -20,6 +20,24 @@ class WordOverlap {
     'should', 'is', 'are', 'am', 'was', 'were', 'has', 'have',
   };
 
+  /// Words before the one that shows what a sentence is.
+  static const _openers = {
+    'now', 'then', 'please', 'ok', 'okay', 'thanks', 'and', 'so', 'also', //
+    'hi', 'hello', 'hey',
+  };
+
+  static const _requestStarts = {
+    'write', 'list', 'give', 'make', 'create', 'generate', 'explain', //
+    'describe', 'summarize', 'summarise', 'translate', 'show', 'draft',
+    'compare', 'calculate', 'solve', 'fix', 'rewrite', 'find', 'search',
+    'suggest', 'help', 'continue', 'plan', 'tell',
+  };
+
+  /// A request with one of these can still say something about the person.
+  static const _aboutThePerson = {
+    'i', 'im', 'my', 'we', 'our', 'always', 'never', //
+  };
+
   /// Words that say little about the subject, also used to word a fact.
   static const _fillers = {
     'a', 'an', 'the', 'i', 'im', 'me', 'my', 'mine', 'you', 'your', 'he', //
@@ -32,14 +50,18 @@ class WordOverlap {
     'called', 'named',
   };
 
-  /// [text] without its questions.
+  /// [text] without its questions and requests.
   static String statements(String text) =>
       text.split(_sentenceEnd).where((sentence) {
         if (sentence.trim().isEmpty || _question.hasMatch(sentence)) {
           return false;
         }
-        final first = Bm25Scorer.tokenize(sentence).firstOrNull;
-        return first != null && !_questionStarts.contains(first);
+        final words = Bm25Scorer.tokenize(sentence);
+        final first =
+            words.where((word) => !_openers.contains(word)).firstOrNull;
+        if (first == null || _questionStarts.contains(first)) return false;
+        return !_requestStarts.contains(first) ||
+            words.any(_aboutThePerson.contains);
       }).join(' ');
 
   static List<String> contentWords(String text) => [
