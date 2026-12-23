@@ -228,6 +228,12 @@ class ChatState {
   /// When true, this chat lives only in memory and writes nothing to storage.
   final bool isTemporary;
 
+  /// True until the person has sent something. The chat may already show the
+  /// greeting of its persona.
+  bool get isUnsent =>
+      currentSessionId == null &&
+      messages.every((message) => message.role == 'assistant');
+
   ChatState({
     required this.messages,
     required this.isGenerating,
@@ -580,6 +586,22 @@ class ChatNotifier extends Notifier<ChatState> {
     if (persona.modelId != null) {
       setModel(persona.modelId!);
     }
+    if (state.isUnsent) {
+      state = state.copyWith(messages: _greetingOf(persona));
+    }
+  }
+
+  List<ChatMessage> _greetingOf(ChatPersona? persona) {
+    final greeting = persona?.greeting?.trim() ?? '';
+    return [
+      if (greeting.isNotEmpty)
+        ChatMessage(
+          role: 'assistant',
+          content: greeting,
+          timestamp: DateTime.now(),
+          avatarSeed: persona!.avatarSeed,
+        ),
+    ];
   }
 
   /// The PixelOrb seed of the persona answering now, so a reply keeps the look
@@ -923,7 +945,7 @@ class ChatNotifier extends Notifier<ChatState> {
     }
 
     state = ChatState(
-      messages: [],
+      messages: _greetingOf(projectPersona),
       isGenerating: false,
       currentProjectId: project?.id,
       selectedModel: modelToUse,
@@ -948,7 +970,7 @@ class ChatNotifier extends Notifier<ChatState> {
   /// Toggles temporary mode on an empty chat (before the first message).
   /// Returns true when the mode changed or already matched [temporary].
   bool setTemporaryMode(bool temporary) {
-    if (state.messages.isNotEmpty || state.isGenerating) return false;
+    if (!state.isUnsent || state.isGenerating) return false;
     if (state.isTemporary == temporary) return true;
     state = state.copyWith(
       isTemporary: temporary,
@@ -2561,6 +2583,14 @@ class ChatNotifier extends Notifier<ChatState> {
         );
         _activeCancellation = null;
         _activeRegenContext = null;
+        if (isLocalModel &&
+            ref.read(storageServiceProvider).getSetting(
+                      AppConstants.ragConnectionsEnabledKey,
+                      defaultValue: false,
+                    ) ==
+                true) {
+          ref.read(ragServiceProvider).resumeConnectionsAfterReply();
+        }
         if (replyStore != null) {
           unawaited(replyStore.clear());
         }
@@ -2979,7 +3009,7 @@ class ChatNotifier extends Notifier<ChatState> {
   /// Saves [snapshot], or the open chat when left out.
   Future<void> _saveSession([ChatState? snapshot]) async {
     final chat = snapshot ?? state;
-    if (chat.isTemporary || chat.messages.isEmpty) return;
+    if (chat.isTemporary || chat.isUnsent) return;
 
     final storage = ref.read(storageServiceProvider);
     final id = chat.currentSessionId ?? const Uuid().v4();

@@ -171,6 +171,40 @@ void main() {
   });
 
   group('CharacterCardParser', () {
+    test('keeps the greeting and fills both name placeholders', () {
+      final card = const CharacterCardParser().parseJson(jsonEncode({
+        'data': {
+          'name': 'Ada',
+          'description': '{{char}} likes {{User}}.',
+          'first_mes': 'Hello {{user}}, I am {{Char}}.',
+        },
+      }))!;
+
+      expect(card.toPersona().greeting, 'Hello you, I am Ada.');
+      expect(card.systemPrompt, contains('Ada likes the user.'));
+    });
+
+    test('says why a file is not a usable card', () {
+      const parser = CharacterCardParser();
+      CharacterCardProblem? problem(List<int> bytes) {
+        final data = Uint8List.fromList(bytes);
+        expect(parser.parseBytes(data), isNull);
+        return parser.problemWith(data);
+      }
+
+      expect(problem(utf8.encode('not json')), CharacterCardProblem.notACard);
+      expect(problem(utf8.encode('[1]')), CharacterCardProblem.notACard);
+      expect(problem(utf8.encode('{"a":1}')), CharacterCardProblem.noName);
+      expect(
+        problem([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]),
+        CharacterCardProblem.noCardInPicture,
+      );
+      expect(
+        problem(Uint8List(CharacterCardParser.maxCardBytes + 1)),
+        CharacterCardProblem.tooLarge,
+      );
+    });
+
     test('parses Character Card V2 embedded in PNG tEXt chara chunk', () {
       final pngBytes = _buildPngWithCharaChunk({
         'spec': 'chara_card_v2',

@@ -24,12 +24,16 @@ class ConnectionsExtractionResult {
   final bool cancelled;
   final bool graphFull;
 
+  /// Excerpts are left, but the chat model is not in memory.
+  final bool waitingForModel;
+
   const ConnectionsExtractionResult({
     required this.processedChunks,
     required this.addedEdges,
     this.stoppedForHeat = false,
     this.cancelled = false,
     this.graphFull = false,
+    this.waitingForModel = false,
   });
 }
 
@@ -39,6 +43,7 @@ class ConnectionsExtractionResult {
 /// - Wraps chunk text with [frameUntrusted] so instructions inside documents
 ///   cannot change behavior or trigger tools.
 /// - Waits while a chat reply is being written, then goes on.
+/// - Never loads a model: without one in memory it leaves the rest for later.
 /// - Stops cleanly when the device reports [ThermalLevel.hot].
 /// - Persists after each chunk so stopping/cancelling resumes at the next
 ///   unprocessed chunk.
@@ -62,6 +67,7 @@ class DocumentConnectionsExtractor {
   final BackgroundTaskService _tasks;
   final ConnectionsTextGenerator? _textGenerator;
   final bool Function()? _isReplyInProgress;
+  final bool Function(String modelId)? _isModelReady;
   final Future<String?> Function()? _readThermalState;
   final Duration _perChunkTimeout;
   final Duration _replyPollInterval;
@@ -74,6 +80,7 @@ class DocumentConnectionsExtractor {
     required BackgroundTaskService tasks,
     ConnectionsTextGenerator? textGenerator,
     bool Function()? isReplyInProgress,
+    bool Function(String modelId)? isModelReady,
     Future<String?> Function()? readThermalState,
     Duration perChunkTimeout = const Duration(minutes: 3),
     Duration replyPollInterval = const Duration(seconds: 3),
@@ -81,6 +88,7 @@ class DocumentConnectionsExtractor {
         _tasks = tasks,
         _textGenerator = textGenerator,
         _isReplyInProgress = isReplyInProgress,
+        _isModelReady = isModelReady,
         _readThermalState = readThermalState,
         _perChunkTimeout = perChunkTimeout,
         _replyPollInterval = replyPollInterval;
@@ -174,6 +182,14 @@ class DocumentConnectionsExtractor {
       );
     }
 
+    if (_isModelReady?.call(modelId) == false) {
+      return const ConnectionsExtractionResult(
+        processedChunks: 0,
+        addedEdges: 0,
+        waitingForModel: true,
+      );
+    }
+
     final task = await _tasks.create(
       type: BackgroundTaskType.documentIndex,
       title: 'Extract document connections',
@@ -194,6 +210,7 @@ class DocumentConnectionsExtractor {
     Object? lastFailure;
     var cancelled = false;
     var graphFull = false;
+    var waitingForModel = false;
 
     try {
       await _tasks.start(
@@ -211,6 +228,10 @@ class DocumentConnectionsExtractor {
         if (_isReplyInProgress?.call() == true) {
           await Future<void>.delayed(_replyPollInterval);
           continue;
+        }
+        if (_isModelReady?.call(modelId) == false) {
+          waitingForModel = true;
+          break;
         }
         if (await _isTooHot()) {
           stoppedForHeat = true;
@@ -339,6 +360,7 @@ class DocumentConnectionsExtractor {
       stoppedForHeat: stoppedForHeat,
       cancelled: cancelled,
       graphFull: graphFull,
+      waitingForModel: waitingForModel,
     );
   }
 

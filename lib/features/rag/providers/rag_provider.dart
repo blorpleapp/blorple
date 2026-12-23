@@ -22,6 +22,7 @@ class RagDocumentsState {
 
   /// Connections are on, but the chosen chat model is not on this device.
   final bool connectionsNeedModel;
+  final bool connectionsWaiting;
   final String? embedderError;
 
   RagDocumentsState({
@@ -36,6 +37,7 @@ class RagDocumentsState {
     this.connectionsCount = 0,
     this.connectionsFull = false,
     this.connectionsNeedModel = false,
+    this.connectionsWaiting = false,
     this.embedderError,
   });
 
@@ -77,6 +79,7 @@ class RagDocumentsState {
     int? connectionsCount,
     bool? connectionsFull,
     bool? connectionsNeedModel,
+    bool? connectionsWaiting,
     String? embedderError,
     bool clearEmbedderError = false,
   }) {
@@ -94,6 +97,7 @@ class RagDocumentsState {
       connectionsCount: connectionsCount ?? this.connectionsCount,
       connectionsFull: connectionsFull ?? this.connectionsFull,
       connectionsNeedModel: connectionsNeedModel ?? this.connectionsNeedModel,
+      connectionsWaiting: connectionsWaiting ?? this.connectionsWaiting,
       embedderError:
           clearEmbedderError ? null : (embedderError ?? this.embedderError),
     );
@@ -119,10 +123,19 @@ class RagDocumentsNotifier extends Notifier<RagDocumentsState> {
       unawaited(_refreshConnectionsStats());
     }
 
+    void syncWaiting() {
+      if (_disposed) return;
+      state = state.copyWith(
+        connectionsWaiting: _ragService.connectionsWaiting.value,
+      );
+    }
+
     taskService.tasks.addListener(syncTasks);
+    _ragService.connectionsWaiting.addListener(syncWaiting);
     ref.onDispose(() {
       _disposed = true;
       taskService.tasks.removeListener(syncTasks);
+      _ragService.connectionsWaiting.removeListener(syncWaiting);
     });
     Future.microtask(() async {
       await _loadDocuments();
@@ -131,6 +144,7 @@ class RagDocumentsNotifier extends Notifier<RagDocumentsState> {
     });
     return RagDocumentsState(
       searchOptions: _ragService.searchOptions,
+      connectionsWaiting: _ragService.connectionsWaiting.value,
       tasks: taskService.snapshot
           .where((task) => task.type == BackgroundTaskType.documentIndex)
           .toList(growable: false),

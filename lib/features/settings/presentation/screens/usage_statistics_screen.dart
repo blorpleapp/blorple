@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/providers.dart';
+import '../../../../services/chat_diagnostics.dart';
 import '../../../../services/remote_provider_registry.dart';
 import '../../../../services/remote_usage.dart';
 import '../../../../services/storage_service.dart';
@@ -194,6 +195,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
       builder: (context, constraints) {
         final crossAxisCount = constraints.maxWidth > 600 ? 4 : 2;
         return GridView.count(
+          padding: EdgeInsets.zero,
           crossAxisCount: crossAxisCount,
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
@@ -360,7 +362,15 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
   Widget _buildModelUsageSection(BuildContext context, UsageStatistics stats) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final sortedModels = stats.modelUsage.entries.toList()
+    final usage = <String, int>{};
+    for (final entry in stats.modelUsage.entries) {
+      usage.update(
+        ChatDiagnosticEntry.sanitizeModelName(entry.key),
+        (count) => count + entry.value,
+        ifAbsent: () => entry.value,
+      );
+    }
+    final sortedModels = usage.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
     return Column(
@@ -382,6 +392,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
           child: sortedModels.isEmpty
               ? Center(child: Text(l10n.settingsStatsNoModelUsage))
               : ListView.separated(
+                  padding: EdgeInsets.zero,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: sortedModels.length,
@@ -397,14 +408,18 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              entry.key,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
+                            Expanded(
+                              child: Text(
+                                entry.key,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 12),
                             Text(
                               '${(percentage * 100).toStringAsFixed(0)}%',
                               style: theme.textTheme.labelMedium?.copyWith(

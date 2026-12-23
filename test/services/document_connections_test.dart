@@ -426,6 +426,56 @@ void main() {
       expect(connectionsStore.edgeCount, 3);
     });
 
+    test('waits without an error until the chat model is in memory', () async {
+      final doc = IngestedDocument(
+        id: 'doc-w',
+        title: 'Policy',
+        filename: 'policy.md',
+        totalChunks: 1,
+        sizeBytes: 30,
+        ingestedAt: DateTime.utc(2026, 5, 1),
+      );
+      const chunks = [
+        DocumentChunk(
+          id: 'w1',
+          documentId: 'doc-w',
+          content: 'Harbor Desk reports to Port Office.',
+          index: 0,
+        ),
+      ];
+      var ready = false;
+      final before = tasks.snapshot.length;
+      final extractor = DocumentConnectionsExtractor(
+        store: connectionsStore,
+        tasks: tasks,
+        isModelReady: (_) => ready,
+        textGenerator: ({
+          required systemPrompt,
+          required userPrompt,
+          required modelId,
+          int maxTokens = 256,
+        }) async =>
+            'Harbor Desk | reports to | Port Office',
+      );
+      Future<ConnectionsExtractionResult> run() =>
+          extractor.extractForDocuments(
+            documents: [(document: doc, chunks: chunks)],
+            chatModelId: 'chat-model',
+          );
+
+      expect((await run()).waitingForModel, isTrue);
+      expect(tasks.snapshot.length, before);
+
+      ready = true;
+      final done = await run();
+      expect(done.waitingForModel, isFalse);
+      expect(done.addedEdges, 1);
+
+      // Nothing is left to read, so nothing waits any more.
+      ready = false;
+      expect((await run()).waitingForModel, isFalse);
+    });
+
     test('a model that fails stops the run and leaves no chunk marked as done',
         () async {
       final doc = IngestedDocument(

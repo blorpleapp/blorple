@@ -191,6 +191,7 @@ class RAGService {
   final DocumentConnectionsExtractor? _connectionsExtractor;
   final String? Function()? _selectedChatModelId;
   final Future<bool> Function(String modelId)? _isOnDeviceModel;
+  final Future<void> Function(String modelId)? _loadChatModel;
   static const defaultLlmStepTimeout = Duration(seconds: 15);
 
   final RagTextGenerator? _textGenerator;
@@ -202,6 +203,10 @@ class RAGService {
   final Map<String, IndexingCancellationToken> _activeTokens = {};
   String? _lastEmbedderError;
   bool _connectionsRunAgain = false;
+  bool _connectionsChecked = false;
+
+  /// True while documents still need reading but no chat model is in memory.
+  final ValueNotifier<bool> connectionsWaiting = ValueNotifier(false);
 
   RAGService(
     this._ingestionService,
@@ -213,6 +218,7 @@ class RAGService {
     DocumentConnectionsExtractor? connectionsExtractor,
     String? Function()? selectedChatModelId,
     Future<bool> Function(String modelId)? isOnDeviceModel,
+    Future<void> Function(String modelId)? loadChatModel,
     RagTextGenerator? textGenerator,
     LocalMemoryService? memoryService,
     Duration llmStepTimeout = defaultLlmStepTimeout,
@@ -221,6 +227,7 @@ class RAGService {
         _connectionsExtractor = connectionsExtractor,
         _selectedChatModelId = selectedChatModelId,
         _isOnDeviceModel = isOnDeviceModel,
+        _loadChatModel = loadChatModel,
         _textGenerator = textGenerator,
         _llmStepTimeout = llmStepTimeout,
         _embeddingBatchSize = embeddingBatchSize {
@@ -444,6 +451,12 @@ class RAGService {
     }());
   }
 
+  /// The model is in memory after a reply, so go on with what had to wait.
+  void resumeConnectionsAfterReply() {
+    if (_connectionsChecked && !connectionsWaiting.value) return;
+    scheduleConnectionsExtraction();
+  }
+
   Future<ConnectionsExtractionResult> extractConnectionsNow({
     String? chatModelId,
     IndexingCancellationToken? cancellationToken,
@@ -459,6 +472,8 @@ class RAGService {
     final modelId = chatModelId ?? _selectedChatModelId?.call();
     if (modelId == null ||
         (_isOnDeviceModel != null && !await _isOnDeviceModel(modelId))) {
+      _connectionsChecked = false;
+      connectionsWaiting.value = false;
       return const ConnectionsExtractionResult(
         processedChunks: 0,
         addedEdges: 0,
@@ -479,7 +494,7 @@ class RAGService {
         payload.add((document: doc, chunks: chunks));
       }
     }
-    return extractor.extractForDocuments(
+    final result = await extractor.extractForDocuments(
       documents: payload,
       chatModelId: modelId,
       cancellationToken: cancellationToken,
@@ -489,6 +504,9 @@ class RAGService {
       },
       onGraphChanged: onGraphChanged,
     );
+    _connectionsChecked = true;
+    connectionsWaiting.value = result.waitingForModel;
+    return result;
   }
 
   Future<void> syncMemoryEntry(UserMemoryEntry memory) async {
@@ -1188,6 +1206,16 @@ class RAGService {
         canCallModel &&
         !asksForExactValue(query);
     final rerankActive = effectiveOptions.rerankingEnabled && canCallModel;
+
+    if (rewriteActive || hydeActive || rerankActive) {
+      // The steps below only use a model that is in memory already. The reply
+      // needs the same one right after, so load it now.
+      try {
+        await _loadChatModel?.call(chatModelId);
+      } catch (_) {
+        // The reply reports why the model did not load.
+      }
+    }
 
     void recordNotice(String? next) {
       if (next == null || next.trim().isEmpty) return;
@@ -1908,6 +1936,7 @@ final ragServiceProvider = Provider<RAGService>((ref) {
   final tasks = ref.watch(backgroundTaskServiceProvider);
 
   final runBackgroundModelCall = ref.watch(backgroundModelCallProvider);
+  final inferenceFactory = ref.watch(inferenceServiceFactoryProvider);
 
   final connectionsExtractor = DocumentConnectionsExtractor(
     store: connectionsStore,
@@ -1926,6 +1955,11 @@ final ragServiceProvider = Provider<RAGService>((ref) {
       limit: const Duration(minutes: 2),
     ),
     isReplyInProgress: () => ref.read(chatProvider).isGenerating,
+    isModelReady: (modelId) {
+      final local = inferenceFactory.local();
+      return local is! LocalRuntimeRouter ||
+          local.llama.isLoadedAndCurrent(modelId);
+    },
     readThermalState: () async => (await ref
             .read(deviceSpecServiceProvider)
             .getHardwareProfile(refresh: true))
@@ -1942,6 +1976,13 @@ final ragServiceProvider = Provider<RAGService>((ref) {
     connectionsExtractor: connectionsExtractor,
     selectedChatModelId: () => ref.read(chatProvider).selectedModel,
     isOnDeviceModel: ref.watch(isOnDeviceModelProvider),
+    loadChatModel: (modelId) async {
+      final local = inferenceFactory.local();
+      if (local is LocalRuntimeRouter &&
+          await local.runtimeFor(modelId) != null) {
+        await local.loadModel(modelId);
+      }
+    },
     memoryService: LocalMemoryService(),
     textGenerator: runBackgroundModelCall,
   );

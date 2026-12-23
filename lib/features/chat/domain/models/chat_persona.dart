@@ -34,6 +34,10 @@ class ChatPersona {
   @HiveField(7)
   final List<String> lorebookIds;
 
+  /// What this persona says first in a new chat.
+  @HiveField(8)
+  final String? greeting;
+
   ChatPersona({
     required this.id,
     required this.name,
@@ -43,6 +47,7 @@ class ChatPersona {
     this.modelId,
     this.avatarSeed,
     this.lorebookIds = const [],
+    this.greeting,
   });
 
   ChatPersona copyWith({
@@ -54,6 +59,7 @@ class ChatPersona {
     String? modelId,
     String? avatarSeed,
     List<String>? lorebookIds,
+    String? greeting,
   }) {
     return ChatPersona(
       id: id ?? this.id,
@@ -64,6 +70,7 @@ class ChatPersona {
       modelId: modelId ?? this.modelId,
       avatarSeed: avatarSeed ?? this.avatarSeed,
       lorebookIds: lorebookIds ?? this.lorebookIds,
+      greeting: greeting ?? this.greeting,
     );
   }
 }

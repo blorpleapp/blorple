@@ -54,6 +54,7 @@ class DocumentManagerScreen extends ConsumerWidget {
                 connectionsCount: state.connectionsCount,
                 connectionsFull: state.connectionsFull,
                 connectionsNeedModel: state.connectionsNeedModel,
+                connectionsWaiting: state.connectionsWaiting,
                 isLoading: state.isLoading,
               ),
               if (state.error != null) _ErrorCard(message: state.error!),
@@ -414,6 +415,7 @@ class _SearchOptionsCard extends ConsumerWidget {
   final int connectionsCount;
   final bool connectionsFull;
   final bool connectionsNeedModel;
+  final bool connectionsWaiting;
   final bool isLoading;
 
   const _SearchOptionsCard({
@@ -423,6 +425,7 @@ class _SearchOptionsCard extends ConsumerWidget {
     required this.connectionsCount,
     required this.connectionsFull,
     required this.connectionsNeedModel,
+    required this.connectionsWaiting,
     required this.isLoading,
   });
 
@@ -558,7 +561,9 @@ class _SearchOptionsCard extends ConsumerWidget {
                           ? l10n.ragConnectionsFull(connectionsCount)
                           : connectionsNeedModel
                               ? l10n.ragConnectionsNeedModel
-                              : l10n.ragConnectionsCount(connectionsCount),
+                              : connectionsWaiting
+                                  ? l10n.ragConnectionsWaiting
+                                  : l10n.ragConnectionsCount(connectionsCount),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),

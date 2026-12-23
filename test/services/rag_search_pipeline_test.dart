@@ -158,6 +158,45 @@ void main() {
     expect(result.reranked, isFalse);
   });
 
+  test('the chat model is loaded before a search step asks it', () async {
+    final steps = <String>[];
+    final rag = RAGService(
+      DocumentIngestionService(),
+      EmbeddingService.custom(
+        resolveService: (_) async => _FakeBatchInferenceService(),
+        isModelInstalled: (_) async => false,
+      ),
+      vectorStore,
+      storage,
+      tasks,
+      loadChatModel: (modelId) async => steps.add('load $modelId'),
+      textGenerator: ({
+        required String systemPrompt,
+        required String userPrompt,
+        required String modelId,
+        int maxTokens = 160,
+      }) async {
+        steps.add('ask $modelId');
+        return 'refund terms';
+      },
+    );
+    final file = File('${tempDir.path}/policy.txt');
+    await file.writeAsString(
+      'Our refund terms allow full reimbursement within thirty days.',
+    );
+    await rag.ingestDocument(file);
+
+    await rag.retrieveContext('refund terms', chatModelId: 'chat');
+    expect(steps, isEmpty);
+
+    await rag.retrieveContext(
+      'refund terms',
+      chatModelId: 'chat',
+      optionsOverride: const RagSearchOptions(queryRewriteEnabled: true),
+    );
+    expect(steps, ['load chat', 'ask chat']);
+  });
+
   test('query rewriting falls back to original question on failure or timeout',
       () async {
     final embeddings = EmbeddingService.custom(

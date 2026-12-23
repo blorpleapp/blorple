@@ -1996,6 +1996,24 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get personaGreeting => 'Saludo';
+
+  @override
+  String get characterCardTooLarge => 'Esta tarjeta ocupa más de 8 MB.';
+
+  @override
+  String get characterCardNotInPicture =>
+      'Esta imagen no contiene ningún personaje. Usa el PNG original, no una captura ni una copia comprimida.';
+
+  @override
+  String get characterCardNotACard =>
+      'Este archivo no es una tarjeta de personaje.';
+
+  @override
+  String get characterCardNoName =>
+      'Esta tarjeta no tiene nombre de personaje.';
+
+  @override
   String ragPagesWithoutText(String pages) {
     return 'Páginas sin texto: $pages';
   }
@@ -2243,6 +2261,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get ragConnectionsWaiting => 'Empieza tras la próxima respuesta';
+
+  @override
   String get ragConnectionsNeedModel =>
       'Requiere un modelo de chat en este dispositivo';
 
@@ -2284,12 +2305,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Así es como Blorple lee las respuestas en voz alta.';
 
   @override
-  String get providerInputPriceLabel =>
-      'Precio de entrada por 1M de tokens (USD, opcional)';
+  String get providerInputPriceLabel => 'Entrada, USD por 1M de tokens';
 
   @override
-  String get providerOutputPriceLabel =>
-      'Precio de salida por 1M de tokens (USD, opcional)';
+  String get providerOutputPriceLabel => 'Salida, USD por 1M de tokens';
 
   @override
   String get providerPriceInvalidError =>

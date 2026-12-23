@@ -43,7 +43,8 @@ We use a specific versioning pattern:
 - HTML in a reply previews in place, with a button for full screen.
 - **Report a bug** opens a form. Describe the problem, then open a prefilled GitHub issue or share it with the error log attached.
 - **Reply settings for one chat.** Set the temperature, length and other sampling values for a single chat from its menu. You only see the settings the model's engine can use.
-- **Chat template for GGUF models.** If a model answers with odd symbols or never stops, choose another template in its settings.
+- **Chat template for GGUF models.** If a model answers with odd symbols or never stops, choose another template in its settings: Model Store > Installed, then the settings button.
+- **Character greetings.** An imported character card now opens a new chat with its own first message, and you can edit that greeting. If a card cannot be imported, Blorple says why.
 - **Lorebooks.** Write facts about a world or a project once, and Blorple adds them when their keywords come up. You can import SillyTavern lorebooks and the ones inside character cards.
 - **Better questions for document search.** In Knowledge Base you can let the model reword your question, or write a sample answer to search with, before Blorple looks in your documents. Your own words are always searched too. Both are off by default because they make the reply start later.
 - **Reranking.** The model can sort the passages it found, so the best ones come first. Off by default. If it takes longer than 15 seconds, the normal order is kept.
@@ -106,6 +107,7 @@ We use a specific versioning pattern:
 - Exporting a large error log no longer fails. The log is shared as a file.
 - A small model that repeats the same tool call is told to answer, and is stopped if it keeps going, instead of running up to six full replies and heating the phone.
 - When a model does not load, the error log records the file name, its size, the context and the runtime settings.
+- Usage Statistics shows plain model names, and long ones no longer run off the screen.
 - The import preview no longer labels every character card without a creator as V2.
 - Unexpected errors now appear as unknown in the error log instead of being mislabeled as storage errors.
 - Overheating advice no longer recommends a specific model that may already be in use.

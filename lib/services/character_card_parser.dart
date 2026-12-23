@@ -52,15 +52,20 @@ class ParsedCharacterCard {
       temperature: temperature,
       avatarSeed: seed,
       lorebookIds: lorebook == null ? const [] : [lorebook!.id],
+      greeting: firstMessage,
     );
   }
 }
+
+/// Why [CharacterCardParser.parseBytes] turned a file down.
+enum CharacterCardProblem { tooLarge, noCardInPicture, notACard, noName }
 
 /// Parses Character Card V1 and V2 specifications from PNG images (embedded
 /// base64 `chara` / `ccv3` `tEXt` chunks) or plain JSON files.
 class CharacterCardParser {
   static const int maxCardBytes = 8 * 1024 * 1024;
   static const int maxPromptChars = 16000;
+  static const int maxGreetingChars = 4000;
 
   const CharacterCardParser();
 
@@ -73,6 +78,26 @@ class CharacterCardParser {
       return parseJson(jsonText);
     }
     return parseJson(utf8.decode(bytes, allowMalformed: true));
+  }
+
+  /// The reason [parseBytes] returned null for [bytes].
+  CharacterCardProblem problemWith(Uint8List bytes) {
+    if (bytes.length > maxCardBytes) return CharacterCardProblem.tooLarge;
+    var text = '';
+    if (_isPng(bytes)) {
+      final embedded = extractPngCharaJson(bytes);
+      if (embedded == null) return CharacterCardProblem.noCardInPicture;
+      text = embedded;
+    } else {
+      text = utf8.decode(bytes, allowMalformed: true);
+    }
+    try {
+      return jsonDecode(text) is Map
+          ? CharacterCardProblem.noName
+          : CharacterCardProblem.notACard;
+    } on FormatException {
+      return CharacterCardProblem.notACard;
+    }
   }
 
   /// Extracts and base64-decodes the `chara` or `ccv3` PNG `tEXt` chunk.
@@ -175,8 +200,7 @@ class CharacterCardParser {
       combined = combined.substring(0, maxPromptChars).trim();
     }
 
-    // Replace SillyTavern {{char}} macro with the character's name.
-    combined = combined.replaceAll('{{char}}', name);
+    combined = _fillMacros(combined, name: name, user: 'the user');
 
     Lorebook? lorebook;
     String? lorebookError;
@@ -203,13 +227,29 @@ class CharacterCardParser {
       systemPrompt: combined,
       creator: creator.isEmpty ? null : creator,
       description: description.isEmpty ? null : description,
-      firstMessage:
-          firstMes.isEmpty ? null : firstMes.replaceAll('{{char}}', name),
+      firstMessage: firstMes.isEmpty ? null : _greeting(firstMes, name),
       tags: tags,
       lorebook: lorebook,
       lorebookError: lorebookError,
     );
   }
+
+  static String _greeting(String raw, String name) {
+    final text = _fillMacros(raw, name: name, user: 'you');
+    return text.length > maxGreetingChars
+        ? text.substring(0, maxGreetingChars).trim()
+        : text;
+  }
+
+  /// Fills the SillyTavern `{{char}}` and `{{user}}` placeholders.
+  static String _fillMacros(
+    String text, {
+    required String name,
+    required String user,
+  }) =>
+      text
+          .replaceAll(RegExp(r'\{\{char\}\}', caseSensitive: false), name)
+          .replaceAll(RegExp(r'\{\{user\}\}', caseSensitive: false), user);
 
   static bool _isPng(Uint8List bytes) =>
       bytes.length >= 8 &&

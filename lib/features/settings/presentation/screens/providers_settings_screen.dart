@@ -572,7 +572,11 @@ class _ProvidersSettingsScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.settingsProvidersLocalApiStartFailed('$error')),
+          content: Text(
+            l10n.settingsProvidersLocalApiStartFailed(
+              error is StateError ? error.message : '$error',
+            ),
+          ),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );

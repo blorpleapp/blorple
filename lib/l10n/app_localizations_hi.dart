@@ -1983,6 +1983,22 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get personaGreeting => 'अभिवादन';
+
+  @override
+  String get characterCardTooLarge => 'यह कार्ड 8 MB से बड़ा है।';
+
+  @override
+  String get characterCardNotInPicture =>
+      'इस चित्र में कोई पात्र नहीं है। स्क्रीनशॉट या छोटी की गई प्रति नहीं, मूल PNG चुनें।';
+
+  @override
+  String get characterCardNotACard => 'यह फ़ाइल कैरेक्टर कार्ड नहीं है।';
+
+  @override
+  String get characterCardNoName => 'इस कार्ड में पात्र का नाम नहीं है।';
+
+  @override
   String ragPagesWithoutText(String pages) {
     return 'बिना टेक्स्ट वाले पृष्ठ: $pages';
   }
@@ -2227,6 +2243,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String ragConnectionsFull(int count) {
     return '$count कनेक्शन (सीमा पूरी)';
   }
+
+  @override
+  String get ragConnectionsWaiting => 'अगले जवाब के बाद शुरू होगा';
 
   @override
   String get ragConnectionsNeedModel => 'इस डिवाइस पर मौजूद चैट मॉडल चाहिए';

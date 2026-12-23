@@ -1948,6 +1948,22 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get personaGreeting => '最初のあいさつ';
+
+  @override
+  String get characterCardTooLarge => 'このカードは 8 MB を超えています。';
+
+  @override
+  String get characterCardNotInPicture =>
+      'この画像にはキャラクターが含まれていません。スクリーンショットや圧縮したコピーではなく、元の PNG を使ってください。';
+
+  @override
+  String get characterCardNotACard => 'このファイルはキャラクターカードではありません。';
+
+  @override
+  String get characterCardNoName => 'このカードにはキャラクター名がありません。';
+
+  @override
   String ragPagesWithoutText(String pages) {
     return 'テキストのないページ: $pages';
   }
@@ -2186,6 +2202,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get ragConnectionsWaiting => '次の返信のあとに始まります';
+
+  @override
   String get ragConnectionsNeedModel => 'この端末にあるチャットモデルが必要です';
 
   @override
@@ -2225,10 +2244,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get voiceSampleSentence => 'Blorpleはこのように返信を読み上げます。';
 
   @override
-  String get providerInputPriceLabel => '入力100万トークンあたりの価格（USD・任意）';
+  String get providerInputPriceLabel => '入力 100万トークンの価格 (USD)';
 
   @override
-  String get providerOutputPriceLabel => '出力100万トークンあたりの価格（USD・任意）';
+  String get providerOutputPriceLabel => '出力 100万トークンの価格 (USD)';
 
   @override
   String get providerPriceInvalidError => '0以上の有効な価格を入力してください。';

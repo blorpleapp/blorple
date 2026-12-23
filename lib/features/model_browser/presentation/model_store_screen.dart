@@ -33,6 +33,7 @@ import '../../chat/presentation/providers/chat_provider.dart';
 import '../../chat/presentation/providers/models_provider.dart';
 import '../../media/domain/speech_models.dart';
 import '../../settings/presentation/screens/providers_settings_screen.dart';
+import '../../settings/presentation/widgets/model_settings_dialog.dart';
 import '../domain/hf_model.dart';
 import '../domain/model_store_model.dart';
 import '../domain/ollama_command.dart';
@@ -960,6 +961,20 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
     );
   }
 
+  Widget _modelSettingsButton(ColorScheme colors, String modelId) {
+    return AppIconButton(
+      tooltip:
+          AppLocalizations.of(context).settingsProvidersModelSettingsTooltip,
+      icon: AppIcons.settingsOutlined,
+      size: 18,
+      color: colors.onSurface,
+      onPressed: () => showGlassDialog<void>(
+        context: context,
+        builder: (_) => ModelSettingsDialog(modelName: modelId),
+      ),
+    );
+  }
+
   Widget _buildInstalledLocalRow(
     BuildContext context,
     ThemeData theme,
@@ -1015,6 +1030,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                       ],
                     ),
                   ),
+                  if (!retired) _modelSettingsButton(colors, local.id),
                   AppIconButton(
                     tooltip: 'Delete model',
                     icon: AppIcons.deleteOutlineRounded,
@@ -1118,6 +1134,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                       ],
                     ),
                   ),
+                  _modelSettingsButton(colors, model.id),
                   AppIconButton(
                     tooltip: 'Delete model',
                     icon: AppIcons.deleteOutlineRounded,

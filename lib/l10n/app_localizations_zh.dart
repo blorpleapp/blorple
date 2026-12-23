@@ -1928,6 +1928,21 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get personaGreeting => '开场白';
+
+  @override
+  String get characterCardTooLarge => '此角色卡超过 8 MB。';
+
+  @override
+  String get characterCardNotInPicture => '此图片中没有角色数据。请使用原始 PNG，不要使用截图或压缩后的副本。';
+
+  @override
+  String get characterCardNotACard => '此文件不是角色卡。';
+
+  @override
+  String get characterCardNoName => '此角色卡没有角色名称。';
+
+  @override
   String ragPagesWithoutText(String pages) {
     return '无文字的页面：$pages';
   }
@@ -2163,6 +2178,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String ragConnectionsFull(int count) {
     return '$count 条关联（已达上限）';
   }
+
+  @override
+  String get ragConnectionsWaiting => '将在下一次回复后开始';
 
   @override
   String get ragConnectionsNeedModel => '需要此设备上的聊天模型';

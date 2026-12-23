@@ -1947,6 +1947,22 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get personaGreeting => '첫 인사';
+
+  @override
+  String get characterCardTooLarge => '이 카드는 8MB보다 큽니다.';
+
+  @override
+  String get characterCardNotInPicture =>
+      '이 이미지에는 캐릭터가 없습니다. 스크린샷이나 압축된 사본이 아닌 원본 PNG를 사용하세요.';
+
+  @override
+  String get characterCardNotACard => '이 파일은 캐릭터 카드가 아닙니다.';
+
+  @override
+  String get characterCardNoName => '이 카드에 캐릭터 이름이 없습니다.';
+
+  @override
   String ragPagesWithoutText(String pages) {
     return '텍스트가 없는 페이지: $pages';
   }
@@ -2184,6 +2200,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String ragConnectionsFull(int count) {
     return '연결 $count개(한도 도달)';
   }
+
+  @override
+  String get ragConnectionsWaiting => '다음 답변 후에 시작됩니다';
 
   @override
   String get ragConnectionsNeedModel => '이 기기에 있는 채팅 모델이 필요합니다';
