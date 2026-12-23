@@ -349,6 +349,34 @@ void main() {
     expect(reranked.reranked, isTrue);
     expect(reranked.results.first.chunk.id, 'chunk-b');
 
+    // A model that puts the best search hit last does not push it out.
+    await vectorStore.storeDocument(
+      doc.copyWith(id: 'doc-more'),
+      const [
+        DocumentChunk(
+          id: 'chunk-c',
+          documentId: 'doc-more',
+          index: 0,
+          content: 'Alpha widget sizes and colours are listed in the appendix.',
+          metadata: {'filename': 'more.txt'},
+        ),
+      ],
+      null,
+    );
+    responseToReturn = '[2, 3, 1]';
+    final blended = await rag.retrieveContext(
+      'alpha widget',
+      topK: 2,
+      chatModelId: 'loaded-chat',
+      optionsOverride: const RagSearchOptions(rerankingEnabled: true),
+    );
+    expect(blended.reranked, isTrue);
+    expect(
+      blended.results.map((result) => result.chunk.id),
+      ['chunk-b', 'chunk-a'],
+    );
+    await vectorStore.deleteDocument('doc-more');
+
     // Parse failure keeps original order
     responseToReturn = 'Sorry, I prefer passage two.';
     final malformed = await rag.retrieveContext(

@@ -1362,7 +1362,24 @@ class RAGService {
         chatModelId: chatModelId,
       );
       if (reranked != null) {
-        finalResults = reranked;
+        // Small models rank unreliably, so their order is weighed against the
+        // search order instead of replacing it. They decide a draw.
+        final scores = reciprocalRankFusion([
+          for (final list in [mergedCandidates, reranked])
+            [for (final result in list) result.chunk.id],
+        ]);
+        final place = {
+          for (final (index, result) in reranked.indexed)
+            result.chunk.id: index,
+        };
+        finalResults = [...reranked]..sort((left, right) {
+            final byScore = scores[right.chunk.id]!.compareTo(
+              scores[left.chunk.id]!,
+            );
+            return byScore != 0
+                ? byScore
+                : place[left.chunk.id]!.compareTo(place[right.chunk.id]!);
+          });
         didRerank = true;
       }
     }

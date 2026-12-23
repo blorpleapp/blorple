@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'bm25_scorer.dart';
 import 'untrusted_context.dart';
 
 class PromptLayer {
@@ -50,6 +53,33 @@ class PromptComposer {
 
   static String buildHydePrompt(String query) => 'Question:\n${query.trim()}';
 
+  /// The part of [text] that shares the most words with [query]. The start of
+  /// a passage often says nothing about the answer further down.
+  static String _bestExcerpt(String text, String query, int maxChars) {
+    if (text.length <= maxChars) return text;
+    final wanted = Bm25Scorer.tokenize(query).toSet();
+    final starts = [
+      0,
+      for (final end in RegExp(r'[.!?]\s+|[。！？]').allMatches(text)) end.end,
+    ];
+    var best = '';
+    var bestScore = -1;
+    for (final start in starts) {
+      if (start >= text.length) break;
+      final end = math.min(start + maxChars, text.length);
+      final part = text.substring(start, end);
+      final score =
+          Bm25Scorer.tokenize(part).toSet().intersection(wanted).length;
+      if (score > bestScore) {
+        bestScore = score;
+        best =
+            '${start > 0 ? '...' : ''}$part${end < text.length ? '...' : ''}';
+      }
+      if (end == text.length) break;
+    }
+    return best;
+  }
+
   static String buildListwiseRerankPrompt({
     required String query,
     required List<String> passages,
@@ -61,10 +91,9 @@ class PromptComposer {
       ..writeln('Candidate passages:');
     for (var i = 0; i < passages.length; i++) {
       final cleaned = passages[i].replaceAll(RegExp(r'\s+'), ' ').trim();
-      final clipped = cleaned.length > maxPassageChars
-          ? '${cleaned.substring(0, maxPassageChars)}...'
-          : cleaned;
-      buffer.writeln('[${i + 1}] $clipped');
+      buffer.writeln(
+        '[${i + 1}] ${_bestExcerpt(cleaned, query, maxPassageChars)}',
+      );
     }
     buffer.writeln();
     buffer.write(
