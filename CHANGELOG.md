@@ -75,6 +75,8 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- **Connectors stay out of questions that are not about them.** "Which Android version…" made an on-device model ask for a Notion tool, because both contain the word "version".
+- **No means no.** After you cancel a tool, the model goes on without it instead of asking for it again. A tool that keeps failing is also stopped after the second try.
 - **No more frozen screen on the Pixel 10.** Running a model on its GPU could hang the graphics driver, so the phone had to be restarted. Models now stay on the CPU on phones with a PowerVR GPU.
 - **Code is easier to read.** The background animation no longer shows through a code block in a reply.
 - **Small models leave your folders alone.** With a folder connected, a model on the phone searched it even for "suggest three names for a cat". It is now offered your folders only when you ask for a file, a note or a folder by name, so other replies start sooner.

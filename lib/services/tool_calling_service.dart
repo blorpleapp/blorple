@@ -105,6 +105,9 @@ class ToolExecutionResult {
   final int? durationMs;
   final bool blockedByPolicy;
 
+  /// The person said no when asked.
+  final bool declined;
+
   const ToolExecutionResult({
     required this.call,
     required this.success,
@@ -112,6 +115,7 @@ class ToolExecutionResult {
     this.error,
     this.durationMs,
     this.blockedByPolicy = false,
+    this.declined = false,
   });
 
   String get modelContent => jsonEncode({
@@ -1642,6 +1646,7 @@ class ToolCallingService {
         return ToolExecutionResult(
           call: normalizedCall,
           success: false,
+          declined: true,
           error: 'Tool execution was not confirmed by the user.',
           durationMs: stopwatch.elapsedMilliseconds,
         );

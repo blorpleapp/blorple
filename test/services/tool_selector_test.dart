@@ -214,6 +214,20 @@ void main() {
       expect(offered(const []), isEmpty);
     });
 
+    test('an everyday word is not a request for a connector', () {
+      List<String> versions(String ask) => ToolSelector.forOnDevice(
+            [ask],
+            [
+              for (final tool in ['notion_view_version', 'notion_get_events'])
+                (id: tool, server: 'Notion', tool: tool, readOnly: false),
+            ],
+          );
+      expect(versions('Which Android version can use the GPU?'), isEmpty);
+      expect(versions('View the text of my document'), isEmpty);
+      expect(versions('Show the Notion version').first, 'notion_view_version');
+      expect(versions('Show my events'), ['notion_get_events']);
+    });
+
     test('schemas keep only what a call needs', () {
       final compact = ToolSelector.compactParameters({
         'type': 'object',
@@ -918,6 +932,78 @@ void main() {
         expect(closing.tools, isEmpty);
         expect(closing.messages.first.content, contains('freeRam: 1'));
         expect(closing.messages.last.content, 'general task');
+      });
+
+      (GenerationPipeline, _ScriptedInference) connector(
+        List<String> replies,
+        Future<String> Function() run,
+      ) {
+        final policy = NetworkPolicyService.test();
+        final toolService = ToolCallingService(networkPolicy: policy);
+        toolService.registerTool(ToolDefinition(
+          name: 'view_page',
+          description: 'Opens a page.',
+          parameters: const {'type': 'object', 'properties': {}},
+          requiresConfirmation: true,
+          handler: (_) => run(),
+        ));
+        final backend = _ScriptedInference(replies);
+        return (
+          GenerationPipeline(
+            resolveInference: (_) async => backend,
+            toolService: toolService,
+            networkPolicy: policy,
+          ),
+          backend,
+        );
+      }
+
+      const view = '{"tool":"view_page","arguments":{}}';
+      const viewOther = '{"tool":"view_page","arguments":{"page":"2"}}';
+      GenerationOptions asking(Future<bool> Function() answer) =>
+          GenerationOptions(
+            enableMemory: false,
+            enableTools: true,
+            allowedTools: const {'view_page'},
+            confirmTool: (_, __) => answer(),
+          );
+
+      test('is told to answer when only the error text changes', () async {
+        var calls = 0;
+        final (pipeline, backend) = connector(
+          [view, view, 'Not found.'],
+          () async => throw StateError('request ${++calls}'),
+        );
+        final result = await pipeline.complete(
+          request,
+          options: asking(() async => true),
+        );
+        expect(result.text, 'Not found.');
+        expect(backend.requests.last.tools, isEmpty);
+      });
+
+      test('asks the person once, and a refusal holds', () async {
+        var asked = 0;
+        Future<bool> refuse() async {
+          asked++;
+          return false;
+        }
+
+        final (pipeline, backend) =
+            connector([view, 'Fine, without it.'], () async => 'page');
+        final result =
+            await pipeline.complete(request, options: asking(refuse));
+        expect(result.text, 'Fine, without it.');
+        expect(backend.requests.last.tools, isEmpty);
+        expect(asked, 1);
+
+        final (stubborn, second) = connector(
+          [view, viewOther, 'All right.'],
+          () async => 'page',
+        );
+        await stubborn.stream(request, options: asking(refuse)).drain<void>();
+        expect(second.requests, hasLength(3));
+        expect(asked, 2);
       });
     });
   });
