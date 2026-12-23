@@ -72,6 +72,7 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- **Document search repeats itself less.** The end of every section and page was stored several times, so copies of one passage could fill the results. Tap Re-index documents in Knowledge Base to clean up documents you added before.
 - When a change in a connected service or folder fails, the chat now says under the reply that nothing was saved there. Small on-device models sometimes answer as if it had worked.
 - Importing a model file on a phone that cannot run models on the device now says so first, as downloading already did.
 - Gemma and other models with a strict chat format now answer in a chat that begins with the assistant's message, for example after you delete the first one.
