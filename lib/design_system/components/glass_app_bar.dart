@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'glass.dart';
+import 'tap_target.dart';
 
 /// A single, adaptive, customizable detached Liquid Glass top bar shared across
 /// screens: a floating glass leading tile (back button or custom [leading]), a
@@ -77,8 +80,9 @@ class LiquidGlassDetachedAppBar extends StatelessWidget
   /// Optional widget placed directly below the floating bar row.
   final PreferredSizeWidget? bottom;
 
-  static const double _barHeight = LiquidGlassSquareButton.size;
-  static const double _verticalGap = 8;
+  /// The tiles look 42 dp high, and their touch areas are 48 dp.
+  static const double _barHeight = TapTarget.size;
+  static const double _verticalGap = 5;
 
   /// Space the body should leave at the top when it extends behind the bar.
   static double bodyInset(
@@ -148,7 +152,13 @@ class LiquidGlassDetachedAppBar extends StatelessWidget
           mainAxisSize: MainAxisSize.min,
           children: [
             for (var i = 0; i < visibleActions.length; i++) ...[
-              if (i > 0) SizedBox(width: actionSpacing),
+              if (i > 0)
+                SizedBox(
+                  width: math.max(
+                    0,
+                    actionSpacing - LiquidGlassSquareButton.margin * 2,
+                  ),
+                ),
               _GlassActionSlot(density: density, child: visibleActions[i]),
             ],
           ],
@@ -226,14 +236,14 @@ class LiquidGlassDetachedAppBar extends StatelessWidget
 
     final Widget barRow = Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: 14,
+        horizontal: 14 - LiquidGlassSquareButton.margin,
         vertical: _verticalGap,
       ),
       child: SizedBox(
         height: _barHeight,
         child: NavigationToolbar(
           centerMiddle: !expandTitle && centerTitle,
-          middleSpacing: 8,
+          middleSpacing: 8 - LiquidGlassSquareButton.margin,
           leading: leadingSlot,
           middle: middle,
           trailing: trailingSlot,
@@ -273,25 +283,30 @@ class LiquidGlassSquareButton extends StatelessWidget {
 
   static const double size = 42;
 
+  /// Invisible touch area on each side of the tile.
+  static const double margin = (TapTarget.size - size) / 2;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: tooltip,
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: GlassPanel(
-          radius: 14,
-          density: density,
-          shadow: true,
-          child: Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: onTap,
-              child: Center(
-                child: Icon(icon, size: 19, color: colors.onSurface),
+    return TapTarget(
+      child: Tooltip(
+        message: tooltip,
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: GlassPanel(
+            radius: 14,
+            density: density,
+            shadow: true,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: onTap,
+                child: Center(
+                  child: Icon(icon, size: 19, color: colors.onSurface),
+                ),
               ),
             ),
           ),
@@ -314,20 +329,10 @@ class _GlassActionSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minWidth: LiquidGlassSquareButton.size,
-        minHeight: LiquidGlassSquareButton.size,
-        maxHeight: LiquidGlassSquareButton.size,
-      ),
-      child: GlassPanel(
-        radius: 14,
-        density: density,
-        shadow: true,
-        child: _ActionButtonThemes(
-          buttonWidth: LiquidGlassSquareButton.size,
-          child: Center(widthFactor: 1, child: child),
-        ),
+    return _GlassTile(
+      density: density,
+      child: _ActionButtonThemes(
+        child: Center(widthFactor: 1, child: child),
       ),
     );
   }
@@ -346,38 +351,52 @@ class _GlassActionGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double slotWidth = children.length >= 3 ? 38 : 40;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minHeight: LiquidGlassSquareButton.size,
-        maxHeight: LiquidGlassSquareButton.size,
-      ),
-      child: GlassPanel(
-        radius: 14,
-        density: density,
-        shadow: true,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3),
-          child: _ActionButtonThemes(
-            buttonWidth: slotWidth,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: children,
-            ),
-          ),
-        ),
+    return _GlassTile(
+      density: density,
+      child: _ActionButtonThemes(
+        child: Row(mainAxisSize: MainAxisSize.min, children: children),
       ),
     );
   }
 }
 
-class _ActionButtonThemes extends StatelessWidget {
-  const _ActionButtonThemes({
-    required this.buttonWidth,
-    required this.child,
-  });
+/// A 42 dp glass tile behind [child], which may be 48 dp high to be easy to
+/// touch.
+class _GlassTile extends StatelessWidget {
+  const _GlassTile({required this.density, required this.child});
 
-  final double buttonWidth;
+  final GlassDensity density;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(
+          minWidth: TapTarget.size,
+          minHeight: TapTarget.size,
+          maxHeight: TapTarget.size,
+        ),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Padding(
+                padding: const EdgeInsets.all(LiquidGlassSquareButton.margin),
+                child: GlassPanel(
+                  radius: 14,
+                  density: density,
+                  shadow: true,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ),
+            child,
+          ],
+        ),
+      );
+}
+
+class _ActionButtonThemes extends StatelessWidget {
+  const _ActionButtonThemes({required this.child});
+
   final Widget child;
 
   @override
@@ -385,11 +404,11 @@ class _ActionButtonThemes extends StatelessWidget {
     return IconButtonTheme(
       data: IconButtonThemeData(
         style: IconButton.styleFrom(
-          minimumSize: Size(buttonWidth, LiquidGlassSquareButton.size),
-          maximumSize: Size(buttonWidth, LiquidGlassSquareButton.size),
+          fixedSize: const Size.square(LiquidGlassSquareButton.size),
+          minimumSize: const Size.square(LiquidGlassSquareButton.size),
           padding: EdgeInsets.zero,
           iconSize: 19,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          tapTargetSize: MaterialTapTargetSize.padded,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -398,13 +417,13 @@ class _ActionButtonThemes extends StatelessWidget {
       child: TextButtonTheme(
         data: TextButtonThemeData(
           style: TextButton.styleFrom(
-            minimumSize: Size(buttonWidth, LiquidGlassSquareButton.size),
+            minimumSize: const Size.square(LiquidGlassSquareButton.size),
             maximumSize: const Size(
               double.infinity,
               LiquidGlassSquareButton.size,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            tapTargetSize: MaterialTapTargetSize.padded,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),

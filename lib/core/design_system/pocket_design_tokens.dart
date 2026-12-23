@@ -173,7 +173,7 @@ class PocketDesignTokens extends ThemeExtension<PocketDesignTokens> {
       fieldFocusBg: const Color(0xCCFFFFFF),
       textStrong: const Color(0xFF111114),
       textPrimary: const Color(0xFF27272E),
-      textSecondary: const Color(0xFF686876),
+      textSecondary: const Color(0xFF565662),
       textMuted: const Color(0xFF9393A1),
       ctaBg: const Color(0xFF141417),
       ctaFg: const Color(0xFFFFFFFF),

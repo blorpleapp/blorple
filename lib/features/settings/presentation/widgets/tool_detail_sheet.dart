@@ -215,6 +215,7 @@ class _ToolDetailSheetState extends State<_ToolDetailSheet> {
                   ),
                 ),
                 LiquidGlassToggle(
+                  semanticLabel: l10n.settingsToolPersonaAccess,
                   value: allAllowed,
                   preset: LiquidGlassTogglePreset.snappy,
                   style: LiquidGlassToggleStyle.compact,
@@ -289,7 +290,7 @@ class _NetworkBadgePill extends StatelessWidget {
     final colors = theme.colorScheme;
     final (label, bg, fg) = switch (badge) {
       ToolNetworkBadge.offline => (
-          l10n.automationStatusBlocked,
+          l10n.settingsBadgeOffline,
           colors.secondaryContainer,
           colors.onSecondaryContainer,
         ),

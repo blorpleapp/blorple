@@ -12,6 +12,7 @@ class DeviceHardwareProfile {
   final double? availableStorageGB;
   final String? thermalState;
   final int? batteryLevel;
+  final double? batteryTemperatureC;
   final String? socModel;
   final String? socManufacturer;
   final String? deviceModel;
@@ -26,6 +27,7 @@ class DeviceHardwareProfile {
     required this.availableStorageGB,
     required this.thermalState,
     this.batteryLevel,
+    this.batteryTemperatureC,
     this.socModel,
     this.socManufacturer,
     this.deviceModel,
@@ -110,6 +112,10 @@ class DeviceSpecService {
       availableStorageGB: gib(values['availableStorageBytes']),
       thermalState: values['thermalState'] as String?,
       batteryLevel: values['batteryLevel'] as int?,
+      batteryTemperatureC: switch (values['batteryTemperature']) {
+        final num tenths => tenths / 10,
+        _ => null,
+      },
       socModel: values['socModel'] as String?,
       socManufacturer: values['socManufacturer'] as String?,
       deviceModel: values['deviceModel'] as String?,

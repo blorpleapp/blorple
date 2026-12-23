@@ -32,33 +32,13 @@ class _NetworkAuditLogScreenState extends State<NetworkAuditLogScreen> {
         title: l10n.settingsNetworkAuditTitle,
         onBack: () => Navigator.pop(context),
         actions: [
-          Tooltip(
-            message: l10n.settingsRefresh,
-            child: SizedBox(
-              width: 40,
-              height: 40,
-              child: GlassPanel(
-                radius: 14,
-                density: GlassDensity.thin,
-                shadow: true,
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      setState(() {});
-                    },
-                    child: Center(
-                      child: AppIcon(
-                        AppIcons.refreshRounded,
-                        size: 18,
-                        color: colors.onSurface,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          IconButton(
+            tooltip: l10n.settingsRefresh,
+            icon: const AppIcon(AppIcons.refreshRounded, size: 18),
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              setState(() {});
+            },
           ),
         ],
       ),

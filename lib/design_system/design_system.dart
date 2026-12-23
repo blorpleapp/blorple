@@ -39,6 +39,7 @@ export 'components/app_overlays.dart';
 export 'components/edge_fade.dart';
 export 'components/glass.dart';
 export 'components/glass_app_bar.dart';
+export 'components/tap_target.dart';
 export 'components/theme_transition.dart';
 export 'components/app_page.dart';
 export 'components/app_states.dart';

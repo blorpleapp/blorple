@@ -62,6 +62,14 @@ class ChatSession {
   @HiveField(17)
   final Map<String, bool>? lorebookOverrides;
 
+  /// Whether this chat answers from the Knowledge Base. Null means off.
+  @HiveField(18)
+  final bool? useRag;
+
+  /// Whether this chat may use tools. Null means on.
+  @HiveField(19)
+  final bool? useTools;
+
   ChatSession({
     required this.id,
     required this.title,
@@ -81,6 +89,8 @@ class ChatSession {
     this.seed,
     this.maxTokens,
     this.lorebookOverrides,
+    this.useRag,
+    this.useTools,
   });
 
   SamplerSettings get samplerSettings => SamplerSettings(
@@ -114,6 +124,8 @@ class ChatSession {
     Object? seed = _chatSessionUnset,
     Object? maxTokens = _chatSessionUnset,
     Object? lorebookOverrides = _chatSessionUnset,
+    bool? useRag,
+    bool? useTools,
   }) {
     return ChatSession(
       id: id ?? this.id,
@@ -152,6 +164,8 @@ class ChatSession {
       lorebookOverrides: identical(lorebookOverrides, _chatSessionUnset)
           ? this.lorebookOverrides
           : lorebookOverrides as Map<String, bool>?,
+      useRag: useRag ?? this.useRag,
+      useTools: useTools ?? this.useTools,
     );
   }
 }

@@ -115,6 +115,7 @@ class ReleaseTourRegistry {
     GlobalKey? projectsKey,
     GlobalKey? modelPickerKey,
     GlobalKey? codeKey,
+    GlobalKey? chatMenuKey,
     VoidCallback? onOpenSidebar,
     VoidCallback? onCloseSidebar,
   }) {
@@ -124,11 +125,11 @@ class ReleaseTourRegistry {
         badgeLabel: "What's New · v1.0.69",
         steps: [
           ReleaseTourStep(
-            targetKey: menuButtonKey,
+            targetKey: chatMenuKey ?? menuButtonKey,
             title: 'Back up to your own Supabase',
             description:
                 'Connect a Supabase project you own and Blorple keeps your chats, files and settings there. Log in on a new phone to get everything back.',
-            tip: 'Open Settings, then Supabase backup.',
+            tip: 'Tap the three dots, then Settings, then Supabase backup.',
             onBeforeEnter: onCloseSidebar,
           ),
           ReleaseTourStep(
@@ -156,20 +157,21 @@ class ReleaseTourRegistry {
             settleDelay: const Duration(milliseconds: 380),
           ),
           ReleaseTourStep(
-            targetKey: menuButtonKey,
+            targetKey: chatMenuKey ?? menuButtonKey,
             title: 'Use this phone from other devices',
             description:
                 'Scan a QR code to chat with the models on this phone from the browser of a laptop or tablet.',
-            tip: 'Open Settings, then Providers, and start the Local API '
+            tip:
+                'Tap the three dots, then Settings, then Providers, and start the Local API '
                 'server with Localhost only off.',
             onBeforeEnter: onCloseSidebar,
           ),
           ReleaseTourStep(
-            targetKey: menuButtonKey,
+            targetKey: chatMenuKey ?? menuButtonKey,
             title: 'Transcripts you can tap',
             description:
                 'Transcribe a recording on this phone, then tap a line to hear it.',
-            tip: 'Open Settings, then Audio & Speech.',
+            tip: 'Tap the three dots, then Settings, then Audio & Speech.',
             onBeforeEnter: onCloseSidebar,
           ),
           ReleaseTourStep(
@@ -177,8 +179,42 @@ class ReleaseTourRegistry {
             title: 'Use the models on your computer',
             description:
                 'Pair a computer on your network by scanning its code, then pick its models here. If it is off, a model on this phone can answer.',
-            tip: 'Open Settings, then Providers, then Computers.',
+            tip:
+                'Tap the three dots, then Settings, then Providers, then Computers.',
             spotlightRadius: 24,
+          ),
+          ReleaseTourStep(
+            targetKey: chatMenuKey ?? menuButtonKey,
+            title: 'New in the chat menu',
+            description:
+                'Start a temporary chat that is not saved, change the reply settings of one chat, or switch on a lorebook with facts the model should know.',
+            tip:
+                'Import SillyTavern lorebooks in Settings, then Prompts & Templates.',
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: composerKey,
+            title: 'Keep every version of a reply',
+            description:
+                'When you write a reply again, the earlier one stays. Swipe the reply to go between them.',
+            tip: 'The model goes on from the version you see.',
+            spotlightRadius: 28,
+          ),
+          ReleaseTourStep(
+            targetKey: chatMenuKey ?? menuButtonKey,
+            title: 'Better answers from your documents',
+            description:
+                'Knowledge Base can reword your question, sort what it finds and follow connections between documents.',
+            tip: 'Tap the three dots, then Settings, then Knowledge Base.',
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: chatMenuKey ?? menuButtonKey,
+            title: 'Storage and Voice',
+            description:
+                'Storage lists the models on this phone and how much space they take. Voice reads replies aloud while they are written.',
+            tip: 'Tap the three dots, then Settings.',
+            onBeforeEnter: onCloseSidebar,
           ),
         ],
       ),
@@ -912,7 +948,9 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
             final badgeFg = colors.onSurface;
 
             return Positioned.fill(
-              child: Material(
+              // A screen reader reads the card, not the screen it covers.
+              child: BlockSemantics(
+                  child: Material(
                 type: MaterialType.transparency,
                 child: Stack(
                   children: [
@@ -920,6 +958,7 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
                     Positioned.fill(
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
                         onTap: () {},
                         child: TweenAnimationBuilder<Rect?>(
                           tween: RectTween(end: targetRect),
@@ -961,7 +1000,7 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
                         child: BackdropFilter(
                           filter: ui.ImageFilter.blur(sigmaX: 26, sigmaY: 26),
                           child: Container(
-                            padding: const EdgeInsets.fromLTRB(17, 15, 17, 14),
+                            padding: const EdgeInsets.fromLTRB(17, 4, 17, 14),
                             decoration: BoxDecoration(
                               color: cardBg,
                               borderRadius: BorderRadius.circular(20),
@@ -1016,8 +1055,6 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
                                           horizontal: 8,
                                           vertical: 4,
                                         ),
-                                        tapTargetSize:
-                                            MaterialTapTargetSize.shrinkWrap,
                                       ),
                                       child: Text(
                                         'Skip',
@@ -1030,7 +1067,6 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 10),
                                 Text(
                                   step.title,
                                   style: TextStyle(
@@ -1170,7 +1206,7 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
                     ),
                   ],
                 ),
-              ),
+              )),
             );
           },
         ),

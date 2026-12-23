@@ -310,6 +310,7 @@ class _McpToolServersSectionState extends ConsumerState<McpToolServersSection> {
                   ),
                 ),
                 trailing: LiquidGlassToggle(
+                  semanticLabel: server.name,
                   value: server.enabled && !strictOffline,
                   preset: LiquidGlassTogglePreset.snappy,
                   style: LiquidGlassToggleStyle.compact,

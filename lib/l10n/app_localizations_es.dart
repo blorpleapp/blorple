@@ -211,10 +211,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatInputSendShortcut => 'Enviar (Ctrl/⌘ + Enter)';
 
   @override
-  String get chatInputAiLimitationsLabel => 'Sobre las limitaciones de AI';
+  String get chatInputAiLimitationsLabel => 'Sobre las limitaciones de la IA';
 
   @override
-  String get chatInputAiLimitationsTitle => 'Limitaciones de AI';
+  String get chatInputAiLimitationsTitle => 'Limitaciones de la IA';
 
   @override
   String get chatInputAiLimitationsBody =>
@@ -225,10 +225,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatInputAiDisclaimer =>
-      'AI puede cometer errores. Verifica la información importante.';
+      'La IA puede cometer errores. Verifica la información importante.';
 
   @override
-  String get chatInputSelectAiPersona => 'Seleccionar persona de AI';
+  String get chatInputSelectAiPersona => 'Seleccionar persona de IA';
 
   @override
   String get chatInputManage => 'Gestionar';
@@ -574,7 +574,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get setupIntro =>
-      'Un modelo es la AI en sí. Ejecuta uno en este teléfono o conecta un servidor que controles. Puedes cambiarlo en cualquier momento.';
+      'Un modelo es la IA en sí. Ejecuta uno en este teléfono o conecta un servidor que controles. Puedes cambiarlo en cualquier momento.';
 
   @override
   String get setupNoFitMessage =>
@@ -3037,6 +3037,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String settingsVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
   String get settingsLatestVersion => 'Ya tienes la última versión.';
 
   @override
@@ -3125,6 +3130,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsBenchmarkStartTest => 'Iniciar prueba de rendimiento';
+
+  @override
+  String get settingsBenchmarkCompare => 'Comparar CPU y GPU';
+
+  @override
+  String get settingsBenchmarkProcessorTest => 'Procesadores';
+
+  @override
+  String settingsBenchmarkProcessorDetail(
+      String firstWord, String ready, String memory) {
+    return 'Primera palabra $firstWord s · listo en $ready s · $memory GB';
+  }
+
+  @override
+  String settingsBenchmarkRanOn(String processor) {
+    return 'Se ejecutó en la $processor';
+  }
+
+  @override
+  String get settingsBenchmarkWrongAnswer => 'Respuesta incorrecta';
+
+  @override
+  String get settingsBenchmarkDidNotRun => 'No se ejecutó';
 
   @override
   String get settingsBenchmarkSelectModelFirst =>
@@ -4562,6 +4590,67 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get replyNothingSavedFolder => 'No se guardó nada en la carpeta.';
+
+  @override
+  String get settingsManageProfile => 'Gestionar perfil';
+
+  @override
+  String get settingsDefaultUserName => 'Usuario de Blorple';
+
+  @override
+  String get settingsCustomizeExperience => 'Personalizar mi experiencia';
+
+  @override
+  String get settingsThinkingToolsDisplay =>
+      'Mostrar razonamiento y herramientas';
+
+  @override
+  String get settingsNotesTitle => 'Notas';
+
+  @override
+  String get settingsAudioSpeech => 'Audio y voz';
+
+  @override
+  String get settingsAllRecordings => 'Todas las grabaciones';
+
+  @override
+  String get settingsSoonBadge => 'Pronto';
+
+  @override
+  String get settingsChatsLocalData => 'Chats y datos locales';
+
+  @override
+  String get settingsSystemTitle => 'Sistema, benchmark y actualizaciones';
+
+  @override
+  String get settingsBuyCoffee => 'Invítame a un café';
+
+  @override
+  String get settingsSponsor => 'Patrocinar';
+
+  @override
+  String get settingsFaqGuide => 'Preguntas frecuentes y guía';
+
+  @override
+  String get settingsReplayOnboarding => 'Repetir la introducción';
+
+  @override
+  String get settingsPrivacyPolicy => 'Política de privacidad';
+
+  @override
+  String get settingsTerms => 'Términos del servicio';
+
+  @override
+  String get settingsAbout => 'Acerca de Blorple';
+
+  @override
+  String get settingsLicenses => 'Licencias de código abierto';
+
+  @override
+  String get chatMenuContext => 'Contexto';
+
+  @override
+  String get settingsBadgeOffline => 'Sin conexión';
 
   @override
   String get modelRetiredTitle => 'Este modelo ya no funciona';

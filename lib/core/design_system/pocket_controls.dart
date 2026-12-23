@@ -6,6 +6,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../design_system/components/tap_target.dart';
 import '../../l10n/app_localizations.dart';
 import 'pocket_design_tokens.dart';
 
@@ -143,10 +144,13 @@ class _PocketGlassSegmentedControlState<T>
                 constraints.maxWidth.isFinite ? constraints.maxWidth : 320.0;
             final innerW = math.max(1.0, totalW - pad * 2);
             final slotW = innerW / count;
+            // The track may look lower than what is easy to touch.
+            final touchH = math.max(widget.height, TapTarget.size);
 
             return RepaintBoundary(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
                 onHorizontalDragStart: (d) {
                   _dragging = true;
                   _posController.stop();
@@ -175,14 +179,8 @@ class _PocketGlassSegmentedControlState<T>
                   _bloomController.reverse();
                   _animateToIndex(_selectedIndex);
                 },
-                child: Container(
-                  height: widget.height,
-                  padding: const EdgeInsets.all(pad),
-                  decoration: BoxDecoration(
-                    color: tokens.segmentedTrackBg,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: tokens.hairline, width: 1.0),
-                  ),
+                child: SizedBox(
+                  height: touchH,
                   child: AnimatedBuilder(
                     animation:
                         Listenable.merge([_posController, _bloomController]),
@@ -201,11 +199,25 @@ class _PocketGlassSegmentedControlState<T>
 
                       return Stack(
                         children: [
+                          Positioned.fill(
+                            top: (touchH - widget.height) / 2,
+                            bottom: (touchH - widget.height) / 2,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: tokens.segmentedTrackBg,
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: tokens.hairline,
+                                  width: 1.0,
+                                ),
+                              ),
+                            ),
+                          ),
                           // Sliding Frosted Liquid Glass Pill Thumb
                           Positioned(
-                            left: pillLeft,
-                            top: 0,
-                            bottom: 0,
+                            left: pad + pillLeft,
+                            top: (touchH - pillH) / 2,
+                            height: pillH,
                             width: pillW,
                             child: Transform.scale(
                               scaleY: (1.0 + bloom * 0.05 - speedNorm * 0.03)
@@ -250,61 +262,66 @@ class _PocketGlassSegmentedControlState<T>
                           ),
 
                           // Segment Labels
-                          Row(
-                            children: [
-                              for (int i = 0; i < count; i++)
-                                Expanded(
-                                  child: Semantics(
-                                    button: true,
-                                    enabled: widget.onChanged != null,
-                                    selected: i == _selectedIndex,
-                                    onTap: widget.onChanged == null
-                                        ? null
-                                        : () => _selectIndex(i),
-                                    child: GestureDetector(
-                                      excludeFromSemantics: true,
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: () => _selectIndex(i),
-                                      child: Center(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            if (widget.options[i].icon !=
-                                                null) ...[
-                                              Icon(
-                                                widget.options[i].icon,
-                                                size: 15,
-                                                color: i == _selectedIndex
-                                                    ? tokens.textStrong
-                                                    : tokens.textSecondary,
-                                              ),
-                                              const SizedBox(width: 6),
-                                            ],
-                                            Flexible(
-                                              child: Text(
-                                                widget.options[i].label,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  fontSize: 13.0,
-                                                  fontWeight:
-                                                      i == _selectedIndex
-                                                          ? FontWeight.w600
-                                                          : FontWeight.w500,
-                                                  letterSpacing: -0.1,
+                          Positioned.fill(
+                            left: pad,
+                            right: pad,
+                            child: Row(
+                              children: [
+                                for (int i = 0; i < count; i++)
+                                  Expanded(
+                                    child: Semantics(
+                                      button: true,
+                                      enabled: widget.onChanged != null,
+                                      selected: i == _selectedIndex,
+                                      onTap: widget.onChanged == null
+                                          ? null
+                                          : () => _selectIndex(i),
+                                      child: GestureDetector(
+                                        excludeFromSemantics: true,
+                                        behavior: HitTestBehavior.opaque,
+                                        onTap: () => _selectIndex(i),
+                                        child: Center(
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              if (widget.options[i].icon !=
+                                                  null) ...[
+                                                Icon(
+                                                  widget.options[i].icon,
+                                                  size: 15,
                                                   color: i == _selectedIndex
                                                       ? tokens.textStrong
                                                       : tokens.textSecondary,
                                                 ),
+                                                const SizedBox(width: 6),
+                                              ],
+                                              Flexible(
+                                                child: Text(
+                                                  widget.options[i].label,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 13.0,
+                                                    fontWeight:
+                                                        i == _selectedIndex
+                                                            ? FontWeight.w600
+                                                            : FontWeight.w500,
+                                                    letterSpacing: -0.1,
+                                                    color: i == _selectedIndex
+                                                        ? tokens.textStrong
+                                                        : tokens.textSecondary,
+                                                  ),
+                                                ),
                                               ),
-                                            ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       );
@@ -683,6 +700,8 @@ class PocketPrecisionBarSlider extends StatefulWidget {
 }
 
 class _PocketPrecisionBarSliderState extends State<PocketPrecisionBarSlider> {
+  static const double _numberFontSize = 13.8;
+
   late final TextEditingController _numController;
   final FocusNode _focusNode = FocusNode();
   bool _dragging = false;
@@ -756,6 +775,22 @@ class _PocketPrecisionBarSliderState extends State<PocketPrecisionBarSlider> {
     final transparentFill = colorScheme.surface.withValues(alpha: 0);
 
     final enabled = widget.onChanged != null;
+    String spoken(double value) => '${_fmt(value)}${widget.unit}';
+    // A screen reader moves in at most 20 swipes from one end to the other.
+    final swipe = math.max(
+      widget.step,
+      ((widget.max - widget.min) / 20 / widget.step).round() * widget.step,
+    );
+    // Fills the touch area around one line of text at the user's text size.
+    final fieldGap = math.max(
+      0.0,
+      (TapTarget.size -
+              MediaQuery.textScalerOf(context).scale(_numberFontSize) * 1.5) /
+          2,
+    );
+    double stepped(int direction) => (widget.value + direction * swipe)
+        .clamp(widget.min, widget.max)
+        .toDouble();
 
     return IgnorePointer(
       ignoring: !enabled,
@@ -782,176 +817,207 @@ class _PocketPrecisionBarSliderState extends State<PocketPrecisionBarSlider> {
                 ),
                 const SizedBox(width: 10),
                 // Overlaid Liquid Glass numeric pill (layered on top of sheet glass)
-                _OverlaidGlassSurface(
-                  width: 82,
-                  height: 36,
-                  radius: 12,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          enabled: enabled,
-                          controller: _numController,
-                          focusNode: _focusNode,
-                          textAlign: widget.unit.isEmpty
-                              ? TextAlign.center
-                              : TextAlign.start,
-                          textAlignVertical: TextAlignVertical.center,
-                          cursorColor: colorScheme.onSurface,
-                          keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true),
-                          onSubmitted: _commitTypedValue,
-                          onTapOutside: (_) {
-                            if (_focusNode.hasFocus) {
-                              _focusNode.unfocus();
-                              _commitTypedValue(_numController.text);
-                            }
-                          },
-                          style: TextStyle(
-                            fontSize: 13.8,
-                            fontWeight: FontWeight.w600,
-                            color: tokens.textStrong,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                          decoration: InputDecoration(
-                            filled: false,
-                            fillColor: transparentFill,
-                            hoverColor: transparentFill,
-                            focusColor: transparentFill,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            disabledBorder: InputBorder.none,
-                            isDense: true,
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
+                Semantics(
+                    label: widget.label,
+                    child: Stack(alignment: Alignment.center, children: [
+                      const _OverlaidGlassSurface(
+                        width: 82,
+                        height: 36,
+                        radius: 12,
+                        child: SizedBox.shrink(),
                       ),
-                      if (widget.unit.isNotEmpty)
-                        Text(
-                          widget.unit,
-                          style: TextStyle(
-                            fontSize: 11.8,
-                            fontWeight: FontWeight.w500,
-                            color: tokens.textMuted,
-                          ),
+                      Container(
+                        width: 82,
+                        height: TapTarget.size,
+                        padding: const EdgeInsets.only(right: 10),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                enabled: enabled,
+                                controller: _numController,
+                                focusNode: _focusNode,
+                                textAlign: widget.unit.isEmpty
+                                    ? TextAlign.center
+                                    : TextAlign.start,
+                                textAlignVertical: TextAlignVertical.center,
+                                cursorColor: colorScheme.onSurface,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                        decimal: true),
+                                onSubmitted: _commitTypedValue,
+                                onTapOutside: (_) {
+                                  if (_focusNode.hasFocus) {
+                                    _focusNode.unfocus();
+                                    _commitTypedValue(_numController.text);
+                                  }
+                                },
+                                style: TextStyle(
+                                  fontSize: _numberFontSize,
+                                  fontWeight: FontWeight.w600,
+                                  color: tokens.textStrong,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures()
+                                  ],
+                                ),
+                                decoration: InputDecoration(
+                                  filled: false,
+                                  fillColor: transparentFill,
+                                  hoverColor: transparentFill,
+                                  focusColor: transparentFill,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  disabledBorder: InputBorder.none,
+                                  isDense: true,
+                                  // The whole pill can be tapped.
+                                  contentPadding: EdgeInsets.fromLTRB(
+                                      10, fieldGap, 0, fieldGap),
+                                ),
+                              ),
+                            ),
+                            if (widget.unit.isNotEmpty)
+                              Text(
+                                widget.unit,
+                                style: TextStyle(
+                                  fontSize: 11.8,
+                                  fontWeight: FontWeight.w500,
+                                  color: tokens.textMuted,
+                                ),
+                              ),
+                          ],
                         ),
-                    ],
-                  ),
-                ),
+                      )
+                    ])),
                 const SizedBox(width: 12),
                 // Chunky Pill Track + Glass-Morphing Vertical Bar Thumb
                 Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final barW = constraints.maxWidth;
-                      final thumbW = _dragging ? 24.0 : 14.0;
-                      final thumbH = _dragging ? 31.0 : 26.0;
-                      final thumbCenterX = (norm * barW).clamp(thumbW * 0.5,
-                          math.max(thumbW * 0.5, barW - thumbW * 0.5));
+                  child: Semantics(
+                      slider: true,
+                      enabled: enabled,
+                      label: widget.label,
+                      value: spoken(widget.value),
+                      increasedValue: enabled ? spoken(stepped(1)) : null,
+                      decreasedValue: enabled ? spoken(stepped(-1)) : null,
+                      onIncrease:
+                          enabled ? () => widget.onChanged!(stepped(1)) : null,
+                      onDecrease:
+                          enabled ? () => widget.onChanged!(stepped(-1)) : null,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final barW = constraints.maxWidth;
+                          final thumbW = _dragging ? 24.0 : 14.0;
+                          final thumbH = _dragging ? 31.0 : 26.0;
+                          final thumbCenterX = (norm * barW).clamp(thumbW * 0.5,
+                              math.max(thumbW * 0.5, barW - thumbW * 0.5));
 
-                      return GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onHorizontalDragStart: (d) {
-                          setState(() => _dragging = true);
-                          _emitFromNorm(d.localPosition.dx / barW);
-                        },
-                        onHorizontalDragUpdate: (d) =>
-                            _emitFromNorm(d.localPosition.dx / barW),
-                        onHorizontalDragEnd: (_) =>
-                            setState(() => _dragging = false),
-                        onHorizontalDragCancel: () =>
-                            setState(() => _dragging = false),
-                        onTapDown: (d) =>
-                            _emitFromNorm(d.localPosition.dx / barW),
-                        child: SizedBox(
-                          height: 34,
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            alignment: Alignment.centerLeft,
-                            children: [
-                              // Track + Fill
-                              Container(
-                                height: 24,
-                                decoration: BoxDecoration(
-                                  color: tokens.sliderTrack,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: FractionallySizedBox(
-                                    widthFactor: norm,
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: tokens.sliderFill,
-                                        borderRadius: BorderRadius.circular(8),
+                          return GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            excludeFromSemantics: true,
+                            onHorizontalDragStart: (d) {
+                              setState(() => _dragging = true);
+                              _emitFromNorm(d.localPosition.dx / barW);
+                            },
+                            onHorizontalDragUpdate: (d) =>
+                                _emitFromNorm(d.localPosition.dx / barW),
+                            onHorizontalDragEnd: (_) =>
+                                setState(() => _dragging = false),
+                            onHorizontalDragCancel: () =>
+                                setState(() => _dragging = false),
+                            onTapDown: (d) =>
+                                _emitFromNorm(d.localPosition.dx / barW),
+                            child: SizedBox(
+                              height: TapTarget.size,
+                              child: Stack(
+                                clipBehavior: Clip.none,
+                                alignment: Alignment.centerLeft,
+                                children: [
+                                  // Track + Fill
+                                  Container(
+                                    height: 24,
+                                    decoration: BoxDecoration(
+                                      color: tokens.sliderTrack,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: FractionallySizedBox(
+                                        widthFactor: norm,
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: tokens.sliderFill,
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ),
-                              // Vertical Bar -> Liquid Glass Lens on Drag
-                              Positioned(
-                                left: thumbCenterX - thumbW * 0.5,
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 170),
-                                  curve: Curves.easeOutBack,
-                                  width: thumbW,
-                                  height: thumbH,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(
-                                        _dragging ? 10 : 6),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(
-                                          alpha: _dragging ? 0.38 : 0.28,
-                                        ),
-                                        blurRadius: _dragging ? 14 : 6,
-                                        offset: const Offset(0, 3),
-                                      ),
-                                    ],
-                                  ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(
-                                        _dragging ? 10 : 6),
-                                    child: _dragging
-                                        ? BackdropFilter(
-                                            filter: ui.ImageFilter.blur(
-                                                sigmaX: 5, sigmaY: 5),
-                                            child: DecoratedBox(
-                                              decoration: BoxDecoration(
-                                                gradient: RadialGradient(
-                                                  center:
-                                                      const Alignment(0, -0.6),
-                                                  radius: 1.0,
-                                                  colors: [
-                                                    Colors.white.withValues(
-                                                        alpha: 0.48),
-                                                    Colors.white.withValues(
-                                                        alpha: 0.14),
-                                                  ],
-                                                ),
-                                                border: Border.all(
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.65),
-                                                  width: 1.1,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                              ),
+                                  // Vertical Bar -> Liquid Glass Lens on Drag
+                                  Positioned(
+                                    left: thumbCenterX - thumbW * 0.5,
+                                    child: AnimatedContainer(
+                                      duration:
+                                          const Duration(milliseconds: 170),
+                                      curve: Curves.easeOutBack,
+                                      width: thumbW,
+                                      height: thumbH,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(
+                                            _dragging ? 10 : 6),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withValues(
+                                              alpha: _dragging ? 0.38 : 0.28,
                                             ),
-                                          )
-                                        : const ColoredBox(color: Colors.white),
+                                            blurRadius: _dragging ? 14 : 6,
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ],
+                                      ),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(
+                                            _dragging ? 10 : 6),
+                                        child: _dragging
+                                            ? BackdropFilter(
+                                                filter: ui.ImageFilter.blur(
+                                                    sigmaX: 5, sigmaY: 5),
+                                                child: DecoratedBox(
+                                                  decoration: BoxDecoration(
+                                                    gradient: RadialGradient(
+                                                      center: const Alignment(
+                                                          0, -0.6),
+                                                      radius: 1.0,
+                                                      colors: [
+                                                        Colors.white.withValues(
+                                                            alpha: 0.48),
+                                                        Colors.white.withValues(
+                                                            alpha: 0.14),
+                                                      ],
+                                                    ),
+                                                    border: Border.all(
+                                                      color: Colors.white
+                                                          .withValues(
+                                                              alpha: 0.65),
+                                                      width: 1.1,
+                                                    ),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            10),
+                                                  ),
+                                                ),
+                                              )
+                                            : const ColoredBox(
+                                                color: Colors.white),
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                            ),
+                          );
+                        },
+                      )),
                 ),
               ],
             ),
@@ -1287,9 +1353,15 @@ class PocketActionButton extends StatelessWidget {
         ),
       ),
     );
-    return onPressed == null && !loading
-        ? Opacity(opacity: 0.4, child: button)
-        : button;
+    return TapTarget(
+      child: Semantics(
+        button: true,
+        enabled: onPressed != null && !loading,
+        child: onPressed == null && !loading
+            ? Opacity(opacity: 0.4, child: button)
+            : button,
+      ),
+    );
   }
 }
 
@@ -1481,14 +1553,12 @@ class _OverlaidGlassSurface extends StatelessWidget {
     this.width,
     this.height,
     required this.radius,
-    this.padding,
     required this.child,
   });
 
   final double? width;
   final double? height;
   final double radius;
-  final EdgeInsetsGeometry? padding;
   final Widget child;
 
   @override
@@ -1511,8 +1581,7 @@ class _OverlaidGlassSurface extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: borderRadius,
-        child:
-            padding != null ? Padding(padding: padding!, child: child) : child,
+        child: child,
       ),
     );
   }

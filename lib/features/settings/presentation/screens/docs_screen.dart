@@ -107,9 +107,9 @@ class _DocsState extends State<Docs> with SingleTickerProviderStateMixin {
 
   Widget _buildMarkdownTab(String content) {
     final theme = Theme.of(context);
-    return Markdown(
+    return SelectionArea(
+        child: Markdown(
       data: content,
-      selectable: true,
       padding: const EdgeInsets.all(16),
       // ignore: deprecated_member_use
       imageBuilder: MarkdownHandlers.imageBuilder,
@@ -151,6 +151,6 @@ class _DocsState extends State<Docs> with SingleTickerProviderStateMixin {
       onTapLink: (text, url, title) {
         if (url != null) _openExternalLink(url);
       },
-    );
+    ));
   }
 }

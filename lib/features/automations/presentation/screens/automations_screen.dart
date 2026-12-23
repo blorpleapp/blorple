@@ -286,6 +286,7 @@ class _AutomationsScreenState extends ConsumerState<AutomationsScreen> {
                             ),
                             const SizedBox(width: 8),
                             LiquidGlassToggle(
+                              semanticLabel: automation.name,
                               value: automation.enabled,
                               style: toggleStyle,
                               onChanged: (enabled) =>
@@ -521,6 +522,7 @@ class _AutomationDetailScreenState
                               ),
                             ),
                             LiquidGlassToggle(
+                              semanticLabel: automation.name,
                               value: automation.enabled,
                               style: toggleStyle,
                               onChanged: (value) =>

@@ -2111,7 +2111,7 @@ class _ChatGptProviderCardState extends ConsumerState<_ChatGptProviderCard>
                   else
                     PocketActionButton(
                       label: widget.strictOffline
-                          ? l10n.automationStatusBlocked
+                          ? l10n.settingsBadgeOffline
                           : l10n.cloudContinue,
                       icon: LucideIcons.logIn,
                       variant: widget.strictOffline

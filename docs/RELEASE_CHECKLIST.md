@@ -1,19 +1,20 @@
 # Release readiness checklist
 
-Use this before tagging any release. Items marked **Blocked** need something an
-assistant cannot supply. Status reflects 2026-10-15 (pass 2).
+Copy this into the release pull request and tick it there. It starts empty for
+every release.
 
 ## A. Code and tests (automatable)
 
-- [x] `dart format --output=none --set-exit-if-changed .`
-- [x] `flutter analyze` has no issues
-- [x] `flutter test` is green (see `PHASE_2_EXECUTION_REPORT.md` for counts)
-- [x] `cd webapp && npx tsc --noEmit && npx eslint src && npm test && npx next build`
-- [x] `npx playwright test` (desktop + mobile projects)
-- [x] `npm audit --omit=dev` reports no high or critical issues
-- [x] On-device integration tests pass on an emulator:
+- [ ] `dart format --output=none --set-exit-if-changed .`
+- [ ] `flutter analyze` has no issues
+- [ ] `flutter test` is green
+- [ ] `cd webapp && npx tsc --noEmit && npx eslint src && npm test && npx next build`
+- [ ] `npx playwright test` (desktop + mobile projects)
+- [ ] `npm audit --omit=dev` reports no high or critical issues
+- [ ] On-device integration tests pass on an emulator:
       `flutter test integration_test -d <android-device>`
-- [ ] Integration tests pass on at least one **physical arm64** phone (Blocked: no device)
+- [ ] Integration tests pass on at least one **physical arm64** phone (they remove the
+      installed app and its data, so use a spare phone)
 
 ## B. Version and documents
 
@@ -28,17 +29,14 @@ assistant cannot supply. Status reflects 2026-10-15 (pass 2).
 - [ ] Release notes state signing status and ABI coverage honestly
 - [ ] Screenshots in README and release match the shipped UI
 
-## C. Signing and artifacts (Blocked on maintainer)
+## C. Signing and artifacts
 
-- [ ] New production keystore created, backed up, **not** `upload-keystore.jks`
-- [ ] Old `upload-keystore.jks` assessed and, if it signed releases, retired
-      (`docs/RELEASE_SIGNING.md` section 3)
-- [ ] Protected secrets and `release` environment configured
-- [ ] Release workflow run; `verify-apk-signature.mjs` passes
+- [ ] APKs built with `-Prelease.requireSigning=true`
+- [ ] `verify-apk-signature.mjs` passes, and the certificate is the one in
+      [RELEASE_SIGNING.md](RELEASE_SIGNING.md)
 - [ ] `SHA256SUMS.txt` generated from the exact uploaded files
-- [ ] Certificate SHA-256 published in `SECURITY.md`
-- [ ] Upgrade path chosen and written in release notes (backup/restore or
-      rotation lineage), tested on a real device
+- [ ] Fresh install works, and an update from the last release keeps chats,
+      settings, documents and models
 
 ## D. Privacy and policy
 
@@ -56,8 +54,8 @@ assistant cannot supply. Status reflects 2026-10-15 (pass 2).
 
 ## F. Publication (maintainer only)
 
-- [ ] GitHub release created from a signed build, marked **latest** when it is
-      the recommended download (it currently is not; see audit O1)
+- [ ] GitHub release created from the signed build and marked **latest**
+- [ ] The same version on both Google Play testing tracks
 - [ ] Repository description, topics and social preview updated
-- [ ] Announcement copy reviewed against `GROWTH_STRATEGY.md` rules (no
-      absolute offline claims, no unmeasured performance claims)
+- [ ] Announcement copy checked: no absolute offline claims, no speed that was
+      not measured

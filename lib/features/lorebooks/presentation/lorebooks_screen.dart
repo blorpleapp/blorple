@@ -286,8 +286,9 @@ class _LorebooksScreenState extends ConsumerState<LorebooksScreen> {
               child: M3EmptyState(
                 icon: Icons.menu_book_outlined,
                 title: l10n.lorebooksEmpty,
-                action: Row(
-                  mainAxisSize: MainAxisSize.min,
+                action: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 10,
                   children: [
                     PocketActionButton(
                       label: l10n.lorebooksImport,
@@ -295,7 +296,6 @@ class _LorebooksScreenState extends ConsumerState<LorebooksScreen> {
                       variant: PocketButtonVariant.secondary,
                       onPressed: _importLorebook,
                     ),
-                    const SizedBox(width: 10),
                     PocketActionButton(
                       label: l10n.lorebooksCreate,
                       icon: AppIcons.addRounded.material,
@@ -372,6 +372,7 @@ class _LorebooksScreenState extends ConsumerState<LorebooksScreen> {
                                 ),
                               ),
                               LiquidGlassToggle(
+                                semanticLabel: book.name,
                                 value: book.enabled,
                                 style: toggleStyle,
                                 onChanged: (enabled) {
@@ -847,6 +848,7 @@ class _LorebookDetailScreenState extends ConsumerState<LorebookDetailScreen> {
                                     ),
                                     const SizedBox(width: 8),
                                     LiquidGlassToggle(
+                                      semanticLabel: entry.keys.join(', '),
                                       value: entry.enabled,
                                       style: toggleStyle,
                                       onChanged: (enabled) {

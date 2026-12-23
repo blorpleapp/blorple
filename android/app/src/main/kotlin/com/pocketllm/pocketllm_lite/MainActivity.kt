@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -304,6 +305,10 @@ class MainActivity : FlutterFragmentActivity() {
                 } else {
                     Build.MANUFACTURER
                 }
+                // Tenths of a degree, from the last battery broadcast.
+                val batteryTemperature = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                    ?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
+                    ?.takeIf { it != Int.MIN_VALUE }
                 val deviceModel = listOf(Build.MANUFACTURER, Build.MODEL)
                     .filter { it.isNotBlank() && it != Build.UNKNOWN }
                     .distinct()
@@ -321,6 +326,7 @@ class MainActivity : FlutterFragmentActivity() {
                         "availableStorageBytes" to stat.availableBytes,
                         "thermalState" to thermal,
                         "batteryLevel" to batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
+                        "batteryTemperature" to batteryTemperature,
                         // Android does not expose a dependable cross-device accelerator probe.
                         "hasGpuAcceleration" to null,
                     )

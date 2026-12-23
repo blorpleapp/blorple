@@ -1713,6 +1713,8 @@ class StorageService {
       if (session.lorebookOverrides != null &&
           session.lorebookOverrides!.isNotEmpty)
         'lorebookOverrides': session.lorebookOverrides,
+      if (session.useRag != null) 'useRag': session.useRag,
+      if (session.useTools != null) 'useTools': session.useTools,
       if (session.projectId != null) 'projectId': session.projectId,
     };
   }
@@ -2284,6 +2286,8 @@ class StorageService {
       seed: (json['seed'] as num?)?.toInt(),
       maxTokens: (json['maxTokens'] as num?)?.toInt(),
       lorebookOverrides: lorebookOverrides,
+      useRag: json['useRag'] is bool ? json['useRag'] as bool : null,
+      useTools: json['useTools'] is bool ? json['useTools'] as bool : null,
       projectId: json['projectId'] is String &&
               (json['projectId'] as String).isNotEmpty
           ? json['projectId'] as String

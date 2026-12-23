@@ -529,10 +529,12 @@ class ChatNotifier extends Notifier<ChatState> {
 
   void toggleRag() {
     state = state.copyWith(useRag: !state.useRag);
+    unawaited(_saveSession());
   }
 
   void toggleTools() {
     state = state.copyWith(useTools: !state.useTools);
+    unawaited(_saveSession());
   }
 
   /// Switches a connector on or off in the open chat only.
@@ -765,6 +767,8 @@ class ChatNotifier extends Notifier<ChatState> {
       topK: session.topK ?? 40,
       samplerOverrides: overrides,
       lorebookOverrides: loreOverrides,
+      useRag: session.useRag ?? false,
+      useTools: session.useTools ?? true,
       lastLorebookTokens: 0,
       offConnectors: {
         for (final id
@@ -1786,9 +1790,11 @@ class ChatNotifier extends Notifier<ChatState> {
       if (!hasFolder) {
         permittedTools.removeAll(FolderConnectorService.toolIds);
       }
-      // Say so when what the message needs is switched off here.
+      // Say so when what the message needs is switched off here. A question
+      // the documents cover ("where is the valve?") does not need the tool.
       String? offTool;
       if (preset.allowTools &&
+          (replyCitations.isEmpty || intent.forcedTool != null) &&
           !intent.chitChat &&
           !intent.tools.any(permittedTools.contains)) {
         for (final id in intent.tools) {
@@ -3025,6 +3031,8 @@ class ChatNotifier extends Notifier<ChatState> {
       lorebookOverrides: chat.lorebookOverrides.isEmpty
           ? null
           : Map<String, bool>.from(chat.lorebookOverrides),
+      useRag: chat.useRag,
+      useTools: chat.useTools,
       projectId: chat.currentProjectId,
     );
 

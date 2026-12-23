@@ -673,7 +673,7 @@ class _TaskCard extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (task.totalUnits != null && task.totalUnits! > 0) ...[
+                  if (isActive && (task.totalUnits ?? 0) > 0) ...[
                     const SizedBox(width: 8),
                     Text(
                       '${task.completedUnits}/${task.totalUnits}',

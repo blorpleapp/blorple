@@ -3011,6 +3011,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String settingsVersion(String version) {
+    return 'संस्करण $version';
+  }
+
+  @override
   String get settingsLatestVersion => 'आप नवीनतम संस्करण पर हैं।';
 
   @override
@@ -3098,6 +3103,29 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsBenchmarkStartTest => 'प्रदर्शन परीक्षण शुरू करें';
+
+  @override
+  String get settingsBenchmarkCompare => 'CPU और GPU की तुलना करें';
+
+  @override
+  String get settingsBenchmarkProcessorTest => 'प्रोसेसर';
+
+  @override
+  String settingsBenchmarkProcessorDetail(
+      String firstWord, String ready, String memory) {
+    return 'पहला शब्द $firstWord सेकंड · $ready सेकंड में तैयार · $memory GB';
+  }
+
+  @override
+  String settingsBenchmarkRanOn(String processor) {
+    return '$processor पर चला';
+  }
+
+  @override
+  String get settingsBenchmarkWrongAnswer => 'गलत उत्तर';
+
+  @override
+  String get settingsBenchmarkDidNotRun => 'नहीं चला';
 
   @override
   String get settingsBenchmarkSelectModelFirst =>
@@ -4502,6 +4530,66 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get replyNothingSavedFolder => 'फ़ोल्डर में कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get settingsManageProfile => 'प्रोफ़ाइल प्रबंधित करें';
+
+  @override
+  String get settingsDefaultUserName => 'Blorple उपयोगकर्ता';
+
+  @override
+  String get settingsCustomizeExperience => 'मेरा अनुभव कस्टमाइज़ करें';
+
+  @override
+  String get settingsThinkingToolsDisplay => 'सोच और टूल का प्रदर्शन';
+
+  @override
+  String get settingsNotesTitle => 'नोट्स';
+
+  @override
+  String get settingsAudioSpeech => 'ऑडियो और स्पीच';
+
+  @override
+  String get settingsAllRecordings => 'सभी रिकॉर्डिंग';
+
+  @override
+  String get settingsSoonBadge => 'जल्द';
+
+  @override
+  String get settingsChatsLocalData => 'चैट और लोकल डेटा';
+
+  @override
+  String get settingsSystemTitle => 'सिस्टम, बेंचमार्क और अपडेट';
+
+  @override
+  String get settingsBuyCoffee => 'मुझे एक कॉफ़ी पिलाएँ';
+
+  @override
+  String get settingsSponsor => 'प्रायोजित करें';
+
+  @override
+  String get settingsFaqGuide => 'सामान्य प्रश्न और सेटअप गाइड';
+
+  @override
+  String get settingsReplayOnboarding => 'ऑनबोर्डिंग फिर से देखें';
+
+  @override
+  String get settingsPrivacyPolicy => 'गोपनीयता नीति';
+
+  @override
+  String get settingsTerms => 'सेवा की शर्तें';
+
+  @override
+  String get settingsAbout => 'Blorple के बारे में';
+
+  @override
+  String get settingsLicenses => 'ओपन-सोर्स लाइसेंस';
+
+  @override
+  String get chatMenuContext => 'कॉन्टेक्स्ट';
+
+  @override
+  String get settingsBadgeOffline => 'ऑफ़लाइन';
 
   @override
   String get modelRetiredTitle => 'यह मॉडल अब नहीं चलता';

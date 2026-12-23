@@ -488,7 +488,7 @@ class _ToolEntryTile extends StatelessWidget {
             label: blockedOffline
                 ? l10n.connectDeviceBlocked
                 : switch (entry.networkBadge) {
-                    ToolNetworkBadge.offline => l10n.automationStatusBlocked,
+                    ToolNetworkBadge.offline => l10n.settingsBadgeOffline,
                     ToolNetworkBadge.lan => l10n.settingsBadgeLan,
                     ToolNetworkBadge.handoff => l10n.settingsBadgeApp,
                     ToolNetworkBadge.internet => l10n.settingsBadgeInternet,
@@ -506,6 +506,7 @@ class _ToolEntryTile extends StatelessWidget {
             )
           : null,
       trailing: LiquidGlassToggle(
+        semanticLabel: entry.title,
         value: enabled && !blockedOffline,
         preset: LiquidGlassTogglePreset.snappy,
         style: LiquidGlassToggleStyle.compact,

@@ -44,13 +44,15 @@ class ChatSessionAdapter extends TypeAdapter<ChatSession> {
       seed: (fields[15] as num?)?.toInt(),
       maxTokens: (fields[16] as num?)?.toInt(),
       lorebookOverrides: lorebookOverrides,
+      useRag: fields[18] as bool?,
+      useTools: fields[19] as bool?,
     );
   }
 
   @override
   void write(BinaryWriter writer, ChatSession obj) {
     writer
-      ..writeByte(18)
+      ..writeByte(20)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -86,7 +88,11 @@ class ChatSessionAdapter extends TypeAdapter<ChatSession> {
       ..writeByte(16)
       ..write(obj.maxTokens)
       ..writeByte(17)
-      ..write(obj.lorebookOverrides);
+      ..write(obj.lorebookOverrides)
+      ..writeByte(18)
+      ..write(obj.useRag)
+      ..writeByte(19)
+      ..write(obj.useTools);
   }
 
   @override

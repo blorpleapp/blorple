@@ -2945,6 +2945,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String settingsVersion(String version) {
+    return '버전 $version';
+  }
+
+  @override
   String get settingsLatestVersion => '최신 버전을 사용 중입니다.';
 
   @override
@@ -3029,6 +3034,29 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsBenchmarkStartTest => '성능 테스트 시작';
+
+  @override
+  String get settingsBenchmarkCompare => 'CPU와 GPU 비교';
+
+  @override
+  String get settingsBenchmarkProcessorTest => '프로세서';
+
+  @override
+  String settingsBenchmarkProcessorDetail(
+      String firstWord, String ready, String memory) {
+    return '첫 단어 $firstWord초 · 준비 $ready초 · $memory GB';
+  }
+
+  @override
+  String settingsBenchmarkRanOn(String processor) {
+    return '$processor에서 실행됨';
+  }
+
+  @override
+  String get settingsBenchmarkWrongAnswer => '잘못된 답변';
+
+  @override
+  String get settingsBenchmarkDidNotRun => '실행되지 않음';
 
   @override
   String get settingsBenchmarkSelectModelFirst => '먼저 모델을 선택하거나 다운로드하세요.';
@@ -4388,6 +4416,66 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get replyNothingSavedFolder => '폴더에 저장된 내용이 없습니다.';
+
+  @override
+  String get settingsManageProfile => '프로필 관리';
+
+  @override
+  String get settingsDefaultUserName => 'Blorple 사용자';
+
+  @override
+  String get settingsCustomizeExperience => '내 환경 맞춤 설정';
+
+  @override
+  String get settingsThinkingToolsDisplay => '사고 및 도구 표시';
+
+  @override
+  String get settingsNotesTitle => '메모';
+
+  @override
+  String get settingsAudioSpeech => '오디오 및 음성';
+
+  @override
+  String get settingsAllRecordings => '모든 녹음';
+
+  @override
+  String get settingsSoonBadge => '출시 예정';
+
+  @override
+  String get settingsChatsLocalData => '채팅 및 로컬 데이터';
+
+  @override
+  String get settingsSystemTitle => '시스템, 벤치마크 및 업데이트';
+
+  @override
+  String get settingsBuyCoffee => '커피 한 잔 사주기';
+
+  @override
+  String get settingsSponsor => '후원하기';
+
+  @override
+  String get settingsFaqGuide => 'FAQ 및 설정 가이드';
+
+  @override
+  String get settingsReplayOnboarding => '온보딩 다시 보기';
+
+  @override
+  String get settingsPrivacyPolicy => '개인정보 처리방침';
+
+  @override
+  String get settingsTerms => '서비스 약관';
+
+  @override
+  String get settingsAbout => 'Blorple 정보';
+
+  @override
+  String get settingsLicenses => '오픈소스 라이선스';
+
+  @override
+  String get chatMenuContext => '컨텍스트';
+
+  @override
+  String get settingsBadgeOffline => '오프라인';
 
   @override
   String get modelRetiredTitle => '이 모델은 더 이상 실행되지 않습니다';

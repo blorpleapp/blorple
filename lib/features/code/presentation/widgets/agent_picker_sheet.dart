@@ -202,6 +202,7 @@ class _AgentPickerSheetState extends ConsumerState<_AgentPickerSheet> {
                             ),
                           ),
                           LiquidGlassToggle(
+                            semanticLabel: 'Debian container (proot)',
                             value: useProot,
                             style: LiquidGlassToggleStyle.compact.copyWith(
                               activeColor: colors.onSurface,
@@ -904,6 +905,7 @@ class _AgentPickerSheetState extends ConsumerState<_AgentPickerSheet> {
                         ),
                       ),
                       LiquidGlassToggle(
+                        semanticLabel: 'Egress filter',
                         value: _egressEnabled,
                         style: LiquidGlassToggleStyle.compact.copyWith(
                           activeColor: colors.onSurface,
