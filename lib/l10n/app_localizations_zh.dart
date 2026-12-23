@@ -2882,9 +2882,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsEnhancerPromptNote => '此提示词已针对最佳效果进行优化。为确保稳定的优化质量，已禁用编辑。';
 
   @override
-  String get settingsKnowledgeSearchTitle => '知识与搜索';
-
-  @override
   String get settingsKnowledgeBase => '知识库';
 
   @override
@@ -4475,4 +4472,93 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get modelRetiredFormat => '旧格式';
+
+  @override
+  String get memoriesTitle => '记忆';
+
+  @override
+  String get memoriesAuto => '记住聊天中的信息';
+
+  @override
+  String get memoriesAdd => '添加记忆';
+
+  @override
+  String get memoriesEmpty => '还没有记忆';
+
+  @override
+  String get memoriesFact => '要记住的内容';
+
+  @override
+  String get memoriesCategory => '类别';
+
+  @override
+  String get memoriesAll => '全部';
+
+  @override
+  String get memoriesTypeFact => '个人信息';
+
+  @override
+  String get memoriesTypePreference => '偏好';
+
+  @override
+  String get memoriesTypeProject => '项目';
+
+  @override
+  String get memoriesTypePerson => '人物';
+
+  @override
+  String get memoriesTypeGoal => '目标';
+
+  @override
+  String get memoriesTypeStyle => '写作风格';
+
+  @override
+  String get memoriesTypeInstruction => '指令';
+
+  @override
+  String get memoriesDelete => '删除';
+
+  @override
+  String get compareModelsTitle => '比较模型';
+
+  @override
+  String get compareModelsNeedTwo => '请再添加一个模型以进行比较';
+
+  @override
+  String get compareModelsPrompt => '向两个模型提问';
+
+  @override
+  String get compareModelsFirst => '第一个模型';
+
+  @override
+  String get compareModelsSecond => '第二个模型';
+
+  @override
+  String get compareModelsRun => '比较';
+
+  @override
+  String get compareModelsUse => '在聊天中使用';
+
+  @override
+  String get compareModelsNoText => '没有回复';
+
+  @override
+  String compareModelsSeconds(String seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String compareModelsSpeed(String speed) {
+    return '$speed 个令牌/秒';
+  }
+
+  @override
+  String compareModelsTokens(int count) {
+    return '$count 个令牌';
+  }
+
+  @override
+  String compareModelsFailed(String error) {
+    return '未成功：$error';
+  }
 }

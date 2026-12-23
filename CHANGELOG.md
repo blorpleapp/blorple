@@ -107,6 +107,8 @@ We use a specific versioning pattern:
 - Exporting a large error log no longer fails. The log is shared as a file.
 - A small model that repeats the same tool call is told to answer, and is stopped if it keeps going, instead of running up to six full replies and heating the phone.
 - When a model does not load, the error log records the file name, its size, the context and the runtime settings.
+- Two pages had no button that opened them. **Memories** is now in Settings, where you can add, change and delete what Blorple remembers. **Compare models** is in Settings > System, Benchmark & Updates and asks two models the same question.
+- Reranking in the Knowledge Base no longer pushes the right passage out with small models.
 - Usage Statistics shows plain model names, and long ones no longer run off the screen.
 - The import preview no longer labels every character card without a creator as V2.
 - Unexpected errors now appear as unknown in the error log instead of being mislabeled as storage errors.

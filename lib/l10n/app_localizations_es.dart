@@ -3001,9 +3001,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este prompt está optimizado para obtener mejores resultados. La edición está desactivada para mantener una calidad constante.';
 
   @override
-  String get settingsKnowledgeSearchTitle => 'Conocimiento y búsqueda';
-
-  @override
   String get settingsKnowledgeBase => 'Base de conocimiento';
 
   @override
@@ -4690,4 +4687,93 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get modelRetiredFormat => 'Formato antiguo';
+
+  @override
+  String get memoriesTitle => 'Recuerdos';
+
+  @override
+  String get memoriesAuto => 'Recordar datos de los chats';
+
+  @override
+  String get memoriesAdd => 'Añadir recuerdo';
+
+  @override
+  String get memoriesEmpty => 'Aún no hay recuerdos';
+
+  @override
+  String get memoriesFact => 'Qué recordar';
+
+  @override
+  String get memoriesCategory => 'Categoría';
+
+  @override
+  String get memoriesAll => 'Todos';
+
+  @override
+  String get memoriesTypeFact => 'Dato personal';
+
+  @override
+  String get memoriesTypePreference => 'Preferencia';
+
+  @override
+  String get memoriesTypeProject => 'Proyecto';
+
+  @override
+  String get memoriesTypePerson => 'Persona';
+
+  @override
+  String get memoriesTypeGoal => 'Objetivo';
+
+  @override
+  String get memoriesTypeStyle => 'Estilo de escritura';
+
+  @override
+  String get memoriesTypeInstruction => 'Instrucción';
+
+  @override
+  String get memoriesDelete => 'Eliminar';
+
+  @override
+  String get compareModelsTitle => 'Comparar modelos';
+
+  @override
+  String get compareModelsNeedTwo => 'Añade un segundo modelo para comparar';
+
+  @override
+  String get compareModelsPrompt => 'Pregunta para ambos';
+
+  @override
+  String get compareModelsFirst => 'Primer modelo';
+
+  @override
+  String get compareModelsSecond => 'Segundo modelo';
+
+  @override
+  String get compareModelsRun => 'Comparar';
+
+  @override
+  String get compareModelsUse => 'Usar en el chat';
+
+  @override
+  String get compareModelsNoText => 'Sin respuesta';
+
+  @override
+  String compareModelsSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String compareModelsSpeed(String speed) {
+    return '$speed tokens/s';
+  }
+
+  @override
+  String compareModelsTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String compareModelsFailed(String error) {
+    return 'No funcionó: $error';
+  }
 }

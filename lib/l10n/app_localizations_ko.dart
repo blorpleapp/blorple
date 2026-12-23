@@ -2910,9 +2910,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 프롬프트는 최상의 결과를 위해 최적화되어 있습니다. 일관된 개선 품질을 유지하기 위해 편집이 비활성화되어 있습니다.';
 
   @override
-  String get settingsKnowledgeSearchTitle => '지식 및 검색';
-
-  @override
   String get settingsKnowledgeBase => '지식 베이스';
 
   @override
@@ -4514,4 +4511,93 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get modelRetiredFormat => '이전 형식';
+
+  @override
+  String get memoriesTitle => '메모리';
+
+  @override
+  String get memoriesAuto => '채팅 내용 기억하기';
+
+  @override
+  String get memoriesAdd => '메모리 추가';
+
+  @override
+  String get memoriesEmpty => '아직 메모리가 없습니다';
+
+  @override
+  String get memoriesFact => '기억할 내용';
+
+  @override
+  String get memoriesCategory => '카테고리';
+
+  @override
+  String get memoriesAll => '전체';
+
+  @override
+  String get memoriesTypeFact => '개인 정보';
+
+  @override
+  String get memoriesTypePreference => '선호';
+
+  @override
+  String get memoriesTypeProject => '프로젝트';
+
+  @override
+  String get memoriesTypePerson => '사람';
+
+  @override
+  String get memoriesTypeGoal => '목표';
+
+  @override
+  String get memoriesTypeStyle => '글쓰기 스타일';
+
+  @override
+  String get memoriesTypeInstruction => '지시';
+
+  @override
+  String get memoriesDelete => '삭제';
+
+  @override
+  String get compareModelsTitle => '모델 비교';
+
+  @override
+  String get compareModelsNeedTwo => '비교하려면 모델을 하나 더 추가하세요';
+
+  @override
+  String get compareModelsPrompt => '두 모델에 할 질문';
+
+  @override
+  String get compareModelsFirst => '첫 번째 모델';
+
+  @override
+  String get compareModelsSecond => '두 번째 모델';
+
+  @override
+  String get compareModelsRun => '비교';
+
+  @override
+  String get compareModelsUse => '채팅에서 사용';
+
+  @override
+  String get compareModelsNoText => '답변 없음';
+
+  @override
+  String compareModelsSeconds(String seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String compareModelsSpeed(String speed) {
+    return '$speed 토큰/초';
+  }
+
+  @override
+  String compareModelsTokens(int count) {
+    return '$count 토큰';
+  }
+
+  @override
+  String compareModelsFailed(String error) {
+    return '작동하지 않음: $error';
+  }
 }
