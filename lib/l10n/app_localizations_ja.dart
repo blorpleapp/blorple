@@ -2910,9 +2910,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'このプロンプトは最適な結果になるよう調整されています。一定の品質を保つため編集は無効になっています。';
 
   @override
-  String get settingsKnowledgeSearchTitle => '知識と検索';
-
-  @override
   String get settingsKnowledgeBase => '知識ベース';
 
   @override
@@ -4514,4 +4511,93 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get modelRetiredFormat => '古い形式';
+
+  @override
+  String get memoriesTitle => 'メモリ';
+
+  @override
+  String get memoriesAuto => 'チャットの内容を覚える';
+
+  @override
+  String get memoriesAdd => 'メモリを追加';
+
+  @override
+  String get memoriesEmpty => 'メモリはまだありません';
+
+  @override
+  String get memoriesFact => '覚える内容';
+
+  @override
+  String get memoriesCategory => 'カテゴリ';
+
+  @override
+  String get memoriesAll => 'すべて';
+
+  @override
+  String get memoriesTypeFact => '個人情報';
+
+  @override
+  String get memoriesTypePreference => '好み';
+
+  @override
+  String get memoriesTypeProject => 'プロジェクト';
+
+  @override
+  String get memoriesTypePerson => '人物';
+
+  @override
+  String get memoriesTypeGoal => '目標';
+
+  @override
+  String get memoriesTypeStyle => '文体';
+
+  @override
+  String get memoriesTypeInstruction => '指示';
+
+  @override
+  String get memoriesDelete => '削除';
+
+  @override
+  String get compareModelsTitle => 'モデルを比較';
+
+  @override
+  String get compareModelsNeedTwo => '比較するにはモデルがもう1つ必要です';
+
+  @override
+  String get compareModelsPrompt => '両方への質問';
+
+  @override
+  String get compareModelsFirst => '1つ目のモデル';
+
+  @override
+  String get compareModelsSecond => '2つ目のモデル';
+
+  @override
+  String get compareModelsRun => '比較';
+
+  @override
+  String get compareModelsUse => 'チャットで使う';
+
+  @override
+  String get compareModelsNoText => '返信なし';
+
+  @override
+  String compareModelsSeconds(String seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String compareModelsSpeed(String speed) {
+    return '$speed トークン/秒';
+  }
+
+  @override
+  String compareModelsTokens(int count) {
+    return '$count トークン';
+  }
+
+  @override
+  String compareModelsFailed(String error) {
+    return '失敗しました: $error';
+  }
 }

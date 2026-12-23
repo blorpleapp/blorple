@@ -316,6 +316,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onTap: () => _open('/document-manager'),
                   ),
                   _SettingsArrowTile(
+                    icon: LucideIcons.brain,
+                    title: l10n.memoriesTitle,
+                    onTap: () => _open('/settings/memory-inspector'),
+                  ),
+                  _SettingsArrowTile(
                     icon: LucideIcons.sparkles,
                     title: l10n.settingsPromptsTemplatesTitle,
                     onTap: () =>

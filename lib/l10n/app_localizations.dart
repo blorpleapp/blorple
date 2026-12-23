@@ -5310,12 +5310,6 @@ abstract class AppLocalizations {
   /// **'This prompt is optimized for best results. Editing is disabled to ensure consistent enhancement quality.'**
   String get settingsEnhancerPromptNote;
 
-  /// No description provided for @settingsKnowledgeSearchTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Knowledge & Search'**
-  String get settingsKnowledgeSearchTitle;
-
   /// No description provided for @settingsKnowledgeBase.
   ///
   /// In en, this message translates to:
@@ -8159,6 +8153,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Old format'**
   String get modelRetiredFormat;
+
+  /// No description provided for @memoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memories'**
+  String get memoriesTitle;
+
+  /// No description provided for @memoriesAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember facts from chats'**
+  String get memoriesAuto;
+
+  /// No description provided for @memoriesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add memory'**
+  String get memoriesAdd;
+
+  /// No description provided for @memoriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No memories yet'**
+  String get memoriesEmpty;
+
+  /// No description provided for @memoriesFact.
+  ///
+  /// In en, this message translates to:
+  /// **'What to remember'**
+  String get memoriesFact;
+
+  /// No description provided for @memoriesCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get memoriesCategory;
+
+  /// No description provided for @memoriesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get memoriesAll;
+
+  /// No description provided for @memoriesTypeFact.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal fact'**
+  String get memoriesTypeFact;
+
+  /// No description provided for @memoriesTypePreference.
+  ///
+  /// In en, this message translates to:
+  /// **'Preference'**
+  String get memoriesTypePreference;
+
+  /// No description provided for @memoriesTypeProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get memoriesTypeProject;
+
+  /// No description provided for @memoriesTypePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get memoriesTypePerson;
+
+  /// No description provided for @memoriesTypeGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get memoriesTypeGoal;
+
+  /// No description provided for @memoriesTypeStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing style'**
+  String get memoriesTypeStyle;
+
+  /// No description provided for @memoriesTypeInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Instruction'**
+  String get memoriesTypeInstruction;
+
+  /// No description provided for @memoriesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get memoriesDelete;
+
+  /// No description provided for @compareModelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare models'**
+  String get compareModelsTitle;
+
+  /// No description provided for @compareModelsNeedTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a second model to compare'**
+  String get compareModelsNeedTwo;
+
+  /// No description provided for @compareModelsPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Question for both'**
+  String get compareModelsPrompt;
+
+  /// No description provided for @compareModelsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First model'**
+  String get compareModelsFirst;
+
+  /// No description provided for @compareModelsSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'Second model'**
+  String get compareModelsSecond;
+
+  /// No description provided for @compareModelsRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get compareModelsRun;
+
+  /// No description provided for @compareModelsUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use in chat'**
+  String get compareModelsUse;
+
+  /// No description provided for @compareModelsNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No reply'**
+  String get compareModelsNoText;
+
+  /// No description provided for @compareModelsSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String compareModelsSeconds(String seconds);
+
+  /// No description provided for @compareModelsSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} tokens/s'**
+  String compareModelsSpeed(String speed);
+
+  /// No description provided for @compareModelsTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tokens'**
+  String compareModelsTokens(int count);
+
+  /// No description provided for @compareModelsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not work: {error}'**
+  String compareModelsFailed(String error);
 }
 
 class _AppLocalizationsDelegate

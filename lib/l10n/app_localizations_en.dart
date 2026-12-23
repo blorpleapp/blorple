@@ -2972,9 +2972,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This prompt is optimized for best results. Editing is disabled to ensure consistent enhancement quality.';
 
   @override
-  String get settingsKnowledgeSearchTitle => 'Knowledge & Search';
-
-  @override
   String get settingsKnowledgeBase => 'Knowledge Base';
 
   @override
@@ -4626,4 +4623,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modelRetiredFormat => 'Old format';
+
+  @override
+  String get memoriesTitle => 'Memories';
+
+  @override
+  String get memoriesAuto => 'Remember facts from chats';
+
+  @override
+  String get memoriesAdd => 'Add memory';
+
+  @override
+  String get memoriesEmpty => 'No memories yet';
+
+  @override
+  String get memoriesFact => 'What to remember';
+
+  @override
+  String get memoriesCategory => 'Category';
+
+  @override
+  String get memoriesAll => 'All';
+
+  @override
+  String get memoriesTypeFact => 'Personal fact';
+
+  @override
+  String get memoriesTypePreference => 'Preference';
+
+  @override
+  String get memoriesTypeProject => 'Project';
+
+  @override
+  String get memoriesTypePerson => 'Person';
+
+  @override
+  String get memoriesTypeGoal => 'Goal';
+
+  @override
+  String get memoriesTypeStyle => 'Writing style';
+
+  @override
+  String get memoriesTypeInstruction => 'Instruction';
+
+  @override
+  String get memoriesDelete => 'Delete';
+
+  @override
+  String get compareModelsTitle => 'Compare models';
+
+  @override
+  String get compareModelsNeedTwo => 'Add a second model to compare';
+
+  @override
+  String get compareModelsPrompt => 'Question for both';
+
+  @override
+  String get compareModelsFirst => 'First model';
+
+  @override
+  String get compareModelsSecond => 'Second model';
+
+  @override
+  String get compareModelsRun => 'Compare';
+
+  @override
+  String get compareModelsUse => 'Use in chat';
+
+  @override
+  String get compareModelsNoText => 'No reply';
+
+  @override
+  String compareModelsSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String compareModelsSpeed(String speed) {
+    return '$speed tokens/s';
+  }
+
+  @override
+  String compareModelsTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String compareModelsFailed(String error) {
+    return 'Did not work: $error';
+  }
 }

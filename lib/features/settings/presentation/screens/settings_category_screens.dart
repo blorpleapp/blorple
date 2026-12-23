@@ -311,62 +311,6 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
 typedef ModelsInferenceSettingsScreen = ProvidersSettingsScreen;
 
 // ==========================================
-// 3. KNOWLEDGE & SEARCH SETTINGS SCREEN
-// ==========================================
-class KnowledgeSearchSettingsScreen extends ConsumerStatefulWidget {
-  const KnowledgeSearchSettingsScreen({super.key});
-
-  @override
-  ConsumerState<KnowledgeSearchSettingsScreen> createState() =>
-      _KnowledgeSearchSettingsScreenState();
-}
-
-class _KnowledgeSearchSettingsScreenState
-    extends ConsumerState<KnowledgeSearchSettingsScreen> {
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: LiquidGlassDetachedAppBar(
-        title: l10n.settingsKnowledgeSearchTitle,
-        onBack: () => Navigator.pop(context),
-      ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          LiquidGlassDetachedAppBar.bodyInset(context) + 12,
-          16,
-          32,
-        ),
-        children: [
-          _GlassSettingsGroup(
-            children: [
-              _GlassSettingsTile(
-                title: l10n.settingsKnowledgeBase,
-                icon: AppIcons.libraryBooks,
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  context.push('/document-manager');
-                },
-              ),
-              _GlassSettingsTile(
-                title: l10n.settingsWebSearchProviders,
-                icon: AppIcons.searchRounded,
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  context.push('/settings/tool-permissions');
-                },
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ==========================================
 // 4. CHATS & DATA MANAGEMENT SCREEN
 // ==========================================
 class ChatsDataSettingsScreen extends ConsumerStatefulWidget {
@@ -612,6 +556,14 @@ class _SystemToolsSettingsScreenState
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push('/settings/benchmark');
+                },
+              ),
+              _GlassSettingsTile(
+                title: l10n.compareModelsTitle,
+                icon: AppIcons.compareArrowsRounded,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  context.push('/settings/model-comparison');
                 },
               ),
               _GlassSettingsTile(
