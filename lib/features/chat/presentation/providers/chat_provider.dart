@@ -1856,17 +1856,20 @@ class ChatNotifier extends Notifier<ChatState> {
         strictOffline: strictOffline,
         dynamicNetworkToolIds: mcpToolIds,
       );
-      var hasFolder = false;
+      var folders = const <ConnectedFolder>[];
       if (permittedTools.any(FolderConnectorService.toolIds.contains) &&
           !state.offConnectors.contains(FolderConnectorService.chatId)) {
         try {
-          final folders = await ref.read(folderConnectorServiceProvider).list();
-          hasFolder = folders.any((folder) => folder.available);
+          folders = [
+            for (final folder
+                in await ref.read(folderConnectorServiceProvider).list())
+              if (folder.available) folder,
+          ];
         } catch (_) {
           // The reply goes on without the folder tools.
         }
       }
-      if (!hasFolder) {
+      if (folders.isEmpty) {
         permittedTools.removeAll(FolderConnectorService.toolIds);
       }
       // Say so when what the message needs is switched off here. A question
@@ -1906,8 +1909,9 @@ class ChatNotifier extends Notifier<ChatState> {
       // SKILL.md skills exist, expose `load_skill` for progressive disclosure.
       // Connected MCP server tools are also available on non-chitchat turns
       // (always gated by ToolPermissionStore & Strict Offline).
-      // On-device models are offered connectors and skills only when a recent
-      // message asks for them: a small model calls whatever it is given.
+      // On-device models are offered connectors, folders and skills only when
+      // a recent message asks for them: a small model calls whatever it is
+      // given.
       final recentAsks = request.messages
           .where((message) => message.role == 'user')
           .map((message) => message.content)
@@ -1942,6 +1946,8 @@ class ChatNotifier extends Notifier<ChatState> {
               ...ToolSelector.forOnDevice(recentAsks, mcpTools),
             }
           : {for (final tool in mcpTools) tool.id};
+      final askedFolders = !isLocalModel ||
+          FolderConnectorService.isAskedFor(recentAsks.join('\n'), folders);
       final allowedTools = <String>{
         for (final id in permittedTools)
           if (intent.tools.contains(id) ||
@@ -1953,7 +1959,8 @@ class ChatNotifier extends Notifier<ChatState> {
                   !intent.chitChat &&
                   effectiveUseTools) ||
               ((askedMcpTools.contains(id) ||
-                      FolderConnectorService.toolIds.contains(id)) &&
+                      (askedFolders &&
+                          FolderConnectorService.toolIds.contains(id))) &&
                   !intent.chitChat &&
                   effectiveUseTools))
             id,
