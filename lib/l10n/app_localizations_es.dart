@@ -4570,4 +4570,62 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get replyNothingSavedFolder => 'No se guardó nada en la carpeta.';
+
+  @override
+  String get settingsManageProfile => 'Gestionar perfil';
+
+  @override
+  String get settingsDefaultUserName => 'Usuario de Blorple';
+
+  @override
+  String get settingsCustomizeExperience => 'Personalizar mi experiencia';
+
+  @override
+  String get settingsThinkingToolsDisplay =>
+      'Mostrar razonamiento y herramientas';
+
+  @override
+  String get settingsNotesTitle => 'Notas';
+
+  @override
+  String get settingsAudioSpeech => 'Audio y voz';
+
+  @override
+  String get settingsAllRecordings => 'Todas las grabaciones';
+
+  @override
+  String get settingsSoonBadge => 'Pronto';
+
+  @override
+  String get settingsChatsLocalData => 'Chats y datos locales';
+
+  @override
+  String get settingsSystemTitle => 'Sistema, benchmark y actualizaciones';
+
+  @override
+  String get settingsBuyCoffee => 'Invítame a un café';
+
+  @override
+  String get settingsSponsor => 'Patrocinar';
+
+  @override
+  String get settingsFaqGuide => 'Preguntas frecuentes y guía';
+
+  @override
+  String get settingsReplayOnboarding => 'Repetir la introducción';
+
+  @override
+  String get settingsPrivacyPolicy => 'Política de privacidad';
+
+  @override
+  String get settingsTerms => 'Términos del servicio';
+
+  @override
+  String get settingsAbout => 'Acerca de Blorple';
+
+  @override
+  String get settingsLicenses => 'Licencias de código abierto';
+
+  @override
+  String get chatMenuContext => 'Contexto';
 }

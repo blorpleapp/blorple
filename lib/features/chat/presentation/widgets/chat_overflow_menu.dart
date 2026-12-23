@@ -72,9 +72,9 @@ class ChatOverflowMenu extends StatelessWidget {
           label: l10n.lorebooksTitle,
           icon: LucideIcons.bookOpen,
         ),
-        const GlassMenuItem(
+        GlassMenuItem(
           value: ChatMenuAction.contextWindow,
-          label: 'Context',
+          label: l10n.chatMenuContext,
           icon: LucideIcons.gauge,
         ),
         if (!isTemporary)

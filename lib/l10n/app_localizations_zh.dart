@@ -4358,4 +4358,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get replyNothingSavedFolder => '没有任何内容保存到该文件夹。';
+
+  @override
+  String get settingsManageProfile => '管理个人资料';
+
+  @override
+  String get settingsDefaultUserName => 'Blorple 用户';
+
+  @override
+  String get settingsCustomizeExperience => '个性化设置';
+
+  @override
+  String get settingsThinkingToolsDisplay => '思考与工具显示';
+
+  @override
+  String get settingsNotesTitle => '笔记';
+
+  @override
+  String get settingsAudioSpeech => '音频与语音';
+
+  @override
+  String get settingsAllRecordings => '所有录音';
+
+  @override
+  String get settingsSoonBadge => '即将推出';
+
+  @override
+  String get settingsChatsLocalData => '对话与本地数据';
+
+  @override
+  String get settingsSystemTitle => '系统、基准测试与更新';
+
+  @override
+  String get settingsBuyCoffee => '请我喝杯咖啡';
+
+  @override
+  String get settingsSponsor => '赞助';
+
+  @override
+  String get settingsFaqGuide => '常见问题与设置指南';
+
+  @override
+  String get settingsReplayOnboarding => '重新播放引导';
+
+  @override
+  String get settingsPrivacyPolicy => '隐私政策';
+
+  @override
+  String get settingsTerms => '服务条款';
+
+  @override
+  String get settingsAbout => '关于 Blorple';
+
+  @override
+  String get settingsLicenses => '开源许可证';
+
+  @override
+  String get chatMenuContext => '上下文';
 }
