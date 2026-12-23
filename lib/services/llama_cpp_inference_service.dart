@@ -239,6 +239,7 @@ class LlamaCppInferenceService
   final Future<Directory> Function()? _modelsDirectoryOverride;
   final LlamaTemplatedEngineLoader _loader;
   final ChatTemplatePreset Function(String modelId)? _chatTemplateResolver;
+  final Future<String> Function() _vulkanDriver;
   LoadRecoveryGuard? _recoveryGuard;
   LoadRecoveryEvent? _lastRecoveryEvent;
 
@@ -365,7 +366,9 @@ class LlamaCppInferenceService
     LlamaConfiguredEngineLoader? configuredLoader,
     LlamaTemplatedEngineLoader? templatedLoader,
     ChatTemplatePreset Function(String modelId)? chatTemplateResolver,
-  })  : _errorLogService = errorLogService,
+    Future<String> Function()? vulkanDriver,
+  })  : _vulkanDriver = vulkanDriver ?? _readVulkanDriver,
+        _errorLogService = errorLogService,
         _contextSize = contextSize,
         _cacheTypeK = cacheTypeK,
         _cacheTypeV = cacheTypeV,
@@ -400,6 +403,22 @@ class LlamaCppInferenceService
                             chatTemplate}) =>
                         loader(path, ctx, proj)
                     : _defaultLoader));
+
+  static Future<String> _readVulkanDriver() async {
+    if (!Platform.isAndroid) return '';
+    try {
+      final result = await Process.run('getprop', ['ro.hardware.vulkan']);
+      return '${result.stdout}'.trim();
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /// Whether a GGUF model must stay off the GPU of this phone. On PowerVR (the
+  /// Pixel 10) the driver stops answering during a reply: the whole screen
+  /// freezes, and nothing fails that could be caught.
+  late final Future<bool> ggufGpuFreezes = _vulkanDriver()
+      .then((driver) => driver.toLowerCase().contains('powervr'));
 
   Future<LoadRecoveryGuard> _resolveRecoveryGuard() async {
     final existing = _recoveryGuard;
@@ -789,7 +808,11 @@ class LlamaCppInferenceService
       final loadContext =
           _performancePreset.effectiveContextLength(plan.contextSize);
       final loadKv = plan.kvCacheType;
-      final loadDevice = plan.computeDevice;
+      final loadDevice = plan.computeDevice == ComputeDevice.gpu &&
+              !location.isLiteRtLm &&
+              await ggufGpuFreezes
+          ? ComputeDevice.cpu
+          : plan.computeDevice;
       if (_performancePreset == PerformancePreset.standard) {
         _contextSize = loadContext;
       }
@@ -797,7 +820,8 @@ class LlamaCppInferenceService
         _cacheTypeK = loadKv;
         _cacheTypeV = loadKv;
       }
-      _computeDevice = loadDevice;
+      // The choice stays, so a LiteRT-LM model still gets the GPU.
+      _computeDevice = plan.computeDevice;
       onProgress?.call(
         InferenceProgress(
           progress: 0.2,

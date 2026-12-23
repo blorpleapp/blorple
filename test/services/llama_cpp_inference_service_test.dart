@@ -83,6 +83,38 @@ void main() {
     expect(loaderCalled, isFalse);
   });
 
+  test('a GGUF model stays off a GPU whose driver freezes the phone', () async {
+    writeGguf('gemma.gguf');
+    Future<List<ComputeDevice>> loadedOn(String driver) async {
+      final devices = <ComputeDevice>[];
+      final service = LlamaCppInferenceService(
+        modelsDirectory: () async => root,
+        computeDevice: ComputeDevice.gpu,
+        vulkanDriver: () async => driver,
+        configuredLoader: (
+          _,
+          __,
+          ___, {
+          cacheTypeK = KvCacheType.f16,
+          cacheTypeV = KvCacheType.f16,
+          computeDevice = ComputeDevice.auto,
+          isLiteRtLm = false,
+        }) async {
+          devices.add(computeDevice);
+          throw StateError('stop here');
+        },
+      );
+      await expectLater(service.loadModel('gemma'), throwsA(anything));
+      return devices;
+    }
+
+    expect(await loadedOn('powervr'), [ComputeDevice.cpu]);
+    expect(
+      await loadedOn('adreno'),
+      [ComputeDevice.gpu, ComputeDevice.cpu],
+    );
+  });
+
   test('logs which file failed to load and how large it is', () async {
     final log = ErrorLogService.inMemory();
     final file = writeGguf('gemma-3-1b-it-Q4_K_M.gguf');

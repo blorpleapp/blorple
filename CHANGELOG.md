@@ -75,6 +75,7 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- **No more frozen screen on the Pixel 10.** Running a GGUF model on its GPU could freeze the phone's screen until Blorple was closed. These models now stay on the CPU on phones with a PowerVR GPU.
 - **Code is easier to read.** The background animation no longer shows through a code block in a reply.
 - **Small models leave your folders alone.** With a folder connected, a model on the phone searched it even for "suggest three names for a cat". It is now offered your folders only when you ask for a file, a note or a folder by name, so other replies start sooner.
 - **Pages fade under the app bar.** On every page, text now fades out as it scrolls up behind the title, as it does in a chat.
