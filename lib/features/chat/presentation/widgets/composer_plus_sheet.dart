@@ -485,7 +485,9 @@ class _WebSearchRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
               ],
-              IgnorePointer(
+              // The row itself is the switch and says "On" or "Off".
+              ExcludeSemantics(
+                  child: IgnorePointer(
                 child: LiquidGlassToggle(
                   value: on,
                   style: LiquidGlassToggleStyle.compact.copyWith(
@@ -496,7 +498,7 @@ class _WebSearchRow extends StatelessWidget {
                   enabled: enabled,
                   onChanged: enabled ? (_) {} : null,
                 ),
-              ),
+              )),
             ],
           ),
         ),

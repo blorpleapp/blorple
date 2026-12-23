@@ -3009,6 +3009,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String settingsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
   String get settingsLatestVersion => 'You are on the latest version.';
 
   @override
@@ -4501,6 +4506,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replyNothingSavedFolder => 'Nothing was saved in the folder.';
+
+  @override
+  String get settingsManageProfile => 'Manage profile';
+
+  @override
+  String get settingsDefaultUserName => 'Blorple User';
+
+  @override
+  String get settingsCustomizeExperience => 'Customize my experience';
+
+  @override
+  String get settingsThinkingToolsDisplay => 'Thinking & tools display';
+
+  @override
+  String get settingsNotesTitle => 'Notes';
+
+  @override
+  String get settingsAudioSpeech => 'Audio & Speech';
+
+  @override
+  String get settingsAllRecordings => 'All Recordings';
+
+  @override
+  String get settingsSoonBadge => 'Soon';
+
+  @override
+  String get settingsChatsLocalData => 'Chats & Local Data';
+
+  @override
+  String get settingsSystemTitle => 'System, Benchmark & Updates';
+
+  @override
+  String get settingsBuyCoffee => 'Buy me a coffee';
+
+  @override
+  String get settingsSponsor => 'Sponsor';
+
+  @override
+  String get settingsFaqGuide => 'FAQ & Setup Guide';
+
+  @override
+  String get settingsReplayOnboarding => 'Replay Onboarding';
+
+  @override
+  String get settingsPrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get settingsTerms => 'Terms of Service';
+
+  @override
+  String get settingsAbout => 'About Blorple';
+
+  @override
+  String get settingsLicenses => 'Open-source licenses';
+
+  @override
+  String get chatMenuContext => 'Context';
+
+  @override
+  String get settingsBadgeOffline => 'Offline';
 
   @override
   String get modelRetiredTitle => 'This model no longer runs';

@@ -311,6 +311,7 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
                                     onPressed: () => _showEditMemoryDialog(mem),
                                   ),
                                   LiquidGlassToggle(
+                                    semanticLabel: mem.fact,
                                     value: mem.enabled,
                                     style: toggleStyle,
                                     onChanged: (val) async {

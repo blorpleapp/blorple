@@ -5382,6 +5382,12 @@ abstract class AppLocalizations {
   /// **'Error checking for updates: {error}'**
   String settingsUpdateCheckError(String error);
 
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String settingsVersion(String version);
+
   /// No description provided for @settingsLatestVersion.
   ///
   /// In en, this message translates to:
@@ -7930,6 +7936,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing was saved in the folder.'**
   String get replyNothingSavedFolder;
+
+  /// No description provided for @settingsManageProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage profile'**
+  String get settingsManageProfile;
+
+  /// No description provided for @settingsDefaultUserName.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple User'**
+  String get settingsDefaultUserName;
+
+  /// No description provided for @settingsCustomizeExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize my experience'**
+  String get settingsCustomizeExperience;
+
+  /// No description provided for @settingsThinkingToolsDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking & tools display'**
+  String get settingsThinkingToolsDisplay;
+
+  /// No description provided for @settingsNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get settingsNotesTitle;
+
+  /// No description provided for @settingsAudioSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio & Speech'**
+  String get settingsAudioSpeech;
+
+  /// No description provided for @settingsAllRecordings.
+  ///
+  /// In en, this message translates to:
+  /// **'All Recordings'**
+  String get settingsAllRecordings;
+
+  /// No description provided for @settingsSoonBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get settingsSoonBadge;
+
+  /// No description provided for @settingsChatsLocalData.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats & Local Data'**
+  String get settingsChatsLocalData;
+
+  /// No description provided for @settingsSystemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System, Benchmark & Updates'**
+  String get settingsSystemTitle;
+
+  /// No description provided for @settingsBuyCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy me a coffee'**
+  String get settingsBuyCoffee;
+
+  /// No description provided for @settingsSponsor.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponsor'**
+  String get settingsSponsor;
+
+  /// No description provided for @settingsFaqGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'FAQ & Setup Guide'**
+  String get settingsFaqGuide;
+
+  /// No description provided for @settingsReplayOnboarding.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay Onboarding'**
+  String get settingsReplayOnboarding;
+
+  /// No description provided for @settingsPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get settingsPrivacyPolicy;
+
+  /// No description provided for @settingsTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get settingsTerms;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About Blorple'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get settingsLicenses;
+
+  /// No description provided for @chatMenuContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Context'**
+  String get chatMenuContext;
+
+  /// No description provided for @settingsBadgeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get settingsBadgeOffline;
 
   /// No description provided for @modelRetiredTitle.
   ///

@@ -106,13 +106,16 @@ class _PersonaManagementScreenState
                               children: [
                                 Row(
                                   children: [
-                                    Text(
+                                    Flexible(
+                                        child: Text(
                                       persona.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style:
                                           theme.textTheme.titleMedium?.copyWith(
                                         fontWeight: FontWeight.bold,
                                       ),
-                                    ),
+                                    )),
                                     if (isSystem) ...[
                                       const SizedBox(width: 8),
                                       Container(

@@ -683,6 +683,7 @@ class _GlassToggleRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           LiquidGlassToggle(
+            semanticLabel: title,
             value: value,
             style: LiquidGlassToggleStyle.compact,
             onChanged: onChanged,

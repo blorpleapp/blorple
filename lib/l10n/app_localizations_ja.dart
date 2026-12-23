@@ -2945,6 +2945,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String settingsVersion(String version) {
+    return 'バージョン $version';
+  }
+
+  @override
   String get settingsLatestVersion => '最新バージョンをご利用中です。';
 
   @override
@@ -4388,6 +4393,66 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get replyNothingSavedFolder => 'フォルダーには何も保存されていません。';
+
+  @override
+  String get settingsManageProfile => 'プロフィールを管理';
+
+  @override
+  String get settingsDefaultUserName => 'Blorple ユーザー';
+
+  @override
+  String get settingsCustomizeExperience => '表示をカスタマイズ';
+
+  @override
+  String get settingsThinkingToolsDisplay => '思考とツールの表示';
+
+  @override
+  String get settingsNotesTitle => 'ノート';
+
+  @override
+  String get settingsAudioSpeech => '音声とスピーチ';
+
+  @override
+  String get settingsAllRecordings => 'すべての録音';
+
+  @override
+  String get settingsSoonBadge => '近日公開';
+
+  @override
+  String get settingsChatsLocalData => 'チャットとローカルデータ';
+
+  @override
+  String get settingsSystemTitle => 'システム、ベンチマーク、更新';
+
+  @override
+  String get settingsBuyCoffee => 'コーヒーをおごる';
+
+  @override
+  String get settingsSponsor => 'スポンサーになる';
+
+  @override
+  String get settingsFaqGuide => 'よくある質問と設定ガイド';
+
+  @override
+  String get settingsReplayOnboarding => 'はじめてガイドをもう一度見る';
+
+  @override
+  String get settingsPrivacyPolicy => 'プライバシーポリシー';
+
+  @override
+  String get settingsTerms => '利用規約';
+
+  @override
+  String get settingsAbout => 'Blorple について';
+
+  @override
+  String get settingsLicenses => 'オープンソースライセンス';
+
+  @override
+  String get chatMenuContext => 'コンテキスト';
+
+  @override
+  String get settingsBadgeOffline => 'オフライン';
 
   @override
   String get modelRetiredTitle => 'このモデルは動作しなくなりました';

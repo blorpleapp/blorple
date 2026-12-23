@@ -212,8 +212,12 @@ void main() {
     // 1 back button + 1 title capsule + 1 action slot (empty SizedBoxes skipped).
     expect(find.byType(GlassPanel), findsNWidgets(3));
 
-    final backRect = tester.getRect(find.byType(LiquidGlassSquareButton));
-    final actionRect = tester.getRect(find.byTooltip('Save'));
+    final panels = find.byType(GlassPanel);
+    final lefts = [
+      for (var i = 0; i < 3; i++) tester.getRect(panels.at(i)),
+    ]..sort((a, b) => a.left.compareTo(b.left));
+    final backRect = lefts.first;
+    final actionRect = lefts.last;
     final titleRect = tester.getRect(find.text('Customize Profile'));
 
     // Symmetric horizontal screen margins (14dp left and 14dp right).
@@ -221,6 +225,12 @@ void main() {
     expect(360.0 - actionRect.right, closeTo(14.0, 0.5));
     // Title is horizontally centered on the 360dp bar.
     expect(titleRect.center.dx, closeTo(180.0, 1.0));
+    // The tiles are 42 dp, the area that can be tapped is larger.
+    expect(backRect.size, const Size(42, 42));
+    expect(
+      tester.getSize(find.byType(LiquidGlassSquareButton)),
+      const Size(48, 48),
+    );
   });
 
   testWidgets(

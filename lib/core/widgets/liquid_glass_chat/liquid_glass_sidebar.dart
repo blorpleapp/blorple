@@ -186,7 +186,11 @@ class _LiquidGlassSidebarScaffoldState extends State<LiquidGlassSidebarScaffold>
                   alignment: Alignment.centerRight,
                   child: AbsorbPointer(
                     absorbing: t > 0.15,
-                    child: widget.body,
+                    // A screen reader stays in the open sidebar.
+                    child: ExcludeSemantics(
+                      excluding: t > 0.15,
+                      child: widget.body,
+                    ),
                   ),
                 ),
               ),
@@ -196,6 +200,8 @@ class _LiquidGlassSidebarScaffoldState extends State<LiquidGlassSidebarScaffold>
                 Positioned.fill(
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
+                    // The sidebar has its own close button.
+                    excludeFromSemantics: true,
                     onTap: () {
                       HapticFeedback.selectionClick();
                       widget.controller.close();

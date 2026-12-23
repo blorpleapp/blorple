@@ -388,6 +388,7 @@ class _AppearanceThemesSettingsScreenState
     final colors = theme.colorScheme;
     final isMin = value <= min;
     final isMax = value >= max;
+    String text(double value) => '${value.toStringAsFixed(0)} $suffix';
 
     return Row(
       children: [
@@ -400,12 +401,21 @@ class _AppearanceThemesSettingsScreenState
             ),
           ),
         ),
-        GlassPanel(
-          radius: 999,
-          density: GlassDensity.thin,
-          shadow: true,
-          child: Padding(
-            padding: const EdgeInsets.all(3),
+        // One control for a screen reader: it reads the value and a swipe up or
+        // down changes it.
+        Semantics(
+          container: true,
+          excludeSemantics: true,
+          label: label,
+          value: text(value),
+          increasedValue: isMax ? null : text(value + step),
+          decreasedValue: isMin ? null : text(value - step),
+          onIncrease: isMax ? null : () => onChanged(value + step),
+          onDecrease: isMin ? null : () => onChanged(value - step),
+          child: GlassPanel(
+            radius: 999,
+            density: GlassDensity.thin,
+            shadow: true,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -418,9 +428,9 @@ class _AppearanceThemesSettingsScreenState
                   },
                 ),
                 SizedBox(
-                  width: 58,
+                  width: 48,
                   child: Text(
-                    '${value.toStringAsFixed(0)} $suffix',
+                    text(value),
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -600,7 +610,8 @@ class _GlassStepperButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return GlassPanel(
+    return TapTarget(
+        child: GlassPanel(
       radius: 999,
       density: GlassDensity.regular,
       shadow: false,
@@ -624,7 +635,7 @@ class _GlassStepperButton extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

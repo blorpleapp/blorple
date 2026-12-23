@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../../../design_system/components/tap_target.dart';
 import 'liquid_glass_painters.dart';
 import 'liquid_glass_physics_engine.dart';
 import 'liquid_glass_toggle_config.dart';
@@ -327,172 +328,182 @@ class _LiquidGlassToggleState extends State<LiquidGlassToggle>
         (isDark ? colors.surfaceContainerHighest : colors.outlineVariant);
 
     return Semantics(
-      label: widget.semanticLabel,
-      toggled: widget.value,
-      enabled: _isInteractive,
-      child: FocusableActionDetector(
+        container: true,
+        label: widget.semanticLabel,
+        toggled: widget.value,
         enabled: _isInteractive,
-        mouseCursor: _isInteractive
-            ? SystemMouseCursors.click
-            : SystemMouseCursors.basic,
-        shortcuts: const <ShortcutActivator, Intent>{
-          SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
-          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
-        },
-        actions: <Type, Action<Intent>>{
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) {
-              _handleTap(resolved);
-              return null;
+        onTap: _isInteractive ? () => _handleTap(resolved) : null,
+        child: TapTarget(
+          child: FocusableActionDetector(
+            enabled: _isInteractive,
+            mouseCursor: _isInteractive
+                ? SystemMouseCursors.click
+                : SystemMouseCursors.basic,
+            shortcuts: const <ShortcutActivator, Intent>{
+              SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
+              SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
             },
-          ),
-        },
-        child: MouseRegion(
-          onHover: (e) {
-            if (!optics.enablePointerLightTracking || _reducedMotion) return;
-            _engine.setPointerLight(
-              e.localPosition.dx / style.width,
-              e.localPosition.dy / style.height,
-            );
-            _syncTicker();
-          },
-          onExit: (_) {
-            if (!optics.enablePointerLightTracking) return;
-            _engine.resetPointerLight();
-            _syncTicker();
-          },
-          child: Opacity(
-            opacity: widget.enabled ? 1.0 : style.disabledOpacity,
-            child: RepaintBoundary(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapDown: (d) => _handleTapDown(d, resolved),
-                onTap: () => _handleTap(resolved),
-                onTapCancel: _handleTapCancel,
-                onHorizontalDragStart: (d) => _handleDragStart(d, resolved),
-                onHorizontalDragUpdate: (d) => _handleDragUpdate(d, resolved),
-                onHorizontalDragEnd: (d) => _handleDragEnd(d, resolved),
-                onHorizontalDragCancel: _handleDragCancel,
-                child: SizedBox(
-                  width: style.width,
-                  height: style.height,
-                  child: AnimatedBuilder(
-                    animation: _engine,
-                    builder: (context, _) {
-                      final geo = LiquidGlassFrameGeometry.compute(
-                        engine: _engine,
-                        style: style,
-                        activeColor: activeCol,
-                        inactiveColor: inactiveCol,
-                      );
+            actions: <Type, Action<Intent>>{
+              ActivateIntent: CallbackAction<ActivateIntent>(
+                onInvoke: (_) {
+                  _handleTap(resolved);
+                  return null;
+                },
+              ),
+            },
+            child: MouseRegion(
+              onHover: (e) {
+                if (!optics.enablePointerLightTracking || _reducedMotion) {
+                  return;
+                }
+                _engine.setPointerLight(
+                  e.localPosition.dx / style.width,
+                  e.localPosition.dy / style.height,
+                );
+                _syncTicker();
+              },
+              onExit: (_) {
+                if (!optics.enablePointerLightTracking) return;
+                _engine.resetPointerLight();
+                _syncTicker();
+              },
+              child: Opacity(
+                opacity: widget.enabled ? 1.0 : style.disabledOpacity,
+                child: RepaintBoundary(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onTapDown: (d) => _handleTapDown(d, resolved),
+                    onTap: () => _handleTap(resolved),
+                    onTapCancel: _handleTapCancel,
+                    onHorizontalDragStart: (d) => _handleDragStart(d, resolved),
+                    onHorizontalDragUpdate: (d) =>
+                        _handleDragUpdate(d, resolved),
+                    onHorizontalDragEnd: (d) => _handleDragEnd(d, resolved),
+                    onHorizontalDragCancel: _handleDragCancel,
+                    child: SizedBox(
+                      width: style.width,
+                      height: style.height,
+                      child: AnimatedBuilder(
+                        animation: _engine,
+                        builder: (context, _) {
+                          final geo = LiquidGlassFrameGeometry.compute(
+                            engine: _engine,
+                            style: style,
+                            activeColor: activeCol,
+                            inactiveColor: inactiveCol,
+                          );
 
-                      final g = geo.glassNorm;
-                      final sf = geo.scaleFactor;
-                      final dropletRadius =
-                          BorderRadius.circular(geo.thumbRect.height * 0.5);
+                          final g = geo.glassNorm;
+                          final sf = geo.scaleFactor;
+                          final dropletRadius =
+                              BorderRadius.circular(geo.thumbRect.height * 0.5);
 
-                      final dropletPainter = CustomPaint(
-                        painter: LiquidGlassDropletPainter(
-                          geo: geo,
-                          engine: _engine,
-                          optics: optics,
-                          style: style,
-                          isDark: isDark,
-                        ),
-                      );
+                          final dropletPainter = CustomPaint(
+                            painter: LiquidGlassDropletPainter(
+                              geo: geo,
+                              engine: _engine,
+                              optics: optics,
+                              style: style,
+                              isDark: isDark,
+                            ),
+                          );
 
-                      final useLiveBackdropBlur = optics.enableBackdropBlur &&
-                          g > 0.01 &&
-                          optics.backdropBlurSigma > 0.1;
+                          final useLiveBackdropBlur =
+                              optics.enableBackdropBlur &&
+                                  g > 0.01 &&
+                                  optics.backdropBlurSigma > 0.1;
 
-                      final blurSigma =
-                          (optics.backdropBlurSigma * g * optics.glowSoftness)
+                          final blurSigma = (optics.backdropBlurSigma *
+                                  g *
+                                  optics.glowSoftness)
                               .clamp(0.1, 14.0);
 
-                      return Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          // 1. Floor glow + base track + focused colored caustic spot
-                          Positioned.fill(
-                            child: CustomPaint(
-                              painter: LiquidGlassBackdropPainter(
-                                geo: geo,
-                                engine: _engine,
-                                optics: optics,
-                                style: style,
-                                isDark: isDark,
-                              ),
-                            ),
-                          ),
-
-                          // 2. Soft physical drop shadow + active bloom aura
-                          Positioned.fromRect(
-                            rect: geo.thumbRect,
-                            child: IgnorePointer(
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  borderRadius: dropletRadius,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: isDark
-                                            ? (0.44 - 0.15 * g)
-                                            : (0.19 - 0.05 * g),
-                                      ),
-                                      blurRadius: (5.5 + 9.5 * g) * sf,
-                                      offset: Offset(0, (2.3 + 3.0 * g) * sf),
-                                    ),
-                                    if (geo.clampedPos > 0.12 &&
-                                        g > 0.03 &&
-                                        optics.glowGain > 0.01)
-                                      BoxShadow(
-                                        color: activeCol.withValues(
-                                          alpha: (0.36 *
-                                                  geo.clampedPos *
-                                                  g *
-                                                  optics.glowGain)
-                                              .clamp(0.0, 0.70),
-                                        ),
-                                        blurRadius: 16.0 * sf,
-                                        spreadRadius: -1.0,
-                                      ),
-                                  ],
+                          return Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              // 1. Floor glow + base track + focused colored caustic spot
+                              Positioned.fill(
+                                child: CustomPaint(
+                                  painter: LiquidGlassBackdropPainter(
+                                    geo: geo,
+                                    engine: _engine,
+                                    optics: optics,
+                                    style: style,
+                                    isDark: isDark,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
 
-                          // 3. Morphing Liquid Glass Droplet with dynamic motion skew
-                          Positioned.fromRect(
-                            rect: geo.thumbRect,
-                            child: Transform(
-                              alignment: Alignment.center,
-                              transform: Matrix4.skewX(geo.skewRad),
-                              child: ClipRRect(
-                                borderRadius: dropletRadius,
-                                child: useLiveBackdropBlur
-                                    ? BackdropFilter(
-                                        filter: ui.ImageFilter.blur(
-                                          sigmaX: blurSigma,
-                                          sigmaY: blurSigma,
+                              // 2. Soft physical drop shadow + active bloom aura
+                              Positioned.fromRect(
+                                rect: geo.thumbRect,
+                                child: IgnorePointer(
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      borderRadius: dropletRadius,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(
+                                            alpha: isDark
+                                                ? (0.44 - 0.15 * g)
+                                                : (0.19 - 0.05 * g),
+                                          ),
+                                          blurRadius: (5.5 + 9.5 * g) * sf,
+                                          offset:
+                                              Offset(0, (2.3 + 3.0 * g) * sf),
                                         ),
-                                        child: dropletPainter,
-                                      )
-                                    : dropletPainter,
+                                        if (geo.clampedPos > 0.12 &&
+                                            g > 0.03 &&
+                                            optics.glowGain > 0.01)
+                                          BoxShadow(
+                                            color: activeCol.withValues(
+                                              alpha: (0.36 *
+                                                      geo.clampedPos *
+                                                      g *
+                                                      optics.glowGain)
+                                                  .clamp(0.0, 0.70),
+                                            ),
+                                            blurRadius: 16.0 * sf,
+                                            spreadRadius: -1.0,
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
+
+                              // 3. Morphing Liquid Glass Droplet with dynamic motion skew
+                              Positioned.fromRect(
+                                rect: geo.thumbRect,
+                                child: Transform(
+                                  alignment: Alignment.center,
+                                  transform: Matrix4.skewX(geo.skewRad),
+                                  child: ClipRRect(
+                                    borderRadius: dropletRadius,
+                                    child: useLiveBackdropBlur
+                                        ? BackdropFilter(
+                                            filter: ui.ImageFilter.blur(
+                                              sigmaX: blurSigma,
+                                              sigmaY: blurSigma,
+                                            ),
+                                            child: dropletPainter,
+                                          )
+                                        : dropletPainter,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
-      ),
-    );
+        ));
   }
 }
 
@@ -562,7 +573,9 @@ class _LiquidGlassToggleListTileState extends State<LiquidGlassToggleListTile> {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onChanged != null;
-    return ListTile(
+    // One target for a screen reader: the title, and whether it is on.
+    return MergeSemantics(
+        child: ListTile(
       leading: widget.secondary,
       title: widget.title,
       subtitle: widget.subtitle,
@@ -585,6 +598,6 @@ class _LiquidGlassToggleListTileState extends State<LiquidGlassToggleListTile> {
         inactiveTrackColor: widget.inactiveTrackColor,
         semanticLabel: widget.semanticLabel,
       ),
-    );
+    ));
   }
 }

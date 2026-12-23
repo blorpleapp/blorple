@@ -102,8 +102,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       glyphOnColor: colors.surface,
     );
 
-    final displayName =
-        profile.name.trim().isNotEmpty ? profile.name.trim() : 'Blorple User';
+    final displayName = profile.name.trim().isNotEmpty
+        ? profile.name.trim()
+        : l10n.settingsDefaultUserName;
     final bioLine = profile.bio.trim();
 
     final router = GoRouter.maybeOf(context);
@@ -171,7 +172,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ],
                               const SizedBox(height: 2),
                               Text(
-                                'Version $_version',
+                                l10n.settingsVersion(_version),
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: colors.onSurfaceVariant.withValues(
                                     alpha: 0.72,
@@ -192,18 +193,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   _SettingsArrowTile(
                     icon: LucideIcons.settings2,
-                    title: 'Manage profile',
+                    title: l10n.settingsManageProfile,
                     onTap: () => _open('/settings/profile'),
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.slidersHorizontal,
-                    title: 'Customize my experience',
+                    title: l10n.settingsCustomizeExperience,
                     onTap: () =>
                         _openScreen(const AppearanceThemesSettingsScreen()),
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.brain,
-                    title: 'Thinking & tools display',
+                    title: l10n.settingsThinkingToolsDisplay,
                     onTap: () => showTraceStyleSheet(context),
                   ),
                   _SettingsArrowTile(
@@ -218,7 +219,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.stickyNote,
-                    title: 'Notes',
+                    title: l10n.settingsNotesTitle,
                     onTap: () => _open('/settings/notes'),
                   ),
                 ],
@@ -231,7 +232,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   _SettingsArrowTile(
                     icon: LucideIcons.store,
-                    title: 'Model Store',
+                    title: l10n.settingsProvidersModelStore,
                     onTap: () => _open('/settings/model-catalog'),
                   ),
                   _SettingsArrowTile(
@@ -241,94 +242,99 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.cpu,
-                    title: 'Providers',
+                    title: l10n.settingsProvidersTitle,
                     onTap: () => _openScreen(const ProvidersSettingsScreen()),
                   ),
-                  LiquidGlassToggleListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 4,
-                    ),
-                    secondary: Icon(
-                      LucideIcons.feather,
-                      size: 20,
-                      color: colors.onSurface,
-                    ),
-                    title: Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            l10n.liteModeTitle,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w500,
-                              fontSize: 15.5,
+                  // Same gap between icon and title as the rows around it.
+                  ListTileTheme.merge(
+                    minLeadingWidth: 20,
+                    horizontalTitleGap: 14,
+                    child: LiquidGlassToggleListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
+                      secondary: Icon(
+                        LucideIcons.feather,
+                        size: 20,
+                        color: colors.onSurface,
+                      ),
+                      title: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              l10n.liteModeTitle,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 15.5,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        const BetaBadge(),
-                      ],
+                          const SizedBox(width: 8),
+                          const BetaBadge(),
+                        ],
+                      ),
+                      style: monochromeToggleStyle,
+                      value: preset.isLite,
+                      onChanged: (enabled) async {
+                        HapticFeedback.selectionClick();
+                        await ref
+                            .read(performancePresetProvider.notifier)
+                            .toggleLite(enabled);
+                        if (!enabled || !context.mounted) return;
+                        final installedIds = ref
+                            .read(modelManagerProvider)
+                            .models
+                            .values
+                            .where((m) => m.status == DownloadStatus.downloaded)
+                            .map((m) => m.id);
+                        final smallest = suggestedLiteModelWhenNoneInstalled(
+                          preset: PerformancePreset.lite,
+                          installedModelIds: installedIds,
+                        );
+                        if (smallest == null) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              l10n.liteOfferSmallestModel(smallest.name),
+                            ),
+                            behavior: SnackBarBehavior.floating,
+                            action: SnackBarAction(
+                              label: l10n.liteOfferDownloadAction,
+                              onPressed: () {
+                                if (mounted) _open('/settings/model-catalog');
+                              },
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                    style: monochromeToggleStyle,
-                    value: preset.isLite,
-                    onChanged: (enabled) async {
-                      HapticFeedback.selectionClick();
-                      await ref
-                          .read(performancePresetProvider.notifier)
-                          .toggleLite(enabled);
-                      if (!enabled || !context.mounted) return;
-                      final installedIds = ref
-                          .read(modelManagerProvider)
-                          .models
-                          .values
-                          .where((m) => m.status == DownloadStatus.downloaded)
-                          .map((m) => m.id);
-                      final smallest = suggestedLiteModelWhenNoneInstalled(
-                        preset: PerformancePreset.lite,
-                        installedModelIds: installedIds,
-                      );
-                      if (smallest == null) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            l10n.liteOfferSmallestModel(smallest.name),
-                          ),
-                          behavior: SnackBarBehavior.floating,
-                          action: SnackBarAction(
-                            label: l10n.liteOfferDownloadAction,
-                            onPressed: () {
-                              if (mounted) _open('/settings/model-catalog');
-                            },
-                          ),
-                        ),
-                      );
-                    },
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.bookOpen,
-                    title: 'Knowledge Base',
+                    title: l10n.settingsKnowledgeBase,
                     onTap: () => _open('/document-manager'),
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.sparkles,
-                    title: 'Prompts & Templates',
+                    title: l10n.settingsPromptsTemplatesTitle,
                     onTap: () =>
                         _openScreen(const PromptsTemplatesSettingsScreen()),
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.flaskConical,
-                    title: 'Prompt Lab',
+                    title: l10n.settingsPromptLabTitle,
                     onTap: () => _open('/settings/prompt-lab'),
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.audioLines,
-                    title: 'Audio & Speech',
+                    title: l10n.settingsAudioSpeech,
                     onTap: () => _open('/settings/audio-transcription'),
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.mic,
-                    title: 'All Recordings',
-                    badge: 'Soon',
+                    title: l10n.settingsAllRecordings,
+                    badge: l10n.settingsSoonBadge,
                     onTap: () => _open('/settings/voice-cloning'),
                   ),
                 ],
@@ -341,12 +347,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   _SettingsArrowTile(
                     icon: LucideIcons.shieldCheck,
-                    title: 'Privacy & Network Centre',
+                    title: l10n.settingsPrivacyTitle,
                     onTap: () => _open('/settings/privacy-network'),
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.database,
-                    title: 'Chats & Local Data',
+                    title: l10n.settingsChatsLocalData,
                     onTap: () => _openScreen(const ChatsDataSettingsScreen()),
                   ),
                   _SettingsArrowTile(
@@ -357,12 +363,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.plug,
-                    title: 'Connectors',
+                    title: l10n.connectorsSheetTitle,
                     onTap: () => _open('/settings/tool-permissions'),
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.gauge,
-                    title: 'System, Benchmark & Updates',
+                    title: l10n.settingsSystemTitle,
                     onTap: () => _openScreen(const SystemToolsSettingsScreen()),
                   ),
                   // Hidden for now; the page and its route still exist.
@@ -384,12 +390,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   children: [
                     _SettingsArrowTile(
                       icon: LucideIcons.coffee,
-                      title: 'Buy me a coffee',
+                      title: l10n.settingsBuyCoffee,
                       onTap: () => _openSupportLink(_buyMeACoffeeUri),
                     ),
                     _SettingsArrowTile(
                       icon: LucideIcons.heart,
-                      title: 'Sponsor',
+                      title: l10n.settingsSponsor,
                       onTap: () => _openSupportLink(_sponsorUri),
                     ),
                   ],
@@ -402,12 +408,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   _SettingsArrowTile(
                     icon: LucideIcons.lightbulb,
-                    title: 'FAQ & Setup Guide',
+                    title: l10n.settingsFaqGuide,
                     onTap: () => _open('/settings/docs'),
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.play,
-                    title: 'Replay Onboarding',
+                    title: l10n.settingsReplayOnboarding,
                     onTap: () {
                       HapticFeedback.lightImpact();
                       context.go('/onboarding');
@@ -415,34 +421,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.fileCheck,
-                    title: 'Privacy Policy',
+                    title: l10n.settingsPrivacyPolicy,
                     onTap: () => _showMarkdownDialog(
                       context,
-                      'Privacy Policy',
+                      l10n.settingsPrivacyPolicy,
                       LegalConstants.privacyPolicy,
                     ),
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.scrollText,
-                    title: 'Terms of Service',
+                    title: l10n.settingsTerms,
                     onTap: () => _showMarkdownDialog(
                       context,
-                      'Terms of Service',
+                      l10n.settingsTerms,
                       LegalConstants.termsOfService,
                     ),
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.info,
-                    title: 'About Blorple',
+                    title: l10n.settingsAbout,
                     onTap: () => _showMarkdownDialog(
                       context,
-                      'About Blorple',
+                      l10n.settingsAbout,
                       LegalConstants.aboutApp,
                     ),
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.scale,
-                    title: 'Open-source licenses',
+                    title: l10n.settingsLicenses,
                     onTap: () => showLicensePage(
                       context: context,
                       applicationName: 'Blorple',

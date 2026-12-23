@@ -70,9 +70,7 @@ class _StarredMessagesScreenState extends ConsumerState<StarredMessagesScreen> {
                     Text(
                       'Long press a message in chat to star it',
                       style: TextStyle(
-                        color: theme.colorScheme.onSurfaceVariant.withValues(
-                          alpha: 0.7,
-                        ),
+                        color: theme.colorScheme.onSurfaceVariant,
                         fontSize: 14,
                       ),
                     ),

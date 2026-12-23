@@ -188,6 +188,8 @@ class _CodeHomeScreenState extends ConsumerState<CodeHomeScreen> {
       return GestureDetector(
         key: _titleKey,
         behavior: HitTestBehavior.opaque,
+        // Only plays with the animation.
+        excludeFromSemantics: true,
         onTap: () {
           _puppyController.handleTitleTapped(enableHaptics: _hapticsEnabled());
         },
@@ -246,7 +248,11 @@ class _CodeHomeScreenState extends ConsumerState<CodeHomeScreen> {
             child: const SizedBox(
               width: 58,
               height: 58,
-              child: Icon(Icons.add_rounded, size: 28),
+              child: Icon(
+                Icons.add_rounded,
+                size: 28,
+                semanticLabel: 'New session',
+              ),
             ),
           ),
         ),
@@ -924,7 +930,7 @@ class _CodeDeviceSwitcherRow extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
           child: Row(
             children: [
               _DeviceStatusIcon(
