@@ -1152,10 +1152,26 @@ class GenerationPipeline {
       request.sampler?.maxTokens ?? request.maxTokens,
     );
     var effectiveMaxTokens = requestedMaxTokens;
-    final maxSafeReservation =
+    final freeTokens =
         availableForBudgetManager - staticTokens - newestTokens - 16;
-    if (effectiveMaxTokens > maxSafeReservation && maxSafeReservation >= 128) {
-      effectiveMaxTokens = maxSafeReservation.clamp(128, requestedMaxTokens);
+    if (freeTokens >= 128) {
+      // The reply may take what earlier messages leave, and at least half.
+      // The other half then holds the latest of them and their summary.
+      final historyTokens = contextMessages
+          .take(math.max(0, contextMessages.length - 1))
+          .fold<int>(
+            0,
+            (sum, message) =>
+                sum +
+                tokenCounter.countMessageSync(
+                  message.content,
+                  imageCount: message.images?.length ?? 0,
+                  modelId: request.modelId,
+                ),
+          );
+      final forReply = math.max(freeTokens - historyTokens, freeTokens ~/ 2);
+      effectiveMaxTokens =
+          math.min(requestedMaxTokens, math.max(128, forReply));
     }
 
     final toolSchemaCount =
@@ -1473,8 +1489,8 @@ class GenerationPipeline {
     if (userMessages.isEmpty) return null;
     final newest = userMessages.last;
     if (_memoryService.isSensitive(newest.content)) return null;
-    // A question says nothing to remember, and a small model answers it with
-    // a made-up fact.
+    // A question or a request says nothing to remember, and a small model
+    // makes a fact of it anyway.
     final statements = WordOverlap.statements(newest.content);
     if (WordOverlap.contentWords(statements).isEmpty) return null;
     return statements;

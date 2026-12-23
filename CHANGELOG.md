@@ -49,6 +49,7 @@ We use a specific versioning pattern:
 - **Better questions for document search.** In Knowledge Base you can let the model reword your question, or write a sample answer to search with, before Blorple looks in your documents. Your own words are always searched too. Both are off by default because they make the reply start later.
 - **Reranking.** The model can sort the passages it found, so the best ones come first. Off by default. If it takes longer than 15 seconds, the normal order is kept.
 - **Memories in document search.** Choose whether Blorple searches your documents, your saved memories or both. A memory is labelled as a memory, not as a document.
+- **Earlier chats in search.** With memories included, Blorple also searches the summaries of your long chats and names the chat an answer came from.
 - **Clearer sources.** A source in a Markdown file names its heading, and one in a CSV file names its rows. Re-index older documents in Knowledge Base to get this.
 - **Scanned pages that are hard to read.** Knowledge Base marks a scanned document when a page was hard to read, and shows how sure the text recognition was for each page.
 - **Faster indexing you can cancel.** Documents are indexed in groups when the server supports it. You see the progress and can cancel, and nothing half-finished stays behind.
@@ -74,7 +75,10 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
-- **Remembered facts are your own.** "Remember facts from chats" saves only what you wrote, never something the model made up, and questions no longer turn into facts. Small models now find the facts they used to miss.
+- **Small context windows keep the conversation.** With a 2K or 3K window the reply took all the room, so the model forgot your previous message and then said the window was full.
+- **The Context sheet counts what is sent.** It also counted the thinking of earlier replies, which is not sent again, and warned too early that messages do not fit.
+- **Deleting a chat deletes all of it.** The summary of a long chat stayed on the phone and went into exports. It now goes with the chat, and summaries left behind by earlier versions are removed at the next start.
+- **Remembered facts are your own.** "Remember facts from chats" saves only what you wrote, never something the model made up, and questions and requests no longer turn into facts. Small models now find the facts they used to miss.
 - On-device models get only the saved facts that fit your message, so an answer no longer mentions something unrelated.
 - **A chat keeps its Knowledge Base and tools switches.** They were lost when the app closed, and came along when you opened another chat.
 - **Clearer document sources.** A source shows the heading, page or rows it came from instead of a section number, and a question your documents answer no longer offers to turn on Maps.

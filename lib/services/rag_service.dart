@@ -96,9 +96,11 @@ class RetrievedDocumentContext {
       final chunk = result.chunk;
       if (chunk.isMemory) {
         final typeLabel = chunk.metadata['memoryTypeLabel'] as String?;
-        final origin = typeLabel != null && typeLabel.isNotEmpty
-            ? '[Memory: $typeLabel]'
-            : '[Saved memory]';
+        final origin = chunk.isChatSummary
+            ? '[Earlier chat: ${chunk.metadata['subject']}]'
+            : typeLabel != null && typeLabel.isNotEmpty
+                ? '[Memory: $typeLabel]'
+                : '[Saved memory]';
         buffer.writeln('\n[Memory ${index + 1}] $origin\n${chunk.content}');
         continue;
       }
@@ -130,7 +132,7 @@ class RetrievedDocumentContext {
   List<MessageCitation> get citations => [
         for (final result in results)
           MessageCitation(
-            filename: result.chunk.isMemory
+            filename: result.chunk.isMemory && !result.chunk.isChatSummary
                 ? 'Saved memory'
                 : (result.chunk.metadata['filename'] as String? ?? 'document'),
             excerpt: result.chunk.content,
@@ -141,7 +143,9 @@ class RetrievedDocumentContext {
             headingPath: result.chunk.headingPath,
             rowRange: result.chunk.rowRange,
             sourceType: result.chunk.sourceType,
-            memoryType: result.chunk.metadata['memoryTypeLabel'] as String?,
+            memoryType: result.chunk.isChatSummary
+                ? MessageCitation.chatSummaryType
+                : result.chunk.metadata['memoryTypeLabel'] as String?,
           ),
       ];
 
@@ -192,6 +196,7 @@ class RAGService {
   final String? Function()? _selectedChatModelId;
   final Future<bool> Function(String modelId)? _isOnDeviceModel;
   final Future<void> Function(String modelId)? _loadChatModel;
+  final List<ChatSummary> Function()? _chatSummaries;
   static const defaultLlmStepTimeout = Duration(seconds: 15);
 
   final RagTextGenerator? _textGenerator;
@@ -221,6 +226,7 @@ class RAGService {
     Future<void> Function(String modelId)? loadChatModel,
     RagTextGenerator? textGenerator,
     LocalMemoryService? memoryService,
+    List<ChatSummary> Function()? chatSummaries,
     Duration llmStepTimeout = defaultLlmStepTimeout,
     int embeddingBatchSize = EmbeddingService.defaultBatchSize,
   })  : _connectionsStore = connectionsStore ?? _vectorStore.connectionsStore,
@@ -228,6 +234,7 @@ class RAGService {
         _selectedChatModelId = selectedChatModelId,
         _isOnDeviceModel = isOnDeviceModel,
         _loadChatModel = loadChatModel,
+        _chatSummaries = chatSummaries,
         _textGenerator = textGenerator,
         _llmStepTimeout = llmStepTimeout,
         _embeddingBatchSize = embeddingBatchSize {
@@ -576,7 +583,9 @@ class RAGService {
       includeMemories: true,
     );
     for (final doc in indexedAll) {
-      if (doc.isMemory && !activeDocIds.contains(doc.id)) {
+      if (doc.isMemory &&
+          !doc.isChatSummary &&
+          !activeDocIds.contains(doc.id)) {
         await _vectorStore.deleteDocument(doc.id);
       }
     }
@@ -639,6 +648,67 @@ class RAGService {
         memory,
         embedding: vector,
         embeddingModelId: modelId,
+      );
+    }
+  }
+
+  /// Brings the indexed chat summaries in line with the stored ones. The open
+  /// chat is left out, because its own summary is in the prompt already.
+  Future<void> _syncChatSummaries(
+    RagSetupStatus setup, {
+    String? currentChatId,
+  }) async {
+    final summaries = _chatSummaries?.call();
+    if (summaries == null) return;
+    final indexed = {
+      for (final doc in await _vectorStore.getAllDocuments(
+        includeMemories: true,
+      ))
+        if (doc.isChatSummary) doc.id: doc,
+    };
+    final modelId = setup.mode.requiresEmbedding && setup.ready
+        ? setup.embeddingModelId
+        : null;
+    final changed = <ChatSummary>[];
+    for (final summary in summaries) {
+      if (summary.title == null ||
+          summary.chatId == currentChatId ||
+          summary.text.trim().isEmpty) {
+        continue;
+      }
+      final doc = indexed.remove(
+        VectorStoreService.chatSummaryDocId(summary.chatId),
+      );
+      if (doc == null ||
+          !doc.ingestedAt.isAtSameMomentAs(summary.updatedAt) ||
+          doc.metadata['subject'] != summary.title ||
+          (modelId != null && doc.embeddingModelId != modelId)) {
+        changed.add(summary);
+      }
+    }
+    for (final id in indexed.keys) {
+      await _vectorStore.deleteDocument(id);
+    }
+    if (changed.isEmpty) return;
+
+    List<List<double>>? vectors;
+    if (modelId != null) {
+      try {
+        vectors = await _embeddingService.generateEmbeddings(
+          [for (final summary in changed) summary.text],
+          modelId,
+          purpose: EmbeddingPurpose.document,
+          batchSize: _embeddingBatchSize,
+        );
+      } catch (_) {
+        // Keyword search still finds them.
+      }
+    }
+    for (var i = 0; i < changed.length; i++) {
+      await _vectorStore.upsertChatSummary(
+        changed[i],
+        embedding: vectors?[i],
+        embeddingModelId: vectors == null ? null : modelId,
       );
     }
   }
@@ -1144,6 +1214,7 @@ class RAGService {
     String? chatModelId,
     RagSearchOptions? optionsOverride,
     RagSourceFilter? sourceFilterOverride,
+    String? currentChatId,
   }) async {
     final baseOptions = optionsOverride ?? searchOptions;
     final effectiveFilter = sourceFilterOverride ?? baseOptions.sourceFilter;
@@ -1171,6 +1242,9 @@ class RAGService {
       if (hasLocalMemories && !(await _vectorStore.hasIndexedMemories())) {
         await syncAllMemories(_memoryService);
       }
+    }
+    if (effectiveFilter.includesMemories) {
+      await _syncChatSummaries(setup, currentChatId: currentChatId);
     }
 
     Set<String>? effectiveDocIds = filterDocIds;
@@ -2001,6 +2075,7 @@ final ragServiceProvider = Provider<RAGService>((ref) {
       }
     },
     memoryService: LocalMemoryService(),
+    chatSummaries: ref.watch(storageServiceProvider).getChatSummaries,
     textGenerator: runBackgroundModelCall,
   );
   ref.onDispose(service.detachMemorySync);

@@ -13,6 +13,23 @@ void main() {
     );
   });
 
+  test('requests hold nothing to remember', () {
+    expect(WordOverlap.statements('Write a poem about the sea'), isEmpty);
+    expect(
+      WordOverlap.statements('Now write a packing list with a reason for each'),
+      isEmpty,
+    );
+    expect(WordOverlap.statements('Thanks Which hotel is it again'), isEmpty);
+    for (final kept in [
+      'Make a plan for my trip to Porto',
+      'Always write in German',
+      'Keep answers short',
+      'Plants are my hobby',
+    ]) {
+      expect(WordOverlap.statements(kept), kept);
+    }
+  });
+
   test('a fact must come from the message', () {
     const message = 'I am a baker and I prefer short answers';
     expect(WordOverlap.isGrounded('The user is a baker', message), isTrue);

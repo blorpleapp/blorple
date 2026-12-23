@@ -7,6 +7,14 @@ import 'document_connections_store.dart';
 import 'local_memory_service.dart';
 import 'reciprocal_rank_fusion.dart';
 
+/// What an earlier chat was about. [title] is null once the chat is gone.
+typedef ChatSummary = ({
+  String chatId,
+  String? title,
+  String text,
+  DateTime updatedAt,
+});
+
 class VectorStoreService {
   static const double defaultMinimumSimilarity = 0.15;
   static const double semanticRelativeCutoffRatio = 0.6;
@@ -17,6 +25,23 @@ class VectorStoreService {
       '$memoryDocumentIdPrefix$memoryId';
 
   static String memoryChunkId(String memoryId) => 'mem_chunk_$memoryId';
+
+  static String _chatSummaryId(String chatId) => 'chat_summary_$chatId';
+
+  static String chatSummaryDocId(String chatId) =>
+      memoryDocId(_chatSummaryId(chatId));
+
+  /// Removes the summary of a deleted chat from the index on disk, also when
+  /// no search has opened it yet.
+  static Future<void> forgetChatSummary(String chatId) async {
+    if (!await Hive.boxExists('rag_documents')) return;
+    final documents = await Hive.openBox<Map>('rag_documents');
+    if (!documents.containsKey(chatSummaryDocId(chatId))) return;
+    final chunkId = memoryChunkId(_chatSummaryId(chatId));
+    await (await Hive.openBox<Map>('rag_embeddings')).delete(chunkId);
+    await (await Hive.openBox<Map>('rag_chunks')).delete(chunkId);
+    await documents.delete(chatSummaryDocId(chatId));
+  }
 
   final DocumentConnectionsStore? _connectionsStore;
   late Box<Map> _embeddingsBox;
@@ -159,8 +184,6 @@ class VectorStoreService {
       return;
     }
 
-    final docId = memoryDocId(memory.id);
-    final chunkId = memoryChunkId(memory.id);
     final vector = (embedding != null && embedding.isNotEmpty)
         ? embedding
         : (memory.embedding != null && memory.embedding!.isNotEmpty
@@ -170,37 +193,82 @@ class VectorStoreService {
         ? embeddingModelId
         : (embeddingModelId ?? memory.embeddingModelId);
 
+    await _putMemoryRecord(
+      memoryId: memory.id,
+      text: memory.fact,
+      type: memory.type.name,
+      typeLabel: memory.type.displayName,
+      subject: memory.subject,
+      filename: 'Memory (${memory.type.displayName})',
+      updatedAt: memory.updatedAt,
+      vector: vector,
+      embeddingModelId: resolvedModelId,
+    );
+  }
+
+  /// Indexes the summary of a chat next to the memories.
+  Future<void> upsertChatSummary(
+    ChatSummary summary, {
+    List<double>? embedding,
+    String? embeddingModelId,
+  }) async {
+    await init();
+    await _putMemoryRecord(
+      memoryId: _chatSummaryId(summary.chatId),
+      text: summary.text,
+      type: DocumentChunk.chatSummaryType,
+      typeLabel: 'Chat summary',
+      subject: summary.title ?? '',
+      filename: summary.title ?? '',
+      updatedAt: summary.updatedAt,
+      vector: embedding,
+      embeddingModelId: embeddingModelId,
+    );
+  }
+
+  Future<void> _putMemoryRecord({
+    required String memoryId,
+    required String text,
+    required String type,
+    required String typeLabel,
+    required String subject,
+    required String filename,
+    required DateTime updatedAt,
+    required List<double>? vector,
+    required String? embeddingModelId,
+  }) async {
+    final docId = memoryDocId(memoryId);
     final doc = IngestedDocument(
       id: docId,
-      title: memory.type.displayName,
+      title: typeLabel,
       filename: 'Memory',
       totalChunks: 1,
-      sizeBytes: utf8.encode(memory.fact).length,
-      ingestedAt: memory.updatedAt,
+      sizeBytes: utf8.encode(text).length,
+      ingestedAt: updatedAt,
       metadata: {
         'sourceType': DocumentChunk.sourceTypeMemory,
-        'memoryId': memory.id,
-        'memoryType': memory.type.name,
-        'memoryTypeLabel': memory.type.displayName,
-        'subject': memory.subject,
+        'memoryId': memoryId,
+        'memoryType': type,
+        'memoryTypeLabel': typeLabel,
+        'subject': subject,
         'retrievalMode': vector == null ? 'keyword' : 'hybrid',
-        if (resolvedModelId != null) 'embeddingModelId': resolvedModelId,
+        if (embeddingModelId != null) 'embeddingModelId': embeddingModelId,
         'schemaVersion': 2,
       },
     );
     final chunk = DocumentChunk(
-      id: chunkId,
+      id: memoryChunkId(memoryId),
       documentId: docId,
-      content: memory.fact,
+      content: text,
       index: 0,
       metadata: {
         'sourceType': DocumentChunk.sourceTypeMemory,
-        'memoryId': memory.id,
-        'memoryType': memory.type.name,
-        'memoryTypeLabel': memory.type.displayName,
-        'subject': memory.subject,
-        'filename': 'Memory (${memory.type.displayName})',
-        'updatedAt': memory.updatedAt.toIso8601String(),
+        'memoryId': memoryId,
+        'memoryType': type,
+        'memoryTypeLabel': typeLabel,
+        'subject': subject,
+        'filename': filename,
+        'updatedAt': updatedAt.toIso8601String(),
       },
     );
     await replaceDocument(
@@ -218,7 +286,7 @@ class VectorStoreService {
     await init();
     for (final raw in _documentsBox.values) {
       final doc = IngestedDocument.fromJson(Map<String, dynamic>.from(raw));
-      if (doc.isMemory) return true;
+      if (doc.isMemory && !doc.isChatSummary) return true;
     }
     return false;
   }

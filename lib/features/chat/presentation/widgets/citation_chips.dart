@@ -58,7 +58,9 @@ String _linkCitationsInText(String text, List<MessageCitation> citations) {
   for (var index = 0; index < citations.length; index++) {
     final citation = citations[index];
     final String promptLabel;
-    if (citation.isMemory) {
+    if (citation.isChatSummary) {
+      promptLabel = '[Earlier chat: ${citation.filename}]';
+    } else if (citation.isMemory) {
       promptLabel =
           citation.memoryType != null && citation.memoryType!.isNotEmpty
               ? '[Memory: ${citation.memoryType}]'
@@ -265,7 +267,9 @@ Future<void> showCitationSheet(BuildContext context, MessageCitation citation) {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  citation.isMemory ? 'Saved memory' : citation.filename,
+                  citation.isMemory && !citation.isChatSummary
+                      ? 'Saved memory'
+                      : citation.filename,
                   style: theme.textTheme.titleMedium,
                 ),
                 if (citation.locationDetail != null)
@@ -287,7 +291,7 @@ Future<void> showCitationSheet(BuildContext context, MessageCitation citation) {
                 _OpenRecording(citation: citation),
                 const SizedBox(height: 12),
                 Text(
-                  citation.isMemory
+                  citation.isMemory && !citation.isChatSummary
                       ? 'This is a saved memory the app gave the model. '
                           'The model may not have used it, so check the reply '
                           'against it.'
