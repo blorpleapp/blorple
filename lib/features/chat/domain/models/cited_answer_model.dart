@@ -371,11 +371,11 @@ class CitedAnswerParser {
       final key =
           '${c.documentId ?? ''}|${c.chunkId ?? ''}|${c.filename}|${c.page ?? -1}|${c.section ?? -1}';
       if (!ragKeys.add(key)) continue;
-      final domain = c.page != null
-          ? 'Page ${c.page}'
-          : c.section != null
-              ? 'Section ${c.section}'
-              : 'Document';
+      // The card is narrow: the innermost heading says the most.
+      final heading = c.headingPath?.split(' > ').last ?? '';
+      final domain = c.page == null && heading.isNotEmpty
+          ? heading
+          : c.locationDetail ?? 'Document';
       sources.add(
         CitedSource(
           index: sources.length,

@@ -1786,9 +1786,11 @@ class ChatNotifier extends Notifier<ChatState> {
       if (!hasFolder) {
         permittedTools.removeAll(FolderConnectorService.toolIds);
       }
-      // Say so when what the message needs is switched off here.
+      // Say so when what the message needs is switched off here. A question
+      // the documents cover ("where is the valve?") does not need the tool.
       String? offTool;
       if (preset.allowTools &&
+          (replyCitations.isEmpty || intent.forcedTool != null) &&
           !intent.chitChat &&
           !intent.tools.any(permittedTools.contains)) {
         for (final id in intent.tools) {
