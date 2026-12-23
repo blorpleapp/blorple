@@ -192,6 +192,9 @@ class TurnIntentClassifier {
     caseSensitive: false,
   );
 
+  static final RegExp _automationWord =
+      RegExp(r'\bautomat', caseSensitive: false);
+
   static final RegExp _nonLatin = RegExp(r'[^\x00-\x7FÀ-ɏ]');
 
   /// Classifies [message]. When it is a short "yes, do it" reply,
@@ -235,6 +238,11 @@ class TurnIntentClassifier {
     // the phone.
     if (tools.contains('local_rag_search') && !_thisDevice.hasMatch(source)) {
       tools.removeAll(const {'system_info', 'device_telemetry'});
+    }
+    // "When does the pump run every morning?" asks something. It does not ask
+    // for an automation.
+    if (_howQuestion.hasMatch(source) && !_automationWord.hasMatch(source)) {
+      tools.remove('create_automation');
     }
     final wantsWeb = _web.hasMatch(source) ||
         (source.contains('?') && source.split(RegExp(r'\s+')).length >= 4);

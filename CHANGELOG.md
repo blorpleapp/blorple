@@ -75,6 +75,8 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- A question such as "When does the pump run every morning?" no longer opens the automation form.
+- A question that names your folder now searches that folder with small on-device models, and the search finds a note even when one word of the search is not in it.
 - Asking about your notes no longer makes a small on-device model offer to write a new note.
 - The Model Store says when Strict Offline is the reason a search finds nothing.
 - **A reply that takes longer than three minutes no longer ends in "Blorple isn't responding".** This happened on Android 14 and newer with slow phones or large models. Downloads that reach Android 15's daily limit for background work are handled too.

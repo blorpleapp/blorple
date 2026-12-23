@@ -170,4 +170,16 @@ void main() {
       expect(offered(message), isFalse, reason: message);
     }
   });
+
+  test('a question about a routine does not ask for an automation', () {
+    bool offered(String message) => const TurnIntentClassifier()
+        .classify(message)
+        .tools
+        .contains('create_automation');
+    expect(offered('When does the water pump run every morning?'), isFalse);
+    expect(offered('Which monitor is good for coding?'), isFalse);
+    expect(offered('Check this feed every morning'), isTrue);
+    expect(offered('Can you tell me when the page changes?'), isTrue);
+    expect(offered('How do I create an automation?'), isTrue);
+  });
 }

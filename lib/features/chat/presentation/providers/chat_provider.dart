@@ -1955,7 +1955,17 @@ class ChatNotifier extends Notifier<ChatState> {
           );
       // The Knowledge Base was searched for this message already. A second
       // search costs an on-device model a whole extra round.
-      final wanted = isLocalModel && ragAttempted
+      // The same goes for a message that names a folder: a small model picks
+      // the wrong one of two searches.
+      final namesFolder = isLocalModel &&
+          permittedTools.contains('folder_search') &&
+          folders.isNotEmpty &&
+          FolderConnectorService.isAskedFor(
+            recentAsks.take(1).join(),
+            folders,
+            documentsSearched: true,
+          );
+      final wanted = isLocalModel && (ragAttempted || namesFolder)
           ? intent.tools.difference(const {'local_rag_search'})
           : intent.tools;
       final allowedTools = <String>{
