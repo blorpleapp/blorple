@@ -7,6 +7,8 @@
 /// request calls for it.
 library;
 
+import 'inference_service.dart';
+
 class TurnIntent {
   const TurnIntent({
     required this.chitChat,
@@ -81,8 +83,13 @@ class TurnIntentClassifier {
       r'\b(battery|temperature|thermal|ram|memory usage|storage|network|wi-?fi|signal)\b',
       caseSensitive: false,
     ),
-    'notes': RegExp(r'\b(notes?|jot|write (this|it) down|save (this|that))\b',
-        caseSensitive: false),
+    // This tool only writes a note, so a question about notes must not offer it.
+    'notes': RegExp(
+      r'\b(jot|write (this|it|that) down|save (this|that)|note (this|that|it|down)|'
+      r'(make|create|write|start|take|new)\s+(\w+\s+){0,3}notes?|'
+      r'(add|save|put|keep)\b[^.?!\n]{0,80}\bnotes?)\b|^\s*note\s*:',
+      caseSensitive: false,
+    ),
     'reminders': RegExp(r'\b(remind|reminder|notify me|alert me)\b',
         caseSensitive: false),
     'clipboard': RegExp(r'\b(copy|clipboard)\b', caseSensitive: false),
@@ -258,4 +265,26 @@ class TurnIntentClassifier {
       wantsWeb: wantsWeb,
     );
   }
+}
+
+/// [messages] without earlier turns that asked the same as the last one.
+///
+/// Someone who asks again with their documents switched on wants the documents
+/// read. A small model copies its earlier answer instead, and the copy then
+/// carries a source.
+List<ChatRequestMessage> withoutEarlierAsks(List<ChatRequestMessage> messages) {
+  String key(ChatRequestMessage message) =>
+      message.content.trim().toLowerCase();
+  final last = messages.lastIndexWhere((message) => message.role == 'user');
+  if (last < 0) return messages;
+  final asked = key(messages[last]);
+  final kept = <ChatRequestMessage>[];
+  var dropping = false;
+  for (final (index, message) in messages.indexed) {
+    if (message.role == 'user') {
+      dropping = index != last && key(message) == asked;
+    }
+    if (!dropping) kept.add(message);
+  }
+  return kept;
 }

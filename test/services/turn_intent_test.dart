@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pocketllm_lite/services/inference_service.dart';
 import 'package:pocketllm_lite/services/turn_intent.dart';
 
 void main() {
@@ -128,5 +129,45 @@ void main() {
       tools('Does my phone have the storage my document asks for?'),
       containsAll(['local_rag_search', 'system_info']),
     );
+  });
+
+  test('a question asked again drops the earlier turn and its answer', () {
+    ChatRequestMessage turn(String role, String content) =>
+        ChatRequestMessage(role: role, content: content);
+    final kept = withoutEarlierAsks([
+      turn('user', 'When does the ferry leave?'),
+      turn('assistant', 'At noon.'),
+      turn('user', 'Thanks. Is it cheap?'),
+      turn('assistant', 'Yes.'),
+      turn('user', 'when does the ferry leave? '),
+    ]);
+    expect(kept.map((message) => message.content), [
+      'Thanks. Is it cheap?',
+      'Yes.',
+      'when does the ferry leave? ',
+    ]);
+  });
+
+  test('the note-writing tool needs a request to write a note', () {
+    bool offered(String message) =>
+        const TurnIntentClassifier().classify(message).tools.contains('notes');
+    for (final message in [
+      'Make a note: buy flour',
+      'Take a quick note about the meeting',
+      'Add milk and eggs to my notes',
+      'Save this as a note',
+      'Jot down the door code',
+      'Note: call the bank',
+    ]) {
+      expect(offered(message), isTrue, reason: message);
+    }
+    for (final message in [
+      'Search my notes folder: what is the sourdough starter called?',
+      'What do my notes say about Japan?',
+      'Find the note about the bike',
+      'Summarise my notes',
+    ]) {
+      expect(offered(message), isFalse, reason: message);
+    }
   });
 }

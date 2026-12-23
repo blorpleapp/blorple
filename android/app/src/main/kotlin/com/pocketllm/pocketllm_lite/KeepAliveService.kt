@@ -9,7 +9,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 
 /**
@@ -22,6 +25,8 @@ import androidx.core.app.NotificationCompat
  * action only through the app, never a hidden one.
  */
 class KeepAliveService : Service() {
+    private val handler = Handler(Looper.getMainLooper())
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -36,22 +41,69 @@ class KeepAliveService : Service() {
         val kind = intent?.getStringExtra(EXTRA_KIND) ?: KIND_DOWNLOAD
         ensureChannel()
         val notification = buildNotification(title, text, progress)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            // A reply is short work with no data transfer, so on Android 14 and
-            // newer it uses the short-service type (no extra permission, ends
-            // after about three minutes). Downloads use the data-sync type.
-            val type = if (kind == KIND_REPLY && Build.VERSION.SDK_INT >= 34) {
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE
+        handler.removeCallbacksAndMessages(null)
+        // A reply is short work with no data transfer, so on Android 14 and
+        // newer it uses the short-service type (no extra permission). Downloads
+        // use the data-sync type.
+        val shortService = kind == KIND_REPLY && Build.VERSION.SDK_INT >= 34
+        try {
+            if (shortService) {
+                startShort(notification)
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(
+                    NOTIFICATION_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+                )
             } else {
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                startForeground(NOTIFICATION_ID, notification)
             }
-            startForeground(NOTIFICATION_ID, notification, type)
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
+        } catch (e: IllegalStateException) {
+            // Refused in the background. The work goes on unprotected.
+            stopSelf()
         }
         // If the process is killed there is nothing to resume here. Dart
         // resumes downloads itself when the user retries.
         return START_NOT_STICKY
+    }
+
+    /**
+     * A short service may run for three minutes, and a long reply on a slow
+     * phone takes more. Starting it again gives it three more, which Android
+     * allows only while the app is on screen.
+     */
+    @RequiresApi(34)
+    private fun startShort(notification: Notification) {
+        startForeground(
+            NOTIFICATION_ID,
+            notification,
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE,
+        )
+        handler.postDelayed({
+            try {
+                startShort(notification)
+            } catch (e: IllegalStateException) {
+                // In the background: onTimeout ends the service.
+            }
+        }, SHORT_SERVICE_RENEW_MS)
+    }
+
+    // The service has to stop within seconds of a timeout. If it does not,
+    // Android reports the whole app as not responding (short service) or ends
+    // it (data sync, from Android 15).
+    override fun onTimeout(startId: Int) = endAfterTimeout()
+
+    override fun onTimeout(startId: Int, fgsType: Int) = endAfterTimeout()
+
+    private fun endAfterTimeout() {
+        handler.removeCallbacksAndMessages(null)
+        stopForegroundCompat()
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
     }
 
     private fun buildNotification(title: String, text: String, progress: Int): Notification {
@@ -111,6 +163,7 @@ class KeepAliveService : Service() {
         const val KIND_REPLY = "reply"
         private const val CHANNEL_ID = "pocketllm_keep_alive"
         private const val NOTIFICATION_ID = 4101
+        private const val SHORT_SERVICE_RENEW_MS = 150_000L
 
         fun start(context: Context, title: String, text: String, progress: Int, kind: String) {
             val intent = Intent(context, KeepAliveService::class.java)

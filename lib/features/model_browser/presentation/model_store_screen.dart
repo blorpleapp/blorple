@@ -28,6 +28,7 @@ import '../../../services/image_studio_service.dart';
 import '../../../services/model_download_service.dart';
 import '../../../services/model_storage_service.dart';
 import '../../../services/neural_tts_service.dart';
+import '../../../services/network_policy_service.dart';
 import '../../../services/offline_translator_service.dart';
 import '../../chat/presentation/providers/chat_provider.dart';
 import '../../chat/presentation/providers/models_provider.dart';
@@ -1338,9 +1339,12 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
           M3EmptyState(
             icon: LucideIcons.packageSearch,
             title: 'No models found',
-            description: hfState.error != null
-                ? 'Could not reach Hugging Face Hub.'
-                : null,
+            description: NetworkPolicyService().isStrictOfflineMode
+                ? AppLocalizations.of(context)
+                    .settingsPrivacyStrictOfflineActive
+                : hfState.error != null
+                    ? 'Could not reach Hugging Face Hub.'
+                    : null,
           ),
         ],
       );

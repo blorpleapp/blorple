@@ -1789,7 +1789,8 @@ class ChatNotifier extends Notifier<ChatState> {
 
       final request = ChatRequest(
         modelId: selectedModel,
-        messages: messages,
+        messages:
+            replyCitations.isEmpty ? messages : withoutEarlierAsks(messages),
         systemPrompt: resolvedSystemPrompt,
         temperature:
             resolvedSampler.temperature ?? SamplerSettings.defaultTemperature,
