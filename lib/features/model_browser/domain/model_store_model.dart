@@ -68,4 +68,10 @@ class ModelStoreModel {
 
   bool get isEmbedding => capabilities.contains('Embeddings');
   bool get isSpeech => runtime == ModelStoreRuntime.speech;
+
+  String get format {
+    final file = archiveFilename.toLowerCase();
+    if (isGguf || file.endsWith('.gguf')) return 'GGUF';
+    return file.endsWith('.litertlm') ? 'LiteRT-LM' : 'Cactus';
+  }
 }

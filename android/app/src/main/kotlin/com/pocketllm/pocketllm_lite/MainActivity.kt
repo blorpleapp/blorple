@@ -49,6 +49,7 @@ class MainActivity : FlutterFragmentActivity() {
     private val updaterChannel = "pocketllm_lite/updater"
     private val translateChannel = "pocketllm_lite/translate"
     private val bgRemoveChannel = "pocketllm_lite/bg_remove"
+    private val audioDecoderChannel = "pocketllm_lite/audio_decoder"
     private val deepLinkChannel = "pocketllm_lite/deeplink"
     private val audioFocusChannel = "pocketllm_lite/audio_focus"
     private var audioFocusMethodChannel: MethodChannel? = null
@@ -68,6 +69,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var apkInstallerHandler: ApkInstallerHandler? = null
     private var translatorHandler: OfflineTranslatorHandler? = null
     private var bgRemoveHandler: BackgroundRemovalHandler? = null
+    private var audioDecoderHandler: AudioDecoderHandler? = null
     private var launcherMethodChannel: MethodChannel? = null
     private var pendingAction: String? = null
     private var deepLinkMethodChannel: MethodChannel? = null
@@ -517,6 +519,10 @@ class MainActivity : FlutterFragmentActivity() {
         }
         bgRemoveHandler = BackgroundRemovalHandler(this).also { handler ->
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, bgRemoveChannel)
+                .setMethodCallHandler(handler)
+        }
+        audioDecoderHandler = AudioDecoderHandler(cacheDir).also { handler ->
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, audioDecoderChannel)
                 .setMethodCallHandler(handler)
         }
         audioFocusMethodChannel = MethodChannel(

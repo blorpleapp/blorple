@@ -18,6 +18,7 @@ import '../features/chat/domain/models/chat_persona.dart';
 import '../features/chat/domain/models/skill.dart';
 import '../features/automations/domain/automation.dart';
 import '../features/lorebooks/domain/lorebook.dart';
+import '../features/media/domain/transcript.dart';
 import '../features/projects/domain/project.dart';
 import '../core/constants/system_prompt_presets.dart';
 import 'pdf_export_service.dart';
@@ -34,6 +35,7 @@ class StorageService {
   Box<Map>? _projectsBox;
   Box<Map>? _automationsBox;
   Box<Map>? _lorebooksBox;
+  Box<Map>? _transcriptsBox;
   late Box _settingsBox;
   late Box _activityLogBox;
 
@@ -41,6 +43,7 @@ class StorageService {
       ValueNotifier<int>(0);
   final ValueNotifier<int> _automationsListenable = ValueNotifier<int>(0);
   final ValueNotifier<int> _lorebooksListenable = ValueNotifier<int>(0);
+  final ValueNotifier<int> _transcriptsListenable = ValueNotifier<int>(0);
 
   // Cache for sorted chat sessions
   List<ChatSession>? _cachedSessions;
@@ -93,6 +96,7 @@ class StorageService {
     _projectsBox = await Hive.openBox<Map>(AppConstants.projectsBoxName);
     _automationsBox = await Hive.openBox<Map>(AppConstants.automationsBoxName);
     _lorebooksBox = await Hive.openBox<Map>(AppConstants.lorebooksBoxName);
+    _transcriptsBox = await Hive.openBox<Map>(AppConstants.transcriptsBoxName);
     _settingsBox = await Hive.openBox(AppConstants.settingsBoxName);
 
     // Seed initial skills if empty
@@ -657,6 +661,57 @@ class StorageService {
   Future<void> restoreLorebook(Map<String, dynamic> json) =>
       saveLorebook(Lorebook.fromJson(json), log: false);
 
+  // Transcripts
+  Listenable get transcriptsListenable => _transcriptsListenable;
+
+  /// Newest first.
+  List<Transcript> getTranscripts() {
+    final box = _transcriptsBox;
+    if (box == null || !box.isOpen) return const [];
+    return box.keys.map((id) => getTranscript(id as String)).nonNulls.toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
+
+  Transcript? getTranscript(String id) {
+    final box = _transcriptsBox;
+    final raw = box == null || !box.isOpen ? null : box.get(id);
+    if (raw == null) return null;
+    try {
+      return Transcript.fromJson(Map<String, dynamic>.from(raw));
+    } catch (_) {
+      return null; // One unreadable entry must not hide the others.
+    }
+  }
+
+  Future<void> saveTranscript(Transcript transcript) async {
+    final box = _transcriptsBox;
+    if (box == null || !box.isOpen) return;
+    await box.put(transcript.id, transcript.toJson());
+    _transcriptsListenable.value++;
+  }
+
+  Future<void> deleteTranscript(String id) async {
+    final box = _transcriptsBox;
+    if (box == null || !box.isOpen) return;
+    await box.delete(id);
+    _transcriptsListenable.value++;
+  }
+
+  Future<void> restoreTranscript(Map<String, dynamic> json) =>
+      saveTranscript(_transcriptFromBackup(json));
+
+  /// A backup knows nothing of the recording and the documents on this phone.
+  Transcript _transcriptFromBackup(Map<String, dynamic> json) {
+    final transcript = Transcript.fromJson(json);
+    final here = getTranscript(transcript.id);
+    return here == null
+        ? transcript
+        : transcript.copyWith(
+            audioPath: here.audioPath,
+            knowledgeIds: here.knowledgeIds,
+          );
+  }
+
   // Search & Filter
   List<ChatSession> searchSessions({
     String query = '',
@@ -810,6 +865,7 @@ class StorageService {
         if (_projectsBox case final box?) box,
         if (_automationsBox case final box?) box,
         if (_lorebooksBox case final box?) box,
+        if (_transcriptsBox case final box?) box,
       ])
         box.watch().listen((_) => controller.add(null)),
       _settingsBox.watch().listen((event) {
@@ -1363,6 +1419,9 @@ class StorageService {
         .toList(growable: false);
     data['lorebooks'] =
         getLorebooks().map((book) => book.toJson()).toList(growable: false);
+    data['transcripts'] = [
+      for (final item in getTranscripts()) item.toBackupJson(),
+    ];
     return data;
   }
 
@@ -1868,6 +1927,10 @@ class StorageService {
           (item) => Lorebook.fromJson(Map<String, dynamic>.from(item as Map)),
         )
         .toList(growable: false);
+    final transcripts = [
+      for (final item in data['transcripts'] as List? ?? const [])
+        _transcriptFromBackup(Map<String, dynamic>.from(item as Map)),
+    ];
     final memories = List<dynamic>.from(
       data['memories'] as List? ?? const [],
     );
@@ -1930,6 +1993,10 @@ class StorageService {
     final lorebookSnapshot = lorebooksBox == null || !lorebooksBox.isOpen
         ? const <dynamic, Map>{}
         : Map<dynamic, Map>.from(lorebooksBox.toMap());
+    final transcriptsBox = _transcriptsBox;
+    final transcriptSnapshot = transcriptsBox == null || !transcriptsBox.isOpen
+        ? const <dynamic, Map>{}
+        : Map<dynamic, Map>.from(transcriptsBox.toMap());
     final settingsSnapshot = Map<dynamic, dynamic>.from(_settingsBox.toMap());
 
     try {
@@ -1950,6 +2017,11 @@ class StorageService {
       if (lorebooksBox != null && lorebooksBox.isOpen) {
         await lorebooksBox.putAll({
           for (final item in lorebooks) item.id: item.toJson(),
+        });
+      }
+      if (transcriptsBox != null && transcriptsBox.isOpen) {
+        await transcriptsBox.putAll({
+          for (final item in transcripts) item.id: item.toJson(),
         });
       }
       await _settingsBox.putAll(safeSettings);
@@ -1975,11 +2047,16 @@ class StorageService {
         await lorebooksBox.clear();
         await lorebooksBox.putAll(lorebookSnapshot);
       }
+      if (transcriptsBox != null && transcriptsBox.isOpen) {
+        await transcriptsBox.clear();
+        await transcriptsBox.putAll(transcriptSnapshot);
+      }
       await _settingsBox.clear();
       await _settingsBox.putAll(settingsSnapshot);
       _invalidateCaches();
       _automationsListenable.value++;
       _lorebooksListenable.value++;
+      _transcriptsListenable.value++;
       throw StateError(
           'Restore failed and existing data was rolled back: $error');
     }
@@ -1987,12 +2064,14 @@ class StorageService {
     _invalidateCaches();
     _automationsListenable.value++;
     _lorebooksListenable.value++;
+    _transcriptsListenable.value++;
     await logActivity(
       'Encrypted Backup Restored',
       'Restored ${chats.length} chats, ${prompts.length} prompts, '
           '${personas.length} personas, ${skills.length} skills, '
           '${projects.length} projects, ${automations.length} automations, '
-          '${lorebooks.length} lorebooks, and ${memories.length} memories',
+          '${lorebooks.length} lorebooks, ${transcripts.length} transcripts, '
+          'and ${memories.length} memories',
     );
     return {
       'chats': chats.length,
@@ -2003,6 +2082,7 @@ class StorageService {
       'projects': projects.length,
       'automations': automations.length,
       'lorebooks': lorebooks.length,
+      'transcripts': transcripts.length,
       'memories': memories.length,
     };
   }
@@ -2021,6 +2101,16 @@ class StorageService {
     int projectsImported = 0;
     int automationsImported = 0;
     int lorebooksImported = 0;
+    int transcriptsImported = 0;
+
+    for (final raw in data['transcripts'] as List? ?? const []) {
+      try {
+        await restoreTranscript(Map<String, dynamic>.from(raw as Map));
+        transcriptsImported++;
+      } catch (e) {
+        debugPrint('Error importing transcript: $e');
+      }
+    }
 
     if (data['lorebooks'] is List) {
       for (final rawBook in data['lorebooks'] as List) {
@@ -2160,6 +2250,7 @@ class StorageService {
       if (projectsImported > 0) 'projects': projectsImported,
       if (automationsImported > 0) 'automations': automationsImported,
       if (lorebooksImported > 0) 'lorebooks': lorebooksImported,
+      if (transcriptsImported > 0) 'transcripts': transcriptsImported,
     };
   }
 

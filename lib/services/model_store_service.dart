@@ -10,7 +10,6 @@ class ModelStoreService {
 
   final NetworkGateway _network;
   Object? lastOnDeviceCatalogError;
-  Object? lastSpeechCatalogError;
 
   static const _catalogRoot = 'https://vlqqczxwyaodtcdmdmlw.supabase.co';
   static const _catalogKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.'
@@ -25,11 +24,8 @@ class ModelStoreService {
 
   Future<List<ModelStoreModel>> fetchCatalog() async {
     Object? modelCatalogError;
-    Object? speechCatalogError;
     final models = <ModelStoreModel>[];
-    final speech = <ModelStoreModel>[];
     lastOnDeviceCatalogError = null;
-    lastSpeechCatalogError = null;
     try {
       final response = await _network.get(
         Uri.parse(
@@ -53,42 +49,10 @@ class ModelStoreService {
       modelCatalogError = error;
       lastOnDeviceCatalogError = error;
     }
-    try {
-      final response = await _network.get(
-        Uri.parse('$_catalogRoot/rest/v1/whisper?select=*'),
-        purpose: ConnectionPurpose.modelSearch,
-        trigger: 'cactus_speech_model_catalog',
-        infoSent: 'Catalog request metadata; no user content',
-        headers: {..._headers, 'Accept-Profile': 'cactus'},
-      );
-      if (response.statusCode != 200) {
-        throw StateError(
-          'Speech model catalog returned HTTP ${response.statusCode}.',
-        );
-      }
-      speech.addAll(
-        (jsonDecode(response.body) as List)
-            .map(
-              (raw) => _speechModel(Map<String, dynamic>.from(raw as Map)),
-            )
-            .where((model) => !model.id.contains('-pro')),
-      );
-    } catch (error) {
-      speechCatalogError = error;
-      lastSpeechCatalogError = error;
+    if (models.isEmpty) {
+      throw StateError('Model catalog is unavailable: $modelCatalogError');
     }
-    if (models.isEmpty && speech.isEmpty) {
-      throw StateError(
-        'Model catalogs are unavailable. On-device: $modelCatalogError '
-        'Speech: $speechCatalogError',
-      );
-    }
-    return [...models, ...speech]..sort((left, right) {
-        if (left.runtime != right.runtime) {
-          return left.runtime.index.compareTo(right.runtime.index);
-        }
-        return left.sizeMb.compareTo(right.sizeMb);
-      });
+    return models..sort((left, right) => left.sizeMb.compareTo(right.sizeMb));
   }
 
   ModelStoreModel _model(Map<String, dynamic> json) {
@@ -115,32 +79,6 @@ class ModelStoreService {
       source: 'Cactus Flutter 1.3 catalog',
       license: legal.$1,
       licenseUrl: legal.$2,
-    );
-  }
-
-  ModelStoreModel _speechModel(Map<String, dynamic> json) {
-    final id = json['slug'] as String;
-    final url = json['download_url'] as String;
-    return ModelStoreModel(
-      id: id,
-      name: id
-          .split('-')
-          .map((part) => part.isEmpty
-              ? part
-              : '${part[0].toUpperCase()}${part.substring(1)}')
-          .join(' '),
-      runtime: ModelStoreRuntime.speech,
-      sizeMb: int.parse(json['size_mb'].toString()),
-      downloadUrl: url,
-      archiveFilename:
-          json['file_name'] as String? ?? Uri.parse(url).pathSegments.last,
-      quantizationBits: 8,
-      capabilities: const {'Speech to text'},
-      source: 'Cactus Whisper catalog',
-      license: id == 'whisper-tiny' ? 'MIT (upstream weights)' : null,
-      licenseUrl: id == 'whisper-tiny'
-          ? 'https://github.com/openai/whisper/blob/main/LICENSE'
-          : null,
     );
   }
 

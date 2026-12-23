@@ -276,8 +276,8 @@ class _VoiceModeScreenState extends ConsumerState<VoiceModeScreen>
                             const SizedBox(height: 12),
                             Text(
                               _session.phase == VoicePhase.speaking
-                                  ? 'On-device TTS · Speaking'
-                                  : 'On-device Whisper + $modelShort',
+                                  ? 'Speaking'
+                                  : modelShort,
                               textAlign: TextAlign.center,
                               style: theme.textTheme.labelMedium?.copyWith(
                                 color: Colors.white.withValues(alpha: 0.88),

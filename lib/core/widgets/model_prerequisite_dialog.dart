@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/model_browser/domain/model_store_model.dart';
 import '../../features/model_browser/providers/model_store_provider.dart';
+import '../../features/media/domain/speech_models.dart';
 import '../../features/rag/domain/rag_models.dart';
 import '../../providers/model_manager_provider.dart';
 import '../../services/model_download_service.dart';
@@ -76,12 +77,11 @@ class _ModelPrerequisiteDialogState
             (item) => item?.id == widget.modelId,
             orElse: () => null,
           );
-      model ??= embeddingModelById(widget.modelId)?.toStoreModel();
+      model ??= embeddingModelById(widget.modelId)?.toStoreModel() ??
+          speechModelById(widget.modelId)?.toStoreModel();
       if (model == null) {
-        final service = ref.read(modelStoreServiceProvider);
-        final sourceError = widget.modelId == 'whisper-tiny'
-            ? service.lastSpeechCatalogError
-            : service.lastOnDeviceCatalogError;
+        final sourceError =
+            ref.read(modelStoreServiceProvider).lastOnDeviceCatalogError;
         if (sourceError != null) {
           throw StateError(
             'The required catalog source is unavailable: $sourceError',
@@ -116,6 +116,20 @@ class _ModelPrerequisiteDialogState
           model,
           cancelToken: cancelToken,
           trigger: 'prerequisite_gguf_download',
+          onProgress: (progress) {
+            if (!mounted) return;
+            setState(() {
+              _progress = progress;
+              _phase = 'Downloading';
+            });
+          },
+        );
+      } else if (speechModelById(model.id) case final speech?) {
+        final cancelToken = CancelToken();
+        _cancelToken = cancelToken;
+        await downloads.downloadSpeechModel(
+          speech,
+          cancelToken: cancelToken,
           onProgress: (progress) {
             if (!mounted) return;
             setState(() {

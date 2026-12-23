@@ -2331,6 +2331,243 @@ class AppLocalizationsEs extends AppLocalizations {
       'Elimina de este teléfono los conteos de tokens y costos registrados de proveedores remotos.';
 
   @override
+  String get audioWorkspace => 'Espacio de audio';
+
+  @override
+  String get audioSource => 'Grabación';
+
+  @override
+  String get audioRecord => 'Grabar';
+
+  @override
+  String get audioUpload => 'Elegir un archivo';
+
+  @override
+  String get audioResume => 'Reanudar';
+
+  @override
+  String get audioPause => 'Pausar';
+
+  @override
+  String get audioPlay => 'Reproducir';
+
+  @override
+  String get audioStopSave => 'Detener y guardar';
+
+  @override
+  String get audioDiscard => 'Cancelar y eliminar';
+
+  @override
+  String get audioRename => 'Cambiar nombre';
+
+  @override
+  String get audioReplace => 'Elegir otra';
+
+  @override
+  String get transcribe => 'Transcribir';
+
+  @override
+  String get transcriptLanguage => 'Idioma hablado';
+
+  @override
+  String get transcriptLanguageAuto => 'Detectar automáticamente';
+
+  @override
+  String get transcriptModel => 'Modelo de voz';
+
+  @override
+  String get transcriptModelSetup => 'Descargar un modelo de voz';
+
+  @override
+  String transcriptModelWhy(String model) {
+    return '$model convierte la voz en texto en este teléfono. La grabación nunca se sube.';
+  }
+
+  @override
+  String get transcripts => 'Transcripciones';
+
+  @override
+  String get transcriptGone => 'Esta transcripción se eliminó.';
+
+  @override
+  String get transcriptReading => 'Leyendo la grabación';
+
+  @override
+  String transcriptProgress(String done, String total) {
+    return '$done de $total';
+  }
+
+  @override
+  String transcriptStoppedAt(String time) {
+    return 'Detenida en $time';
+  }
+
+  @override
+  String get transcriptContinue => 'Continuar';
+
+  @override
+  String get transcriptBusy => 'Ya se está transcribiendo otra grabación.';
+
+  @override
+  String get transcriptProblemMissing =>
+      'La grabación ya no está en este teléfono. El texto se conserva.';
+
+  @override
+  String get transcriptProblemNoSound => 'Este archivo no tiene sonido.';
+
+  @override
+  String get transcriptProblemUnsupported =>
+      'Este teléfono no puede leer este tipo de archivo de audio.';
+
+  @override
+  String get transcriptProblemTooLong =>
+      'Las grabaciones pueden durar hasta 4 horas.';
+
+  @override
+  String get transcriptProblemBroken => 'Este archivo de audio está dañado.';
+
+  @override
+  String get transcriptProblemNoSpeech =>
+      'No se encontró voz en esta grabación.';
+
+  @override
+  String get transcriptProblemNoModel =>
+      'El modelo de voz no está en este teléfono.';
+
+  @override
+  String get transcriptProblemReplyRunning =>
+      'Espera a que termine la respuesta del chat y continúa.';
+
+  @override
+  String get transcriptProblemLowMemory =>
+      'No hay memoria libre suficiente para este modelo de voz. Cierra otras apps o elige uno más pequeño.';
+
+  @override
+  String get transcriptProblemEngine =>
+      'El modelo de voz falló. Se conserva lo leído hasta ahora.';
+
+  @override
+  String get transcriptNotUnderstood => 'No se entendió';
+
+  @override
+  String get transcriptSpeakerChange => 'Cambio de voz (suposición)';
+
+  @override
+  String get transcriptGuessSpeakers => 'Suponer cambios de voz';
+
+  @override
+  String get transcriptHideSpeakers => 'Ocultar cambios de voz';
+
+  @override
+  String get transcriptSearch => 'Buscar en el texto';
+
+  @override
+  String get transcriptEdit => 'Editar texto';
+
+  @override
+  String get transcriptEditDone => 'Terminar edición';
+
+  @override
+  String get transcriptMore => 'Más';
+
+  @override
+  String get transcriptCopy => 'Copiar';
+
+  @override
+  String get transcriptCopied => 'Copiado';
+
+  @override
+  String get transcriptShare => 'Compartir';
+
+  @override
+  String get transcriptSaveFile => 'Guardar como archivo';
+
+  @override
+  String get transcriptFormatText => 'Texto';
+
+  @override
+  String get transcriptFormatSubtitles => 'Subtítulos (SRT)';
+
+  @override
+  String get transcriptAgain => 'Transcribir de nuevo';
+
+  @override
+  String get transcriptAgainMessage =>
+      'El texto se escribe de nuevo y se pierden tus cambios.';
+
+  @override
+  String get transcriptDelete => 'Eliminar';
+
+  @override
+  String get transcriptDeleteMessage =>
+      'El texto y la grabación se eliminan de este teléfono.';
+
+  @override
+  String get transcriptDeleteKnowledge =>
+      '¿Eliminarla también de la base de conocimiento?';
+
+  @override
+  String get transcriptKeep => 'Conservar';
+
+  @override
+  String get transcriptNotes => 'Notas';
+
+  @override
+  String get transcriptNotesCreate => 'Crear notas';
+
+  @override
+  String get transcriptNotesAgain => 'Escribir las notas de nuevo';
+
+  @override
+  String get transcriptNotesActions => 'Tareas';
+
+  @override
+  String transcriptNotesPart(int part, int parts) {
+    return 'Escribiendo notas, parte $part de $parts';
+  }
+
+  @override
+  String get transcriptNotesFailed => 'No se pudieron escribir las notas.';
+
+  @override
+  String get transcriptNotesNoModel => 'Elige primero un modelo de chat.';
+
+  @override
+  String transcriptNotesRemote(String model) {
+    return '¿Enviar el texto a $model?';
+  }
+
+  @override
+  String get transcriptNotesRemoteMessage =>
+      'Este modelo no se ejecuta en este teléfono. Toda la transcripción saldrá de él.';
+
+  @override
+  String get transcriptNotesSend => 'Enviar';
+
+  @override
+  String get transcriptKnowledgeAdd => 'Añadir al conocimiento';
+
+  @override
+  String get transcriptKnowledgeUpdate => 'Actualizar en el conocimiento';
+
+  @override
+  String get transcriptKnowledgeAdded => 'Añadida a la base de conocimiento';
+
+  @override
+  String get transcriptBack10 => 'Retroceder 10 segundos';
+
+  @override
+  String get transcriptForward10 => 'Avanzar 10 segundos';
+
+  @override
+  String transcriptOpenAt(String time) {
+    return 'Abrir la grabación en $time';
+  }
+
+  @override
+  String get transcriptSave => 'Guardar';
+
+  @override
   String get computersTitle => 'Ordenadores';
 
   @override

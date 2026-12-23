@@ -612,7 +612,8 @@ class CloudSettings extends CloudCollection {
     if (key.startsWith(AppConstants.rollingSummaryPrefixKey)) {
       return value is Map || value is String;
     }
-    if (key.startsWith(AppConstants.lorebookSyncPrefixKey)) {
+    if (key.startsWith(AppConstants.lorebookSyncPrefixKey) ||
+        key.startsWith(AppConstants.transcriptSyncPrefixKey)) {
       return value is Map;
     }
     return _types[key]?.call(value) ?? false;
@@ -639,6 +640,10 @@ class CloudSettings extends CloudCollection {
       out['${AppConstants.lorebookSyncPrefixKey}${book.id}'] =
           CloudItem.of({'value': cloudJson(book.toJson())});
     }
+    for (final item in _storage.getTranscripts()) {
+      out['${AppConstants.transcriptSyncPrefixKey}${item.id}'] =
+          CloudItem.of({'value': cloudJson(item.toBackupJson())});
+    }
     return out;
   }
 
@@ -657,6 +662,16 @@ class CloudSettings extends CloudCollection {
         'id': bookId,
       });
       return;
+    }
+    if (id.startsWith(AppConstants.transcriptSyncPrefixKey)) {
+      final own = id.substring(AppConstants.transcriptSyncPrefixKey.length);
+      if (payload == null) return _storage.deleteTranscript(own);
+      final value = payload.data['value'];
+      if (value is! Map) throw FormatException('Transcript $id');
+      return _storage.restoreTranscript({
+        ...Map<String, dynamic>.from(value),
+        'id': own,
+      });
     }
     if (payload == null) {
       if (_types.containsKey(id) ||
@@ -952,6 +967,7 @@ bool isBackedUpSetting(String key) =>
     key.startsWith(AppConstants.modelSettingsPrefixKey) ||
     key.startsWith(AppConstants.rollingSummaryPrefixKey) ||
     key.startsWith(AppConstants.lorebookSyncPrefixKey) ||
+    key.startsWith(AppConstants.transcriptSyncPrefixKey) ||
     const {
       AppConstants.localMemoryRecordsKey,
       AppConstants.localNotesKey,
