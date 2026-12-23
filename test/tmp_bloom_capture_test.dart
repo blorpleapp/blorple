@@ -22,7 +22,9 @@ Future<void> _render(WidgetTester tester, int millis, String golden) async {
     ),
   );
   await tester.pump();
-  await tester.pump(Duration(milliseconds: millis));
+  for (var ms = 0; ms < millis; ms += 20) {
+    await tester.pump(const Duration(milliseconds: 20));
+  }
   await expectLater(
     find.byType(BotanicalMatrixSplash),
     matchesGoldenFile(golden),

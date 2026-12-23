@@ -18,6 +18,34 @@ class LegalConstants {
       ? 'everything except update checks starts only when you use that feature'
       : 'each starts only when you use that feature';
 
+  // Nor does it link to GitHub or install skills from there.
+  static const String _skillInstall = BuildConfig.isPlayBuild
+      ? ''
+      : '''
+- **GitHub Skill Installation:** Downloading skill Markdown manifests from `raw.githubusercontent.com` upon user request.
+''';
+
+  static const String _skillDestination = BuildConfig.isPlayBuild
+      ? ''
+      : '''
+- `raw.githubusercontent.com` (Skill manifests)
+''';
+
+  static const String _sourceLink = BuildConfig.isPlayBuild
+      ? ''
+      : '''
+**Source:** https://github.com/blorpleapp/blorple  
+''';
+
+  static const String _developer = BuildConfig.isPlayBuild
+      ? '''
+**Developed By: Prashant Choudhary**  
+'''
+      : '''
+**Developed By: Prashant Choudhary (Mr-Dark-debug on GitHub)**  
+**Developer Profile: https://github.com/Mr-Dark-debug**  
+''';
+
   static const String privacyPolicy = '''
 ### Privacy Policy for Blorple
 
@@ -35,8 +63,7 @@ Blorple performs AI inference locally by default and does not include behavioral
 The application includes optional network capabilities, which are disabled or subject to explicit consent:
 $_updateChecks- **Hugging Face Model Discovery:** Model browsing and GGUF file downloads via `huggingface.co`. Triggered only when searching or downloading models.
 - **Web Search:** When you turn on web search and approve a search, the query is sent to the search provider shown in the confirmation (DuckDuckGo, Wikipedia or arXiv with no key; or Tavily, Brave, Exa, Firecrawl, Jina, TinyFish, Serper, SerpApi, Perplexity, You.com, Parallel, Bright Data, your own SearXNG server or an MCP server you add). Your API key for that provider is sent with it. Reading a page sends its address to your page reader (Crawl4AI, Jina Reader, TinyFish or Browserbase).
-- **GitHub Skill Installation:** Downloading skill Markdown manifests from `raw.githubusercontent.com` upon user request.
-- **Remote Ollama Endpoints:** Connecting to external or LAN-hosted Ollama servers. A prominent warning dialog requires explicit user confirmation before connecting to remote hosts.
+$_skillInstall- **Remote Ollama Endpoints:** Connecting to external or LAN-hosted Ollama servers. A prominent warning dialog requires explicit user confirmation before connecting to remote hosts.
 - **OpenAI-Compatible Providers:** Sends model identifiers, prompts, relevant history, and requested attachments or embedding text to endpoints you explicitly configure.
 - **Supabase Backup:** Off until you connect your own Supabase project. Your chats, Code sessions, documents, pictures, recordings, profile, settings, memories, notes, model list, reply history, error log and activity log are then copied to that project, which you own and control. Blorple has no server in between. API keys and connection tokens are encrypted on your device before they are copied, with a key locked by your backup password. That password also goes to your Supabase project when you log in. A Supabase access token used for automatic setup is sent to `api.supabase.com` and never saved.
 - **External Links:** A user action can open documentation, source, release, or chat links in another application after the network policy records and allows the destination.
@@ -58,8 +85,7 @@ $_updateDestination- `huggingface.co` and the download servers it redirects to (
 - The web search provider named in each confirmation: `html.duckduckgo.com`, `wikipedia.org`, `export.arxiv.org` with no key, or the provider you set up (for example `api.tavily.com`, `api.search.brave.com`, `api.exa.ai`) (Web search)
 - `r.jina.ai` or the page reader you set up (Reading a web page you approve)
 - User-configured SearXNG, Crawl4AI or MCP servers (Web search)
-- `raw.githubusercontent.com` (Skill manifests)
-- User-configured remote Ollama IPs/domains (Remote inference)
+$_skillDestination- User-configured remote Ollama IPs/domains (Remote inference)
 - User-configured OpenAI-compatible domains (Remote inference and embeddings)
 - Your own Supabase project, and `api.supabase.com` during automatic setup (Supabase backup)
 - User-selected HTTP(S) destinations opened in another application
@@ -80,11 +106,8 @@ While a model downloads or a long reply is generated, Android shows a notificati
 _Formerly PocketLLM Lite · renamed 2026-12-02. Same app, same MIT code, same developer._
 
 **Website:** https://www.blorple.app  
-**Source:** https://github.com/blorpleapp/blorple  
-
-**Developed By: Prashant Choudhary (Mr-Dark-debug on GitHub)**  
-**Developer Profile: https://github.com/Mr-Dark-debug**  
-
+$_sourceLink
+$_developer
 Blorple is an open-source, auditable local AI workspace featuring transparent networking, local-by-default inference, private memory, document intelligence, and permission-controlled agent tools.
 
 #### Core Principles

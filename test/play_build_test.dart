@@ -6,8 +6,10 @@ import 'package:pocketllm_lite/core/build_config.dart';
 import 'package:pocketllm_lite/core/constants/legal_constants.dart';
 import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/core/theme/app_theme.dart';
+import 'package:pocketllm_lite/features/error_log/presentation/report_bug_sheet.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/settings_category_screens.dart';
 import 'package:pocketllm_lite/l10n/app_localizations.dart';
+import 'package:pocketllm_lite/services/network_policy_service.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
 import 'package:pocketllm_lite/services/update_service.dart';
 
@@ -62,6 +64,49 @@ void main() {
       LegalConstants.privacyPolicy.toLowerCase().contains('update check'),
       updater,
     );
+  });
+
+  test('the legal texts link to GitHub only outside Google Play', () {
+    for (final text in [
+      LegalConstants.privacyPolicy,
+      LegalConstants.aboutApp,
+      LegalConstants.termsOfService,
+    ]) {
+      if (!updater) expect(text.toLowerCase(), isNot(contains('github')));
+      expect(text, isNot(contains(r'$_')));
+    }
+    expect(
+      LegalConstants.aboutApp.contains('github.com/blorpleapp/blorple'),
+      updater,
+    );
+    expect(LegalConstants.aboutApp, contains('Prashant Choudhary'));
+  });
+
+  testWidgets('a bug report goes to GitHub only outside Google Play',
+      (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.lightTheme,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showReportBugSheet(context),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open GitHub issue'), shown);
+    expect(find.text('Share with error log'), findsOneWidget);
+  });
+
+  test('skills install from GitHub only outside Google Play', () {
+    expect(NetworkPolicyService.test().isGithubSkillsEnabled, updater);
   });
 
   test('a Google Play build never asks GitHub for a release', () async {

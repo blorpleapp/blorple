@@ -21,17 +21,28 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
+  // Long enough for the 3.1s stem-to-blossom bloom and the wind sway to be
+  // enjoyed before navigating.
+  static const _showFor = Duration(milliseconds: 4600);
+
+  // A phone too slow to play the whole bloom still moves on.
+  static const _showAtMost = Duration(seconds: 8);
+
   Timer? _launchTimer;
+  bool _leaving = false;
 
   @override
-  void initState() {
-    super.initState();
-    // Allow enough time for the 3.1s stem-to-blossom bloom and living wind
-    // sway to be clearly enjoyed before navigating.
-    _launchTimer = Timer(
-      const Duration(milliseconds: 4600),
-      _checkFirstLaunch,
-    );
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    _launchTimer ??= Timer(still ? _showFor : _showAtMost, _leave);
+  }
+
+  void _leave() {
+    if (_leaving) return;
+    _leaving = true;
+    _launchTimer?.cancel();
+    unawaited(_checkFirstLaunch());
   }
 
   @override
@@ -90,9 +101,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlayStyle,
-      child: const Scaffold(
+      child: Scaffold(
         body: SizedBox.expand(
-          child: BotanicalMatrixSplash(),
+          child: BotanicalMatrixSplash(
+            finishSeconds: _showFor.inMilliseconds / 1000,
+            onFinished: _leave,
+          ),
         ),
       ),
     );

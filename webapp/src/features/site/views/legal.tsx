@@ -468,8 +468,8 @@ export function PrivacyPage() {
                   <tr>
                     <th scope="row">Skills &amp; update checks</th>
                     <td>
-                      GitHub (update check on by default, not in the Google Play
-                      version; skills opt-in)
+                      GitHub (update check on by default; skills opt-in). Neither is
+                      in the Google Play version.
                     </td>
                     <td>
                       Skill URL you provide or release manifest check against{' '}

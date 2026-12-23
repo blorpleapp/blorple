@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/build_config.dart';
 import '../../../core/design_system/pocket_design_system.dart';
 import '../../../core/providers.dart';
 import '../../../design_system/design_system.dart';
@@ -137,19 +138,23 @@ class _ReportBugSheetState extends ConsumerState<_ReportBugSheet> {
                 maxLines: 8,
               ),
               const SizedBox(height: 16),
-              ValueListenableBuilder(
-                valueListenable: _description,
-                builder: (context, value, _) => PocketActionButton(
-                  label: l10n.reportBugOpenGithub,
-                  onPressed: _busy || value.text.trim().isEmpty
-                      ? null
-                      : () => _run(_openIssue),
+              if (!BuildConfig.isPlayBuild) ...[
+                ValueListenableBuilder(
+                  valueListenable: _description,
+                  builder: (context, value, _) => PocketActionButton(
+                    label: l10n.reportBugOpenGithub,
+                    onPressed: _busy || value.text.trim().isEmpty
+                        ? null
+                        : () => _run(_openIssue),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
+                const SizedBox(height: 10),
+              ],
               PocketActionButton(
                 label: l10n.reportBugShareLog,
-                variant: PocketButtonVariant.secondary,
+                variant: BuildConfig.isPlayBuild
+                    ? PocketButtonVariant.primary
+                    : PocketButtonVariant.secondary,
                 onPressed: _busy ? null : () => _run(_shareWithLog),
               ),
             ],

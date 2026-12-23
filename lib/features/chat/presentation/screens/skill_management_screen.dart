@@ -1,3 +1,4 @@
+import '../../../../core/build_config.dart';
 import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
@@ -42,11 +43,12 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
             tooltip: 'Create Skill',
             onPressed: () => _showSkillDialog(context, null),
           ),
-          AppIconButton(
-            icon: AppIcons.downloadRounded,
-            tooltip: 'Install from GitHub',
-            onPressed: () => _showGitHubInstallDialog(context),
-          ),
+          if (!BuildConfig.isPlayBuild)
+            AppIconButton(
+              icon: AppIcons.downloadRounded,
+              tooltip: 'Install from GitHub',
+              onPressed: () => _showGitHubInstallDialog(context),
+            ),
           GlassMenuButton<String>(
             tooltip: 'Skill packs',
             icon: const AppIcon(AppIcons.moreVertRounded),
@@ -81,12 +83,19 @@ class _SkillManagementScreenState extends ConsumerState<SkillManagementScreen> {
               child: M3EmptyState(
                 icon: Icons.extension_rounded,
                 title: 'No Skills Installed',
-                action: PocketActionButton(
-                  label: 'Install from GitHub',
-                  icon: AppIcons.downloadRounded.material,
-                  variant: PocketButtonVariant.primary,
-                  onPressed: () => _showGitHubInstallDialog(context),
-                ),
+                action: BuildConfig.isPlayBuild
+                    ? PocketActionButton(
+                        label: 'Create Skill',
+                        icon: AppIcons.addRounded.material,
+                        variant: PocketButtonVariant.primary,
+                        onPressed: () => _showSkillDialog(context, null),
+                      )
+                    : PocketActionButton(
+                        label: 'Install from GitHub',
+                        icon: AppIcons.downloadRounded.material,
+                        variant: PocketButtonVariant.primary,
+                        onPressed: () => _showGitHubInstallDialog(context),
+                      ),
               ),
             );
           }
