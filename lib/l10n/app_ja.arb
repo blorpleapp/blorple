@@ -582,6 +582,8 @@
   "ragOcrConfidenceSection": "ページごとの OCR 信頼度",
   "ragOcrPageConfidence": "{page} ページ: {percent}%",
   "ragOcrConfidenceUnavailable": "ページごとの OCR 信頼度は報告されませんでした。",
+  "ragPagesWithoutTextCount": "テキストなし {count} ページ",
+  "ragPagesWithoutText": "テキストのないページ: {pages}",
   "ragIndexingCancelled": "ドキュメントのインデックス作成をキャンセルしました。",
   "ragCancelIndexing": "キャンセル",
   "ragEditMemoryTitle": "メモリを編集",

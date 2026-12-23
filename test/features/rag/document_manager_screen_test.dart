@@ -145,6 +145,7 @@ void main() {
         'ocr': true,
         'ocrPageConfidences': {'1': 0.92, '2': 0.54},
         'ocrNeedsReviewPages': [2],
+        'pagesWithoutText': [3],
         'schemaVersion': 2,
         'chunkMetadataVersion': 2,
       },
@@ -206,6 +207,8 @@ void main() {
       ),
     );
     await _settleIo(tester);
+
+    expect(find.textContaining('1 without text'), findsOneWidget);
 
     // Search options card is present with all controls.
     expect(find.text('Search options'), findsOneWidget);

@@ -582,6 +582,8 @@
   "ragOcrConfidenceSection": "페이지별 OCR 신뢰도",
   "ragOcrPageConfidence": "{page}페이지: {percent}%",
   "ragOcrConfidenceUnavailable": "페이지별 OCR 신뢰도가 보고되지 않았습니다.",
+  "ragPagesWithoutTextCount": "텍스트 없음 {count}페이지",
+  "ragPagesWithoutText": "텍스트가 없는 페이지: {pages}",
   "ragIndexingCancelled": "문서 인덱싱이 취소되었습니다.",
   "ragCancelIndexing": "취소",
   "ragEditMemoryTitle": "메모리 편집",

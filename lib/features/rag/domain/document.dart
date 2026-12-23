@@ -157,6 +157,13 @@ class IngestedDocument {
 
   bool get hasPagesNeedingReview => ocrNeedsReviewPages.isNotEmpty;
 
+  /// 1-based PDF pages no text was read from, so answers cannot use them.
+  List<int> get pagesWithoutText {
+    final raw = metadata['pagesWithoutText'];
+    if (raw is! List) return const [];
+    return raw.whereType<num>().map((n) => n.toInt()).toList(growable: false);
+  }
+
   IngestedDocument copyWith({
     String? id,
     String? title,

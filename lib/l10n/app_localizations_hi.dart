@@ -1978,6 +1978,16 @@ class AppLocalizationsHi extends AppLocalizations {
       'प्रति-पृष्ठ OCR विश्वास स्तर उपलब्ध नहीं था।';
 
   @override
+  String ragPagesWithoutTextCount(int count) {
+    return '$count बिना टेक्स्ट';
+  }
+
+  @override
+  String ragPagesWithoutText(String pages) {
+    return 'बिना टेक्स्ट वाले पृष्ठ: $pages';
+  }
+
+  @override
   String get ragIndexingCancelled => 'दस्तावेज़ इंडेक्सिंग रद्द की गई।';
 
   @override

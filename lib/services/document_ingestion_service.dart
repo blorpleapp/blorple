@@ -553,6 +553,12 @@ class DocumentIngestionService {
       for (final page in pages)
         if (page.usedOcr) page.number,
     ];
+    // Scans that were not read (OCR refused or failed) and truly empty pages.
+    final pagesWithoutText = <int>[
+      if (extension == '.pdf')
+        for (final page in pages)
+          if (page.text.trim().isEmpty) page.number,
+    ];
 
     final document = IngestedDocument(
       id: documentId,
@@ -572,6 +578,7 @@ class DocumentIngestionService {
           'ocrPageConfidences': ocrPageConfidences,
         if (ocrNeedsReviewPages.isNotEmpty)
           'ocrNeedsReviewPages': ocrNeedsReviewPages,
+        if (pagesWithoutText.isNotEmpty) 'pagesWithoutText': pagesWithoutText,
         'schemaVersion': 2,
         'chunkMetadataVersion': currentChunkMetadataVersion,
       },

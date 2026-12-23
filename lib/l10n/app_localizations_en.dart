@@ -1976,6 +1976,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Per-page OCR confidence was not reported.';
 
   @override
+  String ragPagesWithoutTextCount(int count) {
+    return '$count without text';
+  }
+
+  @override
+  String ragPagesWithoutText(String pages) {
+    return 'Pages without text: $pages';
+  }
+
+  @override
   String get ragIndexingCancelled => 'Document indexing cancelled.';
 
   @override

@@ -1943,6 +1943,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ragOcrConfidenceUnavailable => 'ページごとの OCR 信頼度は報告されませんでした。';
 
   @override
+  String ragPagesWithoutTextCount(int count) {
+    return 'テキストなし $count ページ';
+  }
+
+  @override
+  String ragPagesWithoutText(String pages) {
+    return 'テキストのないページ: $pages';
+  }
+
+  @override
   String get ragIndexingCancelled => 'ドキュメントのインデックス作成をキャンセルしました。';
 
   @override

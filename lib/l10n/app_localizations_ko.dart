@@ -1942,6 +1942,16 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ragOcrConfidenceUnavailable => '페이지별 OCR 신뢰도가 보고되지 않았습니다.';
 
   @override
+  String ragPagesWithoutTextCount(int count) {
+    return '텍스트 없음 $count페이지';
+  }
+
+  @override
+  String ragPagesWithoutText(String pages) {
+    return '텍스트가 없는 페이지: $pages';
+  }
+
+  @override
   String get ragIndexingCancelled => '문서 인덱싱이 취소되었습니다.';
 
   @override

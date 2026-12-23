@@ -286,6 +286,9 @@ void main() {
 
   testWidgets('Android OCR reads text from the supplied generated image',
       (tester) async {
+    // Stands in for the user's tap on Allow; stored in the test folder only.
+    await (NetworkPolicyService()..init(storage)).setMlKitAllowed(true);
+
     final recorder = PictureRecorder();
     final canvas = Canvas(recorder);
     canvas.drawColor(const Color(0xFFFFFFFF), BlendMode.src);
