@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'edge_fade.dart';
 import 'glass.dart';
 import 'tap_target.dart';
 
@@ -88,11 +89,21 @@ class LiquidGlassDetachedAppBar extends StatelessWidget
   static double bodyInset(
     BuildContext context, {
     PreferredSizeWidget? bottom,
-  }) =>
-      MediaQuery.paddingOf(context).top +
-      _barHeight +
-      _verticalGap * 2 +
-      (bottom?.preferredSize.height ?? 0);
+  }) {
+    final top = MediaQuery.paddingOf(context).top;
+    // Inside the body, the Scaffold has already added its app bar to the top
+    // padding. Adding it again would leave an empty band.
+    final scaffold = Scaffold.maybeOf(context);
+    if (scaffold != null &&
+        scaffold.hasAppBar &&
+        scaffold.widget.extendBodyBehindAppBar) {
+      return top;
+    }
+    return top +
+        _barHeight +
+        _verticalGap * 2 +
+        (bottom?.preferredSize.height ?? 0);
+  }
 
   @override
   Size get preferredSize => Size.fromHeight(
@@ -433,4 +444,20 @@ class _ActionButtonThemes extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Fades content out as it scrolls up behind a [LiquidGlassDetachedAppBar].
+/// Wrap the body of a screen whose list starts below
+/// [LiquidGlassDetachedAppBar.bodyInset]. When something is pinned under the
+/// bar, wrap the list in a [ScrollFade] instead.
+class AppBarFade extends StatelessWidget {
+  const AppBarFade({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => EdgeFade(
+        top: LiquidGlassDetachedAppBar.bodyInset(context),
+        child: child,
+      );
 }

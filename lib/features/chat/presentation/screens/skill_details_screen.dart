@@ -27,7 +27,8 @@ class SkillDetailsScreen extends ConsumerWidget {
         title: l10n.skillDetailsTitle,
         onBack: () => context.pop(),
       ),
-      body: ValueListenableBuilder(
+      body: AppBarFade(
+          child: ValueListenableBuilder(
         valueListenable: storage.skillsBoxListenable,
         builder: (context, box, child) {
           final skills = storage.getSkills();
@@ -254,7 +255,7 @@ class SkillDetailsScreen extends ConsumerWidget {
             ],
           );
         },
-      ),
+      )),
     );
   }
 }

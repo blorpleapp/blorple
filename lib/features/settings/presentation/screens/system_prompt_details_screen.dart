@@ -150,7 +150,8 @@ class _SystemPromptDetailsScreenState
         icon: const AppIcon(AppIcons.save),
         label: Text(l10n.projectSave),
       ),
-      body: Form(
+      body: AppBarFade(
+          child: Form(
         key: _formKey,
         child: ListView(
           padding: EdgeInsets.fromLTRB(
@@ -233,7 +234,7 @@ class _SystemPromptDetailsScreenState
             const SizedBox(height: 80), // Space for FAB
           ],
         ),
-      ),
+      )),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers.dart';
+import '../../../../design_system/design_system.dart';
 
 class TemplatesSheet extends ConsumerWidget {
   final Function(String) onSelect;
@@ -30,7 +31,8 @@ class TemplatesSheet extends ConsumerWidget {
           );
         }
 
-        return ListView.builder(
+        return ScrollFade(
+            child: ListView.builder(
           shrinkWrap: !isFullScreen,
           itemCount: templates.length,
           itemBuilder: (context, index) {
@@ -45,7 +47,7 @@ class TemplatesSheet extends ConsumerWidget {
               onTap: () => onSelect(template['content'] ?? ''),
             );
           },
-        );
+        ));
       },
     );
   }

@@ -28,7 +28,8 @@ class _ArchivedChatsScreenState extends ConsumerState<ArchivedChatsScreen> {
         title: 'Archived Chats',
         onBack: () => Navigator.pop(context),
       ),
-      body: ValueListenableBuilder<Box<ChatSession>>(
+      body: AppBarFade(
+          child: ValueListenableBuilder<Box<ChatSession>>(
         valueListenable: storage.chatBoxListenable,
         builder: (context, box, _) {
           final sessions = storage.getChatSessions();
@@ -112,7 +113,7 @@ class _ArchivedChatsScreenState extends ConsumerState<ArchivedChatsScreen> {
             },
           );
         },
-      ),
+      )),
     );
   }
 

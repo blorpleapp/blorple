@@ -54,7 +54,8 @@ class _PersonaManagementScreenState
           ),
         ],
       ),
-      body: ValueListenableBuilder(
+      body: AppBarFade(
+          child: ValueListenableBuilder(
         valueListenable: storage.personaBoxListenable,
         builder: (context, box, child) {
           final personas = storage.getPersonas();
@@ -244,7 +245,7 @@ class _PersonaManagementScreenState
             },
           );
         },
-      ),
+      )),
     );
   }
 

@@ -37,7 +37,8 @@ class _StarredMessagesScreenState extends ConsumerState<StarredMessagesScreen> {
           }
         },
       ),
-      body: ValueListenableBuilder(
+      body: AppBarFade(
+          child: ValueListenableBuilder(
         valueListenable: storage.settingsBoxListenable,
         builder: (context, box, _) {
           final starred = storage.getStarredMessages();
@@ -193,7 +194,7 @@ class _StarredMessagesScreenState extends ConsumerState<StarredMessagesScreen> {
             },
           );
         },
-      ),
+      )),
     );
   }
 

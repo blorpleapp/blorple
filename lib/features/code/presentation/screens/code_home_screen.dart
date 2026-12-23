@@ -519,7 +519,8 @@ class _CodeHomeScreenState extends ConsumerState<CodeHomeScreen> {
                   radius: 28,
                   density: GlassDensity.thin,
                   shadow: false,
-                  child: ListView(
+                  child: ScrollFade(
+                      child: ListView(
                     padding: const EdgeInsets.fromLTRB(18, 16, 18, 96),
                     children: [
                       // Devices section
@@ -750,7 +751,7 @@ class _CodeHomeScreenState extends ConsumerState<CodeHomeScreen> {
                           const SizedBox(height: 8),
                         ],
                     ],
-                  ),
+                  )),
                 ),
               ),
             ),

@@ -94,53 +94,54 @@ class _TagManagementScreenState extends ConsumerState<TagManagementScreen> {
         title: 'Tag Management',
         onBack: () => Navigator.pop(context),
       ),
-      body: tags.isEmpty
-          ? Padding(
-              padding: EdgeInsets.only(top: topInset),
-              child: Center(
-                child: Text(
-                  'No tags yet.',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
-            )
-          : ListView.separated(
-              padding: EdgeInsets.only(top: topInset),
-              itemCount: tags.length,
-              separatorBuilder: (_, __) => const Divider(height: 1),
-              itemBuilder: (context, index) {
-                final tag = tags[index];
-                final count = counts[tag] ?? 0;
-                return ListTile(
-                  leading: const AppIcon(AppIcons.label),
-                  title: Text(tag),
-                  subtitle: Text('$count chats'),
-                  trailing: GlassMenuButton<String>(
-                    tooltip: 'Tag actions',
-                    onSelected: (value) {
-                      if (value == 'rename') {
-                        _showRenameDialog(tag);
-                      } else if (value == 'delete') {
-                        _showDeleteDialog(tag);
-                      }
-                    },
-                    itemBuilder: (context) => const [
-                      GlassMenuItem(
-                        value: 'rename',
-                        label: 'Rename',
-                        icon: Icons.edit_rounded,
-                      ),
-                      GlassMenuItem(
-                        value: 'delete',
-                        label: 'Delete',
-                        icon: Icons.delete_outline_rounded,
-                        destructive: true,
-                      ),
-                    ],
+      body: AppBarFade(
+          child: tags.isEmpty
+              ? Padding(
+                  padding: EdgeInsets.only(top: topInset),
+                  child: Center(
+                    child: Text(
+                      'No tags yet.',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
                   ),
-                );
-              },
-            ),
+                )
+              : ListView.separated(
+                  padding: EdgeInsets.only(top: topInset),
+                  itemCount: tags.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, index) {
+                    final tag = tags[index];
+                    final count = counts[tag] ?? 0;
+                    return ListTile(
+                      leading: const AppIcon(AppIcons.label),
+                      title: Text(tag),
+                      subtitle: Text('$count chats'),
+                      trailing: GlassMenuButton<String>(
+                        tooltip: 'Tag actions',
+                        onSelected: (value) {
+                          if (value == 'rename') {
+                            _showRenameDialog(tag);
+                          } else if (value == 'delete') {
+                            _showDeleteDialog(tag);
+                          }
+                        },
+                        itemBuilder: (context) => const [
+                          GlassMenuItem(
+                            value: 'rename',
+                            label: 'Rename',
+                            icon: Icons.edit_rounded,
+                          ),
+                          GlassMenuItem(
+                            value: 'delete',
+                            label: 'Delete',
+                            icon: Icons.delete_outline_rounded,
+                            destructive: true,
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                )),
     );
   }
 }

@@ -82,68 +82,70 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         title: l10n.automationSourceNotes,
         onBack: () => context.pop(),
       ),
-      body: _notes.isEmpty
-          ? Padding(
-              padding: EdgeInsets.only(top: topInset),
-              child: M3EmptyState(
-                icon: Icons.sticky_note_2_outlined,
-                title: l10n.settingsNotesEmpty,
-              ),
-            )
-          : ListView.separated(
-              padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 32),
-              itemCount: _notes.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
-              itemBuilder: (context, index) {
-                final note = _notes[index];
-                return Card.outlined(
-                  child: ListTile(
-                    minVerticalPadding: 12,
-                    title: Text(
-                      note['title'] as String,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    subtitle: Text(
-                      note['content'] as String,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    onTap: () => _edit(note),
-                    trailing: GlassMenuButton<String>(
-                      tooltip: l10n.settingsNotesActionsTooltip,
-                      onSelected: (value) async {
-                        if (value == 'copy') {
-                          await Clipboard.setData(
-                            ClipboardData(text: note['content'] as String),
-                          );
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(l10n.settingsNotesCopied)),
-                          );
-                        } else if (value == 'delete') {
-                          await _delete(note);
-                        }
-                      },
-                      itemBuilder: (_) => [
-                        GlassMenuItem(
-                          value: 'copy',
-                          label: l10n.settingsNotesCopyText,
-                          icon: Icons.copy_rounded,
-                        ),
-                        GlassMenuItem(
-                          value: 'delete',
-                          label: l10n.historyDelete,
-                          icon: Icons.delete_outline_rounded,
-                          destructive: true,
-                        ),
-                      ],
-                    ),
+      body: AppBarFade(
+          child: _notes.isEmpty
+              ? Padding(
+                  padding: EdgeInsets.only(top: topInset),
+                  child: M3EmptyState(
+                    icon: Icons.sticky_note_2_outlined,
+                    title: l10n.settingsNotesEmpty,
                   ),
-                );
-              },
-            ),
+                )
+              : ListView.separated(
+                  padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 32),
+                  itemCount: _notes.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final note = _notes[index];
+                    return Card.outlined(
+                      child: ListTile(
+                        minVerticalPadding: 12,
+                        title: Text(
+                          note['title'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          note['content'] as String,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall,
+                        ),
+                        onTap: () => _edit(note),
+                        trailing: GlassMenuButton<String>(
+                          tooltip: l10n.settingsNotesActionsTooltip,
+                          onSelected: (value) async {
+                            if (value == 'copy') {
+                              await Clipboard.setData(
+                                ClipboardData(text: note['content'] as String),
+                              );
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                    content: Text(l10n.settingsNotesCopied)),
+                              );
+                            } else if (value == 'delete') {
+                              await _delete(note);
+                            }
+                          },
+                          itemBuilder: (_) => [
+                            GlassMenuItem(
+                              value: 'copy',
+                              label: l10n.settingsNotesCopyText,
+                              icon: Icons.copy_rounded,
+                            ),
+                            GlassMenuItem(
+                              value: 'delete',
+                              label: l10n.historyDelete,
+                              icon: Icons.delete_outline_rounded,
+                              destructive: true,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                )),
     );
   }
 }
@@ -212,7 +214,8 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
           ),
         ],
       ),
-      body: ListView(
+      body: AppBarFade(
+          child: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
           LiquidGlassDetachedAppBar.bodyInset(context) + 16,
@@ -246,7 +249,7 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

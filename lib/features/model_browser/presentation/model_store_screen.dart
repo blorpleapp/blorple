@@ -758,7 +758,8 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
       );
     }
 
-    return ListView(
+    return ScrollFade(
+        child: ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 36),
       children: [
@@ -958,7 +959,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
             ),
         ],
       ],
-    );
+    ));
   }
 
   Widget _modelSettingsButton(ColorScheme colors, String modelId) {
@@ -1356,7 +1357,8 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
       );
     }
 
-    return ListView(
+    return ScrollFade(
+        child: ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
@@ -1414,7 +1416,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
             ),
           ),
       ],
-    );
+    ));
   }
 }
 
@@ -2215,7 +2217,8 @@ class _ModelProductDetailPageState
     return Column(
       children: [
         Expanded(
-          child: ListView(
+          child: ScrollFade(
+              child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
             children: [
               if (!abiSupported) ...[
@@ -2333,7 +2336,7 @@ class _ModelProductDetailPageState
                 ),
               ),
             ],
-          ),
+          )),
         ),
         Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
@@ -2425,7 +2428,8 @@ class _ModelProductDetailPageState
     return Column(
       children: [
         Expanded(
-          child: ListView(
+          child: ScrollFade(
+              child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
             children: [
               if (!abiSupport.supportsLocalModels) ...[
@@ -2571,7 +2575,7 @@ class _ModelProductDetailPageState
                 ),
               ],
             ],
-          ),
+          )),
         ),
         filesAsync.maybeWhen(
           data: (files) {
