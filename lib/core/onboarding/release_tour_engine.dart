@@ -115,6 +115,7 @@ class ReleaseTourRegistry {
     GlobalKey? projectsKey,
     GlobalKey? modelPickerKey,
     GlobalKey? codeKey,
+    GlobalKey? chatMenuKey,
     VoidCallback? onOpenSidebar,
     VoidCallback? onCloseSidebar,
   }) {
@@ -179,6 +180,39 @@ class ReleaseTourRegistry {
                 'Pair a computer on your network by scanning its code, then pick its models here. If it is off, a model on this phone can answer.',
             tip: 'Open Settings, then Providers, then Computers.',
             spotlightRadius: 24,
+          ),
+          ReleaseTourStep(
+            targetKey: chatMenuKey ?? menuButtonKey,
+            title: 'New in the chat menu',
+            description:
+                'Start a temporary chat that is not saved, change the reply settings of one chat, or switch on a lorebook with facts the model should know.',
+            tip:
+                'Import SillyTavern lorebooks in Settings, then Prompts & Templates.',
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: composerKey,
+            title: 'Keep every version of a reply',
+            description:
+                'When you write a reply again, the earlier one stays. Swipe the reply to go between them.',
+            tip: 'The model goes on from the version you see.',
+            spotlightRadius: 28,
+          ),
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: 'Better answers from your documents',
+            description:
+                'Knowledge Base can reword your question, sort what it finds and follow connections between documents.',
+            tip: 'Open Settings, then Knowledge Base.',
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: 'Storage and Voice',
+            description:
+                'Storage lists the models on this phone and how much space they take. Voice reads replies aloud while they are written.',
+            tip: 'Both are in Settings.',
+            onBeforeEnter: onCloseSidebar,
           ),
         ],
       ),

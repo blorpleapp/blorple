@@ -77,6 +77,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       GlobalKey(debugLabel: 'tour_sidebar_tools');
   final GlobalKey _modelPickerKey = GlobalKey(debugLabel: 'tour_model_picker');
   final GlobalKey _codeKey = GlobalKey(debugLabel: 'tour_code');
+  final GlobalKey _chatMenuKey = GlobalKey(debugLabel: 'tour_chat_menu');
 
   @override
   void initState() {
@@ -93,6 +94,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         projectsKey: _projectsKey,
         modelPickerKey: _modelPickerKey,
         codeKey: _codeKey,
+        chatMenuKey: _chatMenuKey,
         onOpenSidebar: _sidebarController.open,
         onCloseSidebar: _sidebarController.close,
       ),
@@ -482,6 +484,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                               ),
                               const SizedBox(width: 6),
                               ChatOverflowMenu(
+                                key: _chatMenuKey,
                                 modelLoaded: activeLoadedId != null,
                                 isTemporary: isTemporary,
                                 hasConversation: hasConversation,
