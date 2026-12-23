@@ -832,82 +832,25 @@ class LlamaCppInferenceService
         }
       }
       if (_engine == null) {
-        try {
-          _engine = await _loader(
-            location.file.path,
-            loadContext,
+        final model = location;
+        _engine = await _loadOrFallBack(
+          (context, device) => _loader(
+            model.file.path,
+            context,
             null,
             cacheTypeK: loadKv,
             cacheTypeV: loadKv,
-            computeDevice: loadDevice,
-            isLiteRtLm: location.isLiteRtLm,
+            computeDevice: device,
+            isLiteRtLm: model.isLiteRtLm,
             chatTemplate: chatTemplateSource,
-          );
-          if (_performancePreset.loadVisionProjector &&
-              location.isLiteRtLm &&
-              _looksMultimodalLiteRt(location.file.path)) {
-            _visionReady = true;
-          }
-          if (location.isLiteRtLm &&
-              _looksAudioCapableLiteRt(location.file.path)) {
-            _audioReady = true;
-          }
-        } catch (error, stackTrace) {
-          if (error is LlamaUnsupportedException &&
-              loadDevice != ComputeDevice.auto) {
-            await _log(
-              error,
-              stackTrace,
-              'Selected accelerator ${loadDevice.name} unavailable; retrying with auto',
-            );
-            _engine = await _loader(
-              location.file.path,
-              loadContext,
-              null,
-              cacheTypeK: loadKv,
-              cacheTypeV: loadKv,
-              computeDevice: ComputeDevice.auto,
-              isLiteRtLm: location.isLiteRtLm,
-              chatTemplate: chatTemplateSource,
-            );
-            if (_performancePreset.loadVisionProjector &&
-                location.isLiteRtLm &&
-                _looksMultimodalLiteRt(location.file.path)) {
-              _visionReady = true;
-            }
-            if (location.isLiteRtLm &&
-                _looksAudioCapableLiteRt(location.file.path)) {
-              _audioReady = true;
-            }
-          } else {
-            // If a large model exhausts memory at >2048 context, retry once
-            // with a 2048 context window before surfacing an error.
-            final msg = error.toString().toLowerCase();
-            final looksLikeMemory = msg.contains('memory') ||
-                msg.contains('alloc') ||
-                msg.contains('mmap') ||
-                msg.contains('context');
-            if (looksLikeMemory && loadContext > 2048) {
-              await _log(
-                error,
-                stackTrace,
-                'Retrying local model load with 2048 context window',
-              );
-              _engine = await _loader(
-                location.file.path,
-                2048,
-                null,
-                cacheTypeK: loadKv,
-                cacheTypeV: loadKv,
-                computeDevice: loadDevice,
-                isLiteRtLm: location.isLiteRtLm,
-                chatTemplate: chatTemplateSource,
-              );
-              _contextSize = 2048;
-            } else {
-              rethrow;
-            }
-          }
+          ),
+          loadContext,
+          loadDevice,
+        );
+        if (location.isLiteRtLm) {
+          _visionReady = _performancePreset.loadVisionProjector &&
+              _looksMultimodalLiteRt(location.file.path);
+          _audioReady = _looksAudioCapableLiteRt(location.file.path);
         }
       }
       _loadedModelId = modelId;
@@ -945,6 +888,85 @@ class LlamaCppInferenceService
       if (error is InferenceException) rethrow;
       throw _friendly(error, 'Failed to load model "$modelId".');
     }
+  }
+
+  /// Loads on [device]. A GPU or NPU that cannot run the model must not leave
+  /// the person without a reply, so every path from there ends on the CPU.
+  Future<LlamaEngine> _loadOrFallBack(
+    Future<LlamaEngine> Function(int context, ComputeDevice device) load,
+    int context,
+    ComputeDevice device,
+  ) async {
+    Object failure;
+    try {
+      return await load(context, device);
+    } catch (error, stackTrace) {
+      if (error is LlamaUnsupportedException && device != ComputeDevice.auto) {
+        await _log(
+          error,
+          stackTrace,
+          'Selected accelerator ${device.name} unavailable; retrying with auto',
+        );
+        return _loadOrFallBack(load, context, ComputeDevice.auto);
+      }
+      final accelerated =
+          device == ComputeDevice.gpu || device == ComputeDevice.npu;
+      final outOfMemory = _looksOutOfMemory(error) && context > 2048;
+      if (!outOfMemory && !accelerated) rethrow;
+      await _log(
+        error,
+        stackTrace,
+        outOfMemory
+            ? 'Retrying local model load with 2048 context window'
+            : 'Loading on the ${device.name} failed; retrying on CPU',
+      );
+      if (!outOfMemory) {
+        _computeDevice = ComputeDevice.cpu;
+        return _loadOrFallBack(load, context, ComputeDevice.cpu);
+      }
+      failure = error;
+    }
+    try {
+      final engine = await load(2048, device);
+      _contextSize = 2048;
+      return engine;
+    } catch (error, stackTrace) {
+      if (device != ComputeDevice.gpu && device != ComputeDevice.npu) rethrow;
+      await _log(
+        error,
+        stackTrace,
+        'Loading on the ${device.name} failed after $failure; retrying on CPU',
+      );
+      _computeDevice = ComputeDevice.cpu;
+      return _loadOrFallBack(load, context, ComputeDevice.cpu);
+    }
+  }
+
+  static bool _looksOutOfMemory(Object error) {
+    final message = error.toString().toLowerCase();
+    return message.contains('memory') ||
+        message.contains('alloc') ||
+        message.contains('mmap') ||
+        message.contains('context');
+  }
+
+  /// The processor the loaded model runs on, as the runtime reports it, or
+  /// null when nothing is loaded or the name is unknown. LiteRT-LM settles
+  /// this with the first reply, so ask after one.
+  Future<ComputeDevice?> activeProcessor() async {
+    final engine = _engine;
+    if (engine == null) return null;
+    return processorFromBackendName(await engine.getBackendName());
+  }
+
+  @visibleForTesting
+  static ComputeDevice? processorFromBackendName(String name) {
+    final lower = name.toLowerCase();
+    if (lower.contains('npu')) return ComputeDevice.npu;
+    if (RegExp('vulkan|opencl|metal|cuda|gpu').hasMatch(lower)) {
+      return ComputeDevice.gpu;
+    }
+    return lower.contains('cpu') ? ComputeDevice.cpu : null;
   }
 
   @override

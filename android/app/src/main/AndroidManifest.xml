@@ -79,6 +79,11 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:networkSecurityConfig="@xml/network_security_config"
         android:enableOnBackInvokedCallback="true">
+        <!-- Android 12+ hides the phone maker's GPU driver from apps that do not
+             ask for it. LiteRT-LM needs it to run a model on the GPU. -->
+        <uses-native-library
+            android:name="libOpenCL.so"
+            android:required="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

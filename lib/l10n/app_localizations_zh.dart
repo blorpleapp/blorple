@@ -3008,6 +3008,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsBenchmarkStartTest => '开始性能测试';
 
   @override
+  String get settingsBenchmarkCompare => '比较 CPU 和 GPU';
+
+  @override
+  String get settingsBenchmarkProcessorTest => '处理器';
+
+  @override
+  String settingsBenchmarkProcessorDetail(
+      String firstWord, String ready, String memory) {
+    return '首个词 $firstWord 秒 · $ready 秒就绪 · $memory GB';
+  }
+
+  @override
+  String settingsBenchmarkRanOn(String processor) {
+    return '在 $processor 上运行';
+  }
+
+  @override
+  String get settingsBenchmarkWrongAnswer => '回答错误';
+
+  @override
+  String get settingsBenchmarkDidNotRun => '未能运行';
+
+  @override
   String get settingsBenchmarkSelectModelFirst => '请先选择或下载模型。';
 
   @override
