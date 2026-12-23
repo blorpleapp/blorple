@@ -17,7 +17,7 @@ Each step has 15 seconds. If it takes longer or fails, Blorple uses the plain se
 
 ## Where Blorple looks
 
-**Search sources** has three choices: your documents, your memories, or both. Memories are the facts under Settings › Memories and the summaries of your long chats. A chat gets a summary when it no longer fits the context window, or when you compact it yourself. The source then names the chat. The open chat is left out, because the model already has its summary, and so are temporary chats. Delete a chat and its summary goes with it.
+**Search sources** has three choices: your documents, your memories, or both. Memories are the facts under Settings › Memories and the summaries of your long chats. A chat gets a summary when it starts to fill the context window. The source then names the chat. The open chat is left out, because the model already has its summary, and so are temporary chats. Delete a chat and its summary goes with it.
 
 ## What the options change
 

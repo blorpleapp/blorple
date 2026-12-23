@@ -840,6 +840,42 @@ void main() {
     );
   });
 
+  group('a small window', () {
+    Future<PreparedGeneration> prepare(int turns) => GenerationPipeline(
+          resolveInference: (_) async => _FakeInference(),
+        ).prepare(
+          ChatRequest(
+            modelId: 'Qwen3-0.6B',
+            systemPrompt: 'Helpful assistant. ' * 60,
+            maxTokens: 1536,
+            messages: [
+              for (var i = 0; i < turns; i++) ...[
+                ChatRequestMessage(role: 'user', content: 'Question $i'),
+                ChatRequestMessage(
+                  role: 'assistant',
+                  content: 'The night train to Porto leaves at ten. ' * 25,
+                ),
+              ],
+              const ChatRequestMessage(role: 'user', content: 'And the hotel?'),
+            ],
+          ),
+          options: const GenerationOptions(contextLength: 2048),
+        );
+
+    test('keeps a short history next to the reply', () async {
+      final prepared = await prepare(1);
+      expect(prepared.request.messages, hasLength(3));
+      expect(prepared.request.maxTokens, greaterThan(700));
+    });
+
+    test('still answers when the history is long', () async {
+      final prepared = await prepare(12);
+      expect(prepared.request.messages.last.content, contains('hotel'));
+      expect(prepared.request.messages.length, greaterThan(1));
+      expect(prepared.request.maxTokens, greaterThan(400));
+    });
+  });
+
   group('skill index', () {
     const skillIndex = ['- webdesign: Build a small web page'];
     const activeSkill = 'Web design (/webdesign)\nUse semantic HTML.';

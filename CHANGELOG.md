@@ -75,6 +75,7 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- **Small context windows keep the conversation.** With a 2K or 3K window the reply took all the room, so the model forgot your previous message and then said the window was full.
 - **Deleting a chat deletes all of it.** The summary of a long chat stayed on the phone and went into exports. It now goes with the chat, and summaries left behind by earlier versions are removed at the next start.
 - **Remembered facts are your own.** "Remember facts from chats" saves only what you wrote, never something the model made up, and questions no longer turn into facts. Small models now find the facts they used to miss.
 - On-device models get only the saved facts that fit your message, so an answer no longer mentions something unrelated.
