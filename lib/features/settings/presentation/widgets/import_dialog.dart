@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 
 import '../../../../core/providers.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/backup_migration_service.dart';
 import '../../../../services/local_memory_service.dart';
 import '../../../../services/rag_service.dart';
@@ -35,6 +36,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
   }
 
   Future<void> _pickFile() async {
+    final l10n = AppLocalizations.of(context);
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -49,9 +51,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         final envelope = jsonDecode(content) as Map<String, dynamic>;
         final isEncrypted = envelope['format'] == 'pocketllm-backup';
         if (isEncrypted && _passwordController.text.length < 8) {
-          throw const BackupDecryptError(
-            'Enter the backup password before selecting the .pllm file.',
-          );
+          throw BackupDecryptError(l10n.settingsImportPasswordFirst);
         }
         final payload = isEncrypted
             ? await BackupMigrationService().decryptBackup(
@@ -77,7 +77,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         if (data['chats'] == null &&
             data['prompts'] == null &&
             data['settings'] == null) {
-          throw Exception('Invalid backup format');
+          throw Exception(l10n.settingsImportInvalidFormat);
         }
 
         setState(() {
@@ -94,7 +94,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error reading file: $e'),
+            content: Text(l10n.settingsImportReadError('$e')),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -104,6 +104,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
 
   Future<void> _handleImport() async {
     if (_previewData == null) return;
+    final l10n = AppLocalizations.of(context);
 
     setState(() => _isLoading = true);
 
@@ -140,7 +141,14 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Imported ${result['chats'] ?? 0} chats, ${result['prompts'] ?? 0} prompts, ${result['settings'] ?? 0} settings, ${result['personas'] ?? 0} personas, ${result['skills'] ?? 0} skills, and ${result['memories'] ?? 0} memories.',
+              l10n.settingsImportSuccessSummary(
+                result['chats'] ?? 0,
+                result['prompts'] ?? 0,
+                result['settings'] ?? 0,
+                result['personas'] ?? 0,
+                result['skills'] ?? 0,
+                result['memories'] ?? 0,
+              ),
             ),
           ),
         );
@@ -150,7 +158,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Import failed: $e'),
+            content: Text(l10n.settingsImportFailed('$e')),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -160,20 +168,21 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return GlassDialog.alert(
-      title: const Text('Import Data'),
+      title: Text(l10n.settingsImportData),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (_previewData == null) ...[
-            const Text(
-              'Restore an encrypted .pllm backup, or import a legacy plaintext JSON export.',
-              style: TextStyle(fontSize: 14),
+            Text(
+              l10n.settingsImportDescription,
+              style: const TextStyle(fontSize: 14),
             ),
             const SizedBox(height: 16),
             Text(
-              'Note: Existing items with the same ID will be overwritten.',
+              l10n.settingsImportOverwriteNote,
               style: TextStyle(
                 fontSize: 12,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -183,24 +192,32 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
             TextField(
               controller: _passwordController,
               obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Backup password for .pllm files',
+              decoration: InputDecoration(
+                labelText: l10n.settingsImportPasswordLabel,
               ),
             ),
           ] else ...[
-            const Text(
-              'Backup file found:',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              l10n.settingsImportFileFound,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            _buildStatRow(Icons.chat_bubble_outline, 'Chats', _chatsCount),
+            _buildStatRow(
+              Icons.chat_bubble_outline,
+              l10n.projectTabChats,
+              _chatsCount,
+            ),
             const SizedBox(height: 4),
-            _buildStatRow(Icons.edit_note, 'System Prompts', _promptsCount),
+            _buildStatRow(
+              Icons.edit_note,
+              l10n.settingsImportSystemPrompts,
+              _promptsCount,
+            ),
             const SizedBox(height: 4),
-            _buildStatRow(Icons.settings, 'Settings', _settingsCount),
+            _buildStatRow(Icons.settings, l10n.settings, _settingsCount),
             const SizedBox(height: 16),
             Text(
-              'Ready to import?',
+              l10n.settingsImportReadyQuestion,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -212,20 +229,20 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
       ),
       actions: [
         PocketActionButton(
-          label: 'Cancel',
+          label: l10n.cancel,
           variant: PocketButtonVariant.secondary,
           onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
         ),
         if (_previewData == null)
           PocketActionButton(
-            label: 'Select File',
+            label: l10n.settingsImportSelectFile,
             icon: Icons.folder_open,
             loading: _isLoading,
             onPressed: _isLoading ? null : _pickFile,
           )
         else
           PocketActionButton(
-            label: 'Import',
+            label: l10n.settingsImportButton,
             icon: Icons.check,
             loading: _isLoading,
             onPressed: _isLoading ? null : _handleImport,

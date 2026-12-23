@@ -514,7 +514,7 @@ class _StatusText extends ConsumerWidget {
         ),
       ComputerState.connected => Text(l10n.computersConnected),
       ComputerState.unreachable => Text(l10n.computersUnreachable),
-      ComputerState.blocked => const Text('Strict Offline'),
+      ComputerState.blocked => Text(l10n.settingsStrictOfflineShort),
       ComputerState.refused => Text(
           l10n.computersPairAgain,
           style: TextStyle(color: Theme.of(context).colorScheme.error),

@@ -18,6 +18,7 @@ We use a specific versioning pattern:
 ## [Unreleased]
 
 ### Added
+- **Settings in your language.** Every settings page and sheet is now translated into Spanish, Chinese, Japanese, Korean and Hindi.
 - **Transcripts with times.** Recordings and audio files are transcribed on the phone, and every phrase shows when it was said. Tap a line to hear it, search the text, correct it, or save it as text, Markdown or subtitles (SRT).
 - **Choose a speech model.** Whisper Tiny (42 MB) for English, or Qwen3-ASR (972 MB) for other languages. A long job shows its progress, can be stopped and goes on where it was.
 - **Notes from a recording.** A chat model writes a summary and action items with times. You can also add a transcript to Knowledge Base and open the recording from a source.

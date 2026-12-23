@@ -30,6 +30,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final modelsAsync = ref.watch(unifiedModelsProvider);
     final enhancerState = ref.watch(promptEnhancerProvider);
@@ -38,7 +39,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Prompts & Templates',
+        title: l10n.settingsPromptsTemplatesTitle,
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
@@ -52,7 +53,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
           _GlassSettingsGroup(
             children: [
               _GlassSettingsTile(
-                title: 'Manage AI Personas',
+                title: l10n.settingsManageAiPersonas,
                 icon: AppIcons.faceRetouchingNatural,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -60,7 +61,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
                 },
               ),
               _GlassSettingsTile(
-                title: 'Manage Agent Skills',
+                title: l10n.settingsManageAgentSkills,
                 icon: AppIcons.extensionRounded,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -68,7 +69,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
                 },
               ),
               _GlassSettingsTile(
-                title: AppLocalizations.of(context).lorebooksTitle,
+                title: l10n.lorebooksTitle,
                 icon: AppIcons.bookOutlined,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -76,7 +77,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
                 },
               ),
               _GlassSettingsTile(
-                title: 'Manage System Prompts',
+                title: l10n.settingsManageSystemPrompts,
                 icon: AppIcons.editNote,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -84,7 +85,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
                 },
               ),
               _GlassSettingsTile(
-                title: 'Message Templates',
+                title: l10n.settingsMessageTemplates,
                 icon: AppIcons.bolt,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -97,7 +98,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(left: 6, bottom: 10),
             child: Text(
-              'Prompt Enhancer',
+              l10n.settingsPromptEnhancer,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: theme.colorScheme.onSurface,
@@ -116,12 +117,12 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
                 ),
                 child: ExpansionTile(
                   initiallyExpanded: false,
-                  title: const Text(
-                    'Enhancer Model',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                  title: Text(
+                    l10n.settingsEnhancerModel,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    selectedModel ?? 'None',
+                    selectedModel ?? l10n.settingsNone,
                     style: TextStyle(
                       fontSize: 12,
                       color: theme.colorScheme.onSurfaceVariant,
@@ -140,7 +141,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
                       child: OutlinedButton.icon(
                         onPressed: () => _showEditEnhancerPromptDialog(context),
                         icon: const AppIcon(AppIcons.edit, size: 18),
-                        label: const Text('View Enhancer Prompt'),
+                        label: Text(l10n.settingsViewEnhancerPrompt),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: theme.colorScheme.onSurface,
                           shape: const StadiumBorder(),
@@ -151,17 +152,17 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
                     modelsAsync.when(
                       data: (models) {
                         if (models.isEmpty) {
-                          return const Padding(
-                            padding: EdgeInsets.all(16),
+                          return Padding(
+                            padding: const EdgeInsets.all(16),
                             child: Text(
-                              'No verified local, Ollama, or configured remote models are available.',
+                              l10n.settingsNoVerifiedModelsAvailable,
                             ),
                           );
                         }
                         return Column(
                           children: [
                             RadioListTile<String?>(
-                              title: const Text('None (Disabled)'),
+                              title: Text(l10n.settingsNoneDisabled),
                               value: null,
                               groupValue: selectedModel,
                               onChanged: (val) {
@@ -212,7 +213,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
                       error: (e, _) => Padding(
                         padding: const EdgeInsets.all(16),
                         child: Text(
-                          'Error: $e',
+                          l10n.settingsErrorPrefix('$e'),
                           style: TextStyle(color: theme.colorScheme.error),
                         ),
                       ),
@@ -228,21 +229,22 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
   }
 
   void _showEditEnhancerPromptDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final controller =
         TextEditingController(text: AppConstants.promptEnhancerSystemPrompt);
 
     showGlassDialog(
       context: context,
       builder: (context) => GlassDialog.alert(
-        title: const Text('Enhancer System Prompt'),
+        title: Text(l10n.settingsEnhancerSystemPromptTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'This prompt instructs the AI how to enhance your prompts:',
-                style: TextStyle(fontSize: 12),
+              Text(
+                l10n.settingsEnhancerPromptIntro,
+                style: const TextStyle(fontSize: 12),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -278,7 +280,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'This prompt is optimized for best results. Editing is disabled to ensure consistent enhancement quality.',
+                        l10n.settingsEnhancerPromptNote,
                         style: TextStyle(
                           fontSize: 11,
                           color:
@@ -295,7 +297,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text(l10n.errorLogClose),
           ),
         ],
       ),
@@ -323,10 +325,11 @@ class _KnowledgeSearchSettingsScreenState
     extends ConsumerState<KnowledgeSearchSettingsScreen> {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Knowledge & Search',
+        title: l10n.settingsKnowledgeSearchTitle,
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
@@ -340,7 +343,7 @@ class _KnowledgeSearchSettingsScreenState
           _GlassSettingsGroup(
             children: [
               _GlassSettingsTile(
-                title: 'Knowledge Base',
+                title: l10n.settingsKnowledgeBase,
                 icon: AppIcons.libraryBooks,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -348,7 +351,7 @@ class _KnowledgeSearchSettingsScreenState
                 },
               ),
               _GlassSettingsTile(
-                title: 'Web Search Providers',
+                title: l10n.settingsWebSearchProviders,
                 icon: AppIcons.searchRounded,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -378,6 +381,7 @@ class _ChatsDataSettingsScreenState
     extends ConsumerState<ChatsDataSettingsScreen> {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final storage = ref.watch(storageServiceProvider);
     final autoSave =
         storage.getSetting(AppConstants.autoSaveChatsKey, defaultValue: true);
@@ -385,7 +389,7 @@ class _ChatsDataSettingsScreenState
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Chats & Data',
+        title: l10n.settingsChatsDataTitle,
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
@@ -399,7 +403,7 @@ class _ChatsDataSettingsScreenState
           _GlassSettingsGroup(
             children: [
               LiquidGlassToggleListTile(
-                title: const Text('Auto-save chats'),
+                title: Text(l10n.settingsAutoSaveChats),
                 value: autoSave,
                 onChanged: (val) async {
                   HapticFeedback.lightImpact();
@@ -408,7 +412,7 @@ class _ChatsDataSettingsScreenState
                 },
               ),
               _GlassSettingsTile(
-                title: 'Export Data',
+                title: l10n.settingsExportData,
                 icon: AppIcons.download,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -419,7 +423,7 @@ class _ChatsDataSettingsScreenState
                 },
               ),
               _GlassSettingsTile(
-                title: 'Import Data',
+                title: l10n.settingsImportData,
                 icon: AppIcons.upload,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -430,7 +434,7 @@ class _ChatsDataSettingsScreenState
                 },
               ),
               _GlassSettingsTile(
-                title: 'Starred Messages',
+                title: l10n.settingsStarredMessages,
                 icon: AppIcons.starOutline,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -438,7 +442,7 @@ class _ChatsDataSettingsScreenState
                 },
               ),
               _GlassSettingsTile(
-                title: 'Media Gallery',
+                title: l10n.settingsMediaGallery,
                 icon: AppIcons.photoLibraryOutlined,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -446,7 +450,7 @@ class _ChatsDataSettingsScreenState
                 },
               ),
               _GlassSettingsTile(
-                title: 'Tag Management',
+                title: l10n.settingsTagManagement,
                 icon: AppIcons.labelOutline,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -459,25 +463,24 @@ class _ChatsDataSettingsScreenState
           _GlassSettingsGroup(
             children: [
               _GlassSettingsTile(
-                title: 'Clear All History',
+                title: l10n.settingsClearAllHistory,
                 icon: AppIcons.deleteSweepRounded,
                 destructive: true,
                 onTap: () async {
                   HapticFeedback.mediumImpact();
                   final confirm = await showGlassConfirmDialog(
                     context: context,
-                    title: 'Clear All History?',
-                    message:
-                        'All local chats will be permanently deleted. This cannot be undone.',
-                    confirmLabel: 'Clear permanently',
+                    title: l10n.settingsClearAllHistoryTitle,
+                    message: l10n.settingsClearAllHistoryBody,
+                    confirmLabel: l10n.settingsClearPermanently,
                     destructive: true,
                   );
                   if (confirm) {
                     await storage.clearAllChats();
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('History cleared'),
+                      SnackBar(
+                        content: Text(l10n.settingsHistoryCleared),
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
@@ -530,15 +533,15 @@ class _SystemToolsSettingsScreenState
   }
 
   Future<void> _toggleAutoUpdate(bool value) async {
+    final l10n = AppLocalizations.of(context);
     HapticFeedback.selectionClick();
     if (!value) {
       final confirmed = await showGlassConfirmDialog(
         context: context,
-        title: 'Turn Off Automatic Updates?',
-        message:
-            'Blorple will stop automatically detecting new GitHub updates. You will need to check for updates manually.',
-        confirmLabel: 'Turn Off',
-        cancelLabel: 'Keep On',
+        title: l10n.settingsTurnOffAutoUpdatesTitle,
+        message: l10n.settingsTurnOffAutoUpdatesBody,
+        confirmLabel: l10n.settingsTurnOff,
+        cancelLabel: l10n.settingsKeepOn,
         destructive: true,
       );
       if (!confirmed) return;
@@ -548,6 +551,7 @@ class _SystemToolsSettingsScreenState
   }
 
   Future<void> _checkForUpdatesManually() async {
+    final l10n = AppLocalizations.of(context);
     HapticFeedback.mediumImpact();
     setState(() => _isCheckingForUpdates = true);
 
@@ -562,15 +566,15 @@ class _SystemToolsSettingsScreenState
       } else if (result.error != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error checking for updates: ${result.error}'),
+            content: Text(l10n.settingsUpdateCheckError('${result.error}')),
             backgroundColor: Theme.of(context).colorScheme.error,
             behavior: SnackBarBehavior.floating,
           ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('You are on the latest version.'),
+          SnackBar(
+            content: Text(l10n.settingsLatestVersion),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -582,13 +586,14 @@ class _SystemToolsSettingsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'System & Updates',
+        title: l10n.settingsSystemUpdatesTitle,
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
@@ -602,7 +607,7 @@ class _SystemToolsSettingsScreenState
           _GlassSettingsGroup(
             children: [
               _GlassSettingsTile(
-                title: 'Inference Benchmark',
+                title: l10n.settingsInferenceBenchmark,
                 icon: AppIcons.rocketLaunchOutlined,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -610,7 +615,7 @@ class _SystemToolsSettingsScreenState
                 },
               ),
               _GlassSettingsTile(
-                title: 'Diagnostics',
+                title: l10n.settingsDiagnostics,
                 icon: AppIcons.assignmentOutlined,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -618,7 +623,7 @@ class _SystemToolsSettingsScreenState
                 },
               ),
               _GlassSettingsTile(
-                title: 'User Display Profile',
+                title: l10n.settingsUserDisplayProfile,
                 icon: AppIcons.personOutline,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -626,7 +631,7 @@ class _SystemToolsSettingsScreenState
                 },
               ),
               _GlassSettingsTile(
-                title: 'Activity History Log',
+                title: l10n.settingsActivityHistoryLog,
                 icon: AppIcons.history,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -634,7 +639,7 @@ class _SystemToolsSettingsScreenState
                 },
               ),
               _GlassSettingsTile(
-                title: 'Usage Statistics',
+                title: l10n.settingsUsageStatistics,
                 icon: AppIcons.barChartOutlined,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -642,7 +647,7 @@ class _SystemToolsSettingsScreenState
                 },
               ),
               _GlassSettingsTile(
-                title: 'Debug Error Log',
+                title: l10n.settingsDebugErrorLog,
                 icon: AppIcons.bugReportOutlined,
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -657,7 +662,7 @@ class _SystemToolsSettingsScreenState
             child: Row(
               children: [
                 Text(
-                  'Updates',
+                  l10n.settingsUpdatesSection,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: colors.onSurface,
@@ -678,7 +683,7 @@ class _SystemToolsSettingsScreenState
           _GlassSettingsGroup(
             children: [
               LiquidGlassToggleListTile(
-                title: const Text('Auto-check for Updates'),
+                title: Text(l10n.settingsAutoCheckUpdates),
                 value: _autoUpdateEnabled,
                 onChanged: _toggleAutoUpdate,
                 secondary: AppIcon(
@@ -688,7 +693,7 @@ class _SystemToolsSettingsScreenState
               ),
               if (BuildConfig.updaterAvailable)
                 ListTile(
-                  title: const Text('Check for Updates Now'),
+                  title: Text(l10n.settingsCheckUpdatesNow),
                   leading: _isCheckingForUpdates
                       ? const SizedBox(
                           width: 22,
@@ -703,7 +708,7 @@ class _SystemToolsSettingsScreenState
                       _isCheckingForUpdates ? null : _checkForUpdatesManually,
                 ),
               _GlassSettingsTile(
-                title: 'View Releases on GitHub',
+                title: l10n.settingsViewReleasesGithub,
                 icon: AppIcons.openInNew,
                 onTap: () async {
                   HapticFeedback.lightImpact();

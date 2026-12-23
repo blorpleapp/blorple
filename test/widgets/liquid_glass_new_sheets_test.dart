@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:llamadart/llamadart.dart' show ImageGenerationCapabilities;
+import 'package:pocketllm_lite/l10n/app_localizations.dart';
 import 'package:pocketllm_lite/core/constants/app_constants.dart';
 import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/features/chat/presentation/widgets/increase_context_sheet.dart';
@@ -71,6 +72,8 @@ Widget _wrap(Widget child, {Brightness brightness = Brightness.dark}) {
       ),
     ],
     child: MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
@@ -168,6 +171,8 @@ void main() {
           offlineTranslatorServiceProvider.overrideWithValue(service),
         ],
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData.dark(useMaterial3: true),
           home: const TranslatorScreen(),
         ),
@@ -203,6 +208,8 @@ void main() {
           imageStudioServiceProvider.overrideWithValue(studio),
         ],
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData.dark(useMaterial3: true),
           home: const ImageStudioScreen(),
         ),

@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/providers.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/storage_service.dart';
 
 enum LogFilter { all, chats, prompts, settings, system }
@@ -66,12 +67,13 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
   }
 
   Future<void> _handleExport(StorageService storage) async {
+    final l10n = AppLocalizations.of(context);
     // Show format selection dialog
     final theme = Theme.of(context);
     final format = await showGlassDialog<String>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Export Activity Logs'),
+        title: Text(l10n.settingsActivityExportTitle),
         children: [
           SimpleDialogOption(
             onPressed: () => Navigator.pop(context, 'csv'),
@@ -84,7 +86,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
                     color: theme.colorScheme.secondary,
                   ),
                   const SizedBox(width: 12),
-                  const Text('CSV (Excel/Sheets)'),
+                  Text(l10n.settingsFormatCsv),
                 ],
               ),
             ),
@@ -97,7 +99,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
                 children: [
                   AppIcon(AppIcons.code, color: theme.colorScheme.tertiary),
                   const SizedBox(width: 12),
-                  const Text('JSON (Raw Data)'),
+                  Text(l10n.settingsActivityFormatJson),
                 ],
               ),
             ),
@@ -118,19 +120,19 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
         final csvString = storage.exportActivityLogsToCsv();
         file = File('${directory.path}/blorple_logs_$timestamp.csv');
         await file.writeAsString(csvString);
-        subject = 'Activity Logs (CSV)';
+        subject = l10n.settingsActivityExportCsvSubject;
       } else {
         final jsonString = storage.exportActivityLogsToJson();
         file = File('${directory.path}/blorple_logs_$timestamp.json');
         await file.writeAsString(jsonString);
-        subject = 'Activity Logs (JSON)';
+        subject = l10n.settingsActivityExportJsonSubject;
       }
 
       if (mounted) {
         await SharePlus.instance.share(
           ShareParams(
             files: [XFile(file.path)],
-            text: 'Blorple Activity Logs',
+            text: l10n.settingsActivityExportShareText,
             subject: subject,
           ),
         );
@@ -139,7 +141,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Export failed: $e'),
+            content: Text(l10n.settingsExportFailed('$e')),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -149,13 +151,14 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final storage = ref.watch(storageServiceProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Activity Audit Trail',
+        title: l10n.settingsActivityTitle,
         onBack: () {
           if (GoRouter.of(context).canPop()) {
             context.pop();
@@ -166,12 +169,12 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
         actions: [
           IconButton(
             icon: const AppIcon(AppIcons.uploadFile),
-            tooltip: 'Export Logs',
+            tooltip: l10n.settingsActivityExportTooltip,
             onPressed: () => _handleExport(storage),
           ),
           IconButton(
             icon: const AppIcon(AppIcons.deleteSweepOutlined),
-            tooltip: 'Clear Logs',
+            tooltip: l10n.settingsActivityClearTooltip,
             onPressed: () => _confirmClearLogs(context, storage),
           ),
         ],
@@ -202,7 +205,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
                 TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: 'Search logs...',
+                    hintText: l10n.settingsActivitySearchHint,
                     prefixIcon: const AppIcon(AppIcons.search),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? IconButton(
@@ -227,15 +230,18 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
-                      _buildFilterChip(LogFilter.all, 'All'),
+                      _buildFilterChip(LogFilter.all, l10n.errorLogAll),
                       const SizedBox(width: 8),
-                      _buildFilterChip(LogFilter.chats, 'Chats'),
+                      _buildFilterChip(LogFilter.chats, l10n.projectTabChats),
                       const SizedBox(width: 8),
-                      _buildFilterChip(LogFilter.prompts, 'Prompts'),
+                      _buildFilterChip(
+                        LogFilter.prompts,
+                        l10n.settingsActivityFilterPrompts,
+                      ),
                       const SizedBox(width: 8),
-                      _buildFilterChip(LogFilter.settings, 'Settings'),
+                      _buildFilterChip(LogFilter.settings, l10n.settings),
                       const SizedBox(width: 8),
-                      _buildFilterChip(LogFilter.system, 'System'),
+                      _buildFilterChip(LogFilter.system, l10n.settingsSystem),
                     ],
                   ),
                 ),
@@ -266,8 +272,8 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
                         const SizedBox(height: 16),
                         Text(
                           _searchQuery.isEmpty
-                              ? 'No activity logs yet'
-                              : 'No matching logs found',
+                              ? l10n.settingsActivityEmpty
+                              : l10n.settingsActivityNoMatches,
                           style: TextStyle(
                             color: theme.colorScheme.onSurfaceVariant,
                             fontSize: 16,
@@ -284,7 +290,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
                   itemBuilder: (context, index) {
                     final log = filteredLogs[index];
                     final timestamp = DateTime.parse(log['timestamp']);
-                    final action = log['action'] ?? 'Unknown';
+                    final action = log['action'] ?? l10n.modelFitBadgeUnknown;
                     final details = log['details'] ?? '';
 
                     // Date header logic could be added here, but keep it simple for now
@@ -302,7 +308,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
                           Padding(
                             padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
                             child: Text(
-                              _formatDateHeader(timestamp),
+                              _formatDateHeader(timestamp, l10n),
                               style: TextStyle(
                                 color: theme.colorScheme.primary,
                                 fontWeight: FontWeight.bold,
@@ -351,12 +357,10 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
                               ClipboardData(text: '$action: $details'),
                             );
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Log details copied to clipboard',
-                                ),
+                              SnackBar(
+                                content: Text(l10n.settingsActivityCopied),
                                 behavior: SnackBarBehavior.floating,
-                                duration: Duration(seconds: 1),
+                                duration: const Duration(seconds: 1),
                               ),
                             );
                             HapticFeedback.selectionClick();
@@ -409,11 +413,11 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }
 
-  String _formatDateHeader(DateTime date) {
+  String _formatDateHeader(DateTime date, AppLocalizations l10n) {
     final now = DateTime.now();
-    if (_isSameDay(date, now)) return 'Today';
+    if (_isSameDay(date, now)) return l10n.usageToday;
     if (_isSameDay(date, now.subtract(const Duration(days: 1)))) {
-      return 'Yesterday';
+      return l10n.settingsActivityYesterday;
     }
     return DateFormat('EEEE, MMMM d, y').format(date);
   }
@@ -465,17 +469,16 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
   }
 
   void _confirmClearLogs(BuildContext context, StorageService storage) {
+    final l10n = AppLocalizations.of(context);
     showGlassDialog(
       context: context,
       builder: (context) => GlassDialog.alert(
-        title: const Text('Clear Audit Trail?'),
-        content: const Text(
-          'This will permanently delete your entire activity history. This action cannot be undone.',
-        ),
+        title: Text(l10n.settingsActivityClearTitle),
+        content: Text(l10n.settingsActivityClearBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () async {
@@ -487,7 +490,7 @@ class _ActivityLogScreenState extends ConsumerState<ActivityLogScreen> {
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
             child: Text(
-              'Clear',
+              l10n.errorLogClear,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),

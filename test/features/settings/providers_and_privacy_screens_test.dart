@@ -259,6 +259,8 @@ void main() {
           storageServiceProvider.overrideWithValue(storage),
         ],
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.lightTheme,
           home: const PrivacyNetworkScreen(),
         ),
@@ -286,6 +288,8 @@ void main() {
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.lightTheme,
         home: const NetworkAuditLogScreen(),
       ),

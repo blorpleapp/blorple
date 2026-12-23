@@ -13,6 +13,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../core/design_system/pocket_controls.dart';
 import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/network_gateway.dart';
 import '../../../../services/search/search_module.dart';
 
@@ -138,6 +139,7 @@ class WebSearchConnectorsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final async = ref.watch(webSearchViewProvider);
     final view = async.asData?.value;
     final theme = Theme.of(context);
@@ -150,22 +152,26 @@ class WebSearchConnectorsSection extends ConsumerWidget {
 
     String providerStatus(ProviderInfo info) {
       if (view == null) return info.blurb;
-      if (!view.isEnabled(info)) return 'Off';
+      if (!view.isEnabled(info)) return l10n.settingsStateOff;
       final planned = view.planned(info.id);
       if (planned?.coolingDown ?? false) {
-        return 'Paused · ${planned!.cooldownReason ?? 'cooling down'}';
+        return l10n.settingsWebSearchPaused(
+          planned!.cooldownReason ?? l10n.settingsWebSearchCoolingDown,
+        );
       }
       if (info.keyRequired) {
-        return view.hasKey(info) ? 'Key saved' : 'Add your key';
+        return view.hasKey(info)
+            ? l10n.settingsWebSearchKeySaved
+            : l10n.settingsWebSearchAddYourKey;
       }
       if (info.selfHosted) {
         return view.userConfigured(info.id) && view.isReady(info)
-            ? 'Server set'
-            : 'Add your server';
+            ? l10n.settingsWebSearchServerSet
+            : l10n.settingsWebSearchAddYourServer;
       }
       return info.keyOptional && view.hasKey(info)
-          ? 'Ready · key saved'
-          : 'Ready · no key';
+          ? l10n.settingsWebSearchReadyKeySaved
+          : l10n.settingsWebSearchReadyNoKey;
     }
 
     Widget providerRow(ProviderInfo info) => _ProviderRow(
@@ -193,56 +199,60 @@ class WebSearchConnectorsSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const M3SectionHeader(
-          title: 'Web Search & Research',
+        M3SectionHeader(
+          title: l10n.settingsWebSearchSectionTitle,
           icon: LucideIcons.globe,
-          padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
         ),
         AppGroup(
           children: [
             _ProviderRow(
               providerId: shownId ?? 'duckduckgo',
-              title: 'Active search',
+              title: l10n.settingsWebSearchActiveSearch,
               subtitle: view == null
-                  ? 'Loading…'
+                  ? l10n.settingsLoadingEllipsis
                   : view.plan.blockedReason ??
                       (activeId != null
                           ? providerDisplayName(activeId, view)
                           : firstId != null
-                              ? 'Automatic · ${providerDisplayName(firstId, view)} first'
-                              : 'Nothing set up yet'),
-              trailingLabel: 'Change',
+                              ? l10n.settingsWebSearchAutoFirst(
+                                  providerDisplayName(firstId, view),
+                                )
+                              : l10n.settingsWebSearchNothingSetUp),
+              trailingLabel: l10n.settingsChange,
               onTap: () => showWebSearchPickerSheet(context),
             ),
             _IconRow(
               icon: LucideIcons.slidersHorizontal,
-              title: 'Search behaviour',
+              title: l10n.settingsWebSearchBehaviour,
               onTap: () => showSearchBehaviourSheet(context),
             ),
             ...toolRows,
           ],
         ),
-        _GroupLabel('Free & self-hosted'),
+        _GroupLabel(l10n.settingsWebSearchGroupFree),
         AppGroup(children: [for (final info in free) providerRow(info)]),
-        _GroupLabel('AI search · your key'),
+        _GroupLabel(l10n.settingsWebSearchGroupAi),
         AppGroup(children: [for (final info in aiNative) providerRow(info)]),
-        _GroupLabel('Google results & grounding · your key'),
+        _GroupLabel(l10n.settingsWebSearchGroupGoogle),
         AppGroup(
           children: [
             for (final info in serp) providerRow(info),
             _IconRow(
               icon: LucideIcons.sparkles,
-              title: "Model's own web search",
-              subtitle: view?.settings.nativeGrounding ?? false ? 'On' : 'Off',
+              title: l10n.settingsWebSearchNativeGrounding,
+              subtitle: view?.settings.nativeGrounding ?? false
+                  ? l10n.settingsStateOn
+                  : l10n.settingsStateOff,
               onTap: () => showSearchBehaviourSheet(context),
             ),
           ],
         ),
-        _GroupLabel('Enterprise · your key'),
+        _GroupLabel(l10n.settingsWebSearchGroupEnterprise),
         AppGroup(children: [for (final info in enterprise) providerRow(info)]),
-        _GroupLabel('Page readers'),
+        _GroupLabel(l10n.settingsWebSearchGroupReaders),
         AppGroup(children: [for (final info in readers) providerRow(info)]),
-        _GroupLabel('MCP servers'),
+        _GroupLabel(l10n.settingsWebSearchGroupMcp),
         AppGroup(
           children: [
             for (final server in mcpServers)
@@ -251,14 +261,14 @@ class WebSearchConnectorsSection extends ConsumerWidget {
                 title: server.name,
                 subtitle: server.enabled
                     ? '${server.preset.label} · ${Uri.tryParse(server.url)?.host ?? server.url}'
-                    : 'Off',
+                    : l10n.settingsStateOff,
                 active: server.providerId == activeId,
                 off: !server.enabled,
                 onTap: () => showMcpServerSheet(context, existing: server),
               ),
             _IconRow(
               icon: LucideIcons.plus,
-              title: 'Add MCP search server',
+              title: l10n.settingsWebSearchAddMcpServer,
               onTap: () => showMcpServerSheet(context),
             ),
           ],
@@ -267,7 +277,7 @@ class WebSearchConnectorsSection extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Text(
-              'Could not read web search settings: ${async.error}',
+              l10n.settingsWebSearchReadError('${async.error}'),
               style: theme.textTheme.bodySmall?.copyWith(color: colors.error),
             ),
           ),
@@ -363,7 +373,10 @@ class _ProviderRow extends StatelessWidget {
                 ),
               ),
               if (active) ...[
-                const _StatusPill(label: 'Active', strong: true),
+                _StatusPill(
+                  label: AppLocalizations.of(context).settingsStateActive,
+                  strong: true,
+                ),
                 const SizedBox(width: 6),
               ],
               if (trailingLabel != null) ...[
@@ -567,7 +580,7 @@ class _SheetHeader extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         GlassCloseCircleButton(
-          tooltip: 'Close',
+          tooltip: AppLocalizations.of(context).errorLogClose,
           size: 38,
           onTap: () => Navigator.of(context).pop(),
         ),
@@ -813,6 +826,7 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
   }
 
   Future<void> _save({bool quiet = false}) async {
+    final l10n = AppLocalizations.of(context);
     final source = ref.read(searchConfigSourceProvider);
     var settings = source.readSettings();
     final newKey = _keyCtrl.text.trim();
@@ -846,7 +860,7 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
       HapticFeedback.lightImpact();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${info.name} saved'),
+          content: Text(l10n.settingsWebSearchProviderSaved(info.name)),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -893,6 +907,7 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
   }
 
   Future<void> _test() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _busy = true;
       _testOk = null;
@@ -907,7 +922,7 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
           Uri.parse('https://en.wikipedia.org/wiki/Large_language_model'),
         );
         _testOk = true;
-        _testMessage = 'Read a test page: ${page.markdown.length} characters.';
+        _testMessage = l10n.settingsWebSearchTestReaderOk(page.markdown.length);
       } else {
         final stopwatch = Stopwatch()..start();
         final response = await router.search(
@@ -917,10 +932,12 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
         );
         _testOk = response.results.isNotEmpty;
         _testMessage = response.results.isEmpty
-            ? 'Connected, but no results came back.'
-            : '${response.results.length} results in '
-                '${stopwatch.elapsedMilliseconds} ms · '
-                '${response.results.first.title}';
+            ? l10n.settingsWebSearchTestNoResults
+            : l10n.settingsWebSearchTestResults(
+                response.results.length,
+                stopwatch.elapsedMilliseconds,
+                response.results.first.title,
+              );
       }
     } catch (error) {
       _testOk = false;
@@ -931,12 +948,14 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final view = ref.watch(webSearchViewProvider).asData?.value;
     final enabled = view?.isEnabled(info) ?? info.defaultEnabled;
     final isActive = view?.settings.preferredProvider == info.id;
-    final tierLabel = _isReader ? 'Page reader' : info.tier.label;
+    final tierLabel =
+        _isReader ? l10n.settingsWebSearchPageReader : info.tier.label;
 
     return _SheetFrame(
       header: _SheetHeader(
@@ -961,8 +980,10 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
         ],
         const SizedBox(height: 14),
         _GlassToggleRow(
-          title: _isReader ? 'Use to read pages' : 'Use for web search',
-          subtitle: enabled ? 'On' : 'Off',
+          title: _isReader
+              ? l10n.settingsWebSearchUseForPages
+              : l10n.settingsWebSearchUseForSearch,
+          subtitle: enabled ? l10n.settingsStateOn : l10n.settingsStateOff,
           value: enabled,
           onChanged: _setEnabled,
         ),
@@ -982,7 +1003,7 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
                   const TextStyle(fontFamily: 'CascadiaMono', fontSize: 13.2),
               decoration: glassFieldDecoration(
                 context,
-                label: 'Server address',
+                label: l10n.settingsWebSearchServerAddress,
                 hint: info.id == 'searxng'
                     ? 'http://192.168.1.20:8080'
                     : 'http://192.168.1.20:11235',
@@ -991,9 +1012,8 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
             const SizedBox(height: 4),
             Text(
               info.id == 'searxng'
-                  ? 'Empty uses http://localhost:8080. JSON output must be on '
-                      'in the server settings.'
-                  : 'The Crawl4AI Docker server (port 11235 by default).',
+                  ? l10n.settingsWebSearchSearxngHelp
+                  : l10n.settingsWebSearchCrawl4aiHelp,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -1010,12 +1030,20 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
                   const TextStyle(fontFamily: 'CascadiaMono', fontSize: 13.2),
               decoration: glassFieldDecoration(
                 context,
-                label: info.keyRequired ? 'API key' : 'API key (optional)',
+                label: info.keyRequired
+                    ? l10n.connectDeviceKey
+                    : l10n.settingsProvidersApiKeyOptional,
                 hint: _savedKey == null
                     ? info.keyEnvVar
-                    : 'Saved ••••${_savedKey!.length > 4 ? _savedKey!.substring(_savedKey!.length - 4) : ''} · type to replace',
+                    : l10n.settingsWebSearchKeySavedHint(
+                        _savedKey!.length > 4
+                            ? _savedKey!.substring(_savedKey!.length - 4)
+                            : '',
+                      ),
                 suffix: IconButton(
-                  tooltip: _obscure ? 'Show key' : 'Hide key',
+                  tooltip: _obscure
+                      ? l10n.settingsWebSearchShowKey
+                      : l10n.settingsWebSearchHideKey,
                   icon: Icon(
                     _obscure ? LucideIcons.eye : LucideIcons.eyeOff,
                     size: 18,
@@ -1026,7 +1054,9 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Stored in this phone\'s secure storage. Sent only to ${info.hosts.isEmpty ? info.name : info.hosts.first}.',
+              l10n.settingsWebSearchKeyStorageNote(
+                info.hosts.isEmpty ? info.name : info.hosts.first,
+              ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -1040,8 +1070,8 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
               decoration: glassFieldDecoration(
                 context,
                 label: switch (entry.key) {
-                  'zone' => 'SERP zone name',
-                  'project_id' => 'Project ID (optional)',
+                  'zone' => l10n.settingsWebSearchSerpZoneLabel,
+                  'project_id' => l10n.settingsWebSearchProjectIdLabel,
                   _ => entry.key,
                 },
                 hint: info.extraEnvVars[entry.key],
@@ -1056,7 +1086,9 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
           children: [
             Expanded(
               child: LiquidGlassPrimaryButton(
-                label: _busy ? 'Testing…' : 'Test',
+                label: _busy
+                    ? l10n.settingsWebSearchTesting
+                    : l10n.settingsWebSearchTest,
                 icon: LucideIcons.flaskConical,
                 secondary: true,
                 onPressed: _busy || !enabled ? null : _test,
@@ -1065,7 +1097,7 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
             const SizedBox(width: 10),
             Expanded(
               child: LiquidGlassPrimaryButton(
-                label: 'Save',
+                label: l10n.projectSave,
                 onPressed: _busy ? null : () => _save(),
               ),
             ),
@@ -1075,10 +1107,10 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
           const SizedBox(height: 10),
           LiquidGlassPrimaryButton(
             label: isActive
-                ? 'Active search'
+                ? l10n.settingsWebSearchActiveSearch
                 : _canActivate
-                    ? 'Use as active search'
-                    : 'Add a key to use this search',
+                    ? l10n.settingsWebSearchUseAsActive
+                    : l10n.settingsWebSearchAddKeyToUse,
             icon: isActive ? LucideIcons.check : LucideIcons.target,
             secondary: isActive,
             onPressed: isActive || _busy || !_canActivate ? null : _makeActive,
@@ -1092,20 +1124,20 @@ class _ProviderSheetState extends ConsumerState<_ProviderSheet> {
               TextButton.icon(
                 onPressed: () => _openLink(context, ref, info.signupUrl!),
                 icon: const Icon(LucideIcons.keyRound, size: 16),
-                label: const Text('Get a key'),
+                label: Text(l10n.settingsWebSearchGetKey),
               ),
             if (info.docsUrl != null)
               TextButton.icon(
                 onPressed: () => _openLink(context, ref, info.docsUrl!),
                 icon: const Icon(LucideIcons.bookOpen, size: 16),
-                label: const Text('Docs'),
+                label: Text(l10n.settingsWebSearchDocs),
               ),
             if (_savedKey != null)
               TextButton.icon(
                 onPressed: _removeKey,
                 style: TextButton.styleFrom(foregroundColor: colors.error),
                 icon: const Icon(LucideIcons.trash2, size: 16),
-                label: const Text('Remove key'),
+                label: Text(l10n.settingsWebSearchRemoveKey),
               ),
           ],
         ),
@@ -1205,6 +1237,7 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final attempts = (_response?.rawMetadata['attempts'] as List?)
@@ -1213,10 +1246,10 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
         const <Map>[];
 
     return _SheetFrame(
-      header: const _SheetHeader(title: 'Search behaviour'),
+      header: _SheetHeader(title: l10n.settingsWebSearchBehaviour),
       children: [
         Text(
-          'Order',
+          l10n.lorebooksEntryOrder,
           style: theme.textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w700,
           ),
@@ -1224,20 +1257,20 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
         const SizedBox(height: 8),
         PocketGlassSegmentedControl<SearchRoutingMode>(
           selected: _settings.routingMode,
-          options: const [
+          options: [
             PocketSegmentOption(
               value: SearchRoutingMode.auto,
-              label: 'Auto',
+              label: l10n.settingsProvidersModelAuto,
               icon: LucideIcons.sparkles,
             ),
             PocketSegmentOption(
               value: SearchRoutingMode.freeOnly,
-              label: 'Free only',
+              label: l10n.settingsWebSearchOrderFreeOnly,
               icon: LucideIcons.leaf,
             ),
             PocketSegmentOption(
               value: SearchRoutingMode.byokFirst,
-              label: 'Keys first',
+              label: l10n.settingsWebSearchOrderKeysFirst,
               icon: LucideIcons.keyRound,
             ),
           ],
@@ -1246,12 +1279,9 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
         const SizedBox(height: 6),
         Text(
           switch (_settings.routingMode) {
-            SearchRoutingMode.auto =>
-              'Your active search first, then your keys, your own server, and free fallbacks.',
-            SearchRoutingMode.freeOnly =>
-              'Only your own server and keyless services. Keys are never used.',
-            SearchRoutingMode.byokFirst =>
-              'Every provider with your key before any free service.',
+            SearchRoutingMode.auto => l10n.settingsWebSearchOrderAutoDesc,
+            SearchRoutingMode.freeOnly => l10n.settingsWebSearchOrderFreeDesc,
+            SearchRoutingMode.byokFirst => l10n.settingsWebSearchOrderKeysDesc,
           },
           style: theme.textTheme.bodySmall?.copyWith(
             color: colors.onSurfaceVariant,
@@ -1259,7 +1289,7 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
         ),
         const SizedBox(height: 16),
         _GlassToggleRow(
-          title: 'Read result pages',
+          title: l10n.settingsWebSearchReadPages,
           value: _settings.fetchContentByDefault,
           onChanged: (v) =>
               _update(_settings.copyWith(fetchContentByDefault: v)),
@@ -1270,28 +1300,31 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
             child: PocketGlassSegmentedControl<int>(
               selected: _settings.contentPages,
               height: 40,
-              options: const [
-                PocketSegmentOption(value: 1, label: '1 page'),
-                PocketSegmentOption(value: 2, label: '2'),
-                PocketSegmentOption(value: 3, label: '3'),
-                PocketSegmentOption(value: 5, label: '5'),
+              options: [
+                PocketSegmentOption(
+                  value: 1,
+                  label: l10n.settingsWebSearchOnePage,
+                ),
+                const PocketSegmentOption(value: 2, label: '2'),
+                const PocketSegmentOption(value: 3, label: '3'),
+                const PocketSegmentOption(value: 5, label: '5'),
               ],
               onChanged: (n) => _update(_settings.copyWith(contentPages: n)),
             ),
           ),
         _GlassToggleRow(
-          title: 'Free fallbacks',
+          title: l10n.settingsWebSearchFreeFallbacks,
           value: _settings.keylessFallbacks,
           onChanged: (v) => _update(_settings.copyWith(keylessFallbacks: v)),
         ),
         _GlassToggleRow(
-          title: "Model's own web search",
+          title: l10n.settingsWebSearchNativeGrounding,
           value: _settings.nativeGrounding,
           onChanged: (v) => _update(_settings.copyWith(nativeGrounding: v)),
         ),
         const SizedBox(height: 4),
         Text(
-          'Search budget per turn',
+          l10n.settingsWebSearchBudgetPerTurn,
           style: theme.textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w700,
           ),
@@ -1302,11 +1335,14 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
               ? _settings.searchBudgetPerTurn
               : 3,
           height: 40,
-          options: const [
-            PocketSegmentOption(value: 1, label: '1 call'),
-            PocketSegmentOption(value: 3, label: '3'),
-            PocketSegmentOption(value: 5, label: '5'),
-            PocketSegmentOption(value: 10, label: '10'),
+          options: [
+            PocketSegmentOption(
+              value: 1,
+              label: l10n.settingsWebSearchOneCall,
+            ),
+            const PocketSegmentOption(value: 3, label: '3'),
+            const PocketSegmentOption(value: 5, label: '5'),
+            const PocketSegmentOption(value: 10, label: '10'),
           ],
           onChanged: (n) => _update(_settings.copyWith(searchBudgetPerTurn: n)),
         ),
@@ -1317,8 +1353,8 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
           autocorrect: false,
           decoration: glassFieldDecoration(
             context,
-            label: 'Page reader domain allowlist (optional)',
-            hint: 'wikipedia.org, docs.flutter.dev (empty = any)',
+            label: l10n.settingsWebSearchAllowlistLabel,
+            hint: l10n.settingsWebSearchAllowlistHint,
           ),
           onChanged: (_) => _saveAllowlist(),
         ),
@@ -1330,14 +1366,14 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
           autocorrect: false,
           decoration: glassFieldDecoration(
             context,
-            label: 'Region (optional)',
+            label: l10n.settingsWebSearchRegionLabel,
             hint: 'us, de, in…',
           ),
           onChanged: (_) => _saveRegion(),
         ),
         const SizedBox(height: 8),
         Text(
-          'Try it',
+          l10n.settingsWebSearchTryIt,
           style: theme.textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w700,
           ),
@@ -1347,11 +1383,16 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
           controller: _queryCtrl,
           textInputAction: TextInputAction.search,
           onSubmitted: (_) => _runTest(),
-          decoration: glassFieldDecoration(context, label: 'Test search'),
+          decoration: glassFieldDecoration(
+            context,
+            label: l10n.settingsWebSearchTestQueryLabel,
+          ),
         ),
         const SizedBox(height: 10),
         LiquidGlassPrimaryButton(
-          label: _searching ? 'Searching…' : 'Run test search',
+          label: _searching
+              ? l10n.settingsWebSearchSearching
+              : l10n.settingsWebSearchRunTest,
           icon: LucideIcons.search,
           onPressed: _searching ? null : _runTest,
         ),
@@ -1360,9 +1401,11 @@ class _BehaviourSheetState extends ConsumerState<_BehaviourSheet> {
           _ResultBanner(
             ok: _response!.results.isNotEmpty,
             message: _response!.results.isEmpty
-                ? 'No results.'
-                : 'Answered by ${_response!.rawMetadata['provider_name'] ?? _response!.provider} '
-                    'with ${_response!.results.length} results.',
+                ? l10n.settingsWebSearchNoResults
+                : l10n.settingsWebSearchTestAnswered(
+                    _response!.results.length,
+                    '${_response!.rawMetadata['provider_name'] ?? _response!.provider}',
+                  ),
           ),
           const SizedBox(height: 8),
           for (final attempt in attempts)
@@ -1497,6 +1540,7 @@ class _McpSheetState extends ConsumerState<_McpSheet> {
   }
 
   Future<void> _check() async {
+    final l10n = AppLocalizations.of(context);
     final config = _build();
     if (config == null) return;
     setState(() {
@@ -1513,9 +1557,11 @@ class _McpSheetState extends ConsumerState<_McpSheet> {
       final found = tools.contains(config.effectiveTool);
       _checkOk = found;
       _checkMessage = found
-          ? 'Connected · ${tools.length} tools · "${config.effectiveTool}" found.'
-          : 'Connected, but "${config.effectiveTool}" is not offered. '
-              'Tools: ${tools.take(6).join(', ')}';
+          ? l10n.settingsWebSearchMcpFound(tools.length, config.effectiveTool)
+          : l10n.settingsWebSearchMcpMissing(
+              config.effectiveTool,
+              tools.take(6).join(', '),
+            );
     } catch (error) {
       _checkOk = false;
       _checkMessage = '$error';
@@ -1552,11 +1598,14 @@ class _McpSheetState extends ConsumerState<_McpSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return _SheetFrame(
       header: _SheetHeader(
-        title: widget.existing == null ? 'Add MCP server' : 'MCP server',
+        title: widget.existing == null
+            ? l10n.settingsWebSearchAddMcpTitle
+            : l10n.settingsWebSearchMcpServer,
         leading: const SearchProviderLogo(providerId: 'mcp:new', size: 44),
       ),
       children: [
@@ -1591,7 +1640,10 @@ class _McpSheetState extends ConsumerState<_McpSheet> {
         const SizedBox(height: 14),
         TextField(
           controller: _nameCtrl,
-          decoration: glassFieldDecoration(context, label: 'Name'),
+          decoration: glassFieldDecoration(
+            context,
+            label: l10n.automationNameLabel,
+          ),
         ),
         const SizedBox(height: 12),
         TextField(
@@ -1601,7 +1653,7 @@ class _McpSheetState extends ConsumerState<_McpSheet> {
           style: const TextStyle(fontFamily: 'CascadiaMono', fontSize: 13.2),
           decoration: glassFieldDecoration(
             context,
-            label: 'Server URL',
+            label: l10n.settingsMcpServerUrlLabel,
             hint: 'https://mcp.example.com/mcp',
             errorText: _error,
           ),
@@ -1612,7 +1664,7 @@ class _McpSheetState extends ConsumerState<_McpSheet> {
           autocorrect: false,
           decoration: glassFieldDecoration(
             context,
-            label: 'Search tool name',
+            label: l10n.settingsWebSearchToolNameLabel,
             hint: _preset.defaultTool,
           ),
         ),
@@ -1624,9 +1676,10 @@ class _McpSheetState extends ConsumerState<_McpSheet> {
           enableSuggestions: false,
           decoration: glassFieldDecoration(
             context,
-            label: 'Access token (optional)',
-            hint:
-                'Sent as ${_headerCtrl.text.isEmpty ? 'Authorization' : _headerCtrl.text}',
+            label: l10n.settingsWebSearchAccessTokenLabel,
+            hint: l10n.settingsWebSearchSentAsHint(
+              _headerCtrl.text.isEmpty ? 'Authorization' : _headerCtrl.text,
+            ),
           ),
         ),
         if (_preset == McpSearchPreset.custom) ...[
@@ -1636,8 +1689,10 @@ class _McpSheetState extends ConsumerState<_McpSheet> {
               Expanded(
                 child: TextField(
                   controller: _queryArgCtrl,
-                  decoration:
-                      glassFieldDecoration(context, label: 'Query argument'),
+                  decoration: glassFieldDecoration(
+                    context,
+                    label: l10n.settingsWebSearchQueryArgLabel,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -1646,8 +1701,8 @@ class _McpSheetState extends ConsumerState<_McpSheet> {
                   controller: _countArgCtrl,
                   decoration: glassFieldDecoration(
                     context,
-                    label: 'Count argument',
-                    hint: 'optional',
+                    label: l10n.settingsWebSearchCountArgLabel,
+                    hint: l10n.settingsOptionalLower,
                   ),
                 ),
               ),
@@ -1656,14 +1711,16 @@ class _McpSheetState extends ConsumerState<_McpSheet> {
           const SizedBox(height: 12),
           TextField(
             controller: _headerCtrl,
-            decoration:
-                glassFieldDecoration(context, label: 'Token header name'),
+            decoration: glassFieldDecoration(
+              context,
+              label: l10n.settingsWebSearchTokenHeaderLabel,
+            ),
           ),
         ],
         const SizedBox(height: 12),
         _GlassToggleRow(
-          title: 'Use for web search',
-          subtitle: _enabled ? 'On' : 'Off',
+          title: l10n.settingsWebSearchUseForSearch,
+          subtitle: _enabled ? l10n.settingsStateOn : l10n.settingsStateOff,
           value: _enabled,
           onChanged: (v) => setState(() => _enabled = v),
         ),
@@ -1674,7 +1731,9 @@ class _McpSheetState extends ConsumerState<_McpSheet> {
           children: [
             Expanded(
               child: LiquidGlassPrimaryButton(
-                label: _busy ? 'Checking…' : 'Check',
+                label: _busy
+                    ? l10n.settingsWebSearchChecking
+                    : l10n.settingsWebSearchCheck,
                 icon: LucideIcons.plugZap,
                 secondary: true,
                 onPressed: _busy ? null : _check,
@@ -1683,7 +1742,7 @@ class _McpSheetState extends ConsumerState<_McpSheet> {
             const SizedBox(width: 10),
             Expanded(
               child: LiquidGlassPrimaryButton(
-                label: 'Save',
+                label: l10n.projectSave,
                 onPressed: _busy ? null : _save,
               ),
             ),
@@ -1696,7 +1755,7 @@ class _McpSheetState extends ConsumerState<_McpSheet> {
               onPressed: _delete,
               style: TextButton.styleFrom(foregroundColor: colors.error),
               icon: const Icon(LucideIcons.trash2, size: 16),
-              label: const Text('Remove server'),
+              label: Text(l10n.settingsWebSearchRemoveServer),
             ),
           ),
       ],
@@ -1719,12 +1778,14 @@ Future<bool> showWebSearchPickerSheet(BuildContext context) async {
   return result ?? false;
 }
 
-String _pickerReason(PlannedProvider planned) {
+String _pickerReason(PlannedProvider planned, AppLocalizations l10n) {
   final info = planned.provider.info;
-  if (planned.id.startsWith('mcp:')) return 'MCP server';
-  if (info.selfHosted) return 'Your server';
-  if (info.keyRequired) return 'Your key · ${info.tier.label}';
-  return 'Free · no key needed';
+  if (planned.id.startsWith('mcp:')) return l10n.settingsWebSearchMcpServer;
+  if (info.selfHosted) return l10n.chatBodyYourServer;
+  if (info.keyRequired) {
+    return l10n.settingsWebSearchPickerYourKey(info.tier.label);
+  }
+  return l10n.settingsWebSearchPickerFree;
 }
 
 class _PickerSheet extends ConsumerStatefulWidget {
@@ -1754,6 +1815,7 @@ class _PickerSheetState extends ConsumerState<_PickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final async = ref.watch(webSearchViewProvider);
@@ -1781,7 +1843,7 @@ class _PickerSheetState extends ConsumerState<_PickerSheet> {
     final nothingChosen = view != null && view.activeId == null;
 
     return _SheetFrame(
-      header: const _SheetHeader(title: 'Web search'),
+      header: _SheetHeader(title: l10n.settingsWebSearchTitle),
       children: [
         if (view == null)
           const Padding(
@@ -1791,12 +1853,12 @@ class _PickerSheetState extends ConsumerState<_PickerSheet> {
         else if (view.plan.blockedReason != null) ...[
           AppBanner(
             kind: AppBannerKind.warning,
-            title: 'Web search is off',
+            title: l10n.settingsWebSearchOffTitle,
             message: view.plan.blockedReason!,
           ),
           const SizedBox(height: 12),
           LiquidGlassPrimaryButton(
-            label: 'Open Privacy & Network',
+            label: l10n.settingsWebSearchOpenPrivacy,
             onPressed: () {
               final router = GoRouter.of(context);
               Navigator.of(context).pop(false);
@@ -1808,11 +1870,10 @@ class _PickerSheetState extends ConsumerState<_PickerSheet> {
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: AppBanner(
-                title: 'No web search is set up yet',
+                title: l10n.settingsWebSearchNoneSetUpTitle,
                 message: usable.isEmpty
-                    ? 'Set up a provider below to let the model search.'
-                    : 'Pick one below. Free options work right away; add a '
-                        'key for better results.',
+                    ? l10n.settingsWebSearchNoneSetUpEmpty
+                    : l10n.settingsWebSearchNoneSetUpPick,
               ),
             ),
           for (final planned in usable)
@@ -1820,8 +1881,11 @@ class _PickerSheetState extends ConsumerState<_PickerSheet> {
               leading: SearchProviderLogo(providerId: planned.id, size: 42),
               title: planned.name,
               subtitle: planned.coolingDown
-                  ? 'Paused · ${planned.cooldownReason ?? 'cooling down'}'
-                  : _pickerReason(planned),
+                  ? l10n.settingsWebSearchPaused(
+                      planned.cooldownReason ??
+                          l10n.settingsWebSearchCoolingDown,
+                    )
+                  : _pickerReason(planned, l10n),
               selected: _selected == planned.id,
               onTap: () => setState(() => _selected = planned.id),
             ),
@@ -1830,7 +1894,7 @@ class _PickerSheetState extends ConsumerState<_PickerSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
               child: Text(
-                'Set up another',
+                l10n.settingsWebSearchSetUpAnother,
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: colors.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
@@ -1841,7 +1905,9 @@ class _PickerSheetState extends ConsumerState<_PickerSheet> {
               LiquidGlassSheetTile(
                 leading: SearchProviderLogo(providerId: info.id, size: 42),
                 title: info.name,
-                badge: info.keyRequired ? 'Add key' : 'Add server',
+                badge: info.keyRequired
+                    ? l10n.settingsWebSearchAddKeyShort
+                    : l10n.settingsWebSearchAddServerShort,
                 badgeTone: GlassIconTone.neutral,
                 onTap: () async {
                   await showSearchProviderSheet(context, info);
@@ -1852,13 +1918,13 @@ class _PickerSheetState extends ConsumerState<_PickerSheet> {
           ],
           const SizedBox(height: 10),
           LiquidGlassPrimaryButton(
-            label: 'Use web search',
+            label: l10n.settingsWebSearchUseWebSearch,
             icon: LucideIcons.globe,
             onPressed: _selected == null ? null : _confirm,
           ),
           const SizedBox(height: 8),
           LiquidGlassPrimaryButton(
-            label: 'All connectors',
+            label: l10n.settingsWebSearchAllConnectors,
             secondary: true,
             onPressed: () {
               final router = GoRouter.of(context);

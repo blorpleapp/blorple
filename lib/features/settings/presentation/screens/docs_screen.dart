@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/utils/url_validator.dart';
 import '../../../../core/utils/markdown_handlers.dart';
 import '../../../../design_system/components/glass_app_bar.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/external_navigation_service.dart';
 
 class Docs extends StatefulWidget {
@@ -46,107 +47,9 @@ class _DocsState extends State<Docs> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    // File Overview:
-    // - Purpose: Fullscreen documentation view duplicating the app bar docs tabs.
-    // - Backend Migration: Replace hardcoded markdown with backend-served
-    //   documentation sources.
-    const termuxDocs = '''
-# Termux Setup Guide
-
-## What Termux Is
-Termux provides an Android terminal and Linux package environment without requiring root. It is an advanced, separately maintained app; Blorple does not install, update, or control it.
-
-## Install from an Official Source
-
-- Use the [Termux F-Droid listing](https://f-droid.org/packages/com.termux/) or [official GitHub releases](https://github.com/termux/termux-app/releases).
-- Follow the current release notes instead of an APK filename copied from this guide.
-- Install Termux and every Termux plugin from the same source. Their signing keys differ across sources and mixed installations are incompatible.
-- Android 7 or newer is required for current package support.
-
-## Initial Setup
-
-Update the package index after installation:
-
-```bash
-pkg update
-pkg upgrade
-```
-
-Only request shared-storage access if you need it:
-
-```bash
-termux-setup-storage
-```
-
-This grants Termux access to shared device storage; it is not required merely to connect Blorple to a server.
-
-## Useful Commands
-
-- Install a package: `pkg install <package-name>`
-- Search packages: `pkg search <query>`
-- Update installed packages: `pkg upgrade`
-- Check storage: `df -h`
-- Change mirrors if repository access fails: `termux-change-repo`
-
-## Important Boundary
-
-Ollama's official documentation lists macOS, Windows, and Linux. It does not document Android or Termux as a supported platform. Any Termux build is therefore a community or experimental setup whose commands and compatibility may change. Blorple can connect to a working HTTP endpoint, but it does not certify a Termux Ollama build.
-
-## More Information
-
-- [Official Termux app repository](https://github.com/termux/termux-app)
-- [Termux packages repository](https://github.com/termux/termux-packages)
-''';
-
-    const ollamaDocs = '''
-# Connect to Ollama
-
-## Supported Host Platforms
-
-Ollama's official quickstart supports macOS, Windows, and Linux. Install it on a trusted computer from the [official Ollama documentation](https://docs.ollama.com/quickstart), start it, and verify the host can list its installed models:
-
-```bash
-ollama list
-```
-
-Blorple discovers the models actually returned by your chosen endpoint. It does not hardcode a recommended catalog because model availability, memory needs, formats, and capabilities change.
-
-## Connect Blorple
-
-1. Open **Settings > Providers > Ollama**.
-2. Enter the base URL, normally `http://HOST_IP:11434`.
-3. Use the connection test before starting a chat.
-4. Refresh models and choose one returned by the endpoint.
-
-`localhost` and `127.0.0.1` refer to the Android device itself. Use the computer's private LAN address when Ollama runs on another machine.
-
-## Allow LAN Access Carefully
-
-Ollama binds to `127.0.0.1:11434` by default. Its official FAQ documents `OLLAMA_HOST` for network exposure. Restrict access with your operating-system firewall and use only a trusted network; the plain HTTP endpoint is not an Internet-safe authentication boundary.
-
-Blorple sends prompts, conversation context, and requested embedding text to the endpoint you configure. These requests appear in the app's network audit. **Strict Offline Mode blocks non-loopback Ollama endpoints**, including private LAN hosts.
-
-## Model and Resource Guidance
-
-- Inspect installed models with `ollama list`; add or remove models using current Ollama documentation.
-- Model size alone does not predict whether a model will run well. Context length, quantization, available RAM, backend support, and thermal limits all matter.
-- Begin with a small quantized model that fits the host, then verify output quality and latency on your own hardware.
-- Ollama may offer cloud features. Consult its current privacy and local-only settings if you require a local-only host.
-
-## Troubleshooting
-
-- Confirm Ollama is running on the host.
-- Confirm the phone and host can reach each other on the selected network.
-- Check the host firewall and bind address.
-- Do not use `localhost` for a server running on another device.
-- Temporarily review Strict Offline Mode and the network audit; do not disable it without understanding the connection.
-
-## More Information
-
-- [Ollama quickstart](https://docs.ollama.com/quickstart)
-- [Ollama API reference](https://docs.ollama.com/api/introduction)
-- [Ollama networking FAQ](https://docs.ollama.com/faq)
-''';
+    final l10n = AppLocalizations.of(context);
+    final termuxDocs = l10n.settingsDocsTermuxMarkdown;
+    final ollamaDocs = l10n.settingsDocsOllamaMarkdown;
 
     final theme = Theme.of(context);
 
@@ -163,7 +66,7 @@ Blorple sends prompts, conversation context, and requested embedding text to the
       child: Scaffold(
         extendBodyBehindAppBar: true,
         appBar: LiquidGlassDetachedAppBar(
-          title: 'Documentation',
+          title: l10n.settingsDocsTitle,
           onBack: () {
             // Use GoRouter's pop method instead of Navigator.pop to avoid stack issues
             if (GoRouter.of(context).canPop()) {

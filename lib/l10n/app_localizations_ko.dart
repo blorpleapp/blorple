@@ -2609,6 +2609,1787 @@ class AppLocalizationsKo extends AppLocalizations {
   String get computersRetry => '다시 시도';
 
   @override
+  String get settingsCopy => '복사';
+
+  @override
+  String get settingsNone => '없음';
+
+  @override
+  String settingsErrorPrefix(String error) {
+    return '오류: $error';
+  }
+
+  @override
+  String get settingsProvidersTitle => '공급자';
+
+  @override
+  String get settingsProvidersAddTooltip => '공급자 추가';
+
+  @override
+  String get settingsProvidersRefreshTooltip => '공급자 새로고침';
+
+  @override
+  String get settingsProvidersInvalidUrl => '올바른 HTTP 또는 HTTPS URL을 입력하세요.';
+
+  @override
+  String get settingsProvidersRemoteWarningTitle => '원격 엔드포인트 경고';
+
+  @override
+  String settingsProvidersRemoteWarningBody(String url) {
+    return '채팅 메시지와 프롬프트가 $url(으)로 전송됩니다. 이 서버를 신뢰하는 경우에만 계속하세요.';
+  }
+
+  @override
+  String get settingsProvidersTrustAndSave => '신뢰하고 저장';
+
+  @override
+  String settingsProvidersOllamaUpdated(String url) {
+    return 'Ollama 엔드포인트가 $url(으)로 업데이트되었습니다';
+  }
+
+  @override
+  String get settingsProvidersAddOpenAiCompatible => 'OpenAI 호환 공급자 추가';
+
+  @override
+  String get settingsProvidersEditProvider => '공급자 편집';
+
+  @override
+  String get settingsProvidersNameLabel => '공급자 이름';
+
+  @override
+  String get settingsProvidersBaseUrlLabel => '기본 URL';
+
+  @override
+  String get settingsProvidersApiKeyOptional => 'API 키 (선택)';
+
+  @override
+  String get settingsProvidersModelIdLabel => '모델 ID';
+
+  @override
+  String get settingsProvidersContextLengthOptional => '컨텍스트 길이 (선택)';
+
+  @override
+  String get settingsProvidersCustomHeadersOptional => '사용자 지정 헤더 (JSON, 선택)';
+
+  @override
+  String get settingsProvidersStreaming => '스트리밍';
+
+  @override
+  String get settingsProvidersTestAndSave => '테스트 후 저장';
+
+  @override
+  String get settingsProvidersRequiredFieldsError =>
+      '이름, HTTP(S) 기본 URL, 모델 ID는 필수입니다.';
+
+  @override
+  String get settingsProvidersContextMinError => '컨텍스트 길이는 512 이상이어야 합니다.';
+
+  @override
+  String get settingsProvidersConfirmTransferTitle => '원격 데이터 전송 확인';
+
+  @override
+  String settingsProvidersConfirmTransferBody(String host) {
+    return '프롬프트, 첨부 파일, 모델 매개변수가 $host(으)로 전송될 수 있습니다. 이 운영자를 신뢰하는 경우에만 계속하세요.';
+  }
+
+  @override
+  String get settingsProvidersTrustAndTest => '신뢰하고 테스트';
+
+  @override
+  String settingsProvidersModelNotReported(String modelId) {
+    return '엔드포인트가 모델 $modelId을(를) 보고하지 않았습니다.';
+  }
+
+  @override
+  String settingsProvidersValidationFailed(String error) {
+    return '공급자 검증 실패: $error';
+  }
+
+  @override
+  String get settingsProvidersInvalidPort => '올바른 TCP 포트(0-65535)를 입력하세요.';
+
+  @override
+  String get settingsProvidersExposeApiTitle => '로컬 네트워크에 API를 노출할까요?';
+
+  @override
+  String get settingsProvidersExposeApiBody =>
+      '이 네트워크의 다른 기기가 암호화되지 않은 HTTP로 이 포트에서 Blorple에 접근할 수 있습니다. 신뢰하는 네트워크에서만 사용하고 API 키를 비공개로 유지하세요.';
+
+  @override
+  String get settingsProvidersExposeWithKey => 'API 키로 노출';
+
+  @override
+  String settingsProvidersLocalApiStartFailed(String error) {
+    return '로컬 API 서버를 시작할 수 없습니다: $error';
+  }
+
+  @override
+  String settingsProvidersAgentFolderTitle(String agent) {
+    return '$agent 폴더';
+  }
+
+  @override
+  String get settingsProvidersWorkingFolderLabel => '작업 폴더';
+
+  @override
+  String settingsProvidersNoModelsReported(String agent) {
+    return '$agent에서 아직 보고된 모델이 없습니다.';
+  }
+
+  @override
+  String settingsProvidersConnectedCount(int count) {
+    return '연결됨 ($count)';
+  }
+
+  @override
+  String settingsProvidersNotConnectedCount(int count) {
+    return '연결 안 됨 ($count)';
+  }
+
+  @override
+  String get settingsProvidersCodingAgents => '코딩 에이전트';
+
+  @override
+  String get settingsProvidersLoadingAgents => '코딩 에이전트 불러오는 중';
+
+  @override
+  String get settingsProvidersOpenAiCompatible => 'OpenAI 호환';
+
+  @override
+  String get settingsProvidersDeleteTooltip => '공급자 삭제';
+
+  @override
+  String get settingsProvidersConnectBridge => '브릿지 연결';
+
+  @override
+  String get settingsProvidersLocalApiSection => 'OpenAI 호환 로컬 API';
+
+  @override
+  String get settingsProvidersOnDevice => '기기 내';
+
+  @override
+  String get settingsProvidersNetworkHost => '네트워크 호스트';
+
+  @override
+  String get settingsProvidersDisconnected => '연결 끊김';
+
+  @override
+  String get settingsProvidersModelStore => '모델 스토어';
+
+  @override
+  String get settingsProvidersRetryConnection => '연결 다시 시도';
+
+  @override
+  String get settingsProvidersNoOllamaModels => 'Ollama 모델을 찾을 수 없습니다.';
+
+  @override
+  String get settingsProvidersModelSettingsTooltip => '모델 설정';
+
+  @override
+  String get settingsProvidersDeleteModelTooltip => '모델 삭제';
+
+  @override
+  String get settingsProvidersLocalApiServer => '로컬 API 서버';
+
+  @override
+  String get settingsProvidersPortLabel => '포트';
+
+  @override
+  String get settingsProvidersLocalhostOnly => '로컬호스트만 허용';
+
+  @override
+  String get settingsProvidersAllowedOrigins => '허용된 브라우저 출처';
+
+  @override
+  String get settingsProvidersServerApiKey => '서버 API 키';
+
+  @override
+  String get settingsProvidersApiKeyCopied => 'API 키가 복사되었습니다';
+
+  @override
+  String get settingsProvidersModelAuto => '자동';
+
+  @override
+  String get settingsProvidersSyncModelsTooltip => '백엔드에서 모델 동기화';
+
+  @override
+  String get settingsProvidersFolderLabel => '폴더';
+
+  @override
+  String get settingsProvidersReasoningEffort => '추론 수준';
+
+  @override
+  String get settingsProvidersBridgeOffline => '브릿지 오프라인';
+
+  @override
+  String get settingsProvidersNotInstalled => '설치되지 않음';
+
+  @override
+  String get settingsProvidersSetup => '설정';
+
+  @override
+  String get settingsProvidersChatGptSignedIn => '로그인됨 · ChatGPT 플랜 사용 중';
+
+  @override
+  String settingsProvidersChatGptSignInFailed(String error) {
+    return 'ChatGPT 로그인 실패: $error';
+  }
+
+  @override
+  String get settingsProvidersChatGptSignedOut => 'ChatGPT에서 로그아웃했습니다';
+
+  @override
+  String get settingsProvidersSignedIn => '로그인됨';
+
+  @override
+  String settingsProvidersReasoningLevels(String levels) {
+    return '추론: $levels';
+  }
+
+  @override
+  String get settingsPromptsTemplatesTitle => '프롬프트 및 템플릿';
+
+  @override
+  String get settingsManageAiPersonas => 'AI 페르소나 관리';
+
+  @override
+  String get settingsManageAgentSkills => '에이전트 스킬 관리';
+
+  @override
+  String get settingsManageSystemPrompts => '시스템 프롬프트 관리';
+
+  @override
+  String get settingsMessageTemplates => '메시지 템플릿';
+
+  @override
+  String get settingsPromptEnhancer => '프롬프트 개선기';
+
+  @override
+  String get settingsEnhancerModel => '개선 모델';
+
+  @override
+  String get settingsViewEnhancerPrompt => '개선 프롬프트 보기';
+
+  @override
+  String get settingsNoVerifiedModelsAvailable =>
+      '사용 가능한 확인된 로컬 모델, Ollama 또는 구성된 원격 모델이 없습니다.';
+
+  @override
+  String get settingsNoneDisabled => '없음 (비활성화)';
+
+  @override
+  String get settingsEnhancerSystemPromptTitle => '개선기 시스템 프롬프트';
+
+  @override
+  String get settingsEnhancerPromptIntro =>
+      '이 프롬프트는 AI에게 프롬프트를 개선하는 방법을 지시합니다:';
+
+  @override
+  String get settingsEnhancerPromptNote =>
+      '이 프롬프트는 최상의 결과를 위해 최적화되어 있습니다. 일관된 개선 품질을 유지하기 위해 편집이 비활성화되어 있습니다.';
+
+  @override
+  String get settingsKnowledgeSearchTitle => '지식 및 검색';
+
+  @override
+  String get settingsKnowledgeBase => '지식 베이스';
+
+  @override
+  String get settingsWebSearchProviders => '웹 검색 공급자';
+
+  @override
+  String get settingsChatsDataTitle => '채팅 및 데이터';
+
+  @override
+  String get settingsAutoSaveChats => '채팅 자동 저장';
+
+  @override
+  String get settingsExportData => '데이터 내보내기';
+
+  @override
+  String get settingsImportData => '데이터 가져오기';
+
+  @override
+  String get settingsStarredMessages => '별표 표시한 메시지';
+
+  @override
+  String get settingsMediaGallery => '미디어 갤러리';
+
+  @override
+  String get settingsTagManagement => '태그 관리';
+
+  @override
+  String get settingsClearAllHistory => '모든 기록 지우기';
+
+  @override
+  String get settingsClearAllHistoryTitle => '모든 기록을 지울까요?';
+
+  @override
+  String get settingsClearAllHistoryBody =>
+      '모든 로컬 채팅이 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다.';
+
+  @override
+  String get settingsClearPermanently => '영구 삭제';
+
+  @override
+  String get settingsHistoryCleared => '기록을 지웠습니다';
+
+  @override
+  String get settingsTurnOffAutoUpdatesTitle => '자동 업데이트를 끌까요?';
+
+  @override
+  String get settingsTurnOffAutoUpdatesBody =>
+      'Blorple가 GitHub의 새 업데이트를 자동으로 감지하지 않습니다. 업데이트를 수동으로 확인해야 합니다.';
+
+  @override
+  String get settingsTurnOff => '끄기';
+
+  @override
+  String get settingsKeepOn => '계속 켜기';
+
+  @override
+  String settingsUpdateCheckError(String error) {
+    return '업데이트 확인 오류: $error';
+  }
+
+  @override
+  String get settingsLatestVersion => '최신 버전을 사용 중입니다.';
+
+  @override
+  String get settingsSystemUpdatesTitle => '시스템 및 업데이트';
+
+  @override
+  String get settingsInferenceBenchmark => '추론 벤치마크';
+
+  @override
+  String get settingsDiagnostics => '진단';
+
+  @override
+  String get settingsUserDisplayProfile => '사용자 표시 프로필';
+
+  @override
+  String get settingsActivityHistoryLog => '활동 기록 로그';
+
+  @override
+  String get settingsUsageStatistics => '사용 통계';
+
+  @override
+  String get settingsDebugErrorLog => '디버그 오류 로그';
+
+  @override
+  String get settingsUpdatesSection => '업데이트';
+
+  @override
+  String get settingsAutoCheckUpdates => '업데이트 자동 확인';
+
+  @override
+  String get settingsCheckUpdatesNow => '지금 업데이트 확인';
+
+  @override
+  String get settingsViewReleasesGithub => 'GitHub에서 릴리스 보기';
+
+  @override
+  String get settingsBenchmarkTitle => '성능 벤치마크';
+
+  @override
+  String get settingsBenchmarkShareTooltip => '벤치마크 결과 공유';
+
+  @override
+  String get settingsBenchmarkClearHistoryTooltip => '기록 지우기';
+
+  @override
+  String get settingsBenchmarkClearHistoryTitle => '벤치마크 기록을 지울까요?';
+
+  @override
+  String get settingsBenchmarkClearHistoryBody => '이전 로컬 성능 기록이 모두 삭제됩니다.';
+
+  @override
+  String get settingsBenchmarkTargetModel => '벤치마크 대상 모델';
+
+  @override
+  String get settingsBenchmarkNoModels =>
+      '다운로드되거나 연결된 모델이 없습니다. 벤치마크를 실행하려면 카탈로그에서 모델을 다운로드하거나 Ollama를 시작하세요.';
+
+  @override
+  String settingsBenchmarkRuntimeNote(String backend) {
+    return '런타임: $backend. 네트워크 동작은 구성된 엔드포인트 및 엄격한 오프라인 정책을 따릅니다.';
+  }
+
+  @override
+  String settingsBenchmarkLoadModelsError(String error) {
+    return '모델 불러오기 오류: $error';
+  }
+
+  @override
+  String get settingsBenchmarkScenario => '벤치마크 시나리오';
+
+  @override
+  String get settingsBenchmarkQuickTest => '빠른 테스트';
+
+  @override
+  String get settingsBenchmarkComplexReasoning => '복합 추론';
+
+  @override
+  String get settingsBenchmarkCustomPrompt => '사용자 지정 프롬프트';
+
+  @override
+  String get settingsBenchmarkCustomPromptHint => '사용자 지정 테스트 프롬프트 입력...';
+
+  @override
+  String get settingsBenchmarkStartTest => '성능 테스트 시작';
+
+  @override
+  String get settingsBenchmarkSelectModelFirst => '먼저 모델을 선택하거나 다운로드하세요.';
+
+  @override
+  String get settingsBenchmarkConnecting => '모델에 연결 중...';
+
+  @override
+  String get settingsBenchmarkMeasuringTtft => '테스트 프롬프트 실행 중 (TTFT 측정 중)...';
+
+  @override
+  String get settingsBenchmarkGenerating => '토큰 생성 중...';
+
+  @override
+  String get settingsBenchmarkCompleted => '완료!';
+
+  @override
+  String get settingsBenchmarkLiveSpeed => '실시간 속도';
+
+  @override
+  String settingsBenchmarkApproxTokens(int count) {
+    return '약 $count토큰';
+  }
+
+  @override
+  String get settingsBenchmarkApproxLiveTokens => '예상 실시간 토큰';
+
+  @override
+  String get settingsBenchmarkElapsedTime => '경과 시간';
+
+  @override
+  String get settingsBenchmarkLatestResults => '최근 결과';
+
+  @override
+  String get settingsBenchmarkGenerationSpeed => '생성 속도';
+
+  @override
+  String get settingsBenchmarkTimeToFirstToken => '첫 토큰까지 시간';
+
+  @override
+  String get settingsBenchmarkEstimatedOutput => '추정 출력량';
+
+  @override
+  String get settingsBenchmarkMeasuredOutput => '측정된 출력량';
+
+  @override
+  String get settingsBenchmarkTotalDuration => '총 소요 시간';
+
+  @override
+  String get settingsBenchmarkCopyReport => '호환성 보고서 복사';
+
+  @override
+  String get settingsBenchmarkCopyReportNote =>
+      '하드웨어 정보와 속도 수치를 클립보드에 복사합니다. 프롬프트나 출력은 포함되지 않으며 업로드되지 않습니다. 원하면 GitHub 보고서에 붙여넣으세요.';
+
+  @override
+  String get settingsBenchmarkHistory => '벤치마크 기록';
+
+  @override
+  String get settingsBenchmarkNoPastRuns => '이전 실행 기록이 없습니다';
+
+  @override
+  String settingsBenchmarkHistoryModel(String model, String promptType) {
+    return '모델: $model ($promptType)';
+  }
+
+  @override
+  String settingsBenchmarkHistoryDate(String date) {
+    return '날짜: $date';
+  }
+
+  @override
+  String settingsBenchmarkHistoryBackend(String backend, String device) {
+    return '백엔드: $backend · 기기: $device';
+  }
+
+  @override
+  String settingsBenchmarkHistoryThermal(
+      String backend, String device, String thermal) {
+    return '백엔드: $backend · 기기: $device · 발열: $thermal';
+  }
+
+  @override
+  String get settingsBenchmarkTokenCountEstimated => '토큰 수는 추정치입니다.';
+
+  @override
+  String get settingsBenchmarkReportCopied =>
+      '보고서가 복사되었습니다. 업로드되지 않았으며, 공유하려면 GitHub 호환성 보고서에 붙여넣으세요.';
+
+  @override
+  String settingsBenchmarkReportFailed(String error) {
+    return '보고서를 만들 수 없습니다: $error';
+  }
+
+  @override
+  String get settingsSystem => '시스템';
+
+  @override
+  String get settingsFormatCsv => 'CSV (Excel/스프레드시트)';
+
+  @override
+  String settingsExportFailed(String error) {
+    return '내보내기 실패: $error';
+  }
+
+  @override
+  String get settingsTopK => 'Top K';
+
+  @override
+  String get settingsTopPHint => '핵 샘플링으로 다양성을 조절합니다.';
+
+  @override
+  String get settingsActivityTitle => '활동 감사 기록';
+
+  @override
+  String get settingsActivityExportTitle => '활동 로그 내보내기';
+
+  @override
+  String get settingsActivityFormatJson => 'JSON (원본 데이터)';
+
+  @override
+  String get settingsActivityExportCsvSubject => '활동 로그 (CSV)';
+
+  @override
+  String get settingsActivityExportJsonSubject => '활동 로그 (JSON)';
+
+  @override
+  String get settingsActivityExportShareText => 'Blorple 활동 로그';
+
+  @override
+  String get settingsActivityExportTooltip => '로그 내보내기';
+
+  @override
+  String get settingsActivityClearTooltip => '로그 지우기';
+
+  @override
+  String get settingsActivitySearchHint => '로그 검색...';
+
+  @override
+  String get settingsActivityFilterPrompts => '프롬프트';
+
+  @override
+  String get settingsActivityEmpty => '아직 활동 로그가 없습니다';
+
+  @override
+  String get settingsActivityNoMatches => '일치하는 로그가 없습니다';
+
+  @override
+  String get settingsActivityCopied => '로그 세부정보가 클립보드에 복사되었습니다';
+
+  @override
+  String get settingsActivityYesterday => '어제';
+
+  @override
+  String get settingsActivityClearTitle => '감사 기록을 지울까요?';
+
+  @override
+  String get settingsActivityClearBody =>
+      '전체 활동 기록이 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다.';
+
+  @override
+  String get settingsPromptLabTitle => '프롬프트 랩';
+
+  @override
+  String settingsPromptLabTokensEstimated(int count) {
+    return '예상 출력 $count토큰';
+  }
+
+  @override
+  String settingsPromptLabTokensMeasured(int count) {
+    return '측정된 출력 $count토큰';
+  }
+
+  @override
+  String get settingsPromptLabTokensUnavailable => '출력 토큰 수 확인 불가';
+
+  @override
+  String settingsPromptLabRateEstimated(String rate) {
+    return '$rate 토큰/초 (예상 토큰 수)';
+  }
+
+  @override
+  String settingsPromptLabRate(String rate) {
+    return '$rate 토큰/초';
+  }
+
+  @override
+  String get settingsPromptLabSpeedUnavailable => '토큰 속도 확인 불가';
+
+  @override
+  String settingsPromptLabResultHeader(
+      String model,
+      int latencyMs,
+      String tokens,
+      String rate,
+      String temperature,
+      String topP,
+      int topK,
+      int maxTokens) {
+    return '모델: $model\n지연 시간: $latencyMs ms\n지표: $tokens · $rate\n적용 매개변수: temperature $temperature, top_p $topP, top_k $topK, max_tokens $maxTokens';
+  }
+
+  @override
+  String settingsPromptLabFailed(String error) {
+    return '실험 실패: $error';
+  }
+
+  @override
+  String settingsPromptLabLoadError(String error) {
+    return '모델을 불러오지 못했습니다: $error';
+  }
+
+  @override
+  String get settingsPromptLabNoModel => '실행 가능한 모델 없음';
+
+  @override
+  String get settingsPromptLabModelHeader => '모델';
+
+  @override
+  String get settingsPromptLabSelectModel => '모델 선택';
+
+  @override
+  String get settingsPromptLabSystemPrompt => '시스템 프롬프트';
+
+  @override
+  String get settingsPromptLabUserPrompt => '사용자 프롬프트 템플릿';
+
+  @override
+  String settingsPromptLabTopicHelper(String placeholder) {
+    return '아래 변수를 삽입하려면 $placeholder을(를) 사용하세요.';
+  }
+
+  @override
+  String get settingsPromptLabVariableValue => '변수 값';
+
+  @override
+  String get settingsPromptLabTempHint => '값이 높을수록 창의성과 다양성이 커집니다.';
+
+  @override
+  String get settingsPromptLabTopKHint => '토큰 선택을 상위 K개 후보로 제한합니다.';
+
+  @override
+  String get settingsPromptLabRunning => '실행 중…';
+
+  @override
+  String get settingsPromptLabRun => '실험 실행';
+
+  @override
+  String get settingsPromptLabOutput => '실험 결과';
+
+  @override
+  String get settingsAppearanceTitle => '모양 및 테마';
+
+  @override
+  String get settingsAppearanceTheme => '테마';
+
+  @override
+  String get settingsAppearanceUserBubbleColor => '사용자 말풍선 색상';
+
+  @override
+  String get settingsAppearanceTypographyLayout => '글꼴 및 레이아웃';
+
+  @override
+  String get settingsAppearanceFontSize => '글꼴 크기';
+
+  @override
+  String get settingsAppearanceBubbleRadius => '말풍선 모서리 반경';
+
+  @override
+  String get settingsAppearancePadding => '여백';
+
+  @override
+  String get settingsAppearanceBehavior => '동작';
+
+  @override
+  String get settingsAppearanceHapticFeedback => '햅틱 피드백';
+
+  @override
+  String get settingsAppearanceShowAvatars => '아바타 표시';
+
+  @override
+  String get settingsAppearanceAnimatedIcons => '애니메이션 아이콘';
+
+  @override
+  String get settingsAppearanceAsciiAnimations => 'ASCII 애니메이션';
+
+  @override
+  String get settingsAppearancePreviewUser => '안녕! 새 디자인 어때요?';
+
+  @override
+  String get settingsAppearancePreviewAi =>
+      '실시간 미리보기가 적용된 깔끔한 Liquid Glass입니다.';
+
+  @override
+  String settingsAppearancePresetSemantic(String name) {
+    return '$name 프리셋';
+  }
+
+  @override
+  String get settingsAppearanceLight => '라이트';
+
+  @override
+  String get settingsAppearanceDark => '다크';
+
+  @override
+  String settingsAppearanceThemeSemantic(String theme) {
+    return '$theme 테마';
+  }
+
+  @override
+  String get settingsPresetOceanMist => '오션 미스트';
+
+  @override
+  String get settingsPresetSageStone => '세이지 스톤';
+
+  @override
+  String get settingsPresetSandstone => '샌드스톤';
+
+  @override
+  String get settingsPresetArcticBlue => '아틱 블루';
+
+  @override
+  String get settingsPresetButtercream => '버터크림';
+
+  @override
+  String get settingsPresetEucalyptus => '유칼립투스';
+
+  @override
+  String get settingsPresetTerracotta => '테라코타';
+
+  @override
+  String get settingsPresetWarmLinen => '웜 리넨';
+
+  @override
+  String get settingsPresetSeafoam => '시폼';
+
+  @override
+  String get settingsPresetSoftGraphite => '소프트 그래파이트';
+
+  @override
+  String get settingsBadgeLan => 'LAN';
+
+  @override
+  String get settingsBadgeApp => '앱';
+
+  @override
+  String get settingsBadgeInternet => '인터넷';
+
+  @override
+  String get settingsConnectorsToolsTab => '도구';
+
+  @override
+  String get settingsConnectorsAppPermissionsTab => '앱 권한';
+
+  @override
+  String get settingsToolsContextDevice => '컨텍스트 및 기기';
+
+  @override
+  String get settingsToolsProductivityKnowledge => '생산성 및 지식';
+
+  @override
+  String get settingsToolsLocalFolderVault => '로컬 폴더 / 지식 보관함';
+
+  @override
+  String get settingsToolsAgentsAutomation => '에이전트 및 자동화';
+
+  @override
+  String get settingsToolsLinksLocalNetwork => '링크 및 로컬 네트워크';
+
+  @override
+  String get settingsToolsLocalApiLan => '로컬 API / LAN 엔드포인트';
+
+  @override
+  String get settingsToolsLoopbackBlocked => '루프백만 허용 · 엄격한 오프라인에 의해 차단됨';
+
+  @override
+  String get settingsToolsAlwaysOnTelemetry => '날짜, 시간 및 원격 측정 항상 사용';
+
+  @override
+  String settingsToolsTelemetryPreview(
+      String date, String time, String battery, String thermal) {
+    return '$date · $time · 배터리 $battery% · $thermal';
+  }
+
+  @override
+  String settingsToolsScopedPersonas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '페르소나 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsAppPermsBanner =>
+      'Blorple가 휴대전화의 기본 앱을 자동으로 감지합니다. 앱을 눌러 읽기/쓰기 기능을 설정하고 OS 권한을 허용하거나 Android 제한된 설정을 해제하세요.';
+
+  @override
+  String get settingsAppPermsDefaultApp => '기본 앱';
+
+  @override
+  String settingsAppPermsNotFound(String appType) {
+    return '$appType에 해당하는 앱을 찾을 수 없습니다';
+  }
+
+  @override
+  String get settingsPromptCreated => '프롬프트가 생성되었습니다';
+
+  @override
+  String get settingsPromptUpdated => '프롬프트가 업데이트되었습니다';
+
+  @override
+  String get settingsPromptDeleteTitle => '프롬프트를 삭제할까요?';
+
+  @override
+  String settingsPromptDeleteBody(String title) {
+    return '\"$title\"을(를) 삭제할까요?';
+  }
+
+  @override
+  String get settingsPromptNewTitle => '새 시스템 프롬프트';
+
+  @override
+  String get settingsPromptEditTitle => '프롬프트 편집';
+
+  @override
+  String get settingsPromptDeleteTooltip => '프롬프트 삭제';
+
+  @override
+  String get settingsPromptDetailsHeader => '프롬프트 세부정보';
+
+  @override
+  String get settingsPromptTitleHint => '예: Python 전문가, 창의적 작가';
+
+  @override
+  String get settingsPromptTitleRequired => '제목을 입력하세요';
+
+  @override
+  String get settingsPromptInstructionsHeader => '지침';
+
+  @override
+  String get settingsPromptInstructionsSubtitle => 'AI 모델의 페르소나와 규칙을 정의합니다.';
+
+  @override
+  String get settingsPromptContentHint => '당신은 도움이 되는 어시스턴트로서...';
+
+  @override
+  String get settingsPromptContentRequired => '프롬프트 내용을 입력하세요';
+
+  @override
+  String get settingsPrivacyTitle => '개인정보 및 네트워크 센터';
+
+  @override
+  String get settingsPrivacyStrictOfflineActive => '엄격한 오프라인 모드 활성';
+
+  @override
+  String get settingsPrivacyLocalFirstActive => '로컬 우선 추론 활성';
+
+  @override
+  String get settingsPrivacyStrictOffline => '엄격한 오프라인 모드';
+
+  @override
+  String get settingsPrivacyExternalSection => '외부 연결 및 서비스';
+
+  @override
+  String get settingsPrivacyAutoGithubUpdate => 'GitHub 업데이트 자동 확인';
+
+  @override
+  String get settingsPrivacyTurnOffUpdatesBody =>
+      'Blorple가 GitHub의 새 릴리스를 자동으로 감지하지 않습니다. 업데이트를 수동으로 확인해야 합니다.';
+
+  @override
+  String get settingsPrivacyHfDiscovery => 'Hugging Face 모델 탐색';
+
+  @override
+  String get settingsPrivacyWebSearch => '웹 검색';
+
+  @override
+  String get settingsPrivacyGithubSkills => 'GitHub 스킬 설치';
+
+  @override
+  String get settingsPrivacyBundledFonts => '내장 로컬 글꼴';
+
+  @override
+  String get settingsPrivacyOfflineOnly => '오프라인 전용';
+
+  @override
+  String get settingsNetworkAuditTitle => '네트워크 감사 로그';
+
+  @override
+  String get settingsShare => '공유';
+
+  @override
+  String get settingsCopiedToClipboard => '클립보드에 복사되었습니다';
+
+  @override
+  String get settingsDiagnosticsCopied => '진단 정보가 복사되었습니다';
+
+  @override
+  String get settingsDiagnosticsShareSubject => 'Blorple 진단 정보';
+
+  @override
+  String get settingsDiagnosticsClearTitle => '진단 정보를 지울까요?';
+
+  @override
+  String get settingsDiagnosticsClearBody => '이 기기에 저장된 모든 턴 진단 정보를 삭제합니다.';
+
+  @override
+  String get settingsDiagnosticsCleared => '진단 정보를 지웠습니다';
+
+  @override
+  String get settingsDiagnosticsEmpty => '아직 진단 정보가 없습니다';
+
+  @override
+  String settingsDiagnosticsTokensInOut(String input, String output) {
+    return '입력 $input / 출력 $output';
+  }
+
+  @override
+  String settingsDiagnosticsMsgCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '메시지 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsDiagnosticsDropped => '제외됨';
+
+  @override
+  String get settingsDiagnosticsCompacted => '압축됨';
+
+  @override
+  String settingsDiagnosticsDroppedCount(int count) {
+    return '제외됨 $count';
+  }
+
+  @override
+  String settingsDiagnosticsCompactedCount(int count) {
+    return '압축됨 $count';
+  }
+
+  @override
+  String settingsDiagnosticsTemplate(String template) {
+    return '템플릿 $template';
+  }
+
+  @override
+  String settingsDiagnosticsThermal(String thermal) {
+    return '발열 $thermal';
+  }
+
+  @override
+  String get settingsNotesDeleteTitle => '메모를 삭제할까요?';
+
+  @override
+  String settingsNotesDeleteBody(String title) {
+    return '\"$title\"이(가) 이 기기에서 삭제됩니다.';
+  }
+
+  @override
+  String get settingsNotesEmpty => '아직 메모가 없습니다';
+
+  @override
+  String get settingsNotesActionsTooltip => '메모 작업';
+
+  @override
+  String get settingsNotesCopied => '메모가 복사되었습니다.';
+
+  @override
+  String get settingsNotesCopyText => '텍스트 복사';
+
+  @override
+  String get settingsNotesRequiredError => '메모에는 제목과 내용이 모두 필요합니다.';
+
+  @override
+  String get settingsNotesEditTitle => '메모 편집';
+
+  @override
+  String get settingsPromptsLibraryTitle => '시스템 프롬프트 라이브러리';
+
+  @override
+  String get settingsPromptsAddTooltip => '새 프롬프트 추가';
+
+  @override
+  String get settingsPromptsEmptyTitle => '저장된 프롬프트가 아직 없습니다';
+
+  @override
+  String get settingsPromptsEmptyBody => '사용자 지정 시스템 프롬프트를 만들어\n채팅에서 재사용하세요.';
+
+  @override
+  String get settingsPromptsCreateButton => '프롬프트 만들기';
+
+  @override
+  String get settingsStrictOfflineShort => '엄격한 오프라인';
+
+  @override
+  String get settingsRefresh => '새로고침';
+
+  @override
+  String get settingsDocsTitle => '문서';
+
+  @override
+  String get settingsDocsTermuxMarkdown =>
+      '# Termux 설정 가이드\n\n## Termux란?\nTermux는 루팅 없이 Android 터미널과 Linux 패키지 환경을 제공하는 앱입니다. 별도로 유지 관리되는 고급 앱이며, Blorple는 이를 설치, 업데이트 또는 제어하지 않습니다.\n\n## 공식 출처에서 설치\n\n- [Termux F-Droid 페이지](https://f-droid.org/packages/com.termux/) 또는 [공식 GitHub 릴리스](https://github.com/termux/termux-app/releases)를 이용하세요.\n- 이 가이드의 APK 파일명 대신 최신 릴리스 노트를 따르세요.\n- Termux와 모든 Termux 플러그인은 같은 출처에서 설치하세요. 출처마다 서명 키가 달라 혼합 설치 시 호환되지 않습니다.\n- 최신 패키지 지원을 위해 Android 7 이상이 필요합니다.\n\n## 초기 설정\n\n설치 후 패키지 인덱스를 업데이트하세요:\n\n```bash\npkg update\npkg upgrade\n```\n\n공유 저장소 접근이 필요할 때만 요청하세요:\n\n```bash\ntermux-setup-storage\n```\n\n이 명령은 Termux에 기기 공유 저장소 접근 권한을 부여하며, Blorple를 서버에 연결하는 데만 사용할 때는 필요하지 않습니다.\n\n## 유용한 명령어\n\n- 패키지 설치: `pkg install <package-name>`\n- 패키지 검색: `pkg search <query>`\n- 설치된 패키지 업데이트: `pkg upgrade`\n- 저장 공간 확인: `df -h`\n- 저장소 접속 실패 시 미러 변경: `termux-change-repo`\n\n## 중요 안내\n\nOllama 공식 문서는 macOS, Windows, Linux를 지원 플랫폼으로 안내하며 Android나 Termux는 공식 지원하지 않습니다. 따라서 Termux 빌드는 커뮤니티 또는 실험적 구성이며 명령어와 호환성이 바뀔 수 있습니다. Blorple는 작동하는 HTTP 엔드포인트에 연결할 수 있지만 Termux용 Ollama 빌드를 보증하지는 않습니다.\n\n## 더 알아보기\n\n- [Termux 공식 앱 저장소](https://github.com/termux/termux-app)\n- [Termux 패키지 저장소](https://github.com/termux/termux-packages)\n';
+
+  @override
+  String get settingsDocsOllamaMarkdown =>
+      '# Ollama 연결\n\n## 지원 호스트 플랫폼\n\nOllama 공식 빠른 시작 가이드는 macOS, Windows, Linux를 지원합니다. 신뢰하는 컴퓨터에 [Ollama 공식 문서](https://docs.ollama.com/quickstart)를 참고해 설치하고 실행한 뒤 설치된 모델 목록을 확인하세요:\n\n```bash\nollama list\n```\n\nBlorple는 선택한 엔드포인트가 실제로 반환하는 모델을 감지합니다. 모델 가용성, 메모리 요구량, 형식 및 기능이 계속 바뀌므로 고정된 추천 카탈로그를 두지 않습니다.\n\n## Blorple 연결하기\n\n1. **설정 > 공급자 > Ollama**를 엽니다.\n2. 기본 URL(보통 `http://HOST_IP:11434`)을 입력합니다.\n3. 채팅을 시작하기 전에 연결 테스트를 진행합니다.\n4. 모델을 새로고침하고 엔드포인트가 반환한 모델을 선택합니다.\n\n`localhost`와 `127.0.0.1`은 Android 기기 자체를 가리킵니다. Ollama가 다른 컴퓨터에서 실행 중이라면 해당 컴퓨터의 사설 LAN 주소를 사용하세요.\n\n## LAN 접근 허용 시 주의사항\n\nOllama는 기본적으로 `127.0.0.1:11434`에 바인딩됩니다. 네트워크 노출 방법은 공식 FAQ의 `OLLAMA_HOST` 항목을 참고하세요. 운영체제 방화벽으로 접근을 제한하고 신뢰하는 네트워크에서만 사용하세요. 암호화되지 않은 HTTP 엔드포인트는 인터넷 환경에서 안전한 인증 경계가 아닙니다.\n\nBlorple는 설정한 엔드포인트로 프롬프트, 대화 컨텍스트 및 요청된 임베딩 텍스트를 전송합니다. 이 요청들은 앱의 네트워크 감사 로그에 표시됩니다. **엄격한 오프라인 모드는 사설 LAN 호스트를 포함한 모든 비루프백 Ollama 엔드포인트를 차단합니다.**\n\n## 모델 및 리소스 안내\n\n- `ollama list`로 설치된 모델을 확인하고, 최신 Ollama 문서에 따라 모델을 추가하거나 제거하세요.\n- 모델 크기만으로 원활한 실행 여부를 판단할 수 없습니다. 컨텍스트 길이, 양자화, 사용 가능한 RAM, 백엔드 지원, 발열 제한이 모두 영향을 줍니다.\n- 호스트 사양에 맞는 작은 양자화 모델부터 시작해 직접 품질과 지연 시간을 확인해 보세요.\n- Ollama는 클라우드 기능을 제공할 수 있습니다. 완전 로컬 호스트가 필요하다면 최신 개인정보 및 로컬 전용 설정을 확인하세요.\n\n## 문제 해결\n\n- 호스트에서 Ollama가 실행 중인지 확인하세요.\n- 휴대전화와 호스트가 선택한 네트워크에서 서로 통신할 수 있는지 확인하세요.\n- 호스트 방화벽과 바인드 주소를 확인하세요.\n- 다른 기기에서 실행 중인 서버에 `localhost`를 사용하지 마세요.\n- 엄격한 오프라인 모드와 네트워크 감사 로그를 확인하고, 연결 내용을 이해하지 못한 상태에서 끄지 마세요.\n\n## 더 알아보기\n\n- [Ollama 빠른 시작](https://docs.ollama.com/quickstart)\n- [Ollama API 참조](https://docs.ollama.com/api/introduction)\n- [Ollama 네트워킹 FAQ](https://docs.ollama.com/faq)\n';
+
+  @override
+  String settingsStatsLoadError(String error) {
+    return '통계 불러오기 오류: $error';
+  }
+
+  @override
+  String get settingsStatsTotalChats => '전체 채팅';
+
+  @override
+  String get settingsStatsMessages => '메시지';
+
+  @override
+  String get settingsStatsThisWeek => '이번 주';
+
+  @override
+  String get settingsStatsNever => '없음';
+
+  @override
+  String get settingsStatsLastActivity => '최근 활동';
+
+  @override
+  String get settingsStatsLastActiveSession => '마지막 활성 세션';
+
+  @override
+  String get settingsStatsModelPreference => '모델 선호도';
+
+  @override
+  String get settingsStatsNoModelUsage => '아직 모델 사용 데이터가 없습니다.';
+
+  @override
+  String get settingsNetworkAuditEmpty => '이 세션에서 기록된 외부 연결이 없습니다.';
+
+  @override
+  String get settingsNetworkAuditPurposePaired => '페어링된 컴퓨터';
+
+  @override
+  String get settingsNetworkAuditPurposeDiscovery => '컴퓨터 찾는 중';
+
+  @override
+  String get settingsStateOn => '켜짐';
+
+  @override
+  String get settingsStateOff => '꺼짐';
+
+  @override
+  String get settingsStateActive => '활성';
+
+  @override
+  String get settingsLoadingEllipsis => '불러오는 중…';
+
+  @override
+  String get settingsChange => '변경';
+
+  @override
+  String get settingsOptionalLower => '선택';
+
+  @override
+  String get settingsMcpServerUrlLabel => '서버 URL';
+
+  @override
+  String settingsWebSearchPaused(String reason) {
+    return '일시 중지 · $reason';
+  }
+
+  @override
+  String get settingsWebSearchCoolingDown => '대기 중';
+
+  @override
+  String get settingsWebSearchKeySaved => '키 저장됨';
+
+  @override
+  String get settingsWebSearchAddYourKey => '키 추가';
+
+  @override
+  String get settingsWebSearchServerSet => '서버 설정됨';
+
+  @override
+  String get settingsWebSearchAddYourServer => '서버 추가';
+
+  @override
+  String get settingsWebSearchReadyKeySaved => '준비됨 · 키 저장됨';
+
+  @override
+  String get settingsWebSearchReadyNoKey => '준비됨 · 키 불필요';
+
+  @override
+  String get settingsWebSearchSectionTitle => '웹 검색 및 리서치';
+
+  @override
+  String get settingsWebSearchActiveSearch => '활성 검색';
+
+  @override
+  String settingsWebSearchAutoFirst(String provider) {
+    return '자동 · $provider 우선';
+  }
+
+  @override
+  String get settingsWebSearchNothingSetUp => '아직 설정된 항목 없음';
+
+  @override
+  String get settingsWebSearchBehaviour => '검색 동작';
+
+  @override
+  String get settingsWebSearchGroupFree => '무료 및 자체 호스팅';
+
+  @override
+  String get settingsWebSearchGroupAi => 'AI 검색 · 내 키';
+
+  @override
+  String get settingsWebSearchGroupGoogle => 'Google 검색 결과 및 그라운딩 · 내 키';
+
+  @override
+  String get settingsWebSearchNativeGrounding => '모델 자체 웹 검색';
+
+  @override
+  String get settingsWebSearchGroupEnterprise => '엔터프라이즈 · 내 키';
+
+  @override
+  String get settingsWebSearchGroupReaders => '페이지 리더';
+
+  @override
+  String get settingsWebSearchGroupMcp => 'MCP 서버';
+
+  @override
+  String get settingsWebSearchAddMcpServer => 'MCP 검색 서버 추가';
+
+  @override
+  String settingsWebSearchReadError(String error) {
+    return '웹 검색 설정을 읽을 수 없습니다: $error';
+  }
+
+  @override
+  String settingsWebSearchProviderSaved(String name) {
+    return '$name 저장됨';
+  }
+
+  @override
+  String settingsWebSearchTestReaderOk(int count) {
+    return '테스트 페이지 읽기 완료: $count자.';
+  }
+
+  @override
+  String get settingsWebSearchTestNoResults => '연결되었지만 결과가 반환되지 않았습니다.';
+
+  @override
+  String settingsWebSearchTestResults(int count, int ms, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$ms ms 만에 결과 $count개 · $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsWebSearchPageReader => '페이지 리더';
+
+  @override
+  String get settingsWebSearchUseForPages => '페이지 읽기에 사용';
+
+  @override
+  String get settingsWebSearchUseForSearch => '웹 검색에 사용';
+
+  @override
+  String get settingsWebSearchServerAddress => '서버 주소';
+
+  @override
+  String get settingsWebSearchSearxngHelp =>
+      '비워 두면 http://localhost:8080을 사용합니다. 서버 설정에서 JSON 출력이 켜져 있어야 합니다.';
+
+  @override
+  String get settingsWebSearchCrawl4aiHelp =>
+      'Crawl4AI Docker 서버(기본 포트 11235).';
+
+  @override
+  String settingsWebSearchKeySavedHint(String suffix) {
+    return '저장됨 ••••$suffix · 입력하여 교체';
+  }
+
+  @override
+  String get settingsWebSearchShowKey => '키 보기';
+
+  @override
+  String get settingsWebSearchHideKey => '키 숨기기';
+
+  @override
+  String settingsWebSearchKeyStorageNote(String host) {
+    return '이 휴대전화의 보안 저장소에 저장되며 $host(으)로만 전송됩니다.';
+  }
+
+  @override
+  String get settingsWebSearchSerpZoneLabel => 'SERP 영역 이름';
+
+  @override
+  String get settingsWebSearchProjectIdLabel => '프로젝트 ID (선택)';
+
+  @override
+  String get settingsWebSearchTesting => '테스트 중…';
+
+  @override
+  String get settingsWebSearchTest => '테스트';
+
+  @override
+  String get settingsWebSearchUseAsActive => '활성 검색으로 사용';
+
+  @override
+  String get settingsWebSearchAddKeyToUse => '이 검색을 사용하려면 키를 추가하세요';
+
+  @override
+  String get settingsWebSearchGetKey => '키 받기';
+
+  @override
+  String get settingsWebSearchDocs => '문서';
+
+  @override
+  String get settingsWebSearchRemoveKey => '키 제거';
+
+  @override
+  String get settingsWebSearchOrderFreeOnly => '무료만';
+
+  @override
+  String get settingsWebSearchOrderKeysFirst => '키 우선';
+
+  @override
+  String get settingsWebSearchOrderAutoDesc =>
+      '활성 검색을 먼저 사용하고, 그다음 내 키, 자체 서버, 무료 대체 서비스 순으로 사용합니다.';
+
+  @override
+  String get settingsWebSearchOrderFreeDesc =>
+      '자체 서버와 키가 필요 없는 서비스만 사용합니다. 키는 사용하지 않습니다.';
+
+  @override
+  String get settingsWebSearchOrderKeysDesc =>
+      '무료 서비스보다 키가 등록된 모든 공급자를 먼저 사용합니다.';
+
+  @override
+  String get settingsWebSearchReadPages => '결과 페이지 읽기';
+
+  @override
+  String get settingsWebSearchOnePage => '1페이지';
+
+  @override
+  String get settingsWebSearchFreeFallbacks => '무료 대체 서비스';
+
+  @override
+  String get settingsWebSearchBudgetPerTurn => '턴당 검색 횟수 한도';
+
+  @override
+  String get settingsWebSearchOneCall => '1회';
+
+  @override
+  String get settingsWebSearchAllowlistLabel => '페이지 리더 허용 도메인 (선택)';
+
+  @override
+  String get settingsWebSearchAllowlistHint =>
+      'wikipedia.org, docs.flutter.dev (비움 = 모두 허용)';
+
+  @override
+  String get settingsWebSearchRegionLabel => '지역 (선택)';
+
+  @override
+  String get settingsWebSearchTryIt => '테스트해 보기';
+
+  @override
+  String get settingsWebSearchTestQueryLabel => '테스트 검색';
+
+  @override
+  String get settingsWebSearchSearching => '검색 중…';
+
+  @override
+  String get settingsWebSearchRunTest => '테스트 검색 실행';
+
+  @override
+  String get settingsWebSearchNoResults => '결과가 없습니다.';
+
+  @override
+  String settingsWebSearchTestAnswered(int count, String provider) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$provider에서 결과 $count개를 반환했습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsWebSearchMcpFound(int count, String tool) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '연결됨 · 도구 $count개 · \"$tool\" 찾음.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsWebSearchMcpMissing(String tool, String tools) {
+    return '연결되었지만 \"$tool\" 도구가 없습니다. 도구: $tools';
+  }
+
+  @override
+  String get settingsWebSearchAddMcpTitle => 'MCP 서버 추가';
+
+  @override
+  String get settingsWebSearchMcpServer => 'MCP 서버';
+
+  @override
+  String get settingsWebSearchToolNameLabel => '검색 도구 이름';
+
+  @override
+  String get settingsWebSearchAccessTokenLabel => '액세스 토큰 (선택)';
+
+  @override
+  String settingsWebSearchSentAsHint(String header) {
+    return '$header(으)로 전송';
+  }
+
+  @override
+  String get settingsWebSearchQueryArgLabel => '쿼리 인수';
+
+  @override
+  String get settingsWebSearchCountArgLabel => '개수 인수';
+
+  @override
+  String get settingsWebSearchTokenHeaderLabel => '토큰 헤더 이름';
+
+  @override
+  String get settingsWebSearchChecking => '확인 중…';
+
+  @override
+  String get settingsWebSearchCheck => '확인';
+
+  @override
+  String get settingsWebSearchRemoveServer => '서버 제거';
+
+  @override
+  String settingsWebSearchPickerYourKey(String tier) {
+    return '내 키 · $tier';
+  }
+
+  @override
+  String get settingsWebSearchPickerFree => '무료 · 키 불필요';
+
+  @override
+  String get settingsWebSearchTitle => '웹 검색';
+
+  @override
+  String get settingsWebSearchOffTitle => '웹 검색이 꺼져 있습니다';
+
+  @override
+  String get settingsWebSearchOpenPrivacy => '개인정보 및 네트워크 열기';
+
+  @override
+  String get settingsWebSearchNoneSetUpTitle => '아직 설정된 웹 검색이 없습니다';
+
+  @override
+  String get settingsWebSearchNoneSetUpEmpty =>
+      '모델이 검색할 수 있도록 아래에서 공급자를 설정하세요.';
+
+  @override
+  String get settingsWebSearchNoneSetUpPick =>
+      '아래에서 선택하세요. 무료 옵션은 바로 사용할 수 있으며, 키를 추가하면 더 나은 결과를 얻을 수 있습니다.';
+
+  @override
+  String get settingsWebSearchSetUpAnother => '다른 공급자 설정';
+
+  @override
+  String get settingsWebSearchAddKeyShort => '키 추가';
+
+  @override
+  String get settingsWebSearchAddServerShort => '서버 추가';
+
+  @override
+  String get settingsWebSearchUseWebSearch => '웹 검색 사용';
+
+  @override
+  String get settingsWebSearchAllConnectors => '모든 커넥터';
+
+  @override
+  String get settingsToolPolicyAutoRun => '자동 실행';
+
+  @override
+  String get settingsAppConnCapabilities => '기능';
+
+  @override
+  String get settingsAppConnDefaultPolicy => '기본 실행 정책';
+
+  @override
+  String get settingsAppConnConfirmCard => '확인 카드';
+
+  @override
+  String get settingsAppConnRequesting => '요청 중...';
+
+  @override
+  String get settingsAppConnGrantPermission => '권한 허용';
+
+  @override
+  String get settingsAppConnAndroidAppInfo => 'Android 앱 정보';
+
+  @override
+  String get settingsAppConnRestrictedTitle => 'Android 제한된 설정 (사이드로드 APK)';
+
+  @override
+  String get settingsAppConnRestrictedSteps =>
+      '1. 아래 \"앱 정보 열기\"를 누르세요\n2. ⋮ 메뉴를 누르세요 (HyperOS/MIUI에서는 맨 아래로 스크롤)\n3. \"제한된 설정 허용\"을 누른 뒤 여기로 돌아오세요';
+
+  @override
+  String get settingsAppConnOpenAppInfo => '앱 정보 열기';
+
+  @override
+  String get settingsCapCalendarReadTitle => '일정 읽기';
+
+  @override
+  String get settingsCapCalendarReadSub => '오프라인으로 다가오는 캘린더 일정을 조회합니다';
+
+  @override
+  String get settingsCapCalendarWriteTitle => '일정 만들기 및 편집';
+
+  @override
+  String get settingsCapCalendarWriteSub => '확인 후 일정을 추가합니다';
+
+  @override
+  String get settingsCapSmsDraftTitle => 'SMS 앱으로 초안 작성 (권한 불필요)';
+
+  @override
+  String get settingsCapSmsDraftSub => '초안이 채워진 상태로 메시지 앱을 엽니다';
+
+  @override
+  String get settingsCapSmsReadTitle => 'SMS 직접 읽기 (선택)';
+
+  @override
+  String get settingsCapSmsReadSub => '최근 받은 문자 5건을 읽습니다 (READ_SMS 필요)';
+
+  @override
+  String get settingsCapSmsSendTitle => 'SMS 직접 전송 (선택)';
+
+  @override
+  String get settingsCapSmsSendSub => '인라인 확인 후 전송합니다 (SEND_SMS 필요)';
+
+  @override
+  String get settingsCapClockAlarmTitle => '알람 설정';
+
+  @override
+  String get settingsCapClockAlarmSub => '알람 정보가 입력된 상태로 시계 앱을 엽니다';
+
+  @override
+  String get settingsCapClockTimerTitle => '타이머 설정';
+
+  @override
+  String get settingsCapClockTimerSub => '카운트다운 타이머가 준비된 상태로 시계 앱을 엽니다';
+
+  @override
+  String get settingsCapContactsReadTitle => '연락처 검색';
+
+  @override
+  String get settingsCapContactsReadSub => '일치하는 연락처를 최대 5명까지 읽기 전용으로 조회합니다';
+
+  @override
+  String get settingsCapEmailDraftTitle => '이메일 초안 작성';
+
+  @override
+  String get settingsCapEmailDraftSub => '이메일 앱을 열며 자동으로 발송하지 않습니다';
+
+  @override
+  String get settingsCapMapsSearchTitle => '지도 검색';
+
+  @override
+  String get settingsCapMapsSearchSub => '장소나 주소로 지도 앱을 엽니다';
+
+  @override
+  String get settingsCapPhoneDialTitle => '전화 앱 열기';
+
+  @override
+  String get settingsCapPhoneDialSub => '전화를 걸지 않고 번호만 입력합니다';
+
+  @override
+  String get settingsCapRemindersTitle => '로컬 알림 예약';
+
+  @override
+  String get settingsCapRemindersSub => '오프라인 리마인더 알림을 생성합니다';
+
+  @override
+  String get settingsMcpNameOptional => '이름 (선택)';
+
+  @override
+  String get settingsMcpBearerTokenOptional => 'Bearer 토큰 (선택)';
+
+  @override
+  String get settingsMcpBearerTokenHint => 'Bearer 토큰';
+
+  @override
+  String get settingsMcpToolServersTitle => 'MCP 도구 서버';
+
+  @override
+  String get settingsMcpDiscoveredZero => '연결되었지만 이 서버에서 제공하는 도구가 없습니다.';
+
+  @override
+  String settingsMcpDiscoveredTools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '사용 가능한 도구 $count개를 찾았습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsMcpConnectTitle => 'MCP 서버 연결';
+
+  @override
+  String get settingsMcpEditTitle => 'MCP 서버 편집';
+
+  @override
+  String get settingsMcpSaveServer => '서버 저장';
+
+  @override
+  String get settingsMcpServerNameLabel => '서버 이름';
+
+  @override
+  String get settingsMcpServerUrlLanLabel => '서버 URL (HTTPS 또는 LAN)';
+
+  @override
+  String get settingsMcpAuthTokenOptional => '인증 토큰 (선택, 안전하게 저장됨)';
+
+  @override
+  String get settingsMcpAuthTokenHint => 'Bearer 토큰 또는 API 키';
+
+  @override
+  String get settingsMcpTransportHeader => '전송 방식';
+
+  @override
+  String get settingsMcpAuthHeaderLabel => '인증 헤더';
+
+  @override
+  String get settingsMcpDiscoveringTools => '도구 탐색 중…';
+
+  @override
+  String get settingsMcpTestDiscoverTools => '테스트 및 도구 탐색';
+
+  @override
+  String settingsMcpDiscoveredToolsHeader(int count) {
+    return '발견된 도구 ($count)';
+  }
+
+  @override
+  String get settingsMcpTokenSecurityNote =>
+      '토큰은 기기의 보안 저장소에 암호화되어 저장되며 위 URL 외에는 절대 외부로 전송되지 않습니다.';
+
+  @override
+  String get settingsExportPasswordError => '비밀번호가 일치하고 8자 이상이어야 합니다.';
+
+  @override
+  String get settingsExportShareText => 'Blorple 내보내기';
+
+  @override
+  String get settingsExportSelectedTitle => '선택 항목 내보내기';
+
+  @override
+  String settingsExportingChatsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '채팅 $count개 내보내는 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsExportFormatLabel => '형식';
+
+  @override
+  String get settingsExportContentHeader => '내용';
+
+  @override
+  String get settingsExportChats => '채팅 내보내기';
+
+  @override
+  String get settingsExportPrompts => '프롬프트 내보내기';
+
+  @override
+  String get settingsExportSettings => '설정 내보내기';
+
+  @override
+  String get settingsExportSelectOneError => '내보낼 항목을 하나 이상 선택하세요.';
+
+  @override
+  String get settingsExportBackupPassword => '백업 비밀번호';
+
+  @override
+  String get settingsExportPasswordHelper => '8자 이상 입력하세요. 이 비밀번호는 복구할 수 없습니다.';
+
+  @override
+  String get settingsExportConfirmPassword => '비밀번호 확인';
+
+  @override
+  String get settingsExportCsvInfo =>
+      '스프레드시트에 적합한 모든 채팅 요약(ID, 제목, 모델, 날짜)을 내보냅니다.';
+
+  @override
+  String get settingsExportReadableInfo => '읽거나 공유하기 좋게 정리된 전체 대화 기록을 내보냅니다.';
+
+  @override
+  String get settingsExportButton => '내보내기';
+
+  @override
+  String get settingsFormatEncryptedBackup => '암호화 백업 (.pllm)';
+
+  @override
+  String get settingsFormatMarkdown => 'Markdown (읽기용)';
+
+  @override
+  String get settingsFormatPdf => 'PDF (문서)';
+
+  @override
+  String get settingsImportPasswordFirst => '.pllm 파일을 선택하기 전에 백업 비밀번호를 입력하세요.';
+
+  @override
+  String get settingsImportInvalidFormat => '올바르지 않은 백업 형식';
+
+  @override
+  String settingsImportReadError(String error) {
+    return '파일 읽기 오류: $error';
+  }
+
+  @override
+  String settingsImportSuccessSummary(int chats, int prompts, int settings,
+      int personas, int skills, int memories) {
+    return '채팅 $chats개, 프롬프트 $prompts개, 설정 $settings개, 페르소나 $personas개, 스킬 $skills개, 메모리 $memories개를 가져왔습니다.';
+  }
+
+  @override
+  String settingsImportFailed(String error) {
+    return '가져오기 실패: $error';
+  }
+
+  @override
+  String get settingsImportDescription =>
+      '암호화된 .pllm 백업을 복원하거나 이전 일반 텍스트 JSON 내보내기 파일을 가져옵니다.';
+
+  @override
+  String get settingsImportOverwriteNote => '참고: 같은 ID의 기존 항목은 덮어씌워집니다.';
+
+  @override
+  String get settingsImportPasswordLabel => '.pllm 파일용 백업 비밀번호';
+
+  @override
+  String get settingsImportFileFound => '백업 파일을 찾았습니다:';
+
+  @override
+  String get settingsImportSystemPrompts => '시스템 프롬프트';
+
+  @override
+  String get settingsImportReadyQuestion => '가져올 준비가 되었나요?';
+
+  @override
+  String get settingsImportSelectFile => '파일 선택';
+
+  @override
+  String get settingsImportButton => '가져오기';
+
+  @override
+  String settingsModelSaved(String model) {
+    return '$model 설정이 저장되었습니다';
+  }
+
+  @override
+  String get settingsModelSelectPromptTitle => '시스템 프롬프트 선택';
+
+  @override
+  String get settingsModelNoPresets => '프리셋이 없습니다. 설정 > 프롬프트에서 새로 만드세요.';
+
+  @override
+  String settingsModelDialogTitle(String model) {
+    return '설정: $model';
+  }
+
+  @override
+  String get settingsModelLoadPreset => '프리셋 불러오기';
+
+  @override
+  String get settingsModelPromptHint => '시스템 프롬프트 입력...';
+
+  @override
+  String get settingsModelAdvancedParams => '고급 매개변수';
+
+  @override
+  String get settingsModelChatGptManagedNote =>
+      'ChatGPT 플랜을 사용 중입니다. 샘플링 슬라이더(온도, Top P, Top K)는 ChatGPT 플랜 모델의 경우 OpenAI Responses API에서 자동으로 관리합니다.';
+
+  @override
+  String get settingsModelTempHint => '값이 높을수록 출력이 더 무작위적이고 창의적이 됩니다.';
+
+  @override
+  String get settingsModelTopKHint => '다음 토큰 선택을 가장 가능성 높은 상위 K개로 제한합니다.';
+
+  @override
+  String get settingsToolExecutionPolicy => '실행 정책';
+
+  @override
+  String get settingsToolPolicyAskFirst => '먼저 묻기';
+
+  @override
+  String get settingsToolPolicyDisabled => '비활성화';
+
+  @override
+  String get settingsToolPersonaAccess => '페르소나 접근';
+
+  @override
+  String get settingsToolPersonaScopeHint =>
+      '작은 로컬 모델의 정확도를 유지하려면 페르소나당 3~5개 도구로 제한하세요.';
+
+  @override
+  String get settingsToolAllPersonasNote =>
+      '모든 페르소나에서 사용할 수 있습니다. 특정 페르소나로 제한하려면 끄세요.';
+
+  @override
+  String get settingsToolNoCustomPersonas => '아직 구성된 사용자 지정 페르소나가 없습니다.';
+
+  @override
+  String get settingsToolBadgeAppHandoff => '앱 연동';
+
+  @override
+  String get settingsTinyRouterSheetTitle => '빠른 도구 라우터 (270M)';
+
+  @override
+  String get settingsTinyRouterUseActive => '현재 채팅 모델 사용';
+
+  @override
+  String get settingsTinyRouterNoModels => '설치된 소형 모델이 없습니다.';
+
+  @override
+  String get settingsTinyRouterRecommended => '추천';
+
+  @override
+  String get settingsTinyRouterSectionTitle => '빠른 도구 라우터';
+
+  @override
+  String get settingsStatsWeeklyActivity => '주간 활동';
+
+  @override
   String replyNothingSaved(String service) {
     return '$service에 저장된 내용이 없습니다.';
   }
