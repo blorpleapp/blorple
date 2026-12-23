@@ -211,10 +211,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chatInputSendShortcut => 'Enviar (Ctrl/⌘ + Enter)';
 
   @override
-  String get chatInputAiLimitationsLabel => 'Sobre las limitaciones de AI';
+  String get chatInputAiLimitationsLabel => 'Sobre las limitaciones de la IA';
 
   @override
-  String get chatInputAiLimitationsTitle => 'Limitaciones de AI';
+  String get chatInputAiLimitationsTitle => 'Limitaciones de la IA';
 
   @override
   String get chatInputAiLimitationsBody =>
@@ -225,10 +225,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatInputAiDisclaimer =>
-      'AI puede cometer errores. Verifica la información importante.';
+      'La IA puede cometer errores. Verifica la información importante.';
 
   @override
-  String get chatInputSelectAiPersona => 'Seleccionar persona de AI';
+  String get chatInputSelectAiPersona => 'Seleccionar persona de IA';
 
   @override
   String get chatInputManage => 'Gestionar';
@@ -574,7 +574,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get setupIntro =>
-      'Un modelo es la AI en sí. Ejecuta uno en este teléfono o conecta un servidor que controles. Puedes cambiarlo en cualquier momento.';
+      'Un modelo es la IA en sí. Ejecuta uno en este teléfono o conecta un servidor que controles. Puedes cambiarlo en cualquier momento.';
 
   @override
   String get setupNoFitMessage =>
