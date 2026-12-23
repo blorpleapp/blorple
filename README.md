@@ -93,8 +93,9 @@ no ads and no analytics SDK, and a regression test in
 
 ## Voice, vision and media
 
-- On-device dictation and a hands-free voice mode using a SHA-256-verified
-  Whisper bundle; audio-file transcription.
+- Dictation and a hands-free voice mode through the phone's speech service.
+- Transcripts of recordings and audio files, made on the phone, with a time for
+  every phrase ([how it works](docs/TRANSCRIPTS.md)).
 - Text-to-speech through the phone's engine, or optional on-device neural TTS
   models.
 - Images: attach photos to models that support vision.

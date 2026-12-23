@@ -16,6 +16,9 @@ import 'openai_compatible_inference_service.dart';
 import 'remote_provider_registry.dart';
 import 'remote_usage.dart';
 
+/// Whether a speech model can be loaded now.
+enum SpeechRoom { ready, busy, tooSmall }
+
 class InferenceServiceFactory {
   final OllamaService ollamaService;
   final ErrorLogService errorLogService;
@@ -85,6 +88,32 @@ class InferenceServiceFactory {
       },
       errorLogService: errorLogService,
     );
+  }
+
+  /// Makes room for a speech model of [modelBytes]. The chat model leaves only
+  /// when both do not fit, and never in the middle of a reply.
+  Future<SpeechRoom> makeRoomForSpeech(int modelBytes) async {
+    if ((_llamaService?.isGenerating ?? false) ||
+        (_localService?.isGenerating ?? false)) {
+      return SpeechRoom.busy;
+    }
+    final needed = modelBytes * 1.25 / (1 << 30) + 0.3;
+    Future<bool> fits() async {
+      try {
+        final free = (await deviceSpecService?.getHardwareProfile(
+          refresh: true,
+        ))
+            ?.availableRamGB;
+        return free == null || free <= 0 || free >= needed;
+      } catch (_) {
+        return true; // Not measurable: let the model try.
+      }
+    }
+
+    if (await fits()) return SpeechRoom.ready;
+    await _llamaService?.unloadAll();
+    await _localService?.unloadAll();
+    return await fits() ? SpeechRoom.ready : SpeechRoom.tooSmall;
   }
 
   LlamaCppInferenceService llamaCpp() {

@@ -1849,15 +1849,21 @@ final vectorStoreServiceProvider = Provider<VectorStoreService>((ref) {
   );
 });
 
-final ragServiceProvider = Provider<RAGService>((ref) {
-  final factory = ref.watch(inferenceServiceFactoryProvider);
-  final connectionsStore = ref.watch(documentConnectionsStoreProvider);
-  final tasks = ref.watch(backgroundTaskServiceProvider);
+typedef BackgroundModelCall = Future<String> Function({
+  required String systemPrompt,
+  required String userPrompt,
+  required String modelId,
+  int maxTokens,
+  Duration limit,
+});
 
-  Future<String> runBackgroundModelCall({
-    required String systemPrompt,
-    required String userPrompt,
-    required String modelId,
+/// One short question to a model, outside of any chat.
+final backgroundModelCallProvider = Provider<BackgroundModelCall>((ref) {
+  final factory = ref.watch(inferenceServiceFactoryProvider);
+  return ({
+    required systemPrompt,
+    required userPrompt,
+    required modelId,
     int maxTokens = 160,
     Duration limit = const Duration(seconds: 30),
   }) async {
@@ -1882,7 +1888,25 @@ final ragServiceProvider = Provider<RAGService>((ref) {
       if (!token.isThinking) buffer.write(token.text);
     }
     return buffer.toString();
-  }
+  };
+});
+
+/// Whether a model answers on this phone, so nothing leaves it.
+final isOnDeviceModelProvider =
+    Provider<Future<bool> Function(String modelId)>((ref) {
+  final factory = ref.watch(inferenceServiceFactoryProvider);
+  return (modelId) async {
+    final local = factory.local();
+    return local is LocalRuntimeRouter &&
+        await local.runtimeFor(modelId) != null;
+  };
+});
+
+final ragServiceProvider = Provider<RAGService>((ref) {
+  final connectionsStore = ref.watch(documentConnectionsStoreProvider);
+  final tasks = ref.watch(backgroundTaskServiceProvider);
+
+  final runBackgroundModelCall = ref.watch(backgroundModelCallProvider);
 
   final connectionsExtractor = DocumentConnectionsExtractor(
     store: connectionsStore,
@@ -1916,11 +1940,7 @@ final ragServiceProvider = Provider<RAGService>((ref) {
     connectionsStore: connectionsStore,
     connectionsExtractor: connectionsExtractor,
     selectedChatModelId: () => ref.read(chatProvider).selectedModel,
-    isOnDeviceModel: (modelId) async {
-      final local = factory.local();
-      return local is LocalRuntimeRouter &&
-          await local.runtimeFor(modelId) != null;
-    },
+    isOnDeviceModel: ref.watch(isOnDeviceModelProvider),
     memoryService: LocalMemoryService(),
     textGenerator: runBackgroundModelCall,
   );

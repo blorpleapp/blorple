@@ -25,11 +25,13 @@ import '../../../providers/model_manager_provider.dart';
 import '../../../services/device_model_fit_service.dart';
 import '../../../services/device_spec_service.dart';
 import '../../../services/image_studio_service.dart';
+import '../../../services/model_download_service.dart';
 import '../../../services/model_storage_service.dart';
 import '../../../services/neural_tts_service.dart';
 import '../../../services/offline_translator_service.dart';
 import '../../chat/presentation/providers/chat_provider.dart';
 import '../../chat/presentation/providers/models_provider.dart';
+import '../../media/domain/speech_models.dart';
 import '../../settings/presentation/screens/providers_settings_screen.dart';
 import '../domain/hf_model.dart';
 import '../domain/model_store_model.dart';
@@ -1102,7 +1104,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${model.sizeMb} MB · ${model.isGguf ? 'GGUF' : 'Cactus'}${isLoaded ? ' · Loaded' : ''}',
+                          '${model.sizeMb} MB · ${model.format}${isLoaded ? ' · Loaded' : ''}',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -1488,7 +1490,7 @@ class _StoreProductTile extends StatelessWidget {
       primaryMetric = m.sizeMb >= 1024
           ? '${(m.sizeMb / 1024).toStringAsFixed(1)} GB'
           : '${m.sizeMb} MB';
-      badgeText = m.isGguf ? 'GGUF' : 'Cactus';
+      badgeText = m.format;
       footerText =
           '$company · Q${m.quantizationBits} · ${m.capabilities.contains('Vision') ? 'Vision' : m.capabilities.firstOrNull ?? 'Local'}';
     } else {
@@ -1728,11 +1730,15 @@ class _ModelProductDetailPageState
   Future<bool> _guardAbiSupport(LocalModelRuntimeKind runtime) =>
       guardAbiSupport(context, ref, runtime);
 
+  static LocalModelRuntimeKind _runtimeOf(ModelStoreModel model) =>
+      switch (model.format) {
+        'GGUF' => LocalModelRuntimeKind.gguf,
+        'LiteRT-LM' => LocalModelRuntimeKind.liteRtLm,
+        _ => LocalModelRuntimeKind.cactus,
+      };
+
   Future<void> _downloadCatalogModel(ModelStoreModel model) async {
-    final runtime = model.isGguf
-        ? LocalModelRuntimeKind.gguf
-        : LocalModelRuntimeKind.cactus;
-    if (!await _guardAbiSupport(runtime) || !mounted) return;
+    if (!await _guardAbiSupport(_runtimeOf(model)) || !mounted) return;
     final sizeBytes = model.sizeBytes != null
         ? model.sizeBytes! + (model.companionSizeBytes ?? 0)
         : model.sizeMb * 1024 * 1024;
@@ -1754,24 +1760,31 @@ class _ModelProductDetailPageState
     });
     try {
       final downloads = ref.read(modelDownloadServiceProvider);
+      void report(ModelDownloadProgress p) {
+        if (!mounted) return;
+        final mbDone = (p.downloadedBytes / (1024 * 1024)).toStringAsFixed(0);
+        final mbTotal = p.totalBytes > 0
+            ? (p.totalBytes / (1024 * 1024)).toStringAsFixed(0)
+            : '${model.sizeMb}';
+        setState(() {
+          _downloadProgress = p.progress.clamp(0.0, 1.0);
+          _downloadLabel =
+              'Downloading ${(p.progress * 100).round()}% · $mbDone/$mbTotal MB';
+        });
+      }
+
       if (model.isGguf) {
         await downloads.downloadGgufModel(
           model,
           trigger: 'model_store_gguf',
           cancelToken: cancelToken,
-          onProgress: (p) {
-            if (!mounted) return;
-            final mbDone =
-                (p.downloadedBytes / (1024 * 1024)).toStringAsFixed(0);
-            final mbTotal = p.totalBytes > 0
-                ? (p.totalBytes / (1024 * 1024)).toStringAsFixed(0)
-                : '${model.sizeMb}';
-            setState(() {
-              _downloadProgress = p.progress.clamp(0.0, 1.0);
-              _downloadLabel =
-                  'Downloading ${(p.progress * 100).round()}% · $mbDone/$mbTotal MB';
-            });
-          },
+          onProgress: report,
+        );
+      } else if (speechModelById(model.id) case final speech?) {
+        await downloads.downloadSpeechModel(
+          speech,
+          cancelToken: cancelToken,
+          onProgress: report,
         );
       } else {
         await downloads.downloadManagedBundle(
@@ -2194,9 +2207,7 @@ class _ModelProductDetailPageState
     final profile = ref.watch(deviceHardwareProfileProvider).asData?.value;
     final fitService = const DeviceModelFitService();
     final abiSupport = fitService.abiRuntimeSupport(profile);
-    final requiredRuntime = model.isGguf
-        ? LocalModelRuntimeKind.gguf
-        : LocalModelRuntimeKind.cactus;
+    final requiredRuntime = _runtimeOf(model);
     final abiSupported = abiSupport.supportsRuntime(requiredRuntime);
     final sizeBytes = model.sizeBytes != null && model.sizeBytes! > 0
         ? model.sizeBytes! + (model.companionSizeBytes ?? 0)
@@ -2220,7 +2231,7 @@ class _ModelProductDetailPageState
               if (!abiSupported) ...[
                 UnsupportedAbiBanner(
                   support: abiSupport,
-                  cactusOnly: !model.isGguf,
+                  cactusOnly: requiredRuntime == LocalModelRuntimeKind.cactus,
                   onOpenProviders: _openProviders,
                 ),
                 const SizedBox(height: 16),
@@ -2268,7 +2279,7 @@ class _ModelProductDetailPageState
                   ),
                   _SpecPill(
                     icon: LucideIcons.layers,
-                    label: model.isGguf ? 'GGUF' : 'Cactus',
+                    label: model.format,
                   ),
                   if (model.license != null)
                     _SpecPill(

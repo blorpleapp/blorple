@@ -164,6 +164,14 @@ class ReleaseTourRegistry {
                 'server with Localhost only off.',
             onBeforeEnter: onCloseSidebar,
           ),
+          ReleaseTourStep(
+            targetKey: menuButtonKey,
+            title: 'Transcripts you can tap',
+            description:
+                'Transcribe a recording on this phone, then tap a line to hear it.',
+            tip: 'Open Settings, then Audio & Speech.',
+            onBeforeEnter: onCloseSidebar,
+          ),
         ],
       ),
       '1.0.68': ReleaseTourDefinition(

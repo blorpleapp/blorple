@@ -2265,4 +2265,231 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get usageClearBody => 'この端末に記録されたリモートプロバイダーのトークン数とコストを削除します。';
+
+  @override
+  String get audioWorkspace => 'オーディオワークスペース';
+
+  @override
+  String get audioSource => '録音';
+
+  @override
+  String get audioRecord => '録音する';
+
+  @override
+  String get audioUpload => 'ファイルを選ぶ';
+
+  @override
+  String get audioResume => '再開';
+
+  @override
+  String get audioPause => '一時停止';
+
+  @override
+  String get audioPlay => '再生';
+
+  @override
+  String get audioStopSave => '停止して保存';
+
+  @override
+  String get audioDiscard => 'キャンセルして削除';
+
+  @override
+  String get audioRename => '名前を変更';
+
+  @override
+  String get audioReplace => '別のものを選ぶ';
+
+  @override
+  String get transcribe => '文字起こし';
+
+  @override
+  String get transcriptLanguage => '話されている言語';
+
+  @override
+  String get transcriptLanguageAuto => '自動検出';
+
+  @override
+  String get transcriptModel => '音声認識モデル';
+
+  @override
+  String get transcriptModelSetup => '音声認識モデルをダウンロード';
+
+  @override
+  String transcriptModelWhy(String model) {
+    return '$model はこのスマートフォン上で音声を文字にします。録音がアップロードされることはありません。';
+  }
+
+  @override
+  String get transcripts => '文字起こし一覧';
+
+  @override
+  String get transcriptGone => 'この文字起こしは削除されました。';
+
+  @override
+  String get transcriptReading => '録音を読み込み中';
+
+  @override
+  String transcriptProgress(String done, String total) {
+    return '$done / $total';
+  }
+
+  @override
+  String transcriptStoppedAt(String time) {
+    return '$time で停止';
+  }
+
+  @override
+  String get transcriptContinue => '続ける';
+
+  @override
+  String get transcriptBusy => '別の録音を文字起こし中です。';
+
+  @override
+  String get transcriptProblemMissing => '録音はこのスマートフォンにもうありません。文字は残っています。';
+
+  @override
+  String get transcriptProblemNoSound => 'このファイルには音声がありません。';
+
+  @override
+  String get transcriptProblemUnsupported => 'このスマートフォンではこの種類の音声ファイルを読めません。';
+
+  @override
+  String get transcriptProblemTooLong => '録音は最長 4 時間までです。';
+
+  @override
+  String get transcriptProblemBroken => 'この音声ファイルは壊れています。';
+
+  @override
+  String get transcriptProblemNoSpeech => 'この録音に話し声は見つかりませんでした。';
+
+  @override
+  String get transcriptProblemNoModel => '音声認識モデルがこのスマートフォンにありません。';
+
+  @override
+  String get transcriptProblemReplyRunning => 'チャットの返信が終わってから続けてください。';
+
+  @override
+  String get transcriptProblemLowMemory =>
+      'この音声認識モデルに必要な空きメモリがありません。他のアプリを閉じるか、小さいモデルを選んでください。';
+
+  @override
+  String get transcriptProblemEngine => '音声認識モデルが失敗しました。ここまでの内容は残っています。';
+
+  @override
+  String get transcriptNotUnderstood => '聞き取れませんでした';
+
+  @override
+  String get transcriptSpeakerChange => '話者の交代（推測）';
+
+  @override
+  String get transcriptGuessSpeakers => '話者の交代を推測';
+
+  @override
+  String get transcriptHideSpeakers => '話者の交代を隠す';
+
+  @override
+  String get transcriptSearch => '本文を検索';
+
+  @override
+  String get transcriptEdit => 'テキストを編集';
+
+  @override
+  String get transcriptEditDone => '編集を終える';
+
+  @override
+  String get transcriptMore => 'その他';
+
+  @override
+  String get transcriptCopy => 'コピー';
+
+  @override
+  String get transcriptCopied => 'コピーしました';
+
+  @override
+  String get transcriptShare => '共有';
+
+  @override
+  String get transcriptSaveFile => 'ファイルとして保存';
+
+  @override
+  String get transcriptFormatText => 'テキスト';
+
+  @override
+  String get transcriptFormatSubtitles => '字幕 (SRT)';
+
+  @override
+  String get transcriptAgain => 'もう一度文字起こし';
+
+  @override
+  String get transcriptAgainMessage => 'テキストは書き直され、編集内容は失われます。';
+
+  @override
+  String get transcriptDelete => '削除';
+
+  @override
+  String get transcriptDeleteMessage => '文字と録音がこのスマートフォンから削除されます。';
+
+  @override
+  String get transcriptDeleteKnowledge => 'ナレッジベースからも削除しますか？';
+
+  @override
+  String get transcriptKeep => '残す';
+
+  @override
+  String get transcriptNotes => 'メモ';
+
+  @override
+  String get transcriptNotesCreate => 'メモを作成';
+
+  @override
+  String get transcriptNotesAgain => 'メモを書き直す';
+
+  @override
+  String get transcriptNotesActions => 'やること';
+
+  @override
+  String transcriptNotesPart(int part, int parts) {
+    return 'メモを作成中（$part/$parts）';
+  }
+
+  @override
+  String get transcriptNotesFailed => 'メモを作成できませんでした。';
+
+  @override
+  String get transcriptNotesNoModel => '先にチャットモデルを選んでください。';
+
+  @override
+  String transcriptNotesRemote(String model) {
+    return 'テキストを $model に送信しますか？';
+  }
+
+  @override
+  String get transcriptNotesRemoteMessage =>
+      'このモデルはこのスマートフォンでは動作しません。文字起こし全体が外部に送られます。';
+
+  @override
+  String get transcriptNotesSend => '送信';
+
+  @override
+  String get transcriptKnowledgeAdd => 'ナレッジに追加';
+
+  @override
+  String get transcriptKnowledgeUpdate => 'ナレッジを更新';
+
+  @override
+  String get transcriptKnowledgeAdded => 'ナレッジベースに追加しました';
+
+  @override
+  String get transcriptBack10 => '10 秒戻る';
+
+  @override
+  String get transcriptForward10 => '10 秒進む';
+
+  @override
+  String transcriptOpenAt(String time) {
+    return '$time から録音を開く';
+  }
+
+  @override
+  String get transcriptSave => '保存';
 }

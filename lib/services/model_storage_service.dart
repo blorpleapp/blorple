@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 
 import '../core/domain/background_task.dart';
+import '../features/media/domain/speech_models.dart';
 import '../features/rag/domain/rag_models.dart';
 import '../models/model_manifest.dart';
 import 'gguf_starter_catalog.dart';
@@ -137,6 +138,54 @@ class ModelStorageService {
   }
 
   /// Natively extracts free disk space in bytes before starting a download task.
+  /// Speech models live beside the chat models, not among them, so nothing
+  /// that looks for a chat model finds one.
+  Future<Directory> getSpeechModelDirectory() async =>
+      Directory(p.join((await _directoryProvider()).path, 'speech_models'));
+
+  Future<Directory> speechModelFolder(SpeechModel model) async => Directory(
+        p.join(
+          (model.isOffered
+                  ? await getSpeechModelDirectory()
+                  : await getModelDirectory())
+              .path,
+          model.id,
+        ),
+      );
+
+  /// Only a model with all of its files counts.
+  Future<Set<String>> installedSpeechModelIds() async => {
+        for (final model in speechModels)
+          if (await _hasSpeechModel(model)) model.id,
+      };
+
+  Future<bool> _hasSpeechModel(SpeechModel model) async {
+    final folder = await speechModelFolder(model);
+    if (!model.isOffered) {
+      return (await const ModelBundleValidator().inspect(folder)).isRunnable;
+    }
+    for (final expected in model.files) {
+      final file = File(p.join(folder.path, expected.name));
+      if (!await file.exists() || await file.length() != expected.sizeBytes) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  Future<List<Directory>> _modelRoots() async =>
+      [await getModelDirectory(), await getSpeechModelDirectory()];
+
+  /// The model folder root that holds [path], or null when none does.
+  Future<String?> _rootOf(String path) async {
+    final resolved = p.canonicalize(path);
+    for (final root in await _modelRoots()) {
+      final canonical = p.canonicalize(root.path);
+      if (p.isWithin(canonical, resolved)) return canonical;
+    }
+    return null;
+  }
+
   Future<int> getAvailableDiskSpace() async {
     try {
       final int freeBytes =
@@ -528,6 +577,27 @@ class ModelStorageService {
       }
     }
 
+    final installedSpeech = await installedSpeechModelIds();
+    for (final model in speechModels) {
+      if (!model.isOffered || !installedSpeech.contains(model.id)) continue;
+      final folder = (await speechModelFolder(model)).path;
+      models.add(
+        StoredModelItem(
+          id: model.id,
+          name: model.name,
+          localPath: p.join(folder, model.files.first.name),
+          sizeBytes: model.sizeBytes,
+          format: model.runtime == SpeechRuntime.liteRt ? 'LiteRT-LM' : 'GGUF',
+          quantization: 'Q8',
+          trustedSha256: model.files.first.sha256,
+          companionPath: p.join(folder, model.files.last.name),
+          companionTrustedSha256: model.files.last.sha256,
+          verifiedState: sessionVerificationOverrides[model.id] ??
+              ModelVerifiedState.hashAvailable,
+        ),
+      );
+    }
+
     models.sort((a, b) => b.sizeBytes.compareTo(a.sizeBytes));
 
     final leftovers = await findLeftoverPartials(
@@ -549,18 +619,18 @@ class ModelStorageService {
     Iterable<BackgroundTask> tasks = const [],
     Iterable<String> activePartialPaths = const [],
   }) async {
-    final modelRoot = await getModelDirectory();
-    if (!await modelRoot.exists()) return const [];
     final protected = protectedPartialPaths(
-      modelsRootPath: modelRoot.path,
+      modelsRootPath: (await getModelDirectory()).path,
       tasks: tasks,
       activePaths: activePartialPaths,
     );
     final leftovers = <LeftoverPartialItem>[];
-    await for (final entity in modelRoot.list(
-      recursive: true,
-      followLinks: false,
-    )) {
+    final entities = [
+      for (final root in await _modelRoots())
+        if (await root.exists())
+          ...await root.list(recursive: true, followLinks: false).toList(),
+    ];
+    for (final entity in entities) {
       if (entity is! File) continue;
       final name = p.basename(entity.path);
       if (!isPartialFilename(name)) continue;
@@ -584,10 +654,9 @@ class ModelStorageService {
 
   /// Deletes a single leftover partial file inside app model storage.
   Future<void> deleteLeftoverPartial(String partialPath) async {
-    final modelRoot = await getModelDirectory();
-    final resolvedRoot = p.canonicalize(modelRoot.path);
+    final resolvedRoot = await _rootOf(partialPath);
     final resolvedFile = p.canonicalize(partialPath);
-    if (!p.isWithin(resolvedRoot, resolvedFile)) {
+    if (resolvedRoot == null) {
       throw StateError('Refusing to delete a file outside app model storage.');
     }
     if (!isPartialFilename(p.basename(resolvedFile))) {
@@ -684,10 +753,8 @@ class ModelStorageService {
 
   Future<void> deleteRegisteredModel(String localPath) async {
     try {
-      final modelRoot = await getModelDirectory();
-      final resolvedRoot = p.canonicalize(modelRoot.path);
-      final resolvedFile = p.canonicalize(localPath);
-      if (!p.isWithin(resolvedRoot, resolvedFile)) {
+      final resolvedRoot = await _rootOf(localPath);
+      if (resolvedRoot == null) {
         throw StateError('Refusing to delete a model outside app storage.');
       }
       final file = File(localPath);

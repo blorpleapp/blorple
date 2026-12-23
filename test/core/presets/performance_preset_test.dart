@@ -337,6 +337,7 @@ void main() {
           'bge-small-en-v1.5-q8_0',
           'nomic-embed-text-v1.5.q8_0',
           'embeddinggemma-300m-q8_0',
+          'whisper-tiny-en',
         ]),
       );
       expect(liteModels.every((m) => m.liteEligible), isTrue);

@@ -4151,6 +4151,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removes recorded remote provider token counts and costs from this phone.'**
   String get usageClearBody;
+
+  /// No description provided for @audioWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio Workspace'**
+  String get audioWorkspace;
+
+  /// No description provided for @audioSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get audioSource;
+
+  /// No description provided for @audioRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get audioRecord;
+
+  /// No description provided for @audioUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a file'**
+  String get audioUpload;
+
+  /// No description provided for @audioResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get audioResume;
+
+  /// No description provided for @audioPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get audioPause;
+
+  /// No description provided for @audioPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get audioPlay;
+
+  /// No description provided for @audioStopSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and save'**
+  String get audioStopSave;
+
+  /// No description provided for @audioDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel and delete'**
+  String get audioDiscard;
+
+  /// No description provided for @audioRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get audioRename;
+
+  /// No description provided for @audioReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another'**
+  String get audioReplace;
+
+  /// No description provided for @transcribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe'**
+  String get transcribe;
+
+  /// No description provided for @transcriptLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken language'**
+  String get transcriptLanguage;
+
+  /// No description provided for @transcriptLanguageAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect automatically'**
+  String get transcriptLanguageAuto;
+
+  /// No description provided for @transcriptModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech model'**
+  String get transcriptModel;
+
+  /// No description provided for @transcriptModelSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Download a speech model'**
+  String get transcriptModelSetup;
+
+  /// No description provided for @transcriptModelWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} turns speech into text on this phone. The recording is never uploaded.'**
+  String transcriptModelWhy(String model);
+
+  /// No description provided for @transcripts.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcripts'**
+  String get transcripts;
+
+  /// No description provided for @transcriptGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This transcript was deleted.'**
+  String get transcriptGone;
+
+  /// No description provided for @transcriptReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the recording'**
+  String get transcriptReading;
+
+  /// No description provided for @transcriptProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String transcriptProgress(String done, String total);
+
+  /// No description provided for @transcriptStoppedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped at {time}'**
+  String transcriptStoppedAt(String time);
+
+  /// No description provided for @transcriptContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get transcriptContinue;
+
+  /// No description provided for @transcriptBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another recording is being transcribed.'**
+  String get transcriptBusy;
+
+  /// No description provided for @transcriptProblemMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The recording is no longer on this phone. The text stays.'**
+  String get transcriptProblemMissing;
+
+  /// No description provided for @transcriptProblemNoSound.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has no sound.'**
+  String get transcriptProblemNoSound;
+
+  /// No description provided for @transcriptProblemUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot read this kind of audio file.'**
+  String get transcriptProblemUnsupported;
+
+  /// No description provided for @transcriptProblemTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings can be up to 4 hours long.'**
+  String get transcriptProblemTooLong;
+
+  /// No description provided for @transcriptProblemBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'This audio file is damaged.'**
+  String get transcriptProblemBroken;
+
+  /// No description provided for @transcriptProblemNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech was found in this recording.'**
+  String get transcriptProblemNoSpeech;
+
+  /// No description provided for @transcriptProblemNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'The speech model is not on this phone.'**
+  String get transcriptProblemNoModel;
+
+  /// No description provided for @transcriptProblemReplyRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the reply in the chat to end, then continue.'**
+  String get transcriptProblemReplyRunning;
+
+  /// No description provided for @transcriptProblemLowMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough free memory for this speech model. Close other apps or choose a smaller one.'**
+  String get transcriptProblemLowMemory;
+
+  /// No description provided for @transcriptProblemEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'The speech model failed. What was read so far is kept.'**
+  String get transcriptProblemEngine;
+
+  /// No description provided for @transcriptNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'Not understood'**
+  String get transcriptNotUnderstood;
+
+  /// No description provided for @transcriptSpeakerChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker change (guess)'**
+  String get transcriptSpeakerChange;
+
+  /// No description provided for @transcriptGuessSpeakers.
+  ///
+  /// In en, this message translates to:
+  /// **'Guess speaker changes'**
+  String get transcriptGuessSpeakers;
+
+  /// No description provided for @transcriptHideSpeakers.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide speaker changes'**
+  String get transcriptHideSpeakers;
+
+  /// No description provided for @transcriptSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in the text'**
+  String get transcriptSearch;
+
+  /// No description provided for @transcriptEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit text'**
+  String get transcriptEdit;
+
+  /// No description provided for @transcriptEditDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop editing'**
+  String get transcriptEditDone;
+
+  /// No description provided for @transcriptMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get transcriptMore;
+
+  /// No description provided for @transcriptCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get transcriptCopy;
+
+  /// No description provided for @transcriptCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get transcriptCopied;
+
+  /// No description provided for @transcriptShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get transcriptShare;
+
+  /// No description provided for @transcriptSaveFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a file'**
+  String get transcriptSaveFile;
+
+  /// No description provided for @transcriptFormatText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get transcriptFormatText;
+
+  /// No description provided for @transcriptFormatSubtitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles (SRT)'**
+  String get transcriptFormatSubtitles;
+
+  /// No description provided for @transcriptAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribe again'**
+  String get transcriptAgain;
+
+  /// No description provided for @transcriptAgainMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The text is written again and your edits are lost.'**
+  String get transcriptAgainMessage;
+
+  /// No description provided for @transcriptDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get transcriptDelete;
+
+  /// No description provided for @transcriptDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The text and the recording are deleted from this phone.'**
+  String get transcriptDeleteMessage;
+
+  /// No description provided for @transcriptDeleteKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete it from the knowledge base too?'**
+  String get transcriptDeleteKnowledge;
+
+  /// No description provided for @transcriptKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get transcriptKeep;
+
+  /// No description provided for @transcriptNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get transcriptNotes;
+
+  /// No description provided for @transcriptNotesCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create notes'**
+  String get transcriptNotesCreate;
+
+  /// No description provided for @transcriptNotesAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the notes again'**
+  String get transcriptNotesAgain;
+
+  /// No description provided for @transcriptNotesActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Action items'**
+  String get transcriptNotesActions;
+
+  /// No description provided for @transcriptNotesPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing notes, part {part} of {parts}'**
+  String transcriptNotesPart(int part, int parts);
+
+  /// No description provided for @transcriptNotesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The notes could not be written.'**
+  String get transcriptNotesFailed;
+
+  /// No description provided for @transcriptNotesNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a chat model first.'**
+  String get transcriptNotesNoModel;
+
+  /// No description provided for @transcriptNotesRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the text to {model}?'**
+  String transcriptNotesRemote(String model);
+
+  /// No description provided for @transcriptNotesRemoteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This model does not run on this phone. The whole transcript leaves it.'**
+  String get transcriptNotesRemoteMessage;
+
+  /// No description provided for @transcriptNotesSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get transcriptNotesSend;
+
+  /// No description provided for @transcriptKnowledgeAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to knowledge'**
+  String get transcriptKnowledgeAdd;
+
+  /// No description provided for @transcriptKnowledgeUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update in knowledge'**
+  String get transcriptKnowledgeUpdate;
+
+  /// No description provided for @transcriptKnowledgeAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the knowledge base'**
+  String get transcriptKnowledgeAdded;
+
+  /// No description provided for @transcriptBack10.
+  ///
+  /// In en, this message translates to:
+  /// **'Back 10 seconds'**
+  String get transcriptBack10;
+
+  /// No description provided for @transcriptForward10.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward 10 seconds'**
+  String get transcriptForward10;
+
+  /// No description provided for @transcriptOpenAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the recording at {time}'**
+  String transcriptOpenAt(String time);
+
+  /// No description provided for @transcriptSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get transcriptSave;
 }
 
 class _AppLocalizationsDelegate

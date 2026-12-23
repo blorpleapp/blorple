@@ -2244,4 +2244,229 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get usageClearBody => '将从此手机中删除已记录的远程提供商令牌数和费用。';
+
+  @override
+  String get audioWorkspace => '音频工作区';
+
+  @override
+  String get audioSource => '录音';
+
+  @override
+  String get audioRecord => '录制';
+
+  @override
+  String get audioUpload => '选择文件';
+
+  @override
+  String get audioResume => '继续';
+
+  @override
+  String get audioPause => '暂停';
+
+  @override
+  String get audioPlay => '播放';
+
+  @override
+  String get audioStopSave => '停止并保存';
+
+  @override
+  String get audioDiscard => '取消并删除';
+
+  @override
+  String get audioRename => '重命名';
+
+  @override
+  String get audioReplace => '另选一个';
+
+  @override
+  String get transcribe => '转写';
+
+  @override
+  String get transcriptLanguage => '口语语言';
+
+  @override
+  String get transcriptLanguageAuto => '自动检测';
+
+  @override
+  String get transcriptModel => '语音模型';
+
+  @override
+  String get transcriptModelSetup => '下载语音模型';
+
+  @override
+  String transcriptModelWhy(String model) {
+    return '$model 在本机将语音转成文字。录音绝不会上传。';
+  }
+
+  @override
+  String get transcripts => '转写文本';
+
+  @override
+  String get transcriptGone => '此转写文本已删除。';
+
+  @override
+  String get transcriptReading => '正在读取录音';
+
+  @override
+  String transcriptProgress(String done, String total) {
+    return '$done / $total';
+  }
+
+  @override
+  String transcriptStoppedAt(String time) {
+    return '停在 $time';
+  }
+
+  @override
+  String get transcriptContinue => '继续';
+
+  @override
+  String get transcriptBusy => '正在转写另一段录音。';
+
+  @override
+  String get transcriptProblemMissing => '录音已不在本机，文字仍保留。';
+
+  @override
+  String get transcriptProblemNoSound => '此文件没有声音。';
+
+  @override
+  String get transcriptProblemUnsupported => '本机无法读取此类音频文件。';
+
+  @override
+  String get transcriptProblemTooLong => '录音最长 4 小时。';
+
+  @override
+  String get transcriptProblemBroken => '此音频文件已损坏。';
+
+  @override
+  String get transcriptProblemNoSpeech => '此录音中未发现语音。';
+
+  @override
+  String get transcriptProblemNoModel => '本机没有该语音模型。';
+
+  @override
+  String get transcriptProblemReplyRunning => '请等聊天回复结束后再继续。';
+
+  @override
+  String get transcriptProblemLowMemory => '可用内存不足以运行此语音模型。请关闭其他应用或选择更小的模型。';
+
+  @override
+  String get transcriptProblemEngine => '语音模型出错。已读取的内容会保留。';
+
+  @override
+  String get transcriptNotUnderstood => '未能识别';
+
+  @override
+  String get transcriptSpeakerChange => '说话人变化（推测）';
+
+  @override
+  String get transcriptGuessSpeakers => '推测说话人变化';
+
+  @override
+  String get transcriptHideSpeakers => '隐藏说话人变化';
+
+  @override
+  String get transcriptSearch => '在文本中搜索';
+
+  @override
+  String get transcriptEdit => '编辑文本';
+
+  @override
+  String get transcriptEditDone => '结束编辑';
+
+  @override
+  String get transcriptMore => '更多';
+
+  @override
+  String get transcriptCopy => '复制';
+
+  @override
+  String get transcriptCopied => '已复制';
+
+  @override
+  String get transcriptShare => '分享';
+
+  @override
+  String get transcriptSaveFile => '另存为文件';
+
+  @override
+  String get transcriptFormatText => '纯文本';
+
+  @override
+  String get transcriptFormatSubtitles => '字幕 (SRT)';
+
+  @override
+  String get transcriptAgain => '重新转写';
+
+  @override
+  String get transcriptAgainMessage => '文本将重新生成，你的修改会丢失。';
+
+  @override
+  String get transcriptDelete => '删除';
+
+  @override
+  String get transcriptDeleteMessage => '文本和录音将从本机删除。';
+
+  @override
+  String get transcriptDeleteKnowledge => '同时从知识库中删除？';
+
+  @override
+  String get transcriptKeep => '保留';
+
+  @override
+  String get transcriptNotes => '笔记';
+
+  @override
+  String get transcriptNotesCreate => '生成笔记';
+
+  @override
+  String get transcriptNotesAgain => '重新生成笔记';
+
+  @override
+  String get transcriptNotesActions => '待办事项';
+
+  @override
+  String transcriptNotesPart(int part, int parts) {
+    return '正在写笔记，第 $part/$parts 部分';
+  }
+
+  @override
+  String get transcriptNotesFailed => '无法生成笔记。';
+
+  @override
+  String get transcriptNotesNoModel => '请先选择聊天模型。';
+
+  @override
+  String transcriptNotesRemote(String model) {
+    return '将文本发送给 $model？';
+  }
+
+  @override
+  String get transcriptNotesRemoteMessage => '此模型不在本机运行，整份转写文本会离开本机。';
+
+  @override
+  String get transcriptNotesSend => '发送';
+
+  @override
+  String get transcriptKnowledgeAdd => '添加到知识库';
+
+  @override
+  String get transcriptKnowledgeUpdate => '更新知识库中的内容';
+
+  @override
+  String get transcriptKnowledgeAdded => '已添加到知识库';
+
+  @override
+  String get transcriptBack10 => '后退 10 秒';
+
+  @override
+  String get transcriptForward10 => '前进 10 秒';
+
+  @override
+  String transcriptOpenAt(String time) {
+    return '在 $time 处打开录音';
+  }
+
+  @override
+  String get transcriptSave => '保存';
 }

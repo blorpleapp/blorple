@@ -2313,4 +2313,239 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get usageClearBody =>
       'इस फ़ोन से रिमोट प्रोवाइडर की दर्ज टोकन गिनती और लागत हटाता है।';
+
+  @override
+  String get audioWorkspace => 'ऑडियो वर्कस्पेस';
+
+  @override
+  String get audioSource => 'रिकॉर्डिंग';
+
+  @override
+  String get audioRecord => 'रिकॉर्ड करें';
+
+  @override
+  String get audioUpload => 'फ़ाइल चुनें';
+
+  @override
+  String get audioResume => 'फिर शुरू करें';
+
+  @override
+  String get audioPause => 'रोकें';
+
+  @override
+  String get audioPlay => 'चलाएँ';
+
+  @override
+  String get audioStopSave => 'रोकें और सहेजें';
+
+  @override
+  String get audioDiscard => 'रद्द करें और हटाएँ';
+
+  @override
+  String get audioRename => 'नाम बदलें';
+
+  @override
+  String get audioReplace => 'दूसरा चुनें';
+
+  @override
+  String get transcribe => 'लिखित रूप दें';
+
+  @override
+  String get transcriptLanguage => 'बोली जाने वाली भाषा';
+
+  @override
+  String get transcriptLanguageAuto => 'अपने आप पहचानें';
+
+  @override
+  String get transcriptModel => 'वाक् मॉडल';
+
+  @override
+  String get transcriptModelSetup => 'वाक् मॉडल डाउनलोड करें';
+
+  @override
+  String transcriptModelWhy(String model) {
+    return '$model इसी फ़ोन पर आवाज़ को टेक्स्ट में बदलता है। रिकॉर्डिंग कभी अपलोड नहीं होती।';
+  }
+
+  @override
+  String get transcripts => 'ट्रांसक्रिप्ट';
+
+  @override
+  String get transcriptGone => 'यह ट्रांसक्रिप्ट हटा दी गई है।';
+
+  @override
+  String get transcriptReading => 'रिकॉर्डिंग पढ़ी जा रही है';
+
+  @override
+  String transcriptProgress(String done, String total) {
+    return '$total में से $done';
+  }
+
+  @override
+  String transcriptStoppedAt(String time) {
+    return '$time पर रुका';
+  }
+
+  @override
+  String get transcriptContinue => 'जारी रखें';
+
+  @override
+  String get transcriptBusy => 'दूसरी रिकॉर्डिंग का ट्रांसक्रिप्ट बन रहा है।';
+
+  @override
+  String get transcriptProblemMissing =>
+      'रिकॉर्डिंग अब इस फ़ोन पर नहीं है। टेक्स्ट बना रहेगा।';
+
+  @override
+  String get transcriptProblemNoSound => 'इस फ़ाइल में आवाज़ नहीं है।';
+
+  @override
+  String get transcriptProblemUnsupported =>
+      'यह फ़ोन इस तरह की ऑडियो फ़ाइल नहीं पढ़ सकता।';
+
+  @override
+  String get transcriptProblemTooLong =>
+      'रिकॉर्डिंग अधिकतम 4 घंटे की हो सकती है।';
+
+  @override
+  String get transcriptProblemBroken => 'यह ऑडियो फ़ाइल खराब है।';
+
+  @override
+  String get transcriptProblemNoSpeech =>
+      'इस रिकॉर्डिंग में कोई बोली नहीं मिली।';
+
+  @override
+  String get transcriptProblemNoModel => 'वाक् मॉडल इस फ़ोन पर नहीं है।';
+
+  @override
+  String get transcriptProblemReplyRunning =>
+      'चैट का जवाब पूरा होने दें, फिर जारी रखें।';
+
+  @override
+  String get transcriptProblemLowMemory =>
+      'इस वाक् मॉडल के लिए पर्याप्त खाली मेमोरी नहीं है। दूसरे ऐप बंद करें या छोटा मॉडल चुनें।';
+
+  @override
+  String get transcriptProblemEngine =>
+      'वाक् मॉडल विफल हुआ। अब तक पढ़ा गया हिस्सा सुरक्षित है।';
+
+  @override
+  String get transcriptNotUnderstood => 'समझ नहीं आया';
+
+  @override
+  String get transcriptSpeakerChange => 'बोलने वाला बदला (अनुमान)';
+
+  @override
+  String get transcriptGuessSpeakers => 'बोलने वाले के बदलाव का अनुमान';
+
+  @override
+  String get transcriptHideSpeakers => 'बोलने वाले के बदलाव छिपाएँ';
+
+  @override
+  String get transcriptSearch => 'टेक्स्ट में खोजें';
+
+  @override
+  String get transcriptEdit => 'टेक्स्ट संपादित करें';
+
+  @override
+  String get transcriptEditDone => 'संपादन समाप्त करें';
+
+  @override
+  String get transcriptMore => 'और';
+
+  @override
+  String get transcriptCopy => 'कॉपी करें';
+
+  @override
+  String get transcriptCopied => 'कॉपी हो गया';
+
+  @override
+  String get transcriptShare => 'साझा करें';
+
+  @override
+  String get transcriptSaveFile => 'फ़ाइल के रूप में सहेजें';
+
+  @override
+  String get transcriptFormatText => 'टेक्स्ट';
+
+  @override
+  String get transcriptFormatSubtitles => 'सबटाइटल (SRT)';
+
+  @override
+  String get transcriptAgain => 'फिर से ट्रांसक्राइब करें';
+
+  @override
+  String get transcriptAgainMessage =>
+      'टेक्स्ट फिर से लिखा जाएगा और आपके बदलाव खो जाएँगे।';
+
+  @override
+  String get transcriptDelete => 'हटाएँ';
+
+  @override
+  String get transcriptDeleteMessage =>
+      'टेक्स्ट और रिकॉर्डिंग इस फ़ोन से हटा दी जाएँगी।';
+
+  @override
+  String get transcriptDeleteKnowledge => 'क्या इसे नॉलेज बेस से भी हटाएँ?';
+
+  @override
+  String get transcriptKeep => 'रखें';
+
+  @override
+  String get transcriptNotes => 'नोट्स';
+
+  @override
+  String get transcriptNotesCreate => 'नोट्स बनाएँ';
+
+  @override
+  String get transcriptNotesAgain => 'नोट्स फिर से लिखें';
+
+  @override
+  String get transcriptNotesActions => 'करने के काम';
+
+  @override
+  String transcriptNotesPart(int part, int parts) {
+    return 'नोट्स लिखे जा रहे हैं, भाग $part/$parts';
+  }
+
+  @override
+  String get transcriptNotesFailed => 'नोट्स नहीं लिखे जा सके।';
+
+  @override
+  String get transcriptNotesNoModel => 'पहले चैट मॉडल चुनें।';
+
+  @override
+  String transcriptNotesRemote(String model) {
+    return 'टेक्स्ट $model को भेजें?';
+  }
+
+  @override
+  String get transcriptNotesRemoteMessage =>
+      'यह मॉडल इस फ़ोन पर नहीं चलता। पूरी ट्रांसक्रिप्ट फ़ोन से बाहर जाएगी।';
+
+  @override
+  String get transcriptNotesSend => 'भेजें';
+
+  @override
+  String get transcriptKnowledgeAdd => 'नॉलेज में जोड़ें';
+
+  @override
+  String get transcriptKnowledgeUpdate => 'नॉलेज में अपडेट करें';
+
+  @override
+  String get transcriptKnowledgeAdded => 'नॉलेज बेस में जोड़ दिया गया';
+
+  @override
+  String get transcriptBack10 => '10 सेकंड पीछे';
+
+  @override
+  String get transcriptForward10 => '10 सेकंड आगे';
+
+  @override
+  String transcriptOpenAt(String time) {
+    return 'रिकॉर्डिंग $time पर खोलें';
+  }
+
+  @override
+  String get transcriptSave => 'सहेजें';
 }

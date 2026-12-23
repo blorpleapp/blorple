@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/design_system/pocket_design_system.dart';
+import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../media/domain/transcript.dart';
 import '../../domain/models/message_citation.dart';
 
 /// Turns inline `[Source N]` and exact bracketed source labels (such as
@@ -269,6 +275,7 @@ Future<void> showCitationSheet(BuildContext context, MessageCitation citation) {
                     ),
                   ),
                 ),
+                _OpenRecording(citation: citation),
                 const SizedBox(height: 12),
                 Text(
                   citation.isMemory
@@ -288,4 +295,43 @@ Future<void> showCitationSheet(BuildContext context, MessageCitation citation) {
       );
     },
   );
+}
+
+/// For a passage from a transcript: opens the recording where it was said.
+class _OpenRecording extends ConsumerWidget {
+  const _OpenRecording({required this.citation});
+
+  final MessageCitation citation;
+
+  static final _time = RegExp(r'\*\*(?:(\d+):)?(\d{2}):(\d{2})\*\*');
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final documentId = citation.documentId;
+    final time = _time.firstMatch(citation.excerpt);
+    if (documentId == null || time == null) return const SizedBox.shrink();
+    final transcript = ref
+        .read(storageServiceProvider)
+        .getTranscripts()
+        .where((item) => item.knowledgeIds.contains(documentId))
+        .firstOrNull;
+    if (transcript == null) return const SizedBox.shrink();
+    int part(int group) => int.parse(time[group] ?? '0');
+    final ms = (part(1) * 3600 + part(2) * 60 + part(3)) * 1000;
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: PocketActionButton(
+        label:
+            AppLocalizations.of(context).transcriptOpenAt(transcriptTime(ms)),
+        icon: Icons.graphic_eq_rounded,
+        variant: PocketButtonVariant.secondary,
+        onPressed: () {
+          final router = GoRouter.of(context);
+          Navigator.pop(context);
+          // The whole second counts: a line starts somewhere inside it.
+          router.push('/media/transcript/${transcript.id}?at=${ms + 999}');
+        },
+      ),
+    );
+  }
 }

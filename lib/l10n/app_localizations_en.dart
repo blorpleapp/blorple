@@ -2309,4 +2309,241 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get usageClearBody =>
       'Removes recorded remote provider token counts and costs from this phone.';
+
+  @override
+  String get audioWorkspace => 'Audio Workspace';
+
+  @override
+  String get audioSource => 'Recording';
+
+  @override
+  String get audioRecord => 'Record';
+
+  @override
+  String get audioUpload => 'Choose a file';
+
+  @override
+  String get audioResume => 'Resume';
+
+  @override
+  String get audioPause => 'Pause';
+
+  @override
+  String get audioPlay => 'Play';
+
+  @override
+  String get audioStopSave => 'Stop and save';
+
+  @override
+  String get audioDiscard => 'Cancel and delete';
+
+  @override
+  String get audioRename => 'Rename';
+
+  @override
+  String get audioReplace => 'Choose another';
+
+  @override
+  String get transcribe => 'Transcribe';
+
+  @override
+  String get transcriptLanguage => 'Spoken language';
+
+  @override
+  String get transcriptLanguageAuto => 'Detect automatically';
+
+  @override
+  String get transcriptModel => 'Speech model';
+
+  @override
+  String get transcriptModelSetup => 'Download a speech model';
+
+  @override
+  String transcriptModelWhy(String model) {
+    return '$model turns speech into text on this phone. The recording is never uploaded.';
+  }
+
+  @override
+  String get transcripts => 'Transcripts';
+
+  @override
+  String get transcriptGone => 'This transcript was deleted.';
+
+  @override
+  String get transcriptReading => 'Reading the recording';
+
+  @override
+  String transcriptProgress(String done, String total) {
+    return '$done of $total';
+  }
+
+  @override
+  String transcriptStoppedAt(String time) {
+    return 'Stopped at $time';
+  }
+
+  @override
+  String get transcriptContinue => 'Continue';
+
+  @override
+  String get transcriptBusy => 'Another recording is being transcribed.';
+
+  @override
+  String get transcriptProblemMissing =>
+      'The recording is no longer on this phone. The text stays.';
+
+  @override
+  String get transcriptProblemNoSound => 'This file has no sound.';
+
+  @override
+  String get transcriptProblemUnsupported =>
+      'This phone cannot read this kind of audio file.';
+
+  @override
+  String get transcriptProblemTooLong =>
+      'Recordings can be up to 4 hours long.';
+
+  @override
+  String get transcriptProblemBroken => 'This audio file is damaged.';
+
+  @override
+  String get transcriptProblemNoSpeech =>
+      'No speech was found in this recording.';
+
+  @override
+  String get transcriptProblemNoModel =>
+      'The speech model is not on this phone.';
+
+  @override
+  String get transcriptProblemReplyRunning =>
+      'Wait for the reply in the chat to end, then continue.';
+
+  @override
+  String get transcriptProblemLowMemory =>
+      'There is not enough free memory for this speech model. Close other apps or choose a smaller one.';
+
+  @override
+  String get transcriptProblemEngine =>
+      'The speech model failed. What was read so far is kept.';
+
+  @override
+  String get transcriptNotUnderstood => 'Not understood';
+
+  @override
+  String get transcriptSpeakerChange => 'Speaker change (guess)';
+
+  @override
+  String get transcriptGuessSpeakers => 'Guess speaker changes';
+
+  @override
+  String get transcriptHideSpeakers => 'Hide speaker changes';
+
+  @override
+  String get transcriptSearch => 'Search in the text';
+
+  @override
+  String get transcriptEdit => 'Edit text';
+
+  @override
+  String get transcriptEditDone => 'Stop editing';
+
+  @override
+  String get transcriptMore => 'More';
+
+  @override
+  String get transcriptCopy => 'Copy';
+
+  @override
+  String get transcriptCopied => 'Copied';
+
+  @override
+  String get transcriptShare => 'Share';
+
+  @override
+  String get transcriptSaveFile => 'Save as a file';
+
+  @override
+  String get transcriptFormatText => 'Text';
+
+  @override
+  String get transcriptFormatSubtitles => 'Subtitles (SRT)';
+
+  @override
+  String get transcriptAgain => 'Transcribe again';
+
+  @override
+  String get transcriptAgainMessage =>
+      'The text is written again and your edits are lost.';
+
+  @override
+  String get transcriptDelete => 'Delete';
+
+  @override
+  String get transcriptDeleteMessage =>
+      'The text and the recording are deleted from this phone.';
+
+  @override
+  String get transcriptDeleteKnowledge =>
+      'Delete it from the knowledge base too?';
+
+  @override
+  String get transcriptKeep => 'Keep';
+
+  @override
+  String get transcriptNotes => 'Notes';
+
+  @override
+  String get transcriptNotesCreate => 'Create notes';
+
+  @override
+  String get transcriptNotesAgain => 'Write the notes again';
+
+  @override
+  String get transcriptNotesActions => 'Action items';
+
+  @override
+  String transcriptNotesPart(int part, int parts) {
+    return 'Writing notes, part $part of $parts';
+  }
+
+  @override
+  String get transcriptNotesFailed => 'The notes could not be written.';
+
+  @override
+  String get transcriptNotesNoModel => 'Choose a chat model first.';
+
+  @override
+  String transcriptNotesRemote(String model) {
+    return 'Send the text to $model?';
+  }
+
+  @override
+  String get transcriptNotesRemoteMessage =>
+      'This model does not run on this phone. The whole transcript leaves it.';
+
+  @override
+  String get transcriptNotesSend => 'Send';
+
+  @override
+  String get transcriptKnowledgeAdd => 'Add to knowledge';
+
+  @override
+  String get transcriptKnowledgeUpdate => 'Update in knowledge';
+
+  @override
+  String get transcriptKnowledgeAdded => 'Added to the knowledge base';
+
+  @override
+  String get transcriptBack10 => 'Back 10 seconds';
+
+  @override
+  String get transcriptForward10 => 'Forward 10 seconds';
+
+  @override
+  String transcriptOpenAt(String time) {
+    return 'Open the recording at $time';
+  }
+
+  @override
+  String get transcriptSave => 'Save';
 }

@@ -43,6 +43,7 @@ import '../features/settings/presentation/screens/privacy_network_screen.dart';
 import '../features/chat/presentation/screens/model_comparison_screen.dart';
 import '../features/profile/presentation/screens/memory_inspector_screen.dart';
 import '../features/media/presentation/screens/audio_transcription_screen.dart';
+import '../features/media/presentation/screens/transcript_screen.dart';
 import '../features/media/presentation/screens/image_studio_screen.dart';
 import '../features/settings/presentation/screens/prompt_lab_screen.dart';
 import '../features/translator/presentation/screens/translator_screen.dart';
@@ -114,6 +115,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/voice',
         builder: (context, state) => const VoiceModeScreen(),
+      ),
+      GoRoute(
+        path: '/media/transcript/:id',
+        builder: (context, state) => TranscriptScreen(
+          id: state.pathParameters['id']!,
+          openAtMs: int.tryParse(state.uri.queryParameters['at'] ?? ''),
+        ),
       ),
       GoRoute(
         path: '/translator',

@@ -13,6 +13,7 @@ import 'model_storage_service.dart';
 import '../core/domain/background_task.dart';
 import 'background_task_service.dart';
 import 'background_download_platform.dart';
+import '../features/media/domain/speech_models.dart';
 import '../features/model_browser/domain/model_store_model.dart';
 import 'keep_alive_service.dart';
 import 'huggingface_service.dart';
@@ -904,6 +905,52 @@ class ModelDownloadService {
     return path;
   }
 
+  /// Downloads the files of a speech model that are not here yet, with one
+  /// progress for all of them.
+  Future<void> downloadSpeechModel(
+    SpeechModel model, {
+    CancelToken? cancelToken,
+    void Function(ModelDownloadProgress progress)? onProgress,
+    String trigger = 'speech_model_download',
+  }) async {
+    final folder = await _storage.speechModelFolder(model);
+    var before = 0;
+    for (final file in model.files) {
+      final target = File(p.join(folder.path, file.name));
+      if (!await target.exists() || await target.length() != file.sizeBytes) {
+        await downloadGguf(
+          modelName: model.name,
+          url: file.url,
+          expectedFilename: file.name,
+          expectedSizeBytes: file.sizeBytes,
+          expectedSha256: file.sha256,
+          cancelToken: cancelToken,
+          trigger: trigger,
+          targetDirectoryOverride: folder,
+          onProgress: (progress) => onProgress?.call(
+            ModelDownloadProgress(
+              downloadedBytes: before + progress.downloadedBytes,
+              totalBytes: model.sizeBytes,
+              progress: (before + progress.downloadedBytes) / model.sizeBytes,
+              networkSpeed: progress.networkSpeed,
+              timeRemaining: progress.timeRemaining,
+            ),
+          ),
+        );
+      }
+      before += file.sizeBytes;
+      onProgress?.call(
+        ModelDownloadProgress(
+          downloadedBytes: before,
+          totalBytes: model.sizeBytes,
+          progress: before / model.sizeBytes,
+          networkSpeed: 0,
+          timeRemaining: Duration.zero,
+        ),
+      );
+    }
+  }
+
   /// Checks a finished download byte for byte, then moves it into place.
   /// Nothing is installed unless the size, the SHA-256 (when known) and the
   /// GGUF header all match.
@@ -938,6 +985,9 @@ class ModelDownloadService {
       validFormat = await _isValidSafetensorsFile(partialFile);
     } else if (lowerTarget.endsWith('.gguf')) {
       validFormat = await _storage.isValidGGUFFile(partialFile.path);
+    } else if (lowerTarget.endsWith('.json')) {
+      // A tokenizer has no header: only a known checksum proves it.
+      validFormat = expectedSha256?.trim().isNotEmpty == true;
     } else {
       validFormat = await _storage.isValidLocalModelFile(partialFile.path);
     }
