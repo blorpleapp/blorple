@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/chat_persona.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/tool_permissions_screen.dart';
+import 'package:pocketllm_lite/l10n/app_localizations.dart';
 import 'package:pocketllm_lite/services/app_secret_service.dart';
 import 'package:pocketllm_lite/services/device_telemetry_service.dart';
 import 'package:pocketllm_lite/services/search/search_settings.dart';
@@ -106,6 +107,8 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(colorSchemeSeed: const Color(0xFF6750A4)),
           home: const ToolPermissionsScreen(),
         ),
@@ -162,5 +165,78 @@ void main() {
     );
     expect(find.text('Open App Info'), findsOneWidget);
     expect(find.text('Grant Permission'), findsOneWidget);
+  });
+
+  testWidgets('Connectors renders localized chrome in Spanish', (tester) async {
+    final storage = _MemStorage();
+    final connectors = LocalAppConnectorService(
+      invoker: (method, [args]) async {
+        if (method == 'resolveApps') {
+          return {
+            'calendar': {
+              'installed': true,
+              'packageName': 'com.google.android.calendar',
+              'appName': 'Google Calendar',
+              'readGranted': true,
+              'writeGranted': false,
+              'restrictedLikely': false,
+              'isSideloaded': true,
+              'sdkInt': 36,
+            },
+          };
+        }
+        if (method == 'getPermissionStatuses') {
+          return {
+            'POST_NOTIFICATIONS': false,
+            'isSideloaded': true,
+            'sdkInt': 36,
+          };
+        }
+        return null;
+      },
+    );
+    final telemetry = DeviceTelemetryService(probe: () async => const {});
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storageServiceProvider.overrideWithValue(storage),
+          localAppConnectorServiceProvider.overrideWithValue(connectors),
+          deviceTelemetryServiceProvider.overrideWithValue(telemetry),
+          searchConfigSourceProvider.overrideWithValue(
+            AppSearchConfigSource(
+              storage: storage,
+              secrets: AppSecretService(storage: _MemSecureStorage()),
+              environment: () => const {},
+            ),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('es'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: ThemeData(colorSchemeSeed: const Color(0xFF6750A4)),
+          home: const ToolPermissionsScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Conectores'), findsOneWidget);
+    expect(find.text('Herramientas'), findsOneWidget);
+    expect(find.text('Permisos de apps'), findsOneWidget);
+
+    await tester.tap(find.text('Permisos de apps'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Google Calendar'), findsOneWidget);
+    expect(
+      find.text(
+        'Blorple detecta las aplicaciones predeterminadas reales de tu teléfono. '
+        'Toca cualquier app para configurar capacidades de lectura/escritura, '
+        'conceder permisos del sistema o desbloquear Ajustes restringidos de Android.',
+      ),
+      findsOneWidget,
+    );
   });
 }

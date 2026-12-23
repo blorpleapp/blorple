@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/notes_screen.dart';
+import 'package:pocketllm_lite/l10n/app_localizations.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
 
 class _NotesStorage extends StorageService {
@@ -49,6 +50,8 @@ Future<void> _pump(
     ProviderScope(
       overrides: [storageServiceProvider.overrideWithValue(storage)],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: MediaQuery(
           data: MediaQueryData(
             size: const Size(360, 640),

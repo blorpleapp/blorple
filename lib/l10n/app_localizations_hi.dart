@@ -639,7 +639,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String setupProgress(
-      String phase, String percent, String downloaded, String total) {
+    String phase,
+    String percent,
+    String downloaded,
+    String total,
+  ) {
     return '$phase · $percent% · $downloaded / $total MB';
   }
 
@@ -710,7 +714,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String setupDeviceSummary(
-      String totalRam, String freeRam, String freeStorage) {
+    String totalRam,
+    String freeRam,
+    String freeStorage,
+  ) {
     return 'यह डिवाइस: $totalRam RAM ($freeRam खाली), $freeStorage स्टोरेज खाली।';
   }
 
@@ -2665,4 +2672,880 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get computersRetry => 'फिर कोशिश करें';
+
+  @override
+  String get templateManagementTitle => 'संदेश टेम्पलेट';
+
+  @override
+  String get templateManagementCopied => 'क्लिपबोर्ड पर कॉपी किया गया';
+
+  @override
+  String get networkAuditTitle => 'नेटवर्क ऑडिट लॉग';
+
+  @override
+  String get networkAuditRefresh => 'रीफ़्रेश करें';
+
+  @override
+  String get networkAuditEmpty =>
+      'इस सत्र में कोई बाहरी कनेक्शन दर्ज नहीं हुआ।';
+
+  @override
+  String get networkAuditPurposePairedHost => 'पेयर किया गया कंप्यूटर';
+
+  @override
+  String get networkAuditPurposeHostDiscovery => 'कंप्यूटर खोज रहे हैं';
+
+  @override
+  String get promptLibraryTitle => 'सिस्टम प्रॉम्प्ट लाइब्रेरी';
+
+  @override
+  String get promptLibraryAdd => 'नया प्रॉम्प्ट जोड़ें';
+
+  @override
+  String get promptLibraryEmptyTitle => 'अभी तक कोई सहेजा गया प्रॉम्प्ट नहीं';
+
+  @override
+  String get promptLibraryEmptyBody =>
+      'कस्टम सिस्टम प्रॉम्प्ट बनाएं और\nअपनी चैट में दोबारा उपयोग करें।';
+
+  @override
+  String get promptLibraryCreate => 'प्रॉम्प्ट बनाएं';
+
+  @override
+  String get promptDetailsCreated => 'प्रॉम्प्ट बनाया गया';
+
+  @override
+  String get promptDetailsUpdated => 'प्रॉम्प्ट अपडेट किया गया';
+
+  @override
+  String get promptDetailsDeleteTitle => 'प्रॉम्प्ट हटाएं?';
+
+  @override
+  String promptDetailsDeleteBody(String title) {
+    return 'क्या आप वाकई \"$title\" को हटाना चाहते हैं?';
+  }
+
+  @override
+  String get promptDetailsNewTitle => 'नया सिस्टम प्रॉम्प्ट';
+
+  @override
+  String get promptDetailsEditTitle => 'प्रॉम्प्ट संपादित करें';
+
+  @override
+  String get promptDetailsDeleteTooltip => 'प्रॉम्प्ट हटाएं';
+
+  @override
+  String get promptDetailsDelete => 'हटाएं';
+
+  @override
+  String get promptDetailsSave => 'सहेजें';
+
+  @override
+  String get promptDetailsSection => 'प्रॉम्प्ट विवरण';
+
+  @override
+  String get promptDetailsTitleLabel => 'शीर्षक';
+
+  @override
+  String get promptDetailsTitleHint => 'जैसे: Python विशेषज्ञ, रचनात्मक लेखक';
+
+  @override
+  String get promptDetailsTitleRequired => 'कृपया एक शीर्षक दर्ज करें';
+
+  @override
+  String get promptDetailsInstructions => 'निर्देश';
+
+  @override
+  String get promptDetailsInstructionsHelp =>
+      'AI मॉडल के लिए व्यक्तित्व और नियम परिभाषित करें।';
+
+  @override
+  String get promptDetailsContentHint => 'आप एक सहायक सहायक हैं जो...';
+
+  @override
+  String get promptDetailsContentRequired =>
+      'कृपया प्रॉम्प्ट सामग्री दर्ज करें';
+
+  @override
+  String get notesDeleteTitle => 'नोट हटाएं?';
+
+  @override
+  String notesDeleteBody(String title) {
+    return '\"$title\" को इस डिवाइस से हटा दिया जाएगा।';
+  }
+
+  @override
+  String get notesDelete => 'हटाएं';
+
+  @override
+  String get notesTitle => 'नोट्स';
+
+  @override
+  String get notesEmpty => 'अभी तक कोई नोट नहीं';
+
+  @override
+  String get notesActions => 'नोट क्रियाएं';
+
+  @override
+  String get notesCopied => 'नोट कॉपी किया गया।';
+
+  @override
+  String get notesCopyText => 'टेक्स्ट कॉपी करें';
+
+  @override
+  String get notesEditTitle => 'नोट संपादित करें';
+
+  @override
+  String get notesSave => 'सहेजें';
+
+  @override
+  String get notesTitleLabel => 'शीर्षक';
+
+  @override
+  String get notesContentLabel => 'नोट';
+
+  @override
+  String get notesValidationError =>
+      'नोट में शीर्षक और कुछ टेक्स्ट दोनों होने चाहिए।';
+
+  @override
+  String get docsTitle => 'दस्तावेज़';
+
+  @override
+  String get promptLabTitle => 'प्रॉम्प्ट लैब';
+
+  @override
+  String get promptLabDefaultSystemPrompt =>
+      'आप एक विशेषज्ञ सॉफ़्टवेयर इंजीनियर हैं। अवधारणाएँ स्पष्ट रूप से समझाएँ।';
+
+  @override
+  String promptLabDefaultUserPrompt(String placeholder) {
+    return '$placeholder को संक्षिप्त उदाहरण के साथ समझाएँ।';
+  }
+
+  @override
+  String get promptLabDefaultVariable => 'Dart में रिकर्शन';
+
+  @override
+  String promptLabOutputTokensMeasured(int count) {
+    return '$count मापे गए आउटपुट टोकन';
+  }
+
+  @override
+  String promptLabOutputTokensEstimated(int count) {
+    return '$count अनुमानित आउटपुट टोकन';
+  }
+
+  @override
+  String get promptLabOutputTokensUnavailable =>
+      'आउटपुट टोकन संख्या उपलब्ध नहीं';
+
+  @override
+  String promptLabTokenRate(String rate) {
+    return '$rate टोकन/सेकंड';
+  }
+
+  @override
+  String promptLabTokenRateEstimated(String rate) {
+    return '$rate टोकन/सेकंड (अनुमानित टोकन संख्या)';
+  }
+
+  @override
+  String get promptLabTokenRateUnavailable => 'टोकन गति उपलब्ध नहीं';
+
+  @override
+  String promptLabResultModel(String model) {
+    return 'मॉडल: $model';
+  }
+
+  @override
+  String promptLabResultLatency(int ms) {
+    return 'विलंबता: $ms ms';
+  }
+
+  @override
+  String promptLabResultMetrics(String tokens, String rate) {
+    return 'मीट्रिक्स: $tokens · $rate';
+  }
+
+  @override
+  String promptLabResultParameters(
+    String temperature,
+    String topP,
+    String topK,
+    String maxTokens,
+  ) {
+    return 'लागू पैरामीटर: temperature $temperature, top_p $topP, top_k $topK, max_tokens $maxTokens';
+  }
+
+  @override
+  String promptLabExperimentFailed(String error) {
+    return 'प्रयोग विफल: $error';
+  }
+
+  @override
+  String promptLabModelsLoadError(String error) {
+    return 'मॉडल लोड नहीं हो सके: $error';
+  }
+
+  @override
+  String get promptLabNoModel => 'कोई चलाने योग्य मॉडल नहीं';
+
+  @override
+  String get promptLabModelSection => 'मॉडल';
+
+  @override
+  String get promptLabSelectModel => 'मॉडल चुनें';
+
+  @override
+  String get promptLabSystemPrompt => 'सिस्टम प्रॉम्प्ट';
+
+  @override
+  String get promptLabUserPromptTemplate => 'उपयोगकर्ता प्रॉम्प्ट टेम्पलेट';
+
+  @override
+  String promptLabUserPromptHelper(String placeholder) {
+    return 'नीचे दिया गया वेरिएबल डालने के लिए $placeholder का उपयोग करें।';
+  }
+
+  @override
+  String get promptLabVariableValue => 'वेरिएबल मान';
+
+  @override
+  String get promptLabTemperatureHint =>
+      'अधिक मान रचनात्मकता और विविधता बढ़ाते हैं।';
+
+  @override
+  String get promptLabTopPHint =>
+      'न्यूक्लियस सैंपलिंग द्वारा विविधता नियंत्रित करता है।';
+
+  @override
+  String get promptLabTopK => 'Top K';
+
+  @override
+  String get promptLabTopKHint =>
+      'टोकन चयन को शीर्ष K उम्मीदवारों तक सीमित करता है।';
+
+  @override
+  String get promptLabMaxTokens => 'अधिकतम टोकन';
+
+  @override
+  String get promptLabReset => 'रीसेट';
+
+  @override
+  String get promptLabRunning => 'चल रहा है…';
+
+  @override
+  String get promptLabRun => 'प्रयोग चलाएँ';
+
+  @override
+  String get promptLabOutput => 'प्रयोग आउटपुट';
+
+  @override
+  String get diagnosticsTitle => 'डायग्नोस्टिक्स';
+
+  @override
+  String get diagnosticsCopyTooltip => 'कॉपी करें';
+
+  @override
+  String get diagnosticsShareTooltip => 'साझा करें';
+
+  @override
+  String get diagnosticsClearTooltip => 'साफ़ करें';
+
+  @override
+  String get diagnosticsCopied => 'डायग्नोस्टिक्स कॉपी किए गए';
+
+  @override
+  String get diagnosticsShareSubject => 'Blorple डायग्नोस्टिक्स';
+
+  @override
+  String get diagnosticsClearTitle => 'डायग्नोस्टिक्स साफ़ करें?';
+
+  @override
+  String get diagnosticsClearBody =>
+      'इस डिवाइस से सहेजे गए सभी टर्न डायग्नोस्टिक्स हटाएं।';
+
+  @override
+  String get diagnosticsClearAction => 'साफ़ करें';
+
+  @override
+  String get diagnosticsCleared => 'डायग्नोस्टिक्स साफ़ किए गए';
+
+  @override
+  String get diagnosticsEmpty => 'अभी तक कोई डायग्नोस्टिक्स नहीं';
+
+  @override
+  String get diagnosticsOutcomeCompleted => 'पूर्ण';
+
+  @override
+  String get diagnosticsOutcomeCancelled => 'रद्द';
+
+  @override
+  String get diagnosticsOutcomeThermalStop => 'थर्मल स्टॉप';
+
+  @override
+  String get diagnosticsOutcomeBudgetStop => 'उत्तर सीमा';
+
+  @override
+  String get diagnosticsOutcomeError => 'त्रुटि';
+
+  @override
+  String diagnosticsContextWindow(int tokens) {
+    return '$tokens संदर्भ';
+  }
+
+  @override
+  String diagnosticsTtft(int ms) {
+    return 'TTFT $ms ms';
+  }
+
+  @override
+  String diagnosticsTokensPerSecond(String rate) {
+    return '$rate tok/s';
+  }
+
+  @override
+  String diagnosticsDurationSeconds(String seconds) {
+    return '$seconds सेकंड';
+  }
+
+  @override
+  String diagnosticsTokensInOut(String prompt, String completion) {
+    return '$prompt इनपुट / $completion आउटपुट';
+  }
+
+  @override
+  String diagnosticsMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count संदेश',
+      one: '1 संदेश',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diagnosticsTools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count टूल',
+      one: '1 टूल',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diagnosticsTemplate(String name) {
+    return 'टेम्पलेट $name';
+  }
+
+  @override
+  String diagnosticsThermal(String state) {
+    return 'थर्मल $state';
+  }
+
+  @override
+  String get diagnosticsCompacted => 'संपीड़ित';
+
+  @override
+  String get diagnosticsDropped => 'हटाया गया';
+
+  @override
+  String diagnosticsCompactedCount(int count) {
+    return '$count संपीड़ित';
+  }
+
+  @override
+  String diagnosticsDroppedCount(int count) {
+    return '$count हटाए गए';
+  }
+
+  @override
+  String diagnosticsCompactionDuration(String label, int ms) {
+    return '$label · $ms ms';
+  }
+
+  @override
+  String get privacyNetworkTitle => 'प्राइवेसी और नेटवर्क केंद्र';
+
+  @override
+  String get privacyNetworkStrictActive => 'सख्त ऑफ़लाइन मोड सक्रिय';
+
+  @override
+  String get privacyNetworkLocalFirst => 'लोकल-फ़र्स्ट इन्फ़रेंस सक्रिय';
+
+  @override
+  String get privacyNetworkStrictMode => 'सख्त ऑफ़लाइन मोड';
+
+  @override
+  String get privacyNetworkExternalSection => 'बाहरी कनेक्शन और सेवाएं';
+
+  @override
+  String get privacyNetworkAutoUpdate => 'GitHub स्वचालित अपडेट जाँच';
+
+  @override
+  String get privacyNetworkAutoUpdateOffTitle => 'स्वचालित अपडेट बंद करें?';
+
+  @override
+  String get privacyNetworkAutoUpdateOffBody =>
+      'Blorple नए GitHub रिलीज़ का स्वचालित पता लगाना बंद कर देगा। आपको अपडेट मैन्युअल रूप से जाँचने होंगे।';
+
+  @override
+  String get privacyNetworkTurnOff => 'बंद करें';
+
+  @override
+  String get privacyNetworkKeepOn => 'चालू रखें';
+
+  @override
+  String get privacyNetworkHuggingFace => 'Hugging Face मॉडल खोज';
+
+  @override
+  String get privacyNetworkWebSearch => 'वेब खोज';
+
+  @override
+  String get privacyNetworkGitHubSkills => 'GitHub स्किल इंस्टॉलेशन';
+
+  @override
+  String get privacyNetworkMlKit => 'Google ML Kit';
+
+  @override
+  String get privacyNetworkBundledFonts => 'बंडल किए गए लोकल फ़ॉन्ट';
+
+  @override
+  String get privacyNetworkOfflineOnly => 'केवल ऑफ़लाइन';
+
+  @override
+  String get activityLogTitle => 'गतिविधि ऑडिट ट्रेल';
+
+  @override
+  String get activityLogExportTooltip => 'लॉग निर्यात करें';
+
+  @override
+  String get activityLogClearTooltip => 'लॉग साफ़ करें';
+
+  @override
+  String get activityLogExportTitle => 'गतिविधि लॉग निर्यात करें';
+
+  @override
+  String get activityLogExportCsv => 'CSV (Excel/Sheets)';
+
+  @override
+  String get activityLogExportJson => 'JSON (कच्चा डेटा)';
+
+  @override
+  String get activityLogExportCsvSubject => 'गतिविधि लॉग (CSV)';
+
+  @override
+  String get activityLogExportJsonSubject => 'गतिविधि लॉग (JSON)';
+
+  @override
+  String get activityLogExportText => 'Blorple गतिविधि लॉग';
+
+  @override
+  String activityLogExportFailed(String error) {
+    return 'निर्यात विफल: $error';
+  }
+
+  @override
+  String get activityLogSearchHint => 'लॉग खोजें...';
+
+  @override
+  String get activityLogFilterAll => 'सभी';
+
+  @override
+  String get activityLogFilterChats => 'चैट';
+
+  @override
+  String get activityLogFilterPrompts => 'प्रॉम्प्ट';
+
+  @override
+  String get activityLogFilterSystem => 'सिस्टम';
+
+  @override
+  String get activityLogEmpty => 'अभी तक कोई गतिविधि लॉग नहीं';
+
+  @override
+  String get activityLogNoMatches => 'कोई मिलता-जुलता लॉग नहीं मिला';
+
+  @override
+  String get activityLogUnknownAction => 'अज्ञात';
+
+  @override
+  String get activityLogCopied => 'लॉग विवरण क्लिपबोर्ड पर कॉपी किया गया';
+
+  @override
+  String get activityLogToday => 'आज';
+
+  @override
+  String get activityLogYesterday => 'कल';
+
+  @override
+  String get activityLogClearTitle => 'ऑडिट ट्रेल साफ़ करें?';
+
+  @override
+  String get activityLogClearBody =>
+      'यह आपकी पूरी गतिविधि इतिहास को स्थायी रूप से हटा देगा। इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get activityLogClear => 'साफ़ करें';
+
+  @override
+  String get toolPermissionsTitle => 'कनेक्टर';
+
+  @override
+  String get toolPermissionsToolsTab => 'टूल';
+
+  @override
+  String get toolPermissionsAppPermissionsTab => 'ऐप अनुमतियाँ';
+
+  @override
+  String get toolPermissionsContextSection => 'संदर्भ और डिवाइस';
+
+  @override
+  String get toolPermissionsProductivitySection => 'उत्पादकता और ज्ञान';
+
+  @override
+  String get toolPermissionsAgentsSection => 'एजेंट और ऑटोमेशन';
+
+  @override
+  String get toolPermissionsLinksSection => 'लिंक और लोकल नेटवर्क';
+
+  @override
+  String get toolPermissionsLocalFolder => 'लोकल फ़ोल्डर / नॉलेज वॉल्ट';
+
+  @override
+  String get toolPermissionsLocalApi => 'लोकल API / LAN एंडपॉइंट';
+
+  @override
+  String get toolPermissionsLoopbackOnly =>
+      'केवल लूपबैक · सख्त ऑफ़लाइन द्वारा अवरुद्ध';
+
+  @override
+  String get toolPermissionsLanBadge => 'LAN';
+
+  @override
+  String get toolPermissionsRuntimeTitle =>
+      'हमेशा चालू दिनांक, समय और टेलीमेट्री';
+
+  @override
+  String toolPermissionsRuntimePreview(
+    String date,
+    String time,
+    String battery,
+    String thermal,
+  ) {
+    return '$date · $time · $battery% बैटरी · $thermal';
+  }
+
+  @override
+  String get toolPermissionsBadgeBlocked => 'अवरुद्ध';
+
+  @override
+  String get toolPermissionsBadgeOffline => 'ऑफ़लाइन';
+
+  @override
+  String get toolPermissionsBadgeLan => 'LAN';
+
+  @override
+  String get toolPermissionsBadgeApp => 'ऐप';
+
+  @override
+  String get toolPermissionsBadgeInternet => 'इंटरनेट';
+
+  @override
+  String toolPermissionsPersonasCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count पर्सोना',
+      one: '1 पर्सोना',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get toolPermissionsAppBanner =>
+      'Blorple आपके फ़ोन के असली डिफ़ॉल्ट ऐप का पता लगाता है। पढ़ने/लिखने की क्षमताएँ कॉन्फ़िगर करने, OS अनुमतियाँ देने या Android की प्रतिबंधित सेटिंग्स अनलॉक करने के लिए किसी भी ऐप पर टैप करें।';
+
+  @override
+  String get toolPermissionsDefaultApp => 'डिफ़ॉल्ट ऐप';
+
+  @override
+  String toolPermissionsNoAppFound(String app) {
+    return '$app के लिए कोई ऐप नहीं मिला';
+  }
+
+  @override
+  String get appearanceThemesTitle => 'दिखावट और थीम';
+
+  @override
+  String get appearancePreviewUser => 'नमस्ते! नया डिज़ाइन कैसा लग रहा है?';
+
+  @override
+  String get appearancePreviewAssistant =>
+      'तुरंत लाइव प्रीव्यू के साथ साफ़ लिक्विड ग्लास।';
+
+  @override
+  String get appearanceThemeSection => 'थीम';
+
+  @override
+  String get appearanceUserBubbleColor => 'उपयोगकर्ता बबल रंग';
+
+  @override
+  String get appearanceReset => 'रीसेट';
+
+  @override
+  String get appearanceTypographyLayout => 'टाइपोग्राफ़ी और लेआउट';
+
+  @override
+  String get appearanceBehavior => 'व्यवहार';
+
+  @override
+  String get appearanceFontSize => 'फ़ॉन्ट आकार';
+
+  @override
+  String get appearanceBubbleRadius => 'बबल रेडियस';
+
+  @override
+  String get appearancePadding => 'पैडिंग';
+
+  @override
+  String get appearanceHapticFeedback => 'हैप्टिक फ़ीडबैक';
+
+  @override
+  String get appearanceShowAvatars => 'अवतार दिखाएं';
+
+  @override
+  String get appearanceAnimatedIcons => 'एनिमेटेड आइकन';
+
+  @override
+  String get appearanceAsciiAnimations => 'ASCII एनिमेशन';
+
+  @override
+  String get appearanceThemeLight => 'हल्का';
+
+  @override
+  String get appearanceThemeDark => 'गहरा';
+
+  @override
+  String get appearanceThemeSystem => 'सिस्टम';
+
+  @override
+  String appearanceThemeSemantics(String theme) {
+    return '$theme थीम';
+  }
+
+  @override
+  String appearancePresetSemantics(String name) {
+    return '$name प्रीसेट';
+  }
+
+  @override
+  String get benchmarkTitle => 'प्रदर्शन बेंचमार्क';
+
+  @override
+  String get benchmarkShareTooltip => 'बेंचमार्क परिणाम साझा करें';
+
+  @override
+  String benchmarkShareText(
+    String model,
+    String backend,
+    String tps,
+    int ttft,
+    int tokens,
+    String seconds,
+    String arch,
+    String thermal,
+  ) {
+    return 'Blorple ऑन-डिवाइस बेंचमार्क\nमॉडल: $model\nबैकएंड: $backend\nडिकोड गति: $tps tok/s\nपहले टोकन तक समय: $ttft ms\nटोकन: $tokens, $seconds सेकंड में\nआर्किटेक्चर: $arch$thermal';
+  }
+
+  @override
+  String benchmarkShareThermalSuffix(String state) {
+    return ' · थर्मल: $state';
+  }
+
+  @override
+  String benchmarkShareSubject(String model) {
+    return 'Blorple बेंचमार्क · $model';
+  }
+
+  @override
+  String get benchmarkClearHistoryTooltip => 'इतिहास साफ़ करें';
+
+  @override
+  String get benchmarkClearHistoryTitle => 'बेंचमार्क इतिहास साफ़ करें?';
+
+  @override
+  String get benchmarkClearHistoryBody =>
+      'यह पिछले सभी लोकल प्रदर्शन लॉग हटा देगा।';
+
+  @override
+  String get benchmarkClearAction => 'साफ़ करें';
+
+  @override
+  String get benchmarkTargetModel => 'बेंचमार्क लक्ष्य मॉडल';
+
+  @override
+  String get benchmarkNoModels =>
+      'कोई मॉडल डाउनलोड या कनेक्ट नहीं है। बेंचमार्क करने के लिए कैटलॉग से मॉडल डाउनलोड करें या Ollama शुरू करें।';
+
+  @override
+  String benchmarkRuntimeNote(String backend) {
+    return 'रनटाइम: $backend. नेटवर्क व्यवहार कॉन्फ़िगर किए गए एंडपॉइंट और सख्त ऑफ़लाइन नीति का पालन करता है।';
+  }
+
+  @override
+  String benchmarkModelsLoadError(String error) {
+    return 'मॉडल लोड करने में त्रुटि: $error';
+  }
+
+  @override
+  String get benchmarkScenario => 'बेंचमार्क परिदृश्य';
+
+  @override
+  String get benchmarkQuickTest => 'त्वरित परीक्षण';
+
+  @override
+  String get benchmarkComplexReasoning => 'जटिल तर्क';
+
+  @override
+  String get benchmarkCustomPrompt => 'कस्टम प्रॉम्प्ट';
+
+  @override
+  String get benchmarkCustomPromptHint =>
+      'कस्टम परीक्षण प्रॉम्प्ट दर्ज करें...';
+
+  @override
+  String get benchmarkDefaultCustomPrompt =>
+      'किसी AI प्रोग्राम के लिए तीन शब्दों का आदर्श वाक्य संक्षेप में लिखें।';
+
+  @override
+  String get benchmarkStart => 'प्रदर्शन परीक्षण शुरू करें';
+
+  @override
+  String get benchmarkSelectModelFirst =>
+      'कृपया पहले एक मॉडल चुनें या डाउनलोड करें।';
+
+  @override
+  String get benchmarkStatusConnecting => 'मॉडल से कनेक्ट हो रहा है...';
+
+  @override
+  String get benchmarkStatusRunningPrompt =>
+      'परीक्षण प्रॉम्प्ट चल रहा है (TTFT मापा जा रहा है)...';
+
+  @override
+  String get benchmarkStatusGenerating => 'टोकन बनाए जा रहे हैं...';
+
+  @override
+  String get benchmarkStatusCompleted => 'पूर्ण!';
+
+  @override
+  String benchmarkStatusError(String error) {
+    return 'त्रुटि: $error';
+  }
+
+  @override
+  String get benchmarkLiveSpeed => 'लाइव गति';
+
+  @override
+  String get benchmarkApproxLiveTokens => 'अनुमानित लाइव टोकन';
+
+  @override
+  String get benchmarkElapsedTime => 'बीता समय';
+
+  @override
+  String benchmarkTpsValue(String rate) {
+    return '$rate t/s';
+  }
+
+  @override
+  String benchmarkApproxTokens(int count) {
+    return '~$count टोकन';
+  }
+
+  @override
+  String benchmarkElapsedSeconds(String seconds) {
+    return '$seconds सेकंड';
+  }
+
+  @override
+  String get benchmarkLatestResults => 'नवीनतम परिणाम';
+
+  @override
+  String get benchmarkGenerationSpeed => 'जनरेशन गति';
+
+  @override
+  String get benchmarkTimeToFirstToken => 'पहले टोकन तक समय';
+
+  @override
+  String get benchmarkEstimatedOutput => 'अनुमानित आउटपुट आकार';
+
+  @override
+  String get benchmarkMeasuredOutput => 'मापा गया आउटपुट आकार';
+
+  @override
+  String get benchmarkTotalDuration => 'कुल अवधि';
+
+  @override
+  String benchmarkTokenCount(int count) {
+    return '$count टोकन';
+  }
+
+  @override
+  String get benchmarkCopyReport => 'संगतता रिपोर्ट कॉपी करें';
+
+  @override
+  String get benchmarkCopyReportNote =>
+      'हार्डवेयर तथ्य और ये गति आंकड़े क्लिपबोर्ड पर कॉपी करता है। कोई प्रॉम्प्ट या आउटपुट शामिल नहीं हैं और कुछ भी अपलोड नहीं होता; चाहें तो इसे GitHub रिपोर्ट में पेस्ट करें।';
+
+  @override
+  String get benchmarkReportCopied =>
+      'रिपोर्ट कॉपी हो गई। कुछ भी अपलोड नहीं हुआ; साझा करना चाहें तो इसे GitHub संगतता रिपोर्ट में पेस्ट करें।';
+
+  @override
+  String benchmarkReportFailed(String error) {
+    return 'रिपोर्ट नहीं बन सकी: $error';
+  }
+
+  @override
+  String get benchmarkHistoryTitle => 'बेंचमार्क इतिहास';
+
+  @override
+  String get benchmarkNoPastRuns => 'कोई पिछला रन नहीं';
+
+  @override
+  String benchmarkHistorySummary(String tps, int ttft) {
+    return '$tps t/s • ${ttft}ms TTFT';
+  }
+
+  @override
+  String benchmarkHistoryModel(String model, String promptType) {
+    return 'मॉडल: $model ($promptType)';
+  }
+
+  @override
+  String benchmarkHistoryDate(String date) {
+    return 'दिनांक: $date';
+  }
+
+  @override
+  String benchmarkHistoryBackendDevice(
+    String backend,
+    String device,
+    String thermal,
+  ) {
+    return 'बैकएंड: $backend · डिवाइस: $device$thermal';
+  }
+
+  @override
+  String benchmarkHistoryThermalSuffix(String state) {
+    return ' · थर्मल: $state';
+  }
+
+  @override
+  String get benchmarkTokenCountEstimated => 'टोकन संख्या अनुमानित है।';
 }

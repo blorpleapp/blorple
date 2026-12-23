@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/providers.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../chat/domain/models/system_prompt.dart';
 
 class PromptManagementScreen extends ConsumerWidget {
@@ -13,6 +14,7 @@ class PromptManagementScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final storage = ref.watch(storageServiceProvider);
+    final l10n = AppLocalizations.of(context);
 
     final router = GoRouter.maybeOf(context);
     final canPop =
@@ -27,7 +29,7 @@ class PromptManagementScreen extends ConsumerWidget {
       child: Scaffold(
         extendBodyBehindAppBar: true,
         appBar: LiquidGlassDetachedAppBar(
-          title: 'System Prompts Library',
+          title: l10n.promptLibraryTitle,
           onBack: () {
             if (GoRouter.of(context).canPop()) {
               context.pop();
@@ -38,7 +40,7 @@ class PromptManagementScreen extends ConsumerWidget {
           actions: [
             IconButton(
               icon: const AppIcon(AppIcons.add),
-              tooltip: 'Add new prompt',
+              tooltip: l10n.promptLibraryAdd,
               onPressed: () {
                 HapticFeedback.lightImpact();
                 context.go('/settings/prompts/details/new');
@@ -68,7 +70,7 @@ class PromptManagementScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'No saved prompts yet',
+                        l10n.promptLibraryEmptyTitle,
                         style:
                             Theme.of(context).textTheme.titleMedium?.copyWith(
                                   color: Theme.of(context)
@@ -78,7 +80,7 @@ class PromptManagementScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Create custom system prompts to\nreuse across your chats.',
+                        l10n.promptLibraryEmptyBody,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: Theme.of(
@@ -96,7 +98,7 @@ class PromptManagementScreen extends ConsumerWidget {
                           context.go('/settings/prompts/details/new');
                         },
                         icon: const AppIcon(AppIcons.add),
-                        label: const Text('Create Prompt'),
+                        label: Text(l10n.promptLibraryCreate),
                       ),
                     ],
                   ),

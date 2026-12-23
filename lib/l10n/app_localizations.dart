@@ -103,7 +103,7 @@ abstract class AppLocalizations {
     Locale('hi'),
     Locale('ja'),
     Locale('ko'),
-    Locale('zh')
+    Locale('zh'),
   ];
 
   /// No description provided for @appTitle.
@@ -1233,7 +1233,11 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{phase} · {percent}% · {downloaded} of {total} MB'**
   String setupProgress(
-      String phase, String percent, String downloaded, String total);
+    String phase,
+    String percent,
+    String downloaded,
+    String total,
+  );
 
   /// No description provided for @setupCancelDownload.
   ///
@@ -1342,7 +1346,10 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This device: {totalRam} RAM ({freeRam} free), {freeStorage} storage free.'**
   String setupDeviceSummary(
-      String totalRam, String freeRam, String freeStorage);
+    String totalRam,
+    String freeRam,
+    String freeStorage,
+  );
 
   /// No description provided for @setupPhaseDownloading.
   ///
@@ -4775,6 +4782,1457 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get computersRetry;
+
+  /// No description provided for @templateManagementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message Templates'**
+  String get templateManagementTitle;
+
+  /// No description provided for @templateManagementCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get templateManagementCopied;
+
+  /// No description provided for @networkAuditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network Audit Log'**
+  String get networkAuditTitle;
+
+  /// No description provided for @networkAuditRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get networkAuditRefresh;
+
+  /// No description provided for @networkAuditEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No external connections recorded in this session.'**
+  String get networkAuditEmpty;
+
+  /// No description provided for @networkAuditPurposePairedHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired computer'**
+  String get networkAuditPurposePairedHost;
+
+  /// No description provided for @networkAuditPurposeHostDiscovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for computers'**
+  String get networkAuditPurposeHostDiscovery;
+
+  /// No description provided for @promptLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System Prompts Library'**
+  String get promptLibraryTitle;
+
+  /// No description provided for @promptLibraryAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new prompt'**
+  String get promptLibraryAdd;
+
+  /// No description provided for @promptLibraryEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved prompts yet'**
+  String get promptLibraryEmptyTitle;
+
+  /// No description provided for @promptLibraryEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom system prompts to\nreuse across your chats.'**
+  String get promptLibraryEmptyBody;
+
+  /// No description provided for @promptLibraryCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Prompt'**
+  String get promptLibraryCreate;
+
+  /// No description provided for @promptDetailsCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt created'**
+  String get promptDetailsCreated;
+
+  /// No description provided for @promptDetailsUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt updated'**
+  String get promptDetailsUpdated;
+
+  /// No description provided for @promptDetailsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Prompt?'**
+  String get promptDetailsDeleteTitle;
+
+  /// No description provided for @promptDetailsDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete \"{title}\"?'**
+  String promptDetailsDeleteBody(String title);
+
+  /// No description provided for @promptDetailsNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New System Prompt'**
+  String get promptDetailsNewTitle;
+
+  /// No description provided for @promptDetailsEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Prompt'**
+  String get promptDetailsEditTitle;
+
+  /// No description provided for @promptDetailsDeleteTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Prompt'**
+  String get promptDetailsDeleteTooltip;
+
+  /// No description provided for @promptDetailsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get promptDetailsDelete;
+
+  /// No description provided for @promptDetailsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get promptDetailsSave;
+
+  /// No description provided for @promptDetailsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt Details'**
+  String get promptDetailsSection;
+
+  /// No description provided for @promptDetailsTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get promptDetailsTitleLabel;
+
+  /// No description provided for @promptDetailsTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Python Expert, Creative Writer'**
+  String get promptDetailsTitleHint;
+
+  /// No description provided for @promptDetailsTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a title'**
+  String get promptDetailsTitleRequired;
+
+  /// No description provided for @promptDetailsInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get promptDetailsInstructions;
+
+  /// No description provided for @promptDetailsInstructionsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Define the persona and rules for the AI model.'**
+  String get promptDetailsInstructionsHelp;
+
+  /// No description provided for @promptDetailsContentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You are a helpful assistant who...'**
+  String get promptDetailsContentHint;
+
+  /// No description provided for @promptDetailsContentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the prompt content'**
+  String get promptDetailsContentRequired;
+
+  /// No description provided for @notesDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note?'**
+  String get notesDeleteTitle;
+
+  /// No description provided for @notesDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" will be removed from this device.'**
+  String notesDeleteBody(String title);
+
+  /// No description provided for @notesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get notesDelete;
+
+  /// No description provided for @notesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notesTitle;
+
+  /// No description provided for @notesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
+  String get notesEmpty;
+
+  /// No description provided for @notesActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Note actions'**
+  String get notesActions;
+
+  /// No description provided for @notesCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Note copied.'**
+  String get notesCopied;
+
+  /// No description provided for @notesCopyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get notesCopyText;
+
+  /// No description provided for @notesEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get notesEditTitle;
+
+  /// No description provided for @notesSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get notesSave;
+
+  /// No description provided for @notesTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get notesTitleLabel;
+
+  /// No description provided for @notesContentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get notesContentLabel;
+
+  /// No description provided for @notesValidationError.
+  ///
+  /// In en, this message translates to:
+  /// **'A note needs both a title and some text.'**
+  String get notesValidationError;
+
+  /// No description provided for @docsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Documentation'**
+  String get docsTitle;
+
+  /// No description provided for @promptLabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt Lab'**
+  String get promptLabTitle;
+
+  /// No description provided for @promptLabDefaultSystemPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'You are an expert software engineer. Explain concepts clearly.'**
+  String get promptLabDefaultSystemPrompt;
+
+  /// No description provided for @promptLabDefaultUserPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain {placeholder} with a concise example.'**
+  String promptLabDefaultUserPrompt(String placeholder);
+
+  /// No description provided for @promptLabDefaultVariable.
+  ///
+  /// In en, this message translates to:
+  /// **'recursion in Dart'**
+  String get promptLabDefaultVariable;
+
+  /// No description provided for @promptLabOutputTokensMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} measured output tokens'**
+  String promptLabOutputTokensMeasured(int count);
+
+  /// No description provided for @promptLabOutputTokensEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} estimated output tokens'**
+  String promptLabOutputTokensEstimated(int count);
+
+  /// No description provided for @promptLabOutputTokensUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'output token count unavailable'**
+  String get promptLabOutputTokensUnavailable;
+
+  /// No description provided for @promptLabTokenRate.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} tokens/sec'**
+  String promptLabTokenRate(String rate);
+
+  /// No description provided for @promptLabTokenRateEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} tokens/sec (estimated token count)'**
+  String promptLabTokenRateEstimated(String rate);
+
+  /// No description provided for @promptLabTokenRateUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'token speed unavailable'**
+  String get promptLabTokenRateUnavailable;
+
+  /// No description provided for @promptLabResultModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: {model}'**
+  String promptLabResultModel(String model);
+
+  /// No description provided for @promptLabResultLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'Latency: {ms} ms'**
+  String promptLabResultLatency(int ms);
+
+  /// No description provided for @promptLabResultMetrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Metrics: {tokens} · {rate}'**
+  String promptLabResultMetrics(String tokens, String rate);
+
+  /// No description provided for @promptLabResultParameters.
+  ///
+  /// In en, this message translates to:
+  /// **'Parameters applied: temperature {temperature}, top_p {topP}, top_k {topK}, max_tokens {maxTokens}'**
+  String promptLabResultParameters(
+    String temperature,
+    String topP,
+    String topK,
+    String maxTokens,
+  );
+
+  /// No description provided for @promptLabExperimentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Experiment failed: {error}'**
+  String promptLabExperimentFailed(String error);
+
+  /// No description provided for @promptLabModelsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load models: {error}'**
+  String promptLabModelsLoadError(String error);
+
+  /// No description provided for @promptLabNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'No runnable model'**
+  String get promptLabNoModel;
+
+  /// No description provided for @promptLabModelSection.
+  ///
+  /// In en, this message translates to:
+  /// **'MODEL'**
+  String get promptLabModelSection;
+
+  /// No description provided for @promptLabSelectModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Model'**
+  String get promptLabSelectModel;
+
+  /// No description provided for @promptLabSystemPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'System prompt'**
+  String get promptLabSystemPrompt;
+
+  /// No description provided for @promptLabUserPromptTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'User prompt template'**
+  String get promptLabUserPromptTemplate;
+
+  /// No description provided for @promptLabUserPromptHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {placeholder} to insert the variable below.'**
+  String promptLabUserPromptHelper(String placeholder);
+
+  /// No description provided for @promptLabVariableValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable value'**
+  String get promptLabVariableValue;
+
+  /// No description provided for @promptLabTemperatureHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher values increase creativity and variety.'**
+  String get promptLabTemperatureHint;
+
+  /// No description provided for @promptLabTopPHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls diversity via nucleus sampling.'**
+  String get promptLabTopPHint;
+
+  /// No description provided for @promptLabTopK.
+  ///
+  /// In en, this message translates to:
+  /// **'Top K'**
+  String get promptLabTopK;
+
+  /// No description provided for @promptLabTopKHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits token selection to top K candidates.'**
+  String get promptLabTopKHint;
+
+  /// No description provided for @promptLabMaxTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Max tokens'**
+  String get promptLabMaxTokens;
+
+  /// No description provided for @promptLabReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get promptLabReset;
+
+  /// No description provided for @promptLabRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running…'**
+  String get promptLabRunning;
+
+  /// No description provided for @promptLabRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run experiment'**
+  String get promptLabRun;
+
+  /// No description provided for @promptLabOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Experiment output'**
+  String get promptLabOutput;
+
+  /// No description provided for @diagnosticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get diagnosticsTitle;
+
+  /// No description provided for @diagnosticsCopyTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get diagnosticsCopyTooltip;
+
+  /// No description provided for @diagnosticsShareTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get diagnosticsShareTooltip;
+
+  /// No description provided for @diagnosticsClearTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get diagnosticsClearTooltip;
+
+  /// No description provided for @diagnosticsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics copied'**
+  String get diagnosticsCopied;
+
+  /// No description provided for @diagnosticsShareSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple Diagnostics'**
+  String get diagnosticsShareSubject;
+
+  /// No description provided for @diagnosticsClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear diagnostics?'**
+  String get diagnosticsClearTitle;
+
+  /// No description provided for @diagnosticsClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all saved turn diagnostics from this device.'**
+  String get diagnosticsClearBody;
+
+  /// No description provided for @diagnosticsClearAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get diagnosticsClearAction;
+
+  /// No description provided for @diagnosticsCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics cleared'**
+  String get diagnosticsCleared;
+
+  /// No description provided for @diagnosticsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No diagnostics yet'**
+  String get diagnosticsEmpty;
+
+  /// No description provided for @diagnosticsOutcomeCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get diagnosticsOutcomeCompleted;
+
+  /// No description provided for @diagnosticsOutcomeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get diagnosticsOutcomeCancelled;
+
+  /// No description provided for @diagnosticsOutcomeThermalStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Thermal stop'**
+  String get diagnosticsOutcomeThermalStop;
+
+  /// No description provided for @diagnosticsOutcomeBudgetStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply limit'**
+  String get diagnosticsOutcomeBudgetStop;
+
+  /// No description provided for @diagnosticsOutcomeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get diagnosticsOutcomeError;
+
+  /// No description provided for @diagnosticsContextWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'{tokens} ctx'**
+  String diagnosticsContextWindow(int tokens);
+
+  /// No description provided for @diagnosticsTtft.
+  ///
+  /// In en, this message translates to:
+  /// **'TTFT {ms} ms'**
+  String diagnosticsTtft(int ms);
+
+  /// No description provided for @diagnosticsTokensPerSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} tok/s'**
+  String diagnosticsTokensPerSecond(String rate);
+
+  /// No description provided for @diagnosticsDurationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String diagnosticsDurationSeconds(String seconds);
+
+  /// No description provided for @diagnosticsTokensInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{prompt} in / {completion} out'**
+  String diagnosticsTokensInOut(String prompt, String completion);
+
+  /// No description provided for @diagnosticsMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 msg} other{{count} msgs}}'**
+  String diagnosticsMessages(int count);
+
+  /// No description provided for @diagnosticsTools.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tool} other{{count} tools}}'**
+  String diagnosticsTools(int count);
+
+  /// No description provided for @diagnosticsTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Template {name}'**
+  String diagnosticsTemplate(String name);
+
+  /// No description provided for @diagnosticsThermal.
+  ///
+  /// In en, this message translates to:
+  /// **'Thermal {state}'**
+  String diagnosticsThermal(String state);
+
+  /// No description provided for @diagnosticsCompacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Compacted'**
+  String get diagnosticsCompacted;
+
+  /// No description provided for @diagnosticsDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropped'**
+  String get diagnosticsDropped;
+
+  /// No description provided for @diagnosticsCompactedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Compacted {count}'**
+  String diagnosticsCompactedCount(int count);
+
+  /// No description provided for @diagnosticsDroppedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropped {count}'**
+  String diagnosticsDroppedCount(int count);
+
+  /// No description provided for @diagnosticsCompactionDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} · {ms} ms'**
+  String diagnosticsCompactionDuration(String label, int ms);
+
+  /// No description provided for @privacyNetworkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & Network Centre'**
+  String get privacyNetworkTitle;
+
+  /// No description provided for @privacyNetworkStrictActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict Offline Mode Active'**
+  String get privacyNetworkStrictActive;
+
+  /// No description provided for @privacyNetworkLocalFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Local-First Inference Active'**
+  String get privacyNetworkLocalFirst;
+
+  /// No description provided for @privacyNetworkStrictMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict Offline Mode'**
+  String get privacyNetworkStrictMode;
+
+  /// No description provided for @privacyNetworkExternalSection.
+  ///
+  /// In en, this message translates to:
+  /// **'External Connections & Services'**
+  String get privacyNetworkExternalSection;
+
+  /// No description provided for @privacyNetworkAutoUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic GitHub Update Check'**
+  String get privacyNetworkAutoUpdate;
+
+  /// No description provided for @privacyNetworkAutoUpdateOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn Off Automatic Updates?'**
+  String get privacyNetworkAutoUpdateOffTitle;
+
+  /// No description provided for @privacyNetworkAutoUpdateOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple will stop automatically detecting new GitHub releases. You will need to check for updates manually.'**
+  String get privacyNetworkAutoUpdateOffBody;
+
+  /// No description provided for @privacyNetworkTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn Off'**
+  String get privacyNetworkTurnOff;
+
+  /// No description provided for @privacyNetworkKeepOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep On'**
+  String get privacyNetworkKeepOn;
+
+  /// No description provided for @privacyNetworkHuggingFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Hugging Face Model Discovery'**
+  String get privacyNetworkHuggingFace;
+
+  /// No description provided for @privacyNetworkWebSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Web Search'**
+  String get privacyNetworkWebSearch;
+
+  /// No description provided for @privacyNetworkGitHubSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub Skill Installation'**
+  String get privacyNetworkGitHubSkills;
+
+  /// No description provided for @privacyNetworkMlKit.
+  ///
+  /// In en, this message translates to:
+  /// **'Google ML Kit'**
+  String get privacyNetworkMlKit;
+
+  /// No description provided for @privacyNetworkBundledFonts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundled Local Fonts'**
+  String get privacyNetworkBundledFonts;
+
+  /// No description provided for @privacyNetworkOfflineOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline Only'**
+  String get privacyNetworkOfflineOnly;
+
+  /// No description provided for @activityLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity Audit Trail'**
+  String get activityLogTitle;
+
+  /// No description provided for @activityLogExportTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Logs'**
+  String get activityLogExportTooltip;
+
+  /// No description provided for @activityLogClearTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Logs'**
+  String get activityLogClearTooltip;
+
+  /// No description provided for @activityLogExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Activity Logs'**
+  String get activityLogExportTitle;
+
+  /// No description provided for @activityLogExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV (Excel/Sheets)'**
+  String get activityLogExportCsv;
+
+  /// No description provided for @activityLogExportJson.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON (Raw Data)'**
+  String get activityLogExportJson;
+
+  /// No description provided for @activityLogExportCsvSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity Logs (CSV)'**
+  String get activityLogExportCsvSubject;
+
+  /// No description provided for @activityLogExportJsonSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity Logs (JSON)'**
+  String get activityLogExportJsonSubject;
+
+  /// No description provided for @activityLogExportText.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple Activity Logs'**
+  String get activityLogExportText;
+
+  /// No description provided for @activityLogExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String activityLogExportFailed(String error);
+
+  /// No description provided for @activityLogSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search logs...'**
+  String get activityLogSearchHint;
+
+  /// No description provided for @activityLogFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get activityLogFilterAll;
+
+  /// No description provided for @activityLogFilterChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get activityLogFilterChats;
+
+  /// No description provided for @activityLogFilterPrompts.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompts'**
+  String get activityLogFilterPrompts;
+
+  /// No description provided for @activityLogFilterSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get activityLogFilterSystem;
+
+  /// No description provided for @activityLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity logs yet'**
+  String get activityLogEmpty;
+
+  /// No description provided for @activityLogNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching logs found'**
+  String get activityLogNoMatches;
+
+  /// No description provided for @activityLogUnknownAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get activityLogUnknownAction;
+
+  /// No description provided for @activityLogCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Log details copied to clipboard'**
+  String get activityLogCopied;
+
+  /// No description provided for @activityLogToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get activityLogToday;
+
+  /// No description provided for @activityLogYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get activityLogYesterday;
+
+  /// No description provided for @activityLogClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Audit Trail?'**
+  String get activityLogClearTitle;
+
+  /// No description provided for @activityLogClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will permanently delete your entire activity history. This action cannot be undone.'**
+  String get activityLogClearBody;
+
+  /// No description provided for @activityLogClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get activityLogClear;
+
+  /// No description provided for @toolPermissionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connectors'**
+  String get toolPermissionsTitle;
+
+  /// No description provided for @toolPermissionsToolsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get toolPermissionsToolsTab;
+
+  /// No description provided for @toolPermissionsAppPermissionsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'App permissions'**
+  String get toolPermissionsAppPermissionsTab;
+
+  /// No description provided for @toolPermissionsContextSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Context & Device'**
+  String get toolPermissionsContextSection;
+
+  /// No description provided for @toolPermissionsProductivitySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity & Knowledge'**
+  String get toolPermissionsProductivitySection;
+
+  /// No description provided for @toolPermissionsAgentsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents & Automation'**
+  String get toolPermissionsAgentsSection;
+
+  /// No description provided for @toolPermissionsLinksSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Links & Local Network'**
+  String get toolPermissionsLinksSection;
+
+  /// No description provided for @toolPermissionsLocalFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Folder / Knowledge Vault'**
+  String get toolPermissionsLocalFolder;
+
+  /// No description provided for @toolPermissionsLocalApi.
+  ///
+  /// In en, this message translates to:
+  /// **'Local API / LAN Endpoints'**
+  String get toolPermissionsLocalApi;
+
+  /// No description provided for @toolPermissionsLoopbackOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Loopback only · blocked by Strict Offline'**
+  String get toolPermissionsLoopbackOnly;
+
+  /// No description provided for @toolPermissionsLanBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN'**
+  String get toolPermissionsLanBadge;
+
+  /// No description provided for @toolPermissionsRuntimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Always-On Date, Time & Telemetry'**
+  String get toolPermissionsRuntimeTitle;
+
+  /// No description provided for @toolPermissionsRuntimePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {time} · {battery}% battery · {thermal}'**
+  String toolPermissionsRuntimePreview(
+    String date,
+    String time,
+    String battery,
+    String thermal,
+  );
+
+  /// No description provided for @toolPermissionsBadgeBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get toolPermissionsBadgeBlocked;
+
+  /// No description provided for @toolPermissionsBadgeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get toolPermissionsBadgeOffline;
+
+  /// No description provided for @toolPermissionsBadgeLan.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN'**
+  String get toolPermissionsBadgeLan;
+
+  /// No description provided for @toolPermissionsBadgeApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get toolPermissionsBadgeApp;
+
+  /// No description provided for @toolPermissionsBadgeInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet'**
+  String get toolPermissionsBadgeInternet;
+
+  /// No description provided for @toolPermissionsPersonasCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 persona} other{{count} personas}}'**
+  String toolPermissionsPersonasCount(int count);
+
+  /// No description provided for @toolPermissionsAppBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple detects your phone\'s real default apps. Tap any app to configure read/write capabilities, grant OS permissions, or unlock Android Restricted Settings.'**
+  String get toolPermissionsAppBanner;
+
+  /// No description provided for @toolPermissionsDefaultApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Default app'**
+  String get toolPermissionsDefaultApp;
+
+  /// No description provided for @toolPermissionsNoAppFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No app found for {app}'**
+  String toolPermissionsNoAppFound(String app);
+
+  /// No description provided for @appearanceThemesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & Themes'**
+  String get appearanceThemesTitle;
+
+  /// No description provided for @appearancePreviewUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Hey! How does the new design look?'**
+  String get appearancePreviewUser;
+
+  /// No description provided for @appearancePreviewAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean Liquid Glass with instant live preview.'**
+  String get appearancePreviewAssistant;
+
+  /// No description provided for @appearanceThemeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get appearanceThemeSection;
+
+  /// No description provided for @appearanceUserBubbleColor.
+  ///
+  /// In en, this message translates to:
+  /// **'User Bubble Color'**
+  String get appearanceUserBubbleColor;
+
+  /// No description provided for @appearanceReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get appearanceReset;
+
+  /// No description provided for @appearanceTypographyLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Typography & Layout'**
+  String get appearanceTypographyLayout;
+
+  /// No description provided for @appearanceBehavior.
+  ///
+  /// In en, this message translates to:
+  /// **'Behavior'**
+  String get appearanceBehavior;
+
+  /// No description provided for @appearanceFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Font Size'**
+  String get appearanceFontSize;
+
+  /// No description provided for @appearanceBubbleRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubble Radius'**
+  String get appearanceBubbleRadius;
+
+  /// No description provided for @appearancePadding.
+  ///
+  /// In en, this message translates to:
+  /// **'Padding'**
+  String get appearancePadding;
+
+  /// No description provided for @appearanceHapticFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic Feedback'**
+  String get appearanceHapticFeedback;
+
+  /// No description provided for @appearanceShowAvatars.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Avatars'**
+  String get appearanceShowAvatars;
+
+  /// No description provided for @appearanceAnimatedIcons.
+  ///
+  /// In en, this message translates to:
+  /// **'Animated icons'**
+  String get appearanceAnimatedIcons;
+
+  /// No description provided for @appearanceAsciiAnimations.
+  ///
+  /// In en, this message translates to:
+  /// **'ASCII animations'**
+  String get appearanceAsciiAnimations;
+
+  /// No description provided for @appearanceThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get appearanceThemeLight;
+
+  /// No description provided for @appearanceThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get appearanceThemeDark;
+
+  /// No description provided for @appearanceThemeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get appearanceThemeSystem;
+
+  /// No description provided for @appearanceThemeSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{theme} theme'**
+  String appearanceThemeSemantics(String theme);
+
+  /// No description provided for @appearancePresetSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} preset'**
+  String appearancePresetSemantics(String name);
+
+  /// No description provided for @benchmarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance Benchmark'**
+  String get benchmarkTitle;
+
+  /// No description provided for @benchmarkShareTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Benchmark Result'**
+  String get benchmarkShareTooltip;
+
+  /// No description provided for @benchmarkShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple On-Device Benchmark\nModel: {model}\nBackend: {backend}\nDecode speed: {tps} tok/s\nTime to first token: {ttft} ms\nTokens: {tokens} in {seconds}s\nArchitecture: {arch}{thermal}'**
+  String benchmarkShareText(
+    String model,
+    String backend,
+    String tps,
+    int ttft,
+    int tokens,
+    String seconds,
+    String arch,
+    String thermal,
+  );
+
+  /// No description provided for @benchmarkShareThermalSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **' · Thermal: {state}'**
+  String benchmarkShareThermalSuffix(String state);
+
+  /// No description provided for @benchmarkShareSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple Benchmark · {model}'**
+  String benchmarkShareSubject(String model);
+
+  /// No description provided for @benchmarkClearHistoryTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear History'**
+  String get benchmarkClearHistoryTooltip;
+
+  /// No description provided for @benchmarkClearHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Benchmark History?'**
+  String get benchmarkClearHistoryTitle;
+
+  /// No description provided for @benchmarkClearHistoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will delete all past local performance logs.'**
+  String get benchmarkClearHistoryBody;
+
+  /// No description provided for @benchmarkClearAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get benchmarkClearAction;
+
+  /// No description provided for @benchmarkTargetModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmark Target Model'**
+  String get benchmarkTargetModel;
+
+  /// No description provided for @benchmarkNoModels.
+  ///
+  /// In en, this message translates to:
+  /// **'No models downloaded or connected. Go to the Catalog to download a model or start Ollama to perform a benchmark.'**
+  String get benchmarkNoModels;
+
+  /// No description provided for @benchmarkRuntimeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime: {backend}. Network behavior follows the configured endpoint and Strict Offline policy.'**
+  String benchmarkRuntimeNote(String backend);
+
+  /// No description provided for @benchmarkModelsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading models: {error}'**
+  String benchmarkModelsLoadError(String error);
+
+  /// No description provided for @benchmarkScenario.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmark Scenario'**
+  String get benchmarkScenario;
+
+  /// No description provided for @benchmarkQuickTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Test'**
+  String get benchmarkQuickTest;
+
+  /// No description provided for @benchmarkComplexReasoning.
+  ///
+  /// In en, this message translates to:
+  /// **'Complex Reasoning'**
+  String get benchmarkComplexReasoning;
+
+  /// No description provided for @benchmarkCustomPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Prompt'**
+  String get benchmarkCustomPrompt;
+
+  /// No description provided for @benchmarkCustomPromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter custom test prompt...'**
+  String get benchmarkCustomPromptHint;
+
+  /// No description provided for @benchmarkDefaultCustomPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Briefly write a three-word motto for an AI program.'**
+  String get benchmarkDefaultCustomPrompt;
+
+  /// No description provided for @benchmarkStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Performance Test'**
+  String get benchmarkStart;
+
+  /// No description provided for @benchmarkSelectModelFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select or download a model first.'**
+  String get benchmarkSelectModelFirst;
+
+  /// No description provided for @benchmarkStatusConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to model...'**
+  String get benchmarkStatusConnecting;
+
+  /// No description provided for @benchmarkStatusRunningPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Running test prompt (measuring TTFT)...'**
+  String get benchmarkStatusRunningPrompt;
+
+  /// No description provided for @benchmarkStatusGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating tokens...'**
+  String get benchmarkStatusGenerating;
+
+  /// No description provided for @benchmarkStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed!'**
+  String get benchmarkStatusCompleted;
+
+  /// No description provided for @benchmarkStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
+  String benchmarkStatusError(String error);
+
+  /// No description provided for @benchmarkLiveSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Speed'**
+  String get benchmarkLiveSpeed;
+
+  /// No description provided for @benchmarkApproxLiveTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Approx. live tokens'**
+  String get benchmarkApproxLiveTokens;
+
+  /// No description provided for @benchmarkElapsedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed Time'**
+  String get benchmarkElapsedTime;
+
+  /// No description provided for @benchmarkTpsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} t/s'**
+  String benchmarkTpsValue(String rate);
+
+  /// No description provided for @benchmarkApproxTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'~{count} tokens'**
+  String benchmarkApproxTokens(int count);
+
+  /// No description provided for @benchmarkElapsedSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String benchmarkElapsedSeconds(String seconds);
+
+  /// No description provided for @benchmarkLatestResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Results'**
+  String get benchmarkLatestResults;
+
+  /// No description provided for @benchmarkGenerationSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Generation Speed'**
+  String get benchmarkGenerationSpeed;
+
+  /// No description provided for @benchmarkTimeToFirstToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to 1st Token'**
+  String get benchmarkTimeToFirstToken;
+
+  /// No description provided for @benchmarkEstimatedOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated output size'**
+  String get benchmarkEstimatedOutput;
+
+  /// No description provided for @benchmarkMeasuredOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured output size'**
+  String get benchmarkMeasuredOutput;
+
+  /// No description provided for @benchmarkTotalDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Duration'**
+  String get benchmarkTotalDuration;
+
+  /// No description provided for @benchmarkTokenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tokens'**
+  String benchmarkTokenCount(int count);
+
+  /// No description provided for @benchmarkCopyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy compatibility report'**
+  String get benchmarkCopyReport;
+
+  /// No description provided for @benchmarkCopyReportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies hardware facts and these speed figures to the clipboard. No prompts or outputs are included and nothing is uploaded; paste it into a GitHub report if you choose.'**
+  String get benchmarkCopyReportNote;
+
+  /// No description provided for @benchmarkReportCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Report copied. Nothing was uploaded; paste it into a GitHub compatibility report if you want to share it.'**
+  String get benchmarkReportCopied;
+
+  /// No description provided for @benchmarkReportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not build the report: {error}'**
+  String benchmarkReportFailed(String error);
+
+  /// No description provided for @benchmarkHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmark History'**
+  String get benchmarkHistoryTitle;
+
+  /// No description provided for @benchmarkNoPastRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'No past runs'**
+  String get benchmarkNoPastRuns;
+
+  /// No description provided for @benchmarkHistorySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{tps} t/s • {ttft}ms TTFT'**
+  String benchmarkHistorySummary(String tps, int ttft);
+
+  /// No description provided for @benchmarkHistoryModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: {model} ({promptType})'**
+  String benchmarkHistoryModel(String model, String promptType);
+
+  /// No description provided for @benchmarkHistoryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date: {date}'**
+  String benchmarkHistoryDate(String date);
+
+  /// No description provided for @benchmarkHistoryBackendDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Backend: {backend} · Device: {device}{thermal}'**
+  String benchmarkHistoryBackendDevice(
+    String backend,
+    String device,
+    String thermal,
+  );
+
+  /// No description provided for @benchmarkHistoryThermalSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **' · Thermal: {state}'**
+  String benchmarkHistoryThermalSuffix(String state);
+
+  /// No description provided for @benchmarkTokenCountEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Token count is estimated.'**
+  String get benchmarkTokenCountEstimated;
 }
 
 class _AppLocalizationsDelegate
@@ -4793,7 +6251,7 @@ class _AppLocalizationsDelegate
         'hi',
         'ja',
         'ko',
-        'zh'
+        'zh',
       ].contains(locale.languageCode);
 
   @override
@@ -4818,8 +6276,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

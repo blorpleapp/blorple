@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/providers.dart';
 import '../../../../design_system/components/glass_app_bar.dart';
 import '../../../../core/widgets/m3_empty_state.dart';
+import '../../../../l10n/app_localizations.dart';
 
 /// Lists, reads, edits and deletes notes (including those created by the
 /// `notes` tool after the user confirmed it). Notes are stored locally and are
@@ -45,19 +46,20 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   }
 
   Future<void> _delete(Map<String, dynamic> note) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (dialogContext) => GlassDialog.alert(
-        title: const Text('Delete note?'),
-        content: Text('"${note['title']}" will be removed from this device.'),
+        title: Text(l10n.notesDeleteTitle),
+        content: Text(l10n.notesDeleteBody(note['title'] as String)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
+            child: Text(l10n.notesDelete),
           ),
         ],
       ),
@@ -72,19 +74,20 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Notes',
+        title: l10n.notesTitle,
         onBack: () => context.pop(),
       ),
       body: _notes.isEmpty
           ? Padding(
               padding: EdgeInsets.only(top: topInset),
-              child: const M3EmptyState(
+              child: M3EmptyState(
                 icon: Icons.sticky_note_2_outlined,
-                title: 'No notes yet',
+                title: l10n.notesEmpty,
               ),
             )
           : ListView.separated(
@@ -109,7 +112,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                     ),
                     onTap: () => _edit(note),
                     trailing: GlassMenuButton<String>(
-                      tooltip: 'Note actions',
+                      tooltip: l10n.notesActions,
                       onSelected: (value) async {
                         if (value == 'copy') {
                           await Clipboard.setData(
@@ -117,21 +120,21 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                           );
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Note copied.')),
+                            SnackBar(content: Text(l10n.notesCopied)),
                           );
                         } else if (value == 'delete') {
                           await _delete(note);
                         }
                       },
-                      itemBuilder: (_) => const [
+                      itemBuilder: (_) => [
                         GlassMenuItem(
                           value: 'copy',
-                          label: 'Copy text',
+                          label: l10n.notesCopyText,
                           icon: Icons.copy_rounded,
                         ),
                         GlassMenuItem(
                           value: 'delete',
-                          label: 'Delete',
+                          label: l10n.notesDelete,
                           icon: Icons.delete_outline_rounded,
                           destructive: true,
                         ),
@@ -169,6 +172,7 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
   }
 
   Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _saving = true;
       _error = null;
@@ -183,7 +187,7 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
     } on ArgumentError {
       setState(() {
         _saving = false;
-        _error = 'A note needs both a title and some text.';
+        _error = l10n.notesValidationError;
       });
     } on StateError catch (error) {
       setState(() {
@@ -195,15 +199,16 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Edit note',
+        title: l10n.notesEditTitle,
         onBack: () => Navigator.pop(context, false),
         actions: [
           TextButton(
             onPressed: _saving ? null : _save,
-            child: const Text('Save'),
+            child: Text(l10n.notesSave),
           ),
         ],
       ),
@@ -219,7 +224,7 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
             controller: _title,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
-              labelText: 'Title',
+              labelText: l10n.notesTitleLabel,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(28),
               ),
@@ -232,7 +237,7 @@ class _NoteEditorState extends ConsumerState<_NoteEditor> {
             maxLines: null,
             keyboardType: TextInputType.multiline,
             decoration: InputDecoration(
-              labelText: 'Note',
+              labelText: l10n.notesContentLabel,
               alignLabelWithHint: true,
               errorText: _error,
               border: OutlineInputBorder(

@@ -191,6 +191,78 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('AppearanceThemesSettingsScreen renders in Spanish',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final tempDir = Directory.systemTemp.createTempSync('appearance_l10n_');
+    late Box box;
+    await tester.runAsync(() async {
+      Hive.init(tempDir.path);
+      box = await Hive.openBox('appearance_l10n_settings');
+    });
+    addTearDown(() async {
+      await tester.runAsync(() async {
+        await Hive.close();
+        if (tempDir.existsSync()) {
+          tempDir.deleteSync(recursive: true);
+        }
+      });
+    });
+
+    final storage = _AppearanceTestStorage(box);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storageServiceProvider.overrideWithValue(storage),
+        ],
+        child: MaterialApp(
+          locale: const Locale('es'),
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const AppearanceThemesSettingsScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Apariencia y temas'), findsOneWidget);
+    expect(find.text('Tema'), findsOneWidget);
+    expect(find.text('Claro'), findsOneWidget);
+    expect(find.text('Oscuro'), findsOneWidget);
+    expect(find.text('Sistema'), findsOneWidget);
+    expect(find.text('Color de la burbuja del usuario'), findsOneWidget);
+    expect(find.text('¡Hola! ¿Qué te parece el nuevo diseño?'), findsOneWidget);
+    expect(
+      find.text('Liquid Glass limpio con vista previa instantánea.'),
+      findsOneWidget,
+    );
+    // Palette preset names are brand names and stay untranslated.
+    expect(find.text('Ocean Mist'), findsOneWidget);
+
+    final listFinder = find.byType(ListView).first;
+    for (var i = 0;
+        i < 8 && find.text('Iconos animados').evaluate().isEmpty;
+        i++) {
+      await tester.drag(listFinder, const Offset(0, -300));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Tipografía y diseño'), findsOneWidget);
+    expect(find.text('Comportamiento'), findsOneWidget);
+    expect(find.text('Vibración táctil'), findsOneWidget);
+    expect(find.text('Mostrar avatares'), findsOneWidget);
+    expect(find.text('Iconos animados'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   test('ThemeTransitionClipper builds valid clip paths for all 7 variants', () {
     const size = Size(400, 800);
     const origin = Offset(120, 200);

@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -193,6 +196,49 @@ void main() {
       expect(find.text('スキルの詳細'), findsOneWidget);
       expect(find.text('スキルの手順'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('ARB resources', () {
+    const locales = ['en', 'es', 'zh', 'ja', 'ko', 'hi'];
+    final placeholder = RegExp(r'\{([A-Za-z0-9_]+)\}');
+
+    Map<String, dynamic> load(String code) =>
+        jsonDecode(File('lib/l10n/app_$code.arb').readAsStringSync())
+            as Map<String, dynamic>;
+
+    Set<String> placeholders(String value) =>
+        placeholder.allMatches(value).map((match) => match.group(1)!).toSet();
+
+    test('all six locales define the same non-empty message keys', () {
+      final en = load('en');
+      final enKeys = en.keys.where((key) => !key.startsWith('@')).toSet();
+      for (final code in locales.skip(1)) {
+        final messages = load(code);
+        final keys = messages.keys.where((key) => !key.startsWith('@')).toSet();
+        expect(keys, enKeys, reason: code);
+        for (final key in enKeys) {
+          expect(
+            (messages[key] as String?)?.trim(),
+            isNotEmpty,
+            reason: '$code.$key',
+          );
+        }
+      }
+    });
+
+    test('placeholders match the English template in every locale', () {
+      final en = load('en');
+      for (final key in en.keys.where((key) => !key.startsWith('@'))) {
+        final expected = placeholders(en[key] as String);
+        for (final code in locales.skip(1)) {
+          expect(
+            placeholders(load(code)[key] as String),
+            expected,
+            reason: '$code.$key',
+          );
+        }
+      }
     });
   });
 }

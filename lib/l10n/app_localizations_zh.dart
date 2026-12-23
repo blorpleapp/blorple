@@ -619,7 +619,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String setupProgress(
-      String phase, String percent, String downloaded, String total) {
+    String phase,
+    String percent,
+    String downloaded,
+    String total,
+  ) {
     return '$phase · $percent% · 已下载 $downloaded / $total MB';
   }
 
@@ -689,7 +693,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String setupDeviceSummary(
-      String totalRam, String freeRam, String freeStorage) {
+    String totalRam,
+    String freeRam,
+    String freeStorage,
+  ) {
     return '此设备：$totalRam 内存（可用 $freeRam），$freeStorage 可用存储。';
   }
 
@@ -2582,4 +2589,856 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get computersRetry => '重试';
+
+  @override
+  String get templateManagementTitle => '消息模板';
+
+  @override
+  String get templateManagementCopied => '已复制到剪贴板';
+
+  @override
+  String get networkAuditTitle => '网络审计日志';
+
+  @override
+  String get networkAuditRefresh => '刷新';
+
+  @override
+  String get networkAuditEmpty => '本次会话未记录任何外部连接。';
+
+  @override
+  String get networkAuditPurposePairedHost => '已配对电脑';
+
+  @override
+  String get networkAuditPurposeHostDiscovery => '正在查找电脑';
+
+  @override
+  String get promptLibraryTitle => '系统提示词库';
+
+  @override
+  String get promptLibraryAdd => '添加新提示词';
+
+  @override
+  String get promptLibraryEmptyTitle => '还没有已保存的提示词';
+
+  @override
+  String get promptLibraryEmptyBody => '创建自定义系统提示词，\n在聊天中重复使用。';
+
+  @override
+  String get promptLibraryCreate => '创建提示词';
+
+  @override
+  String get promptDetailsCreated => '提示词已创建';
+
+  @override
+  String get promptDetailsUpdated => '提示词已更新';
+
+  @override
+  String get promptDetailsDeleteTitle => '删除提示词？';
+
+  @override
+  String promptDetailsDeleteBody(String title) {
+    return '确定要删除“$title”吗？';
+  }
+
+  @override
+  String get promptDetailsNewTitle => '新建系统提示词';
+
+  @override
+  String get promptDetailsEditTitle => '编辑提示词';
+
+  @override
+  String get promptDetailsDeleteTooltip => '删除提示词';
+
+  @override
+  String get promptDetailsDelete => '删除';
+
+  @override
+  String get promptDetailsSave => '保存';
+
+  @override
+  String get promptDetailsSection => '提示词详情';
+
+  @override
+  String get promptDetailsTitleLabel => '标题';
+
+  @override
+  String get promptDetailsTitleHint => '例如：Python 专家、创意写作者';
+
+  @override
+  String get promptDetailsTitleRequired => '请输入标题';
+
+  @override
+  String get promptDetailsInstructions => '指令';
+
+  @override
+  String get promptDetailsInstructionsHelp => '为 AI 模型定义角色和规则。';
+
+  @override
+  String get promptDetailsContentHint => '你是一位乐于助人的助手，……';
+
+  @override
+  String get promptDetailsContentRequired => '请输入提示词内容';
+
+  @override
+  String get notesDeleteTitle => '删除笔记？';
+
+  @override
+  String notesDeleteBody(String title) {
+    return '“$title”将从此设备中移除。';
+  }
+
+  @override
+  String get notesDelete => '删除';
+
+  @override
+  String get notesTitle => '笔记';
+
+  @override
+  String get notesEmpty => '还没有笔记';
+
+  @override
+  String get notesActions => '笔记操作';
+
+  @override
+  String get notesCopied => '笔记已复制。';
+
+  @override
+  String get notesCopyText => '复制文本';
+
+  @override
+  String get notesEditTitle => '编辑笔记';
+
+  @override
+  String get notesSave => '保存';
+
+  @override
+  String get notesTitleLabel => '标题';
+
+  @override
+  String get notesContentLabel => '笔记';
+
+  @override
+  String get notesValidationError => '笔记需要标题和内容。';
+
+  @override
+  String get docsTitle => '文档';
+
+  @override
+  String get promptLabTitle => '提示词实验室';
+
+  @override
+  String get promptLabDefaultSystemPrompt => '你是一位资深软件工程师。请清晰地解释概念。';
+
+  @override
+  String promptLabDefaultUserPrompt(String placeholder) {
+    return '用简洁的示例解释 $placeholder。';
+  }
+
+  @override
+  String get promptLabDefaultVariable => 'Dart 中的递归';
+
+  @override
+  String promptLabOutputTokensMeasured(int count) {
+    return '实测 $count 个输出词元';
+  }
+
+  @override
+  String promptLabOutputTokensEstimated(int count) {
+    return '估算 $count 个输出词元';
+  }
+
+  @override
+  String get promptLabOutputTokensUnavailable => '无法获取输出词元数';
+
+  @override
+  String promptLabTokenRate(String rate) {
+    return '$rate 词元/秒';
+  }
+
+  @override
+  String promptLabTokenRateEstimated(String rate) {
+    return '$rate 词元/秒（估算词元数）';
+  }
+
+  @override
+  String get promptLabTokenRateUnavailable => '无法获取词元速度';
+
+  @override
+  String promptLabResultModel(String model) {
+    return '模型：$model';
+  }
+
+  @override
+  String promptLabResultLatency(int ms) {
+    return '延迟：$ms 毫秒';
+  }
+
+  @override
+  String promptLabResultMetrics(String tokens, String rate) {
+    return '指标：$tokens · $rate';
+  }
+
+  @override
+  String promptLabResultParameters(
+    String temperature,
+    String topP,
+    String topK,
+    String maxTokens,
+  ) {
+    return '已应用参数：temperature $temperature、top_p $topP、top_k $topK、max_tokens $maxTokens';
+  }
+
+  @override
+  String promptLabExperimentFailed(String error) {
+    return '实验失败：$error';
+  }
+
+  @override
+  String promptLabModelsLoadError(String error) {
+    return '无法加载模型：$error';
+  }
+
+  @override
+  String get promptLabNoModel => '没有可运行的模型';
+
+  @override
+  String get promptLabModelSection => '模型';
+
+  @override
+  String get promptLabSelectModel => '选择模型';
+
+  @override
+  String get promptLabSystemPrompt => '系统提示词';
+
+  @override
+  String get promptLabUserPromptTemplate => '用户提示词模板';
+
+  @override
+  String promptLabUserPromptHelper(String placeholder) {
+    return '使用 $placeholder 插入下方的变量。';
+  }
+
+  @override
+  String get promptLabVariableValue => '变量值';
+
+  @override
+  String get promptLabTemperatureHint => '数值越高，创造性和多样性越强。';
+
+  @override
+  String get promptLabTopPHint => '通过核采样控制多样性。';
+
+  @override
+  String get promptLabTopK => 'Top K';
+
+  @override
+  String get promptLabTopKHint => '将词元选择限制在前 K 个候选中。';
+
+  @override
+  String get promptLabMaxTokens => '最大词元数';
+
+  @override
+  String get promptLabReset => '重置';
+
+  @override
+  String get promptLabRunning => '运行中…';
+
+  @override
+  String get promptLabRun => '运行实验';
+
+  @override
+  String get promptLabOutput => '实验结果';
+
+  @override
+  String get diagnosticsTitle => '诊断';
+
+  @override
+  String get diagnosticsCopyTooltip => '复制';
+
+  @override
+  String get diagnosticsShareTooltip => '分享';
+
+  @override
+  String get diagnosticsClearTooltip => '清除';
+
+  @override
+  String get diagnosticsCopied => '诊断信息已复制';
+
+  @override
+  String get diagnosticsShareSubject => 'Blorple 诊断';
+
+  @override
+  String get diagnosticsClearTitle => '清除诊断信息？';
+
+  @override
+  String get diagnosticsClearBody => '从此设备中移除所有已保存的轮次诊断信息。';
+
+  @override
+  String get diagnosticsClearAction => '清除';
+
+  @override
+  String get diagnosticsCleared => '诊断信息已清除';
+
+  @override
+  String get diagnosticsEmpty => '还没有诊断信息';
+
+  @override
+  String get diagnosticsOutcomeCompleted => '已完成';
+
+  @override
+  String get diagnosticsOutcomeCancelled => '已取消';
+
+  @override
+  String get diagnosticsOutcomeThermalStop => '温度保护停止';
+
+  @override
+  String get diagnosticsOutcomeBudgetStop => '回复上限';
+
+  @override
+  String get diagnosticsOutcomeError => '错误';
+
+  @override
+  String diagnosticsContextWindow(int tokens) {
+    return '$tokens 上下文';
+  }
+
+  @override
+  String diagnosticsTtft(int ms) {
+    return 'TTFT $ms 毫秒';
+  }
+
+  @override
+  String diagnosticsTokensPerSecond(String rate) {
+    return '$rate 词元/秒';
+  }
+
+  @override
+  String diagnosticsDurationSeconds(String seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String diagnosticsTokensInOut(String prompt, String completion) {
+    return '$prompt 输入 / $completion 输出';
+  }
+
+  @override
+  String diagnosticsMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条消息',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diagnosticsTools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个工具',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diagnosticsTemplate(String name) {
+    return '模板 $name';
+  }
+
+  @override
+  String diagnosticsThermal(String state) {
+    return '温度 $state';
+  }
+
+  @override
+  String get diagnosticsCompacted => '已压缩';
+
+  @override
+  String get diagnosticsDropped => '已丢弃';
+
+  @override
+  String diagnosticsCompactedCount(int count) {
+    return '已压缩 $count';
+  }
+
+  @override
+  String diagnosticsDroppedCount(int count) {
+    return '已丢弃 $count';
+  }
+
+  @override
+  String diagnosticsCompactionDuration(String label, int ms) {
+    return '$label · $ms 毫秒';
+  }
+
+  @override
+  String get privacyNetworkTitle => '隐私与网络中心';
+
+  @override
+  String get privacyNetworkStrictActive => '严格离线模式已启用';
+
+  @override
+  String get privacyNetworkLocalFirst => '本地优先推理已启用';
+
+  @override
+  String get privacyNetworkStrictMode => '严格离线模式';
+
+  @override
+  String get privacyNetworkExternalSection => '外部连接与服务';
+
+  @override
+  String get privacyNetworkAutoUpdate => '自动检查 GitHub 更新';
+
+  @override
+  String get privacyNetworkAutoUpdateOffTitle => '关闭自动更新？';
+
+  @override
+  String get privacyNetworkAutoUpdateOffBody =>
+      'Blorple 将停止自动检测新的 GitHub 版本。你需要手动检查更新。';
+
+  @override
+  String get privacyNetworkTurnOff => '关闭';
+
+  @override
+  String get privacyNetworkKeepOn => '保持开启';
+
+  @override
+  String get privacyNetworkHuggingFace => 'Hugging Face 模型发现';
+
+  @override
+  String get privacyNetworkWebSearch => '网页搜索';
+
+  @override
+  String get privacyNetworkGitHubSkills => 'GitHub 技能安装';
+
+  @override
+  String get privacyNetworkMlKit => 'Google ML Kit';
+
+  @override
+  String get privacyNetworkBundledFonts => '内置本地字体';
+
+  @override
+  String get privacyNetworkOfflineOnly => '仅离线';
+
+  @override
+  String get activityLogTitle => '活动审计记录';
+
+  @override
+  String get activityLogExportTooltip => '导出日志';
+
+  @override
+  String get activityLogClearTooltip => '清除日志';
+
+  @override
+  String get activityLogExportTitle => '导出活动日志';
+
+  @override
+  String get activityLogExportCsv => 'CSV（Excel/表格）';
+
+  @override
+  String get activityLogExportJson => 'JSON（原始数据）';
+
+  @override
+  String get activityLogExportCsvSubject => '活动日志（CSV）';
+
+  @override
+  String get activityLogExportJsonSubject => '活动日志（JSON）';
+
+  @override
+  String get activityLogExportText => 'Blorple 活动日志';
+
+  @override
+  String activityLogExportFailed(String error) {
+    return '导出失败：$error';
+  }
+
+  @override
+  String get activityLogSearchHint => '搜索日志…';
+
+  @override
+  String get activityLogFilterAll => '全部';
+
+  @override
+  String get activityLogFilterChats => '聊天';
+
+  @override
+  String get activityLogFilterPrompts => '提示词';
+
+  @override
+  String get activityLogFilterSystem => '系统';
+
+  @override
+  String get activityLogEmpty => '还没有活动日志';
+
+  @override
+  String get activityLogNoMatches => '未找到匹配的日志';
+
+  @override
+  String get activityLogUnknownAction => '未知';
+
+  @override
+  String get activityLogCopied => '日志详情已复制到剪贴板';
+
+  @override
+  String get activityLogToday => '今天';
+
+  @override
+  String get activityLogYesterday => '昨天';
+
+  @override
+  String get activityLogClearTitle => '清除审计记录？';
+
+  @override
+  String get activityLogClearBody => '这将永久删除你的全部活动历史记录。此操作无法撤销。';
+
+  @override
+  String get activityLogClear => '清除';
+
+  @override
+  String get toolPermissionsTitle => '连接器';
+
+  @override
+  String get toolPermissionsToolsTab => '工具';
+
+  @override
+  String get toolPermissionsAppPermissionsTab => '应用权限';
+
+  @override
+  String get toolPermissionsContextSection => '上下文与设备';
+
+  @override
+  String get toolPermissionsProductivitySection => '生产力与知识';
+
+  @override
+  String get toolPermissionsAgentsSection => '智能体与自动化';
+
+  @override
+  String get toolPermissionsLinksSection => '链接与本地网络';
+
+  @override
+  String get toolPermissionsLocalFolder => '本地文件夹 / 知识库';
+
+  @override
+  String get toolPermissionsLocalApi => '本地 API / 局域网端点';
+
+  @override
+  String get toolPermissionsLoopbackOnly => '仅回环 · 被严格离线模式阻止';
+
+  @override
+  String get toolPermissionsLanBadge => 'LAN';
+
+  @override
+  String get toolPermissionsRuntimeTitle => '常驻日期、时间与遥测';
+
+  @override
+  String toolPermissionsRuntimePreview(
+    String date,
+    String time,
+    String battery,
+    String thermal,
+  ) {
+    return '$date · $time · 电量 $battery% · $thermal';
+  }
+
+  @override
+  String get toolPermissionsBadgeBlocked => '已阻止';
+
+  @override
+  String get toolPermissionsBadgeOffline => '离线';
+
+  @override
+  String get toolPermissionsBadgeLan => 'LAN';
+
+  @override
+  String get toolPermissionsBadgeApp => '应用';
+
+  @override
+  String get toolPermissionsBadgeInternet => '互联网';
+
+  @override
+  String toolPermissionsPersonasCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个角色',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get toolPermissionsAppBanner =>
+      'Blorple 会检测你手机的真实默认应用。点击任意应用以配置读写能力、授予系统权限或解锁 Android 受限设置。';
+
+  @override
+  String get toolPermissionsDefaultApp => '默认应用';
+
+  @override
+  String toolPermissionsNoAppFound(String app) {
+    return '未找到 $app 的应用';
+  }
+
+  @override
+  String get appearanceThemesTitle => '外观与主题';
+
+  @override
+  String get appearancePreviewUser => '嗨！新设计看起来怎么样？';
+
+  @override
+  String get appearancePreviewAssistant => '简洁的液态玻璃效果，实时即时预览。';
+
+  @override
+  String get appearanceThemeSection => '主题';
+
+  @override
+  String get appearanceUserBubbleColor => '用户气泡颜色';
+
+  @override
+  String get appearanceReset => '重置';
+
+  @override
+  String get appearanceTypographyLayout => '排版与布局';
+
+  @override
+  String get appearanceBehavior => '行为';
+
+  @override
+  String get appearanceFontSize => '字体大小';
+
+  @override
+  String get appearanceBubbleRadius => '气泡圆角';
+
+  @override
+  String get appearancePadding => '内边距';
+
+  @override
+  String get appearanceHapticFeedback => '触觉反馈';
+
+  @override
+  String get appearanceShowAvatars => '显示头像';
+
+  @override
+  String get appearanceAnimatedIcons => '动态图标';
+
+  @override
+  String get appearanceAsciiAnimations => 'ASCII 动画';
+
+  @override
+  String get appearanceThemeLight => '浅色';
+
+  @override
+  String get appearanceThemeDark => '深色';
+
+  @override
+  String get appearanceThemeSystem => '跟随系统';
+
+  @override
+  String appearanceThemeSemantics(String theme) {
+    return '$theme主题';
+  }
+
+  @override
+  String appearancePresetSemantics(String name) {
+    return '$name预设';
+  }
+
+  @override
+  String get benchmarkTitle => '性能基准测试';
+
+  @override
+  String get benchmarkShareTooltip => '分享基准测试结果';
+
+  @override
+  String benchmarkShareText(
+    String model,
+    String backend,
+    String tps,
+    int ttft,
+    int tokens,
+    String seconds,
+    String arch,
+    String thermal,
+  ) {
+    return 'Blorple 设备端基准测试\n模型：$model\n后端：$backend\n解码速度：$tps tok/s\n首词元耗时：$ttft 毫秒\n词元数：$tokens，用时 $seconds 秒\n架构：$arch$thermal';
+  }
+
+  @override
+  String benchmarkShareThermalSuffix(String state) {
+    return ' · 温度：$state';
+  }
+
+  @override
+  String benchmarkShareSubject(String model) {
+    return 'Blorple 基准测试 · $model';
+  }
+
+  @override
+  String get benchmarkClearHistoryTooltip => '清除历史记录';
+
+  @override
+  String get benchmarkClearHistoryTitle => '清除基准测试历史？';
+
+  @override
+  String get benchmarkClearHistoryBody => '这将删除所有过去的本地性能日志。';
+
+  @override
+  String get benchmarkClearAction => '清除';
+
+  @override
+  String get benchmarkTargetModel => '基准测试目标模型';
+
+  @override
+  String get benchmarkNoModels => '没有已下载或已连接的模型。前往模型目录下载模型，或启动 Ollama 以进行基准测试。';
+
+  @override
+  String benchmarkRuntimeNote(String backend) {
+    return '运行时：$backend。网络行为遵循已配置的端点和严格离线策略。';
+  }
+
+  @override
+  String benchmarkModelsLoadError(String error) {
+    return '加载模型出错：$error';
+  }
+
+  @override
+  String get benchmarkScenario => '基准测试场景';
+
+  @override
+  String get benchmarkQuickTest => '快速测试';
+
+  @override
+  String get benchmarkComplexReasoning => '复杂推理';
+
+  @override
+  String get benchmarkCustomPrompt => '自定义提示词';
+
+  @override
+  String get benchmarkCustomPromptHint => '输入自定义测试提示词…';
+
+  @override
+  String get benchmarkDefaultCustomPrompt => '为一个 AI 程序简短地写一句三词格言。';
+
+  @override
+  String get benchmarkStart => '开始性能测试';
+
+  @override
+  String get benchmarkSelectModelFirst => '请先选择或下载一个模型。';
+
+  @override
+  String get benchmarkStatusConnecting => '正在连接模型…';
+
+  @override
+  String get benchmarkStatusRunningPrompt => '正在运行测试提示词（测量 TTFT）…';
+
+  @override
+  String get benchmarkStatusGenerating => '正在生成词元…';
+
+  @override
+  String get benchmarkStatusCompleted => '已完成！';
+
+  @override
+  String benchmarkStatusError(String error) {
+    return '错误：$error';
+  }
+
+  @override
+  String get benchmarkLiveSpeed => '实时速度';
+
+  @override
+  String get benchmarkApproxLiveTokens => '约实时词元数';
+
+  @override
+  String get benchmarkElapsedTime => '已用时间';
+
+  @override
+  String benchmarkTpsValue(String rate) {
+    return '$rate t/s';
+  }
+
+  @override
+  String benchmarkApproxTokens(int count) {
+    return '约 $count 个词元';
+  }
+
+  @override
+  String benchmarkElapsedSeconds(String seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get benchmarkLatestResults => '最新结果';
+
+  @override
+  String get benchmarkGenerationSpeed => '生成速度';
+
+  @override
+  String get benchmarkTimeToFirstToken => '首词元耗时';
+
+  @override
+  String get benchmarkEstimatedOutput => '估算输出大小';
+
+  @override
+  String get benchmarkMeasuredOutput => '实测输出大小';
+
+  @override
+  String get benchmarkTotalDuration => '总时长';
+
+  @override
+  String benchmarkTokenCount(int count) {
+    return '$count 个词元';
+  }
+
+  @override
+  String get benchmarkCopyReport => '复制兼容性报告';
+
+  @override
+  String get benchmarkCopyReportNote =>
+      '将硬件信息和这些速度数据复制到剪贴板。不包含提示词或输出，也不会上传任何内容；你可以按需粘贴到 GitHub 报告中。';
+
+  @override
+  String get benchmarkReportCopied =>
+      '报告已复制。未上传任何内容；如需分享，请将其粘贴到 GitHub 兼容性报告中。';
+
+  @override
+  String benchmarkReportFailed(String error) {
+    return '无法生成报告：$error';
+  }
+
+  @override
+  String get benchmarkHistoryTitle => '基准测试历史';
+
+  @override
+  String get benchmarkNoPastRuns => '没有过往运行记录';
+
+  @override
+  String benchmarkHistorySummary(String tps, int ttft) {
+    return '$tps t/s • TTFT $ttft 毫秒';
+  }
+
+  @override
+  String benchmarkHistoryModel(String model, String promptType) {
+    return '模型：$model（$promptType）';
+  }
+
+  @override
+  String benchmarkHistoryDate(String date) {
+    return '日期：$date';
+  }
+
+  @override
+  String benchmarkHistoryBackendDevice(
+    String backend,
+    String device,
+    String thermal,
+  ) {
+    return '后端：$backend · 设备：$device$thermal';
+  }
+
+  @override
+  String benchmarkHistoryThermalSuffix(String state) {
+    return ' · 温度：$state';
+  }
+
+  @override
+  String get benchmarkTokenCountEstimated => '词元数为估算值。';
 }

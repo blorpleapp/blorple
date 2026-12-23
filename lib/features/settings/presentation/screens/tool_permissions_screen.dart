@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/device_telemetry_service.dart';
 import '../../../../services/local_app_connector_service.dart';
 import '../../../../services/network_policy_service.dart';
@@ -79,10 +80,11 @@ class _ToolPermissionsScreenState extends ConsumerState<ToolPermissionsScreen>
     final connectors = ref.watch(localAppConnectorServiceProvider);
     final strictOffline = NetworkPolicyService().isStrictOfflineMode;
     final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const LiquidGlassDetachedAppBar(title: 'Connectors'),
+      appBar: LiquidGlassDetachedAppBar(title: l10n.toolPermissionsTitle),
       body: Padding(
         padding: EdgeInsets.only(top: topInset),
         child: Column(
@@ -92,15 +94,15 @@ class _ToolPermissionsScreenState extends ConsumerState<ToolPermissionsScreen>
               child: PocketGlassSegmentedControl<int>(
                 selected: _tabController.index,
                 height: 46,
-                options: const [
+                options: [
                   PocketSegmentOption(
                     value: 0,
-                    label: 'Tools',
+                    label: l10n.toolPermissionsToolsTab,
                     icon: LucideIcons.wrench,
                   ),
                   PocketSegmentOption(
                     value: 1,
-                    label: 'App permissions',
+                    label: l10n.toolPermissionsAppPermissionsTab,
                     icon: LucideIcons.shieldCheck,
                   ),
                 ],
@@ -166,6 +168,7 @@ class _ToolsTab extends ConsumerWidget {
     final colors = theme.colorScheme;
     final storage = ref.watch(storageServiceProvider);
     final personas = storage.getPersonas();
+    final l10n = AppLocalizations.of(context);
 
     List<ToolCatalogEntry> byCategory(ToolCategory cat) => ToolCatalog.entries
         .where((e) => e.category == cat && !_webToolIds.contains(e.id))
@@ -203,10 +206,10 @@ class _ToolsTab extends ConsumerWidget {
         ),
         McpToolServersSection(onChanged: onChanged),
         TinyToolRouterSection(onChanged: onChanged),
-        const M3SectionHeader(
-          title: 'Context & Device',
+        M3SectionHeader(
+          title: l10n.toolPermissionsContextSection,
           icon: LucideIcons.cpu,
-          padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
         ),
         AppGroup(
           children: [
@@ -241,8 +244,8 @@ class _ToolsTab extends ConsumerWidget {
               ),
           ],
         ),
-        const M3SectionHeader(
-          title: 'Productivity & Knowledge',
+        M3SectionHeader(
+          title: l10n.toolPermissionsProductivitySection,
           icon: LucideIcons.bookOpen,
         ),
         AppGroup(
@@ -270,14 +273,14 @@ class _ToolsTab extends ConsumerWidget {
               ),
             ListTile(
               leading: Icon(LucideIcons.folderLock, color: colors.primary),
-              title: const Text('Local Folder / Knowledge Vault'),
+              title: Text(l10n.toolPermissionsLocalFolder),
               trailing: const Icon(LucideIcons.chevronRight, size: 18),
               onTap: () => context.push('/document-manager'),
             ),
           ],
         ),
-        const M3SectionHeader(
-          title: 'Agents & Automation',
+        M3SectionHeader(
+          title: l10n.toolPermissionsAgentsSection,
           icon: LucideIcons.sparkles,
         ),
         AppGroup(
@@ -304,8 +307,8 @@ class _ToolsTab extends ConsumerWidget {
               ),
           ],
         ),
-        const M3SectionHeader(
-          title: 'Links & Local Network',
+        M3SectionHeader(
+          title: l10n.toolPermissionsLinksSection,
           icon: LucideIcons.link,
         ),
         AppGroup(
@@ -332,10 +335,9 @@ class _ToolsTab extends ConsumerWidget {
               ),
             ListTile(
               leading: Icon(LucideIcons.server, color: colors.onSurfaceVariant),
-              title: const Text('Local API / LAN Endpoints'),
-              subtitle: strictOffline
-                  ? const Text('Loopback only · blocked by Strict Offline')
-                  : null,
+              title: Text(l10n.toolPermissionsLocalApi),
+              subtitle:
+                  strictOffline ? Text(l10n.toolPermissionsLoopbackOnly) : null,
               trailing: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -343,7 +345,7 @@ class _ToolsTab extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
-                  'LAN',
+                  l10n.toolPermissionsLanBadge,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colors.onTertiaryContainer,
                     fontWeight: FontWeight.w600,
@@ -374,10 +376,15 @@ class _RuntimeContextTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
     final preview = snapshot == null
         ? null
-        : '${snapshot!.isoDate} · ${snapshot!.time24.substring(0, 5)} · '
-            '${snapshot!.batteryPct ?? "?"}% battery · ${snapshot!.thermalStatus}';
+        : l10n.toolPermissionsRuntimePreview(
+            snapshot!.isoDate,
+            snapshot!.time24.substring(0, 5),
+            '${snapshot!.batteryPct ?? "?"}',
+            snapshot!.thermalStatus,
+          );
 
     return LiquidGlassToggleListTile(
       secondary: Container(
@@ -390,9 +397,9 @@ class _RuntimeContextTile extends StatelessWidget {
         alignment: Alignment.center,
         child: Icon(LucideIcons.activity, size: 18, color: colors.primary),
       ),
-      title: const Text(
-        'Always-On Date, Time & Telemetry',
-        style: TextStyle(fontWeight: FontWeight.w600),
+      title: Text(
+        l10n.toolPermissionsRuntimeTitle,
+        style: const TextStyle(fontWeight: FontWeight.w600),
       ),
       subtitle: preview == null
           ? null
@@ -431,6 +438,7 @@ class _ToolEntryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
     final enabled = store.isToolEnabled(entry.id);
     final blockedOffline = strictOffline && entry.requiresInternet;
     final app = entry.connectorId != null
@@ -477,12 +485,14 @@ class _ToolEntryTile extends StatelessWidget {
           const SizedBox(width: 6),
           _MiniBadge(
             label: blockedOffline
-                ? 'Blocked'
+                ? l10n.toolPermissionsBadgeBlocked
                 : switch (entry.networkBadge) {
-                    ToolNetworkBadge.offline => 'Offline',
-                    ToolNetworkBadge.lan => 'LAN',
-                    ToolNetworkBadge.handoff => 'App',
-                    ToolNetworkBadge.internet => 'Internet',
+                    ToolNetworkBadge.offline =>
+                      l10n.toolPermissionsBadgeOffline,
+                    ToolNetworkBadge.lan => l10n.toolPermissionsBadgeLan,
+                    ToolNetworkBadge.handoff => l10n.toolPermissionsBadgeApp,
+                    ToolNetworkBadge.internet =>
+                      l10n.toolPermissionsBadgeInternet,
                   },
             error: blockedOffline,
           ),
@@ -490,7 +500,7 @@ class _ToolEntryTile extends StatelessWidget {
       ),
       subtitle: scopedCount > 0
           ? Text(
-              '$scopedCount personas',
+              l10n.toolPermissionsPersonasCount(scopedCount),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -607,6 +617,7 @@ class _AppPermissionsTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
 
     if (loading && connectors.apps.isEmpty) {
       return const Center(child: CircularProgressIndicator());
@@ -617,12 +628,10 @@ class _AppPermissionsTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(0, 4, 0, 32),
       children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: AppBanner(
-            message: 'Blorple detects your phone\'s real default apps. '
-                'Tap any app to configure read/write capabilities, grant OS '
-                'permissions, or unlock Android Restricted Settings.',
+            message: l10n.toolPermissionsAppBanner,
           ),
         ),
         AppGroup(
@@ -650,6 +659,7 @@ class _AppPermissionsTab extends StatelessWidget {
     ThemeData theme,
     ColorScheme colors,
   ) {
+    final l10n = AppLocalizations.of(context);
     return ListTile(
       onTap: () => showAppConnectorSheet(
         context,
@@ -691,9 +701,11 @@ class _AppPermissionsTab extends StatelessWidget {
         app.installed
             ? (app.displayName ==
                     ResolvedAppInfo.defaultLabelFor(app.connectorId)
-                ? (app.packageName ?? 'Default app')
+                ? (app.packageName ?? l10n.toolPermissionsDefaultApp)
                 : ResolvedAppInfo.defaultLabelFor(app.connectorId))
-            : 'No app found for ${ResolvedAppInfo.defaultLabelFor(app.connectorId)}',
+            : l10n.toolPermissionsNoAppFound(
+                ResolvedAppInfo.defaultLabelFor(app.connectorId),
+              ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: theme.textTheme.bodySmall?.copyWith(

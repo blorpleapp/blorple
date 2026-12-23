@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../design_system/components/glass_app_bar.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../chat/presentation/widgets/templates_sheet.dart';
 
 class TemplateManagementScreen extends ConsumerStatefulWidget {
@@ -17,10 +18,11 @@ class _TemplateManagementScreenState
     extends ConsumerState<TemplateManagementScreen> {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Message Templates',
+        title: l10n.templateManagementTitle,
         onBack: () {
           if (GoRouter.of(context).canPop()) {
             context.pop();
@@ -41,7 +43,7 @@ class _TemplateManagementScreenState
             ScaffoldMessenger.of(
               context,
             ).showSnackBar(
-              const SnackBar(content: Text('Copied to clipboard')),
+              SnackBar(content: Text(l10n.templateManagementCopied)),
             );
           },
         ),

@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/inference_service.dart';
 import '../../../../services/compatibility_report.dart';
 import '../../../../services/device_spec_service.dart';
@@ -148,12 +149,13 @@ class BenchmarkNotifier extends Notifier<BenchmarkState> {
     required String promptType,
     required String modelId,
     required String backend,
+    required AppLocalizations l10n,
   }) async {
     if (state.isRunning) return;
 
     state = state.copyWith(
       isRunning: true,
-      status: 'Connecting to model...',
+      status: l10n.benchmarkStatusConnecting,
       liveTokens: 0,
       liveTimeMs: 0,
       liveTokensPerSecond: 0.0,
@@ -165,7 +167,7 @@ class BenchmarkNotifier extends Notifier<BenchmarkState> {
 
     try {
       final service = await inferenceFactory.chooseForModel(modelId);
-      state = state.copyWith(status: 'Running test prompt (measuring TTFT)...');
+      state = state.copyWith(status: l10n.benchmarkStatusRunningPrompt);
 
       final request = ChatRequest(
         modelId: modelId,
@@ -188,7 +190,7 @@ class BenchmarkNotifier extends Notifier<BenchmarkState> {
         if (timeToFirstTokenMs == null) {
           firstTokenTime = now;
           timeToFirstTokenMs = now.difference(startTime).inMilliseconds;
-          state = state.copyWith(status: 'Generating tokens...');
+          state = state.copyWith(status: l10n.benchmarkStatusGenerating);
         }
 
         buffer.write(chunk.text);
@@ -253,14 +255,14 @@ class BenchmarkNotifier extends Notifier<BenchmarkState> {
 
       state = state.copyWith(
         isRunning: false,
-        status: 'Completed!',
+        status: l10n.benchmarkStatusCompleted,
         history: updatedHistory,
         latestResult: result,
       );
     } catch (e) {
       state = state.copyWith(
         isRunning: false,
-        status: 'Error: ${e.toString()}',
+        status: l10n.benchmarkStatusError(e.toString()),
       );
     }
   }
@@ -286,9 +288,18 @@ class BenchmarkScreen extends ConsumerStatefulWidget {
 class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
   String _selectedPromptType = 'Quick Test';
   String? _selectedModelId;
-  final TextEditingController _customPromptController = TextEditingController(
-    text: 'Briefly write a three-word motto for an AI program.',
-  );
+  final TextEditingController _customPromptController = TextEditingController();
+  bool _defaultCustomPromptApplied = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_defaultCustomPromptApplied) {
+      _customPromptController.text =
+          AppLocalizations.of(context).benchmarkDefaultCustomPrompt;
+      _defaultCustomPromptApplied = true;
+    }
+  }
 
   final Map<String, String> _prompts = {
     'Quick Test': 'Briefly explain the word "Pocket" in one short sentence.',
@@ -302,12 +313,21 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
     super.dispose();
   }
 
+  String _promptTypeLabel(String promptType, AppLocalizations l10n) =>
+      switch (promptType) {
+        'Quick Test' => l10n.benchmarkQuickTest,
+        'Complex Reasoning' => l10n.benchmarkComplexReasoning,
+        'Custom Prompt' => l10n.benchmarkCustomPrompt,
+        _ => promptType,
+      };
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(benchmarkProvider);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final storage = ref.watch(storageServiceProvider);
+    final l10n = AppLocalizations.of(context);
     final currentModel =
         storage.getSetting(AppConstants.defaultModelKey) ?? 'llama3';
 
@@ -331,7 +351,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Performance Benchmark',
+        title: l10n.benchmarkTitle,
         onBack: () => context.pop(),
         actions: [
           if ((state.latestResult != null || state.history.isNotEmpty) &&
@@ -339,21 +359,25 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
             AppIconButton(
               icon: const AppIconSpec(LucideIcons.share2),
               size: 19,
-              tooltip: 'Share Benchmark Result',
+              tooltip: l10n.benchmarkShareTooltip,
               onPressed: () {
                 final run = state.latestResult ?? state.history.first;
-                final summary = 'Blorple On-Device Benchmark\n'
-                    'Model: ${run.modelName}\n'
-                    'Backend: ${run.backend}\n'
-                    'Decode speed: ${run.tokensPerSecond.toStringAsFixed(1)} tok/s\n'
-                    'Time to first token: ${run.timeToFirstTokenMs} ms\n'
-                    'Tokens: ${run.totalTokens} in ${(run.totalTimeMs / 1000).toStringAsFixed(2)}s\n'
-                    'Architecture: ${run.deviceArchitecture}'
-                    '${run.thermalState != null ? ' · Thermal: ${run.thermalState}' : ''}';
+                final summary = l10n.benchmarkShareText(
+                  run.modelName,
+                  run.backend,
+                  run.tokensPerSecond.toStringAsFixed(1),
+                  run.timeToFirstTokenMs,
+                  run.totalTokens,
+                  (run.totalTimeMs / 1000).toStringAsFixed(2),
+                  run.deviceArchitecture,
+                  run.thermalState != null
+                      ? l10n.benchmarkShareThermalSuffix(run.thermalState!)
+                      : '',
+                );
                 SharePlus.instance.share(
                   ShareParams(
                     text: summary,
-                    subject: 'Blorple Benchmark · ${run.modelName}',
+                    subject: l10n.benchmarkShareSubject(run.modelName),
                   ),
                 );
               },
@@ -362,23 +386,21 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
             AppIconButton(
               icon: AppIcons.deleteSweepOutlined,
               size: 19,
-              tooltip: 'Clear History',
+              tooltip: l10n.benchmarkClearHistoryTooltip,
               onPressed: () async {
                 final confirm = await showGlassDialog<bool>(
                   context: context,
                   builder: (ctx) => GlassDialog.alert(
-                    title: const Text('Clear Benchmark History?'),
-                    content: const Text(
-                      'This will delete all past local performance logs.',
-                    ),
+                    title: Text(l10n.benchmarkClearHistoryTitle),
+                    content: Text(l10n.benchmarkClearHistoryBody),
                     actions: [
                       PocketActionButton(
-                        label: 'Cancel',
+                        label: l10n.cancel,
                         variant: PocketButtonVariant.secondary,
                         onPressed: () => Navigator.pop(ctx, false),
                       ),
                       PocketActionButton(
-                        label: 'Clear',
+                        label: l10n.benchmarkClearAction,
                         variant: PocketButtonVariant.danger,
                         onPressed: () => Navigator.pop(ctx, true),
                       ),
@@ -404,7 +426,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
           children: [
             // Model Selection card
             Text(
-              'Benchmark Target Model',
+              l10n.benchmarkTargetModel,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -427,7 +449,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'No models downloaded or connected. Go to the Catalog to download a model or start Ollama to perform a benchmark.',
+                              l10n.benchmarkNoModels,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: colorScheme.onSurface,
                               ),
@@ -475,7 +497,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                                             await PocketGlassPickerSheet.show<
                                                 String>(
                                           context: context,
-                                          title: 'Benchmark Target Model',
+                                          title: l10n.benchmarkTargetModel,
                                           selectedValue: _selectedModelId,
                                           items: models
                                               .map(
@@ -501,7 +523,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Runtime: ${selectedModel.backend}. Network behavior follows the configured endpoint and Strict Offline policy.',
+                          l10n.benchmarkRuntimeNote(selectedModel.backend),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                             fontStyle: FontStyle.italic,
@@ -518,13 +540,13 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                   child: CircularProgressIndicator(),
                 ),
               ),
-              error: (e, s) => Text('Error loading models: $e'),
+              error: (e, s) => Text(l10n.benchmarkModelsLoadError('$e')),
             ),
             const SizedBox(height: 16),
 
             // Prompt Selector card
             Text(
-              'Benchmark Scenario',
+              l10n.benchmarkScenario,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -539,18 +561,18 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                     PocketGlassSegmentedControl<String>(
                       height: 42,
                       selected: _selectedPromptType,
-                      options: const [
+                      options: [
                         PocketSegmentOption(
                           value: 'Quick Test',
-                          label: 'Quick Test',
+                          label: l10n.benchmarkQuickTest,
                         ),
                         PocketSegmentOption(
                           value: 'Complex Reasoning',
-                          label: 'Complex Reasoning',
+                          label: l10n.benchmarkComplexReasoning,
                         ),
                         PocketSegmentOption(
                           value: 'Custom Prompt',
-                          label: 'Custom Prompt',
+                          label: l10n.benchmarkCustomPrompt,
                         ),
                       ],
                       onChanged: state.isRunning
@@ -565,7 +587,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                         controller: _customPromptController,
                         enabled: !state.isRunning,
                         decoration: InputDecoration(
-                          hintText: 'Enter custom test prompt...',
+                          hintText: l10n.benchmarkCustomPromptHint,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(28),
                           ),
@@ -587,7 +609,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
               SizedBox(
                 width: double.infinity,
                 child: PocketActionButton(
-                  label: 'Start Performance Test',
+                  label: l10n.benchmarkStart,
                   icon: Icons.rocket_launch,
                   height: 50,
                   onPressed: () {
@@ -597,9 +619,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                         : _prompts[_selectedPromptType]!;
                     if (_selectedModelId == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                            content: Text(
-                                'Please select or download a model first.')),
+                        SnackBar(content: Text(l10n.benchmarkSelectModelFirst)),
                       );
                       return;
                     }
@@ -612,6 +632,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                                 (model) => model.id == _selectedModelId,
                               )
                               .backend,
+                          l10n: l10n,
                         );
                   },
                 ),
@@ -650,18 +671,22 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                         children: [
                           _buildLiveStatColumn(
                             theme,
-                            '${state.liveTokensPerSecond.toStringAsFixed(1)} t/s',
-                            'Live Speed',
+                            l10n.benchmarkTpsValue(
+                              state.liveTokensPerSecond.toStringAsFixed(1),
+                            ),
+                            l10n.benchmarkLiveSpeed,
                           ),
                           _buildLiveStatColumn(
                             theme,
-                            '~${state.liveTokens} tokens',
-                            'Approx. live tokens',
+                            l10n.benchmarkApproxTokens(state.liveTokens),
+                            l10n.benchmarkApproxLiveTokens,
                           ),
                           _buildLiveStatColumn(
                             theme,
-                            '${(state.liveTimeMs / 1000.0).toStringAsFixed(1)}s',
-                            'Elapsed Time',
+                            l10n.benchmarkElapsedSeconds(
+                              (state.liveTimeMs / 1000.0).toStringAsFixed(1),
+                            ),
+                            l10n.benchmarkElapsedTime,
                           ),
                         ],
                       ),
@@ -675,7 +700,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
             // Latest Result Display
             if (state.latestResult != null) ...[
               Text(
-                'Latest Results',
+                l10n.benchmarkLatestResults,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -687,8 +712,10 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                     child: _buildMetricCard(
                       theme,
                       Icons.bolt,
-                      '${state.latestResult!.tokensPerSecond.toStringAsFixed(1)} t/s',
-                      'Generation Speed',
+                      l10n.benchmarkTpsValue(
+                        state.latestResult!.tokensPerSecond.toStringAsFixed(1),
+                      ),
+                      l10n.benchmarkGenerationSpeed,
                       colorScheme.onSurface,
                     ),
                   ),
@@ -698,7 +725,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                       theme,
                       Icons.timer_outlined,
                       '${state.latestResult!.timeToFirstTokenMs} ms',
-                      'Time to 1st Token',
+                      l10n.benchmarkTimeToFirstToken,
                       state.latestResult!.timeToFirstTokenMs < 1000
                           ? colorScheme.onSurface
                           : colorScheme.error,
@@ -713,10 +740,12 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                     child: _buildMetricCard(
                       theme,
                       Icons.format_align_left,
-                      '${state.latestResult!.totalTokens} tokens',
+                      l10n.benchmarkTokenCount(
+                        state.latestResult!.totalTokens,
+                      ),
                       state.latestResult!.tokenCountsEstimated
-                          ? 'Estimated output size'
-                          : 'Measured output size',
+                          ? l10n.benchmarkEstimatedOutput
+                          : l10n.benchmarkMeasuredOutput,
                       colorScheme.onSurface,
                     ),
                   ),
@@ -725,8 +754,11 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                     child: _buildMetricCard(
                       theme,
                       Icons.hourglass_empty,
-                      '${(state.latestResult!.totalTimeMs / 1000.0).toStringAsFixed(2)}s',
-                      'Total Duration',
+                      l10n.benchmarkElapsedSeconds(
+                        (state.latestResult!.totalTimeMs / 1000.0)
+                            .toStringAsFixed(2),
+                      ),
+                      l10n.benchmarkTotalDuration,
                       colorScheme.onSurface,
                     ),
                   ),
@@ -737,14 +769,12 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                 onPressed: () => _copyCompatibilityReport(state.latestResult!),
                 icon: Icons.assignment_outlined,
                 variant: PocketButtonVariant.secondary,
-                label: 'Copy compatibility report',
+                label: l10n.benchmarkCopyReport,
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  'Copies hardware facts and these speed figures to the '
-                  'clipboard. No prompts or outputs are included and nothing '
-                  'is uploaded; paste it into a GitHub report if you choose.',
+                  l10n.benchmarkCopyReportNote,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -755,16 +785,16 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
 
             // History Panel
             Text(
-              'Benchmark History',
+              l10n.benchmarkHistoryTitle,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
             state.history.isEmpty
-                ? const M3EmptyState(
+                ? M3EmptyState(
                     icon: Icons.history_toggle_off,
-                    title: 'No past runs',
+                    title: l10n.benchmarkNoPastRuns,
                   )
                 : ListView.builder(
                     shrinkWrap: true,
@@ -797,7 +827,10 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                                 size: 40,
                               ),
                               title: Text(
-                                '${run.tokensPerSecond.toStringAsFixed(1)} t/s • ${run.timeToFirstTokenMs}ms TTFT',
+                                l10n.benchmarkHistorySummary(
+                                  run.tokensPerSecond.toStringAsFixed(1),
+                                  run.timeToFirstTokenMs,
+                                ),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.bold),
                               ),
@@ -806,16 +839,32 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                                 children: [
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Model: ${run.modelName} (${run.promptType})',
+                                    l10n.benchmarkHistoryModel(
+                                      run.modelName,
+                                      _promptTypeLabel(run.promptType, l10n),
+                                    ),
                                   ),
                                   Text(
-                                    'Date: ${run.timestamp.toLocal().toString().split('.')[0]}',
+                                    l10n.benchmarkHistoryDate(
+                                      run.timestamp
+                                          .toLocal()
+                                          .toString()
+                                          .split('.')[0],
+                                    ),
                                   ),
                                   Text(
-                                    'Backend: ${run.backend} · Device: ${run.deviceArchitecture}${run.thermalState == null ? '' : ' · Thermal: ${run.thermalState}'}',
+                                    l10n.benchmarkHistoryBackendDevice(
+                                      run.backend,
+                                      run.deviceArchitecture,
+                                      run.thermalState == null
+                                          ? ''
+                                          : l10n.benchmarkHistoryThermalSuffix(
+                                              run.thermalState!,
+                                            ),
+                                    ),
                                   ),
                                   if (run.tokenCountsEstimated)
-                                    const Text('Token count is estimated.'),
+                                    Text(l10n.benchmarkTokenCountEstimated),
                                 ],
                               ),
                               trailing: averageTps > 0 && percentDiff > 1.0
@@ -858,6 +907,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
 
   Future<void> _copyCompatibilityReport(BenchmarkRun run) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
     try {
       final profile = await ref.read(deviceHardwareProfileProvider.future);
       final info = await PackageInfo.fromPlatform();
@@ -881,16 +931,13 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
       );
       await Clipboard.setData(ClipboardData(text: report.toMarkdown()));
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Report copied. Nothing was uploaded; paste it into a GitHub '
-            'compatibility report if you want to share it.',
-          ),
+        SnackBar(
+          content: Text(l10n.benchmarkReportCopied),
         ),
       );
     } catch (error) {
       messenger.showSnackBar(
-        SnackBar(content: Text('Could not build the report: $error')),
+        SnackBar(content: Text(l10n.benchmarkReportFailed('$error'))),
       );
     }
   }

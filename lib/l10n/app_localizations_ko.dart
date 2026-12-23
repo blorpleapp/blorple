@@ -628,7 +628,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String setupProgress(
-      String phase, String percent, String downloaded, String total) {
+    String phase,
+    String percent,
+    String downloaded,
+    String total,
+  ) {
     return '$phase · $percent% · $downloaded/$total MB';
   }
 
@@ -698,7 +702,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String setupDeviceSummary(
-      String totalRam, String freeRam, String freeStorage) {
+    String totalRam,
+    String freeRam,
+    String freeStorage,
+  ) {
     return '이 기기: RAM $totalRam(여유 $freeRam), 저장 공간 $freeStorage 여유.';
   }
 
@@ -2607,4 +2614,858 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get computersRetry => '다시 시도';
+
+  @override
+  String get templateManagementTitle => '메시지 템플릿';
+
+  @override
+  String get templateManagementCopied => '클립보드에 복사됨';
+
+  @override
+  String get networkAuditTitle => '네트워크 감사 로그';
+
+  @override
+  String get networkAuditRefresh => '새로고침';
+
+  @override
+  String get networkAuditEmpty => '이 세션에서 기록된 외부 연결이 없습니다.';
+
+  @override
+  String get networkAuditPurposePairedHost => '페어링된 컴퓨터';
+
+  @override
+  String get networkAuditPurposeHostDiscovery => '컴퓨터 찾는 중';
+
+  @override
+  String get promptLibraryTitle => '시스템 프롬프트 라이브러리';
+
+  @override
+  String get promptLibraryAdd => '새 프롬프트 추가';
+
+  @override
+  String get promptLibraryEmptyTitle => '저장된 프롬프트가 아직 없습니다';
+
+  @override
+  String get promptLibraryEmptyBody => '사용자 지정 시스템 프롬프트를 만들어\n채팅에서 재사용하세요.';
+
+  @override
+  String get promptLibraryCreate => '프롬프트 만들기';
+
+  @override
+  String get promptDetailsCreated => '프롬프트가 생성됨';
+
+  @override
+  String get promptDetailsUpdated => '프롬프트가 업데이트됨';
+
+  @override
+  String get promptDetailsDeleteTitle => '프롬프트를 삭제할까요?';
+
+  @override
+  String promptDetailsDeleteBody(String title) {
+    return '\"$title\"을(를) 삭제하시겠습니까?';
+  }
+
+  @override
+  String get promptDetailsNewTitle => '새 시스템 프롬프트';
+
+  @override
+  String get promptDetailsEditTitle => '프롬프트 편집';
+
+  @override
+  String get promptDetailsDeleteTooltip => '프롬프트 삭제';
+
+  @override
+  String get promptDetailsDelete => '삭제';
+
+  @override
+  String get promptDetailsSave => '저장';
+
+  @override
+  String get promptDetailsSection => '프롬프트 세부 정보';
+
+  @override
+  String get promptDetailsTitleLabel => '제목';
+
+  @override
+  String get promptDetailsTitleHint => '예: Python 전문가, 창작 작가';
+
+  @override
+  String get promptDetailsTitleRequired => '제목을 입력하세요';
+
+  @override
+  String get promptDetailsInstructions => '지침';
+
+  @override
+  String get promptDetailsInstructionsHelp => 'AI 모델의 페르소나와 규칙을 정의하세요.';
+
+  @override
+  String get promptDetailsContentHint => '당신은 친절한 도우미로...';
+
+  @override
+  String get promptDetailsContentRequired => '프롬프트 내용을 입력하세요';
+
+  @override
+  String get notesDeleteTitle => '노트를 삭제할까요?';
+
+  @override
+  String notesDeleteBody(String title) {
+    return '\"$title\"이(가) 이 기기에서 제거됩니다.';
+  }
+
+  @override
+  String get notesDelete => '삭제';
+
+  @override
+  String get notesTitle => '노트';
+
+  @override
+  String get notesEmpty => '노트가 아직 없습니다';
+
+  @override
+  String get notesActions => '노트 작업';
+
+  @override
+  String get notesCopied => '노트가 복사되었습니다.';
+
+  @override
+  String get notesCopyText => '텍스트 복사';
+
+  @override
+  String get notesEditTitle => '노트 편집';
+
+  @override
+  String get notesSave => '저장';
+
+  @override
+  String get notesTitleLabel => '제목';
+
+  @override
+  String get notesContentLabel => '노트';
+
+  @override
+  String get notesValidationError => '노트에는 제목과 내용이 모두 필요합니다.';
+
+  @override
+  String get docsTitle => '문서';
+
+  @override
+  String get promptLabTitle => '프롬프트 랩';
+
+  @override
+  String get promptLabDefaultSystemPrompt =>
+      '당신은 숙련된 소프트웨어 엔지니어입니다. 개념을 명확하게 설명하세요.';
+
+  @override
+  String promptLabDefaultUserPrompt(String placeholder) {
+    return '$placeholder을(를) 간단한 예로 설명하세요.';
+  }
+
+  @override
+  String get promptLabDefaultVariable => 'Dart의 재귀';
+
+  @override
+  String promptLabOutputTokensMeasured(int count) {
+    return '측정된 출력 토큰 $count개';
+  }
+
+  @override
+  String promptLabOutputTokensEstimated(int count) {
+    return '추정 출력 토큰 $count개';
+  }
+
+  @override
+  String get promptLabOutputTokensUnavailable => '출력 토큰 수를 사용할 수 없음';
+
+  @override
+  String promptLabTokenRate(String rate) {
+    return '초당 $rate 토큰';
+  }
+
+  @override
+  String promptLabTokenRateEstimated(String rate) {
+    return '초당 $rate 토큰(추정 토큰 수)';
+  }
+
+  @override
+  String get promptLabTokenRateUnavailable => '토큰 속도를 사용할 수 없음';
+
+  @override
+  String promptLabResultModel(String model) {
+    return '모델: $model';
+  }
+
+  @override
+  String promptLabResultLatency(int ms) {
+    return '지연 시간: $ms ms';
+  }
+
+  @override
+  String promptLabResultMetrics(String tokens, String rate) {
+    return '측정값: $tokens · $rate';
+  }
+
+  @override
+  String promptLabResultParameters(
+    String temperature,
+    String topP,
+    String topK,
+    String maxTokens,
+  ) {
+    return '적용된 매개변수: temperature $temperature, top_p $topP, top_k $topK, max_tokens $maxTokens';
+  }
+
+  @override
+  String promptLabExperimentFailed(String error) {
+    return '실험 실패: $error';
+  }
+
+  @override
+  String promptLabModelsLoadError(String error) {
+    return '모델을 불러올 수 없습니다: $error';
+  }
+
+  @override
+  String get promptLabNoModel => '실행 가능한 모델 없음';
+
+  @override
+  String get promptLabModelSection => '모델';
+
+  @override
+  String get promptLabSelectModel => '모델 선택';
+
+  @override
+  String get promptLabSystemPrompt => '시스템 프롬프트';
+
+  @override
+  String get promptLabUserPromptTemplate => '사용자 프롬프트 템플릿';
+
+  @override
+  String promptLabUserPromptHelper(String placeholder) {
+    return '아래 변수를 삽입하려면 $placeholder을(를) 사용하세요.';
+  }
+
+  @override
+  String get promptLabVariableValue => '변수 값';
+
+  @override
+  String get promptLabTemperatureHint => '값이 높을수록 창의성과 다양성이 증가합니다.';
+
+  @override
+  String get promptLabTopPHint => '뉴클리어스 샘플링으로 다양성을 조절합니다.';
+
+  @override
+  String get promptLabTopK => 'Top K';
+
+  @override
+  String get promptLabTopKHint => '토큰 선택을 상위 K개 후보로 제한합니다.';
+
+  @override
+  String get promptLabMaxTokens => '최대 토큰';
+
+  @override
+  String get promptLabReset => '초기화';
+
+  @override
+  String get promptLabRunning => '실행 중…';
+
+  @override
+  String get promptLabRun => '실험 실행';
+
+  @override
+  String get promptLabOutput => '실험 출력';
+
+  @override
+  String get diagnosticsTitle => '진단';
+
+  @override
+  String get diagnosticsCopyTooltip => '복사';
+
+  @override
+  String get diagnosticsShareTooltip => '공유';
+
+  @override
+  String get diagnosticsClearTooltip => '지우기';
+
+  @override
+  String get diagnosticsCopied => '진단 정보가 복사되었습니다';
+
+  @override
+  String get diagnosticsShareSubject => 'Blorple 진단';
+
+  @override
+  String get diagnosticsClearTitle => '진단 정보를 지울까요?';
+
+  @override
+  String get diagnosticsClearBody => '이 기기에서 저장된 모든 턴 진단 정보를 제거합니다.';
+
+  @override
+  String get diagnosticsClearAction => '지우기';
+
+  @override
+  String get diagnosticsCleared => '진단 정보가 지워졌습니다';
+
+  @override
+  String get diagnosticsEmpty => '진단 정보가 아직 없습니다';
+
+  @override
+  String get diagnosticsOutcomeCompleted => '완료됨';
+
+  @override
+  String get diagnosticsOutcomeCancelled => '취소됨';
+
+  @override
+  String get diagnosticsOutcomeThermalStop => '발열로 중지';
+
+  @override
+  String get diagnosticsOutcomeBudgetStop => '응답 한도';
+
+  @override
+  String get diagnosticsOutcomeError => '오류';
+
+  @override
+  String diagnosticsContextWindow(int tokens) {
+    return '$tokens 컨텍스트';
+  }
+
+  @override
+  String diagnosticsTtft(int ms) {
+    return 'TTFT $ms ms';
+  }
+
+  @override
+  String diagnosticsTokensPerSecond(String rate) {
+    return '$rate tok/s';
+  }
+
+  @override
+  String diagnosticsDurationSeconds(String seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String diagnosticsTokensInOut(String prompt, String completion) {
+    return '$prompt 입력 / $completion 출력';
+  }
+
+  @override
+  String diagnosticsMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '메시지 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diagnosticsTools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '도구 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diagnosticsTemplate(String name) {
+    return '템플릿 $name';
+  }
+
+  @override
+  String diagnosticsThermal(String state) {
+    return '열 상태 $state';
+  }
+
+  @override
+  String get diagnosticsCompacted => '압축됨';
+
+  @override
+  String get diagnosticsDropped => '삭제됨';
+
+  @override
+  String diagnosticsCompactedCount(int count) {
+    return '$count개 압축됨';
+  }
+
+  @override
+  String diagnosticsDroppedCount(int count) {
+    return '$count개 삭제됨';
+  }
+
+  @override
+  String diagnosticsCompactionDuration(String label, int ms) {
+    return '$label · $ms ms';
+  }
+
+  @override
+  String get privacyNetworkTitle => '개인정보 및 네트워크 센터';
+
+  @override
+  String get privacyNetworkStrictActive => '엄격한 오프라인 모드 활성';
+
+  @override
+  String get privacyNetworkLocalFirst => '로컬 우선 추론 활성';
+
+  @override
+  String get privacyNetworkStrictMode => '엄격한 오프라인 모드';
+
+  @override
+  String get privacyNetworkExternalSection => '외부 연결 및 서비스';
+
+  @override
+  String get privacyNetworkAutoUpdate => 'GitHub 자동 업데이트 확인';
+
+  @override
+  String get privacyNetworkAutoUpdateOffTitle => '자동 업데이트를 끌까요?';
+
+  @override
+  String get privacyNetworkAutoUpdateOffBody =>
+      'Blorple이 GitHub의 새 릴리스 감지를 중지합니다. 업데이트를 수동으로 확인해야 합니다.';
+
+  @override
+  String get privacyNetworkTurnOff => '끄기';
+
+  @override
+  String get privacyNetworkKeepOn => '켜진 상태 유지';
+
+  @override
+  String get privacyNetworkHuggingFace => 'Hugging Face 모델 검색';
+
+  @override
+  String get privacyNetworkWebSearch => '웹 검색';
+
+  @override
+  String get privacyNetworkGitHubSkills => 'GitHub 스킬 설치';
+
+  @override
+  String get privacyNetworkMlKit => 'Google ML Kit';
+
+  @override
+  String get privacyNetworkBundledFonts => '번들 로컬 글꼴';
+
+  @override
+  String get privacyNetworkOfflineOnly => '오프라인 전용';
+
+  @override
+  String get activityLogTitle => '활동 감사 기록';
+
+  @override
+  String get activityLogExportTooltip => '로그 내보내기';
+
+  @override
+  String get activityLogClearTooltip => '로그 지우기';
+
+  @override
+  String get activityLogExportTitle => '활동 로그 내보내기';
+
+  @override
+  String get activityLogExportCsv => 'CSV(Excel/스프레드시트)';
+
+  @override
+  String get activityLogExportJson => 'JSON(원시 데이터)';
+
+  @override
+  String get activityLogExportCsvSubject => '활동 로그(CSV)';
+
+  @override
+  String get activityLogExportJsonSubject => '활동 로그(JSON)';
+
+  @override
+  String get activityLogExportText => 'Blorple 활동 로그';
+
+  @override
+  String activityLogExportFailed(String error) {
+    return '내보내기 실패: $error';
+  }
+
+  @override
+  String get activityLogSearchHint => '로그 검색...';
+
+  @override
+  String get activityLogFilterAll => '전체';
+
+  @override
+  String get activityLogFilterChats => '채팅';
+
+  @override
+  String get activityLogFilterPrompts => '프롬프트';
+
+  @override
+  String get activityLogFilterSystem => '시스템';
+
+  @override
+  String get activityLogEmpty => '활동 로그가 아직 없습니다';
+
+  @override
+  String get activityLogNoMatches => '일치하는 로그를 찾을 수 없습니다';
+
+  @override
+  String get activityLogUnknownAction => '알 수 없음';
+
+  @override
+  String get activityLogCopied => '로그 세부 정보가 클립보드에 복사됨';
+
+  @override
+  String get activityLogToday => '오늘';
+
+  @override
+  String get activityLogYesterday => '어제';
+
+  @override
+  String get activityLogClearTitle => '감사 기록을 지울까요?';
+
+  @override
+  String get activityLogClearBody => '이 작업은 전체 활동 기록을 영구적으로 삭제합니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get activityLogClear => '지우기';
+
+  @override
+  String get toolPermissionsTitle => '커넥터';
+
+  @override
+  String get toolPermissionsToolsTab => '도구';
+
+  @override
+  String get toolPermissionsAppPermissionsTab => '앱 권한';
+
+  @override
+  String get toolPermissionsContextSection => '컨텍스트 및 기기';
+
+  @override
+  String get toolPermissionsProductivitySection => '생산성 및 지식';
+
+  @override
+  String get toolPermissionsAgentsSection => '에이전트 및 자동화';
+
+  @override
+  String get toolPermissionsLinksSection => '링크 및 로컬 네트워크';
+
+  @override
+  String get toolPermissionsLocalFolder => '로컬 폴더 / 지식 보관소';
+
+  @override
+  String get toolPermissionsLocalApi => '로컬 API / LAN 엔드포인트';
+
+  @override
+  String get toolPermissionsLoopbackOnly => '루프백 전용 · 엄격한 오프라인으로 차단됨';
+
+  @override
+  String get toolPermissionsLanBadge => 'LAN';
+
+  @override
+  String get toolPermissionsRuntimeTitle => '상시 날짜, 시간 및 텔레메트리';
+
+  @override
+  String toolPermissionsRuntimePreview(
+    String date,
+    String time,
+    String battery,
+    String thermal,
+  ) {
+    return '$date · $time · 배터리 $battery% · $thermal';
+  }
+
+  @override
+  String get toolPermissionsBadgeBlocked => '차단됨';
+
+  @override
+  String get toolPermissionsBadgeOffline => '오프라인';
+
+  @override
+  String get toolPermissionsBadgeLan => 'LAN';
+
+  @override
+  String get toolPermissionsBadgeApp => '앱';
+
+  @override
+  String get toolPermissionsBadgeInternet => '인터넷';
+
+  @override
+  String toolPermissionsPersonasCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '페르소나 $count개',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get toolPermissionsAppBanner =>
+      'Blorple이 휴대폰의 실제 기본 앱을 감지합니다. 앱을 탭하여 읽기/쓰기 기능을 구성하고, OS 권한을 부여하거나 Android 제한 설정을 해제하세요.';
+
+  @override
+  String get toolPermissionsDefaultApp => '기본 앱';
+
+  @override
+  String toolPermissionsNoAppFound(String app) {
+    return '$app용 앱을 찾을 수 없습니다';
+  }
+
+  @override
+  String get appearanceThemesTitle => '외관 및 테마';
+
+  @override
+  String get appearancePreviewUser => '안녕! 새 디자인은 어때요?';
+
+  @override
+  String get appearancePreviewAssistant => '깔끔한 리퀴드 글래스와 즉시 실시간 미리보기.';
+
+  @override
+  String get appearanceThemeSection => '테마';
+
+  @override
+  String get appearanceUserBubbleColor => '사용자 말풍선 색상';
+
+  @override
+  String get appearanceReset => '초기화';
+
+  @override
+  String get appearanceTypographyLayout => '서체 및 레이아웃';
+
+  @override
+  String get appearanceBehavior => '동작';
+
+  @override
+  String get appearanceFontSize => '글꼴 크기';
+
+  @override
+  String get appearanceBubbleRadius => '말풍선 반경';
+
+  @override
+  String get appearancePadding => '패딩';
+
+  @override
+  String get appearanceHapticFeedback => '햅틱 피드백';
+
+  @override
+  String get appearanceShowAvatars => '아바타 표시';
+
+  @override
+  String get appearanceAnimatedIcons => '애니메이션 아이콘';
+
+  @override
+  String get appearanceAsciiAnimations => 'ASCII 애니메이션';
+
+  @override
+  String get appearanceThemeLight => '라이트';
+
+  @override
+  String get appearanceThemeDark => '다크';
+
+  @override
+  String get appearanceThemeSystem => '시스템';
+
+  @override
+  String appearanceThemeSemantics(String theme) {
+    return '$theme 테마';
+  }
+
+  @override
+  String appearancePresetSemantics(String name) {
+    return '$name 프리셋';
+  }
+
+  @override
+  String get benchmarkTitle => '성능 벤치마크';
+
+  @override
+  String get benchmarkShareTooltip => '벤치마크 결과 공유';
+
+  @override
+  String benchmarkShareText(
+    String model,
+    String backend,
+    String tps,
+    int ttft,
+    int tokens,
+    String seconds,
+    String arch,
+    String thermal,
+  ) {
+    return 'Blorple 온디바이스 벤치마크\n모델: $model\n백엔드: $backend\n디코드 속도: $tps tok/s\n첫 토큰까지 시간: $ttft ms\n토큰: $tokens개 / $seconds초\n아키텍처: $arch$thermal';
+  }
+
+  @override
+  String benchmarkShareThermalSuffix(String state) {
+    return ' · 열 상태: $state';
+  }
+
+  @override
+  String benchmarkShareSubject(String model) {
+    return 'Blorple 벤치마크 · $model';
+  }
+
+  @override
+  String get benchmarkClearHistoryTooltip => '기록 지우기';
+
+  @override
+  String get benchmarkClearHistoryTitle => '벤치마크 기록을 지울까요?';
+
+  @override
+  String get benchmarkClearHistoryBody => '이전의 모든 로컬 성능 기록이 삭제됩니다.';
+
+  @override
+  String get benchmarkClearAction => '지우기';
+
+  @override
+  String get benchmarkTargetModel => '벤치마크 대상 모델';
+
+  @override
+  String get benchmarkNoModels =>
+      '다운로드되었거나 연결된 모델이 없습니다. 카탈로그에서 모델을 다운로드하거나 Ollama를 시작하여 벤치마크를 실행하세요.';
+
+  @override
+  String benchmarkRuntimeNote(String backend) {
+    return '런타임: $backend. 네트워크 동작은 구성된 엔드포인트와 엄격한 오프라인 정책을 따릅니다.';
+  }
+
+  @override
+  String benchmarkModelsLoadError(String error) {
+    return '모델을 불러오는 중 오류: $error';
+  }
+
+  @override
+  String get benchmarkScenario => '벤치마크 시나리오';
+
+  @override
+  String get benchmarkQuickTest => '빠른 테스트';
+
+  @override
+  String get benchmarkComplexReasoning => '복잡한 추론';
+
+  @override
+  String get benchmarkCustomPrompt => '사용자 지정 프롬프트';
+
+  @override
+  String get benchmarkCustomPromptHint => '사용자 지정 테스트 프롬프트 입력...';
+
+  @override
+  String get benchmarkDefaultCustomPrompt => 'AI 프로그램을 위한 세 단어 모토를 짧게 작성하세요.';
+
+  @override
+  String get benchmarkStart => '성능 테스트 시작';
+
+  @override
+  String get benchmarkSelectModelFirst => '먼저 모델을 선택하거나 다운로드하세요.';
+
+  @override
+  String get benchmarkStatusConnecting => '모델에 연결 중...';
+
+  @override
+  String get benchmarkStatusRunningPrompt => '테스트 프롬프트 실행 중(TTFT 측정)...';
+
+  @override
+  String get benchmarkStatusGenerating => '토큰 생성 중...';
+
+  @override
+  String get benchmarkStatusCompleted => '완료됨!';
+
+  @override
+  String benchmarkStatusError(String error) {
+    return '오류: $error';
+  }
+
+  @override
+  String get benchmarkLiveSpeed => '실시간 속도';
+
+  @override
+  String get benchmarkApproxLiveTokens => '대략 실시간 토큰';
+
+  @override
+  String get benchmarkElapsedTime => '경과 시간';
+
+  @override
+  String benchmarkTpsValue(String rate) {
+    return '$rate t/s';
+  }
+
+  @override
+  String benchmarkApproxTokens(int count) {
+    return '약 $count개 토큰';
+  }
+
+  @override
+  String benchmarkElapsedSeconds(String seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String get benchmarkLatestResults => '최신 결과';
+
+  @override
+  String get benchmarkGenerationSpeed => '생성 속도';
+
+  @override
+  String get benchmarkTimeToFirstToken => '첫 토큰까지 시간';
+
+  @override
+  String get benchmarkEstimatedOutput => '추정 출력 크기';
+
+  @override
+  String get benchmarkMeasuredOutput => '측정된 출력 크기';
+
+  @override
+  String get benchmarkTotalDuration => '총 소요 시간';
+
+  @override
+  String benchmarkTokenCount(int count) {
+    return '$count개 토큰';
+  }
+
+  @override
+  String get benchmarkCopyReport => '호환성 보고서 복사';
+
+  @override
+  String get benchmarkCopyReportNote =>
+      '하드웨어 정보와 이 속도 수치를 클립보드에 복사합니다. 프롬프트나 출력은 포함되지 않으며 아무것도 업로드되지 않습니다. 원하면 GitHub 보고서에 붙여넣으세요.';
+
+  @override
+  String get benchmarkReportCopied =>
+      '보고서가 복사되었습니다. 아무것도 업로드되지 않았습니다. 공유하려면 GitHub 호환성 보고서에 붙여넣으세요.';
+
+  @override
+  String benchmarkReportFailed(String error) {
+    return '보고서를 만들 수 없습니다: $error';
+  }
+
+  @override
+  String get benchmarkHistoryTitle => '벤치마크 기록';
+
+  @override
+  String get benchmarkNoPastRuns => '이전 실행 없음';
+
+  @override
+  String benchmarkHistorySummary(String tps, int ttft) {
+    return '$tps t/s • ${ttft}ms TTFT';
+  }
+
+  @override
+  String benchmarkHistoryModel(String model, String promptType) {
+    return '모델: $model ($promptType)';
+  }
+
+  @override
+  String benchmarkHistoryDate(String date) {
+    return '날짜: $date';
+  }
+
+  @override
+  String benchmarkHistoryBackendDevice(
+    String backend,
+    String device,
+    String thermal,
+  ) {
+    return '백엔드: $backend · 기기: $device$thermal';
+  }
+
+  @override
+  String benchmarkHistoryThermalSuffix(String state) {
+    return ' · 열 상태: $state';
+  }
+
+  @override
+  String get benchmarkTokenCountEstimated => '토큰 수는 추정치입니다.';
 }

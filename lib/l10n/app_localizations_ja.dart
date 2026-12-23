@@ -628,7 +628,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String setupProgress(
-      String phase, String percent, String downloaded, String total) {
+    String phase,
+    String percent,
+    String downloaded,
+    String total,
+  ) {
     return '$phase · $percent% · $downloaded / $total MB';
   }
 
@@ -698,7 +702,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String setupDeviceSummary(
-      String totalRam, String freeRam, String freeStorage) {
+    String totalRam,
+    String freeRam,
+    String freeStorage,
+  ) {
     return 'この端末: RAM $totalRam（空き $freeRam）、ストレージ空き $freeStorage。';
   }
 
@@ -2608,4 +2615,858 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get computersRetry => '再試行';
+
+  @override
+  String get templateManagementTitle => 'メッセージテンプレート';
+
+  @override
+  String get templateManagementCopied => 'クリップボードにコピーしました';
+
+  @override
+  String get networkAuditTitle => 'ネットワーク監査ログ';
+
+  @override
+  String get networkAuditRefresh => '更新';
+
+  @override
+  String get networkAuditEmpty => 'このセッションでは外部接続は記録されていません。';
+
+  @override
+  String get networkAuditPurposePairedHost => 'ペア設定済みのコンピューター';
+
+  @override
+  String get networkAuditPurposeHostDiscovery => 'コンピューターを検索中';
+
+  @override
+  String get promptLibraryTitle => 'システムプロンプトライブラリ';
+
+  @override
+  String get promptLibraryAdd => '新しいプロンプトを追加';
+
+  @override
+  String get promptLibraryEmptyTitle => '保存済みのプロンプトはまだありません';
+
+  @override
+  String get promptLibraryEmptyBody => 'カスタムシステムプロンプトを作成して\nチャットで再利用できます。';
+
+  @override
+  String get promptLibraryCreate => 'プロンプトを作成';
+
+  @override
+  String get promptDetailsCreated => 'プロンプトを作成しました';
+
+  @override
+  String get promptDetailsUpdated => 'プロンプトを更新しました';
+
+  @override
+  String get promptDetailsDeleteTitle => 'プロンプトを削除しますか？';
+
+  @override
+  String promptDetailsDeleteBody(String title) {
+    return '「$title」を削除してもよろしいですか？';
+  }
+
+  @override
+  String get promptDetailsNewTitle => '新しいシステムプロンプト';
+
+  @override
+  String get promptDetailsEditTitle => 'プロンプトを編集';
+
+  @override
+  String get promptDetailsDeleteTooltip => 'プロンプトを削除';
+
+  @override
+  String get promptDetailsDelete => '削除';
+
+  @override
+  String get promptDetailsSave => '保存';
+
+  @override
+  String get promptDetailsSection => 'プロンプトの詳細';
+
+  @override
+  String get promptDetailsTitleLabel => 'タイトル';
+
+  @override
+  String get promptDetailsTitleHint => '例：Python エキスパート、クリエイティブライター';
+
+  @override
+  String get promptDetailsTitleRequired => 'タイトルを入力してください';
+
+  @override
+  String get promptDetailsInstructions => '指示';
+
+  @override
+  String get promptDetailsInstructionsHelp => 'AI モデルのペルソナとルールを定義します。';
+
+  @override
+  String get promptDetailsContentHint => 'あなたは親切なアシスタントで、…';
+
+  @override
+  String get promptDetailsContentRequired => 'プロンプトの内容を入力してください';
+
+  @override
+  String get notesDeleteTitle => 'ノートを削除しますか？';
+
+  @override
+  String notesDeleteBody(String title) {
+    return '「$title」はこのデバイスから削除されます。';
+  }
+
+  @override
+  String get notesDelete => '削除';
+
+  @override
+  String get notesTitle => 'ノート';
+
+  @override
+  String get notesEmpty => 'ノートはまだありません';
+
+  @override
+  String get notesActions => 'ノートの操作';
+
+  @override
+  String get notesCopied => 'ノートをコピーしました。';
+
+  @override
+  String get notesCopyText => 'テキストをコピー';
+
+  @override
+  String get notesEditTitle => 'ノートを編集';
+
+  @override
+  String get notesSave => '保存';
+
+  @override
+  String get notesTitleLabel => 'タイトル';
+
+  @override
+  String get notesContentLabel => 'ノート';
+
+  @override
+  String get notesValidationError => 'ノートにはタイトルと本文の両方が必要です。';
+
+  @override
+  String get docsTitle => 'ドキュメント';
+
+  @override
+  String get promptLabTitle => 'プロンプトラボ';
+
+  @override
+  String get promptLabDefaultSystemPrompt =>
+      'あなたは熟練したソフトウェアエンジニアです。概念をわかりやすく説明してください。';
+
+  @override
+  String promptLabDefaultUserPrompt(String placeholder) {
+    return '$placeholder を簡潔な例で説明してください。';
+  }
+
+  @override
+  String get promptLabDefaultVariable => 'Dart の再帰';
+
+  @override
+  String promptLabOutputTokensMeasured(int count) {
+    return '測定済み出力トークン $count';
+  }
+
+  @override
+  String promptLabOutputTokensEstimated(int count) {
+    return '推定出力トークン $count';
+  }
+
+  @override
+  String get promptLabOutputTokensUnavailable => '出力トークン数を取得できません';
+
+  @override
+  String promptLabTokenRate(String rate) {
+    return '$rate トークン/秒';
+  }
+
+  @override
+  String promptLabTokenRateEstimated(String rate) {
+    return '$rate トークン/秒（推定トークン数）';
+  }
+
+  @override
+  String get promptLabTokenRateUnavailable => 'トークン速度を取得できません';
+
+  @override
+  String promptLabResultModel(String model) {
+    return 'モデル: $model';
+  }
+
+  @override
+  String promptLabResultLatency(int ms) {
+    return 'レイテンシ: $ms ms';
+  }
+
+  @override
+  String promptLabResultMetrics(String tokens, String rate) {
+    return '指標: $tokens · $rate';
+  }
+
+  @override
+  String promptLabResultParameters(
+    String temperature,
+    String topP,
+    String topK,
+    String maxTokens,
+  ) {
+    return '適用パラメータ: temperature $temperature、top_p $topP、top_k $topK、max_tokens $maxTokens';
+  }
+
+  @override
+  String promptLabExperimentFailed(String error) {
+    return '実験に失敗しました: $error';
+  }
+
+  @override
+  String promptLabModelsLoadError(String error) {
+    return 'モデルを読み込めませんでした: $error';
+  }
+
+  @override
+  String get promptLabNoModel => '実行可能なモデルがありません';
+
+  @override
+  String get promptLabModelSection => 'モデル';
+
+  @override
+  String get promptLabSelectModel => 'モデルを選択';
+
+  @override
+  String get promptLabSystemPrompt => 'システムプロンプト';
+
+  @override
+  String get promptLabUserPromptTemplate => 'ユーザープロンプトテンプレート';
+
+  @override
+  String promptLabUserPromptHelper(String placeholder) {
+    return '$placeholder を使って下の変数を挿入します。';
+  }
+
+  @override
+  String get promptLabVariableValue => '変数の値';
+
+  @override
+  String get promptLabTemperatureHint => '値を大きくすると創造性と多様性が増します。';
+
+  @override
+  String get promptLabTopPHint => '核サンプリングで多様性を制御します。';
+
+  @override
+  String get promptLabTopK => 'Top K';
+
+  @override
+  String get promptLabTopKHint => 'トークンの選択を上位 K 個の候補に制限します。';
+
+  @override
+  String get promptLabMaxTokens => '最大トークン数';
+
+  @override
+  String get promptLabReset => 'リセット';
+
+  @override
+  String get promptLabRunning => '実行中…';
+
+  @override
+  String get promptLabRun => '実験を実行';
+
+  @override
+  String get promptLabOutput => '実験の出力';
+
+  @override
+  String get diagnosticsTitle => '診断';
+
+  @override
+  String get diagnosticsCopyTooltip => 'コピー';
+
+  @override
+  String get diagnosticsShareTooltip => '共有';
+
+  @override
+  String get diagnosticsClearTooltip => 'クリア';
+
+  @override
+  String get diagnosticsCopied => '診断情報をコピーしました';
+
+  @override
+  String get diagnosticsShareSubject => 'Blorple の診断';
+
+  @override
+  String get diagnosticsClearTitle => '診断情報をクリアしますか？';
+
+  @override
+  String get diagnosticsClearBody => 'このデバイスから保存済みのターン診断をすべて削除します。';
+
+  @override
+  String get diagnosticsClearAction => 'クリア';
+
+  @override
+  String get diagnosticsCleared => '診断情報をクリアしました';
+
+  @override
+  String get diagnosticsEmpty => '診断情報はまだありません';
+
+  @override
+  String get diagnosticsOutcomeCompleted => '完了';
+
+  @override
+  String get diagnosticsOutcomeCancelled => 'キャンセル済み';
+
+  @override
+  String get diagnosticsOutcomeThermalStop => '熱による停止';
+
+  @override
+  String get diagnosticsOutcomeBudgetStop => '応答上限';
+
+  @override
+  String get diagnosticsOutcomeError => 'エラー';
+
+  @override
+  String diagnosticsContextWindow(int tokens) {
+    return '$tokens ctx';
+  }
+
+  @override
+  String diagnosticsTtft(int ms) {
+    return 'TTFT $ms ms';
+  }
+
+  @override
+  String diagnosticsTokensPerSecond(String rate) {
+    return '$rate tok/s';
+  }
+
+  @override
+  String diagnosticsDurationSeconds(String seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String diagnosticsTokensInOut(String prompt, String completion) {
+    return '入力 $prompt / 出力 $completion';
+  }
+
+  @override
+  String diagnosticsMessages(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件のメッセージ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diagnosticsTools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個のツール',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diagnosticsTemplate(String name) {
+    return 'テンプレート $name';
+  }
+
+  @override
+  String diagnosticsThermal(String state) {
+    return '熱状態 $state';
+  }
+
+  @override
+  String get diagnosticsCompacted => '圧縮済み';
+
+  @override
+  String get diagnosticsDropped => '破棄済み';
+
+  @override
+  String diagnosticsCompactedCount(int count) {
+    return '$count 件を圧縮';
+  }
+
+  @override
+  String diagnosticsDroppedCount(int count) {
+    return '$count 件を破棄';
+  }
+
+  @override
+  String diagnosticsCompactionDuration(String label, int ms) {
+    return '$label · $ms ms';
+  }
+
+  @override
+  String get privacyNetworkTitle => 'プライバシーとネットワーク';
+
+  @override
+  String get privacyNetworkStrictActive => '厳格オフラインモード有効';
+
+  @override
+  String get privacyNetworkLocalFirst => 'ローカル優先推論が有効';
+
+  @override
+  String get privacyNetworkStrictMode => '厳格オフラインモード';
+
+  @override
+  String get privacyNetworkExternalSection => '外部接続とサービス';
+
+  @override
+  String get privacyNetworkAutoUpdate => 'GitHub の自動更新確認';
+
+  @override
+  String get privacyNetworkAutoUpdateOffTitle => '自動更新をオフにしますか？';
+
+  @override
+  String get privacyNetworkAutoUpdateOffBody =>
+      'Blorple は GitHub の新しいリリースを自動検出しなくなります。更新は手動で確認する必要があります。';
+
+  @override
+  String get privacyNetworkTurnOff => 'オフにする';
+
+  @override
+  String get privacyNetworkKeepOn => 'オンのままにする';
+
+  @override
+  String get privacyNetworkHuggingFace => 'Hugging Face モデル検索';
+
+  @override
+  String get privacyNetworkWebSearch => 'ウェブ検索';
+
+  @override
+  String get privacyNetworkGitHubSkills => 'GitHub スキルのインストール';
+
+  @override
+  String get privacyNetworkMlKit => 'Google ML Kit';
+
+  @override
+  String get privacyNetworkBundledFonts => '同梱のローカルフォント';
+
+  @override
+  String get privacyNetworkOfflineOnly => 'オフライン専用';
+
+  @override
+  String get activityLogTitle => 'アクティビティ監査履歴';
+
+  @override
+  String get activityLogExportTooltip => 'ログをエクスポート';
+
+  @override
+  String get activityLogClearTooltip => 'ログをクリア';
+
+  @override
+  String get activityLogExportTitle => 'アクティビティログをエクスポート';
+
+  @override
+  String get activityLogExportCsv => 'CSV（Excel/スプレッドシート）';
+
+  @override
+  String get activityLogExportJson => 'JSON（生データ）';
+
+  @override
+  String get activityLogExportCsvSubject => 'アクティビティログ (CSV)';
+
+  @override
+  String get activityLogExportJsonSubject => 'アクティビティログ (JSON)';
+
+  @override
+  String get activityLogExportText => 'Blorple のアクティビティログ';
+
+  @override
+  String activityLogExportFailed(String error) {
+    return 'エクスポートに失敗しました: $error';
+  }
+
+  @override
+  String get activityLogSearchHint => 'ログを検索...';
+
+  @override
+  String get activityLogFilterAll => 'すべて';
+
+  @override
+  String get activityLogFilterChats => 'チャット';
+
+  @override
+  String get activityLogFilterPrompts => 'プロンプト';
+
+  @override
+  String get activityLogFilterSystem => 'システム';
+
+  @override
+  String get activityLogEmpty => 'アクティビティログはまだありません';
+
+  @override
+  String get activityLogNoMatches => '一致するログが見つかりません';
+
+  @override
+  String get activityLogUnknownAction => '不明';
+
+  @override
+  String get activityLogCopied => 'ログの詳細をクリップボードにコピーしました';
+
+  @override
+  String get activityLogToday => '今日';
+
+  @override
+  String get activityLogYesterday => '昨日';
+
+  @override
+  String get activityLogClearTitle => '監査履歴をクリアしますか？';
+
+  @override
+  String get activityLogClearBody => 'これによりアクティビティ履歴全体が完全に削除されます。この操作は元に戻せません。';
+
+  @override
+  String get activityLogClear => 'クリア';
+
+  @override
+  String get toolPermissionsTitle => 'コネクター';
+
+  @override
+  String get toolPermissionsToolsTab => 'ツール';
+
+  @override
+  String get toolPermissionsAppPermissionsTab => 'アプリの権限';
+
+  @override
+  String get toolPermissionsContextSection => 'コンテキストとデバイス';
+
+  @override
+  String get toolPermissionsProductivitySection => '生産性と知識';
+
+  @override
+  String get toolPermissionsAgentsSection => 'エージェントと自動化';
+
+  @override
+  String get toolPermissionsLinksSection => 'リンクとローカルネットワーク';
+
+  @override
+  String get toolPermissionsLocalFolder => 'ローカルフォルダー / ナレッジ保管庫';
+
+  @override
+  String get toolPermissionsLocalApi => 'ローカル API / LAN エンドポイント';
+
+  @override
+  String get toolPermissionsLoopbackOnly => 'ループバックのみ · 厳格オフラインによりブロック';
+
+  @override
+  String get toolPermissionsLanBadge => 'LAN';
+
+  @override
+  String get toolPermissionsRuntimeTitle => '常時オンの日付・時刻・テレメトリ';
+
+  @override
+  String toolPermissionsRuntimePreview(
+    String date,
+    String time,
+    String battery,
+    String thermal,
+  ) {
+    return '$date · $time · バッテリー $battery% · $thermal';
+  }
+
+  @override
+  String get toolPermissionsBadgeBlocked => 'ブロック中';
+
+  @override
+  String get toolPermissionsBadgeOffline => 'オフライン';
+
+  @override
+  String get toolPermissionsBadgeLan => 'LAN';
+
+  @override
+  String get toolPermissionsBadgeApp => 'アプリ';
+
+  @override
+  String get toolPermissionsBadgeInternet => 'インターネット';
+
+  @override
+  String toolPermissionsPersonasCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個のペルソナ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get toolPermissionsAppBanner =>
+      'Blorple はお使いのスマートフォンの実際の既定アプリを検出します。アプリをタップして読み取り/書き込み機能を設定し、OS の権限を付与するか、Android の制限付き設定を解除します。';
+
+  @override
+  String get toolPermissionsDefaultApp => '既定のアプリ';
+
+  @override
+  String toolPermissionsNoAppFound(String app) {
+    return '$app のアプリが見つかりません';
+  }
+
+  @override
+  String get appearanceThemesTitle => '外観とテーマ';
+
+  @override
+  String get appearancePreviewUser => 'やあ！新しいデザインはどうですか？';
+
+  @override
+  String get appearancePreviewAssistant => 'すっきりした Liquid Glass と即時ライブプレビュー。';
+
+  @override
+  String get appearanceThemeSection => 'テーマ';
+
+  @override
+  String get appearanceUserBubbleColor => 'ユーザーバブルの色';
+
+  @override
+  String get appearanceReset => 'リセット';
+
+  @override
+  String get appearanceTypographyLayout => 'タイポグラフィとレイアウト';
+
+  @override
+  String get appearanceBehavior => '動作';
+
+  @override
+  String get appearanceFontSize => 'フォントサイズ';
+
+  @override
+  String get appearanceBubbleRadius => 'バブルの角丸';
+
+  @override
+  String get appearancePadding => 'パディング';
+
+  @override
+  String get appearanceHapticFeedback => '触覚フィードバック';
+
+  @override
+  String get appearanceShowAvatars => 'アバターを表示';
+
+  @override
+  String get appearanceAnimatedIcons => 'アニメーションアイコン';
+
+  @override
+  String get appearanceAsciiAnimations => 'ASCII アニメーション';
+
+  @override
+  String get appearanceThemeLight => 'ライト';
+
+  @override
+  String get appearanceThemeDark => 'ダーク';
+
+  @override
+  String get appearanceThemeSystem => 'システム';
+
+  @override
+  String appearanceThemeSemantics(String theme) {
+    return '$themeテーマ';
+  }
+
+  @override
+  String appearancePresetSemantics(String name) {
+    return '$name プリセット';
+  }
+
+  @override
+  String get benchmarkTitle => 'パフォーマンスベンチマーク';
+
+  @override
+  String get benchmarkShareTooltip => 'ベンチマーク結果を共有';
+
+  @override
+  String benchmarkShareText(
+    String model,
+    String backend,
+    String tps,
+    int ttft,
+    int tokens,
+    String seconds,
+    String arch,
+    String thermal,
+  ) {
+    return 'Blorple オンデバイスベンチマーク\nモデル: $model\nバックエンド: $backend\nデコード速度: $tps tok/s\n最初のトークンまでの時間: $ttft ms\nトークン数: $tokens / $seconds 秒\nアーキテクチャ: $arch$thermal';
+  }
+
+  @override
+  String benchmarkShareThermalSuffix(String state) {
+    return ' · 熱状態: $state';
+  }
+
+  @override
+  String benchmarkShareSubject(String model) {
+    return 'Blorple ベンチマーク · $model';
+  }
+
+  @override
+  String get benchmarkClearHistoryTooltip => '履歴をクリア';
+
+  @override
+  String get benchmarkClearHistoryTitle => 'ベンチマーク履歴をクリアしますか？';
+
+  @override
+  String get benchmarkClearHistoryBody => 'これにより過去のローカルパフォーマンスログがすべて削除されます。';
+
+  @override
+  String get benchmarkClearAction => 'クリア';
+
+  @override
+  String get benchmarkTargetModel => 'ベンチマーク対象モデル';
+
+  @override
+  String get benchmarkNoModels =>
+      'ダウンロード済みまたは接続済みのモデルがありません。カタログでモデルをダウンロードするか、Ollama を起動してベンチマークを実行してください。';
+
+  @override
+  String benchmarkRuntimeNote(String backend) {
+    return 'ランタイム: $backend。ネットワーク動作は設定済みのエンドポイントと厳格オフラインポリシーに従います。';
+  }
+
+  @override
+  String benchmarkModelsLoadError(String error) {
+    return 'モデルの読み込みエラー: $error';
+  }
+
+  @override
+  String get benchmarkScenario => 'ベンチマークシナリオ';
+
+  @override
+  String get benchmarkQuickTest => 'クイックテスト';
+
+  @override
+  String get benchmarkComplexReasoning => '複雑な推論';
+
+  @override
+  String get benchmarkCustomPrompt => 'カスタムプロンプト';
+
+  @override
+  String get benchmarkCustomPromptHint => 'カスタムテストプロンプトを入力...';
+
+  @override
+  String get benchmarkDefaultCustomPrompt => 'AI プログラムの3語のモットーを簡潔に書いてください。';
+
+  @override
+  String get benchmarkStart => 'パフォーマンステストを開始';
+
+  @override
+  String get benchmarkSelectModelFirst => '先にモデルを選択するかダウンロードしてください。';
+
+  @override
+  String get benchmarkStatusConnecting => 'モデルに接続中...';
+
+  @override
+  String get benchmarkStatusRunningPrompt => 'テストプロンプトを実行中（TTFT を測定）...';
+
+  @override
+  String get benchmarkStatusGenerating => 'トークンを生成中...';
+
+  @override
+  String get benchmarkStatusCompleted => '完了しました！';
+
+  @override
+  String benchmarkStatusError(String error) {
+    return 'エラー: $error';
+  }
+
+  @override
+  String get benchmarkLiveSpeed => 'ライブ速度';
+
+  @override
+  String get benchmarkApproxLiveTokens => 'ライブトークン数（概算）';
+
+  @override
+  String get benchmarkElapsedTime => '経過時間';
+
+  @override
+  String benchmarkTpsValue(String rate) {
+    return '$rate t/s';
+  }
+
+  @override
+  String benchmarkApproxTokens(int count) {
+    return '約 $count トークン';
+  }
+
+  @override
+  String benchmarkElapsedSeconds(String seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get benchmarkLatestResults => '最新の結果';
+
+  @override
+  String get benchmarkGenerationSpeed => '生成速度';
+
+  @override
+  String get benchmarkTimeToFirstToken => '最初のトークンまでの時間';
+
+  @override
+  String get benchmarkEstimatedOutput => '推定出力サイズ';
+
+  @override
+  String get benchmarkMeasuredOutput => '実測出力サイズ';
+
+  @override
+  String get benchmarkTotalDuration => '合計時間';
+
+  @override
+  String benchmarkTokenCount(int count) {
+    return '$count トークン';
+  }
+
+  @override
+  String get benchmarkCopyReport => '互換性レポートをコピー';
+
+  @override
+  String get benchmarkCopyReportNote =>
+      'ハードウェア情報とこの速度データをクリップボードにコピーします。プロンプトや出力は含まれず、何もアップロードされません。必要なら GitHub のレポートに貼り付けてください。';
+
+  @override
+  String get benchmarkReportCopied =>
+      'レポートをコピーしました。何もアップロードされていません。共有したい場合は GitHub の互換性レポートに貼り付けてください。';
+
+  @override
+  String benchmarkReportFailed(String error) {
+    return 'レポートを作成できませんでした: $error';
+  }
+
+  @override
+  String get benchmarkHistoryTitle => 'ベンチマーク履歴';
+
+  @override
+  String get benchmarkNoPastRuns => '過去の実行はありません';
+
+  @override
+  String benchmarkHistorySummary(String tps, int ttft) {
+    return '$tps t/s • ${ttft}ms TTFT';
+  }
+
+  @override
+  String benchmarkHistoryModel(String model, String promptType) {
+    return 'モデル: $model（$promptType）';
+  }
+
+  @override
+  String benchmarkHistoryDate(String date) {
+    return '日付: $date';
+  }
+
+  @override
+  String benchmarkHistoryBackendDevice(
+    String backend,
+    String device,
+    String thermal,
+  ) {
+    return 'バックエンド: $backend · デバイス: $device$thermal';
+  }
+
+  @override
+  String benchmarkHistoryThermalSuffix(String state) {
+    return ' · 熱状態: $state';
+  }
+
+  @override
+  String get benchmarkTokenCountEstimated => 'トークン数は推定値です。';
 }

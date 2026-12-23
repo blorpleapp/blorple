@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/providers.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/generation_pipeline.dart';
 import '../../../../services/inference_service.dart';
 import '../../../chat/presentation/providers/chat_provider.dart';
@@ -18,13 +19,10 @@ class PromptLabScreen extends ConsumerStatefulWidget {
 }
 
 class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
-  final _systemPromptController = TextEditingController(
-    text: 'You are an expert software engineer. Explain concepts clearly.',
-  );
-  final _userPromptController = TextEditingController(
-    text: 'Explain {{topic}} with a concise example.',
-  );
-  final _variableController = TextEditingController(text: 'recursion in Dart');
+  final _systemPromptController = TextEditingController();
+  final _userPromptController = TextEditingController();
+  final _variableController = TextEditingController();
+  bool _defaultsApplied = false;
   double _temperature = 0.6;
   double _topP = 0.95;
   int _topK = 40;
@@ -32,6 +30,18 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
   String? _selectedModel;
   String? _outputResult;
   bool _isRunning = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_defaultsApplied) {
+      final l10n = AppLocalizations.of(context);
+      _systemPromptController.text = l10n.promptLabDefaultSystemPrompt;
+      _userPromptController.text = l10n.promptLabDefaultUserPrompt('{{topic}}');
+      _variableController.text = l10n.promptLabDefaultVariable;
+      _defaultsApplied = true;
+    }
+  }
 
   @override
   void dispose() {
@@ -42,6 +52,7 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
   }
 
   Future<void> _runExperiment() async {
+    final l10n = AppLocalizations.of(context);
     final model = _selectedModel;
     final userPrompt = _userPromptController.text
         .replaceAll('{{topic}}', _variableController.text.trim())
@@ -71,22 +82,27 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
       stopwatch.stop();
       final metrics = result.metrics;
       final tokenText = metrics.completionTokens > 0
-          ? '${metrics.completionTokens}${metrics.tokenCountsEstimated ? ' estimated' : ' measured'} output tokens'
-          : 'output token count unavailable';
+          ? (metrics.tokenCountsEstimated
+              ? l10n.promptLabOutputTokensEstimated(metrics.completionTokens)
+              : l10n.promptLabOutputTokensMeasured(metrics.completionTokens))
+          : l10n.promptLabOutputTokensUnavailable;
+      final rate = metrics.tokensPerSecond.toStringAsFixed(1);
       final rateText = metrics.tokensPerSecond > 0
-          ? '${metrics.tokensPerSecond.toStringAsFixed(1)} tokens/sec${metrics.tokenCountsEstimated ? ' (estimated token count)' : ''}'
-          : 'token speed unavailable';
+          ? (metrics.tokenCountsEstimated
+              ? l10n.promptLabTokenRateEstimated(rate)
+              : l10n.promptLabTokenRate(rate))
+          : l10n.promptLabTokenRateUnavailable;
       if (!mounted) return;
       setState(() {
-        _outputResult = 'Model: $model\n'
-            'Latency: ${stopwatch.elapsedMilliseconds} ms\n'
-            'Metrics: $tokenText · $rateText\n'
-            'Parameters applied: temperature $_temperature, top_p $_topP, top_k $_topK, max_tokens $_maxTokens\n\n'
+        _outputResult = '${l10n.promptLabResultModel(model)}\n'
+            '${l10n.promptLabResultLatency(stopwatch.elapsedMilliseconds)}\n'
+            '${l10n.promptLabResultMetrics(tokenText, rateText)}\n'
+            '${l10n.promptLabResultParameters(_temperature.toString(), _topP.toString(), _topK.toString(), _maxTokens.toString())}\n\n'
             '${result.text}';
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _outputResult = 'Experiment failed: $error');
+      setState(() => _outputResult = l10n.promptLabExperimentFailed('$error'));
     } finally {
       if (mounted) setState(() => _isRunning = false);
     }
@@ -95,6 +111,7 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final modelsAsync = ref.watch(unifiedModelsProvider);
     final chatModel =
         ref.watch(chatProvider.select((state) => state.selectedModel));
@@ -103,8 +120,8 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const LiquidGlassDetachedAppBar(
-        title: 'Prompt Lab',
+      appBar: LiquidGlassDetachedAppBar(
+        title: l10n.promptLabTitle,
       ),
       body: modelsAsync.when(
         loading: () => Padding(
@@ -113,15 +130,15 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
         ),
         error: (error, _) => Padding(
           padding: EdgeInsets.only(top: topInset),
-          child: Center(child: Text('Could not load models: $error')),
+          child: Center(child: Text(l10n.promptLabModelsLoadError('$error'))),
         ),
         data: (models) {
           if (models.isEmpty) {
             return Padding(
               padding: EdgeInsets.only(top: topInset),
-              child: const M3EmptyState(
+              child: M3EmptyState(
                 icon: Icons.science_outlined,
-                title: 'No runnable model',
+                title: l10n.promptLabNoModel,
               ),
             );
           }
@@ -139,7 +156,7 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
             padding: EdgeInsets.fromLTRB(16, topInset + 16, 16, 16),
             children: [
               Text(
-                'MODEL',
+                l10n.promptLabModelSection,
                 style: TextStyle(
                   fontSize: 11.2,
                   fontWeight: FontWeight.w700,
@@ -159,7 +176,7 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
                         final picked =
                             await PocketGlassPickerSheet.show<String>(
                           context: context,
-                          title: 'Select Model',
+                          title: l10n.promptLabSelectModel,
                           selectedValue: _selectedModel,
                           items: models
                               .map(
@@ -178,30 +195,30 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
               ),
               const SizedBox(height: 16),
               PocketMinimalField(
-                label: 'System prompt',
+                label: l10n.promptLabSystemPrompt,
                 controller: _systemPromptController,
                 minLines: 2,
                 maxLines: 5,
               ),
               const SizedBox(height: 16),
               PocketMinimalField(
-                label: 'User prompt template',
+                label: l10n.promptLabUserPromptTemplate,
                 controller: _userPromptController,
                 minLines: 2,
                 maxLines: 6,
-                helperText: 'Use {{topic}} to insert the variable below.',
+                helperText: l10n.promptLabUserPromptHelper('{{topic}}'),
                 badgeText: '{{topic}}',
               ),
               const SizedBox(height: 16),
               PocketMinimalField(
-                label: 'Variable value',
+                label: l10n.promptLabVariableValue,
                 controller: _variableController,
                 badgeText: '{{topic}}',
               ),
               const SizedBox(height: 20),
               PocketPrecisionBarSlider(
-                label: 'Temperature',
-                hint: 'Higher values increase creativity and variety.',
+                label: l10n.temperature,
+                hint: l10n.promptLabTemperatureHint,
                 value: _temperature,
                 min: 0,
                 max: 1.5,
@@ -213,8 +230,8 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
               ),
               const SizedBox(height: 16),
               PocketPrecisionBarSlider(
-                label: 'Top P',
-                hint: 'Controls diversity via nucleus sampling.',
+                label: l10n.topP,
+                hint: l10n.promptLabTopPHint,
                 value: _topP,
                 min: 0.1,
                 max: 1.0,
@@ -226,8 +243,8 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
               ),
               const SizedBox(height: 16),
               PocketPrecisionBarSlider(
-                label: 'Top K',
-                hint: 'Limits token selection to top K candidates.',
+                label: l10n.promptLabTopK,
+                hint: l10n.promptLabTopKHint,
                 value: _topK.toDouble(),
                 min: 1,
                 max: 100,
@@ -239,7 +256,7 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
               ),
               const SizedBox(height: 16),
               PocketDotStepSelector<int>(
-                label: 'Max tokens',
+                label: l10n.promptLabMaxTokens,
                 options: const [
                   PocketSegmentOption(value: 256, label: '256'),
                   PocketSegmentOption(value: 512, label: '512'),
@@ -259,7 +276,7 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
               Row(
                 children: [
                   PocketActionButton(
-                    label: 'Reset',
+                    label: l10n.promptLabReset,
                     variant: PocketButtonVariant.secondary,
                     onPressed: _isRunning
                         ? null
@@ -275,7 +292,9 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: PocketActionButton(
-                      label: _isRunning ? 'Running…' : 'Run experiment',
+                      label: _isRunning
+                          ? l10n.promptLabRunning
+                          : l10n.promptLabRun,
                       icon: LucideIcons.play,
                       variant: PocketButtonVariant.primary,
                       loading: _isRunning,
@@ -290,7 +309,10 @@ class _PromptLabScreenState extends ConsumerState<PromptLabScreen> {
               ],
               if (_outputResult != null) ...[
                 const SizedBox(height: 24),
-                Text('Experiment output', style: theme.textTheme.titleMedium),
+                Text(
+                  l10n.promptLabOutput,
+                  style: theme.textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
                 Card.outlined(
                   child: Padding(

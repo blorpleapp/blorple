@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/design_system/pocket_design_tokens.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../models/network_audit_log.dart';
 import '../../../../services/network_policy_service.dart';
 
@@ -23,15 +24,16 @@ class _NetworkAuditLogScreenState extends State<NetworkAuditLogScreen> {
     final colors = theme.colorScheme;
     final tokens = PocketDesignTokens.of(context);
     final networkService = NetworkPolicyService();
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Network Audit Log',
+        title: l10n.networkAuditTitle,
         onBack: () => Navigator.pop(context),
         actions: [
           Tooltip(
-            message: 'Refresh',
+            message: l10n.networkAuditRefresh,
             child: SizedBox(
               width: 40,
               height: 40,
@@ -88,7 +90,7 @@ class _NetworkAuditLogScreenState extends State<NetworkAuditLogScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'No external connections recorded in this session.',
+                            l10n.networkAuditEmpty,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colors.onSurfaceVariant,
                             ),
@@ -127,7 +129,7 @@ class _NetworkAuditLogScreenState extends State<NetworkAuditLogScreen> {
                               size: 20,
                             ),
                             title: Text(
-                              '${log.domain} (${_purposeLabel(log.purpose)})',
+                              '${log.domain} (${_purposeLabel(log.purpose, l10n)})',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                               ),
@@ -164,8 +166,9 @@ class _NetworkAuditLogScreenState extends State<NetworkAuditLogScreen> {
   }
 }
 
-String _purposeLabel(String purpose) => switch (purpose) {
-      'pairedHost' => 'Paired computer',
-      'hostDiscovery' => 'Looking for computers',
+String _purposeLabel(String purpose, AppLocalizations l10n) =>
+    switch (purpose) {
+      'pairedHost' => l10n.networkAuditPurposePairedHost,
+      'hostDiscovery' => l10n.networkAuditPurposeHostDiscovery,
       _ => purpose,
     };

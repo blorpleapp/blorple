@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/utils/url_validator.dart';
 import '../../../../core/utils/markdown_handlers.dart';
 import '../../../../design_system/components/glass_app_bar.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/external_navigation_service.dart';
 
 class Docs extends StatefulWidget {
@@ -149,6 +150,7 @@ Blorple sends prompts, conversation context, and requested embedding text to the
 ''';
 
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     final router = GoRouter.maybeOf(context);
     final canPop =
@@ -163,7 +165,7 @@ Blorple sends prompts, conversation context, and requested embedding text to the
       child: Scaffold(
         extendBodyBehindAppBar: true,
         appBar: LiquidGlassDetachedAppBar(
-          title: 'Documentation',
+          title: l10n.docsTitle,
           onBack: () {
             // Use GoRouter's pop method instead of Navigator.pop to avoid stack issues
             if (GoRouter.of(context).canPop()) {

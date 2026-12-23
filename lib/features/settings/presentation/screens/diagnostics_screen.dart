@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/chat_diagnostics.dart';
 import '../../../../services/device_spec_service.dart';
 
@@ -89,9 +90,10 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
     final markdown = await _buildReport();
     await Clipboard.setData(ClipboardData(text: markdown));
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Diagnostics copied'),
+      SnackBar(
+        content: Text(l10n.diagnosticsCopied),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -105,10 +107,12 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
       await widget.onShare!(markdown);
       return;
     }
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
     await SharePlus.instance.share(
       ShareParams(
         text: markdown,
-        subject: 'Blorple Diagnostics',
+        subject: l10n.diagnosticsShareSubject,
       ),
     );
   }
@@ -116,12 +120,13 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
   Future<void> _confirmClear() async {
     if (_entries.isEmpty) return;
     HapticFeedback.lightImpact();
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showGlassConfirmDialog(
       context: context,
-      title: 'Clear diagnostics?',
-      message: 'Remove all saved turn diagnostics from this device.',
-      confirmLabel: 'Clear',
-      cancelLabel: 'Cancel',
+      title: l10n.diagnosticsClearTitle,
+      message: l10n.diagnosticsClearBody,
+      confirmLabel: l10n.diagnosticsClearAction,
+      cancelLabel: l10n.cancel,
       destructive: true,
     );
     if (!confirmed) return;
@@ -129,8 +134,8 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
     if (!mounted) return;
     _reload();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Diagnostics cleared'),
+      SnackBar(
+        content: Text(l10n.diagnosticsCleared),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -138,28 +143,29 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final hasEntries = _entries.isNotEmpty;
 
     return AppPage(
-      title: 'Diagnostics',
+      title: l10n.diagnosticsTitle,
       centerTitle: false,
       actions: [
         AppIconButton(
           icon: AppIcons.copyRounded,
           size: 19,
-          tooltip: 'Copy',
+          tooltip: l10n.diagnosticsCopyTooltip,
           onPressed: hasEntries ? _copyReport : null,
         ),
         AppIconButton(
           icon: AppIcons.iosShareRounded,
           size: 19,
-          tooltip: 'Share',
+          tooltip: l10n.diagnosticsShareTooltip,
           onPressed: hasEntries ? _shareReport : null,
         ),
         AppIconButton(
           icon: AppIcons.deleteOutlineRounded,
           size: 19,
-          tooltip: 'Clear',
+          tooltip: l10n.diagnosticsClearTooltip,
           onPressed: hasEntries ? _confirmClear : null,
         ),
       ],
@@ -174,9 +180,9 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
                     _DiagnosticEntryCard(entry: _entries[index]),
               ),
             )
-          : const M3EmptyState(
+          : M3EmptyState(
               icon: Icons.assignment_outlined,
-              title: 'No diagnostics yet',
+              title: l10n.diagnosticsEmpty,
             ),
     );
   }
@@ -191,6 +197,7 @@ class _DiagnosticEntryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
     final isAlert = entry.outcome == ChatDiagnosticOutcome.error ||
         entry.outcome == ChatDiagnosticOutcome.thermalStop;
 
@@ -200,24 +207,33 @@ class _DiagnosticEntryCard extends StatelessWidget {
     final metaParts = <String>[
       _formatUtc(entry.timestampUtc),
       entry.backend,
-      if (entry.contextWindowTokens != null) '${entry.contextWindowTokens} ctx',
+      if (entry.contextWindowTokens != null)
+        l10n.diagnosticsContextWindow(entry.contextWindowTokens!),
     ];
     final prefix = entry.tokenCountsEstimated ? '~' : '';
     final facts = <String>[
       if (entry.timeToFirstTokenMs != null)
-        'TTFT ${entry.timeToFirstTokenMs} ms',
+        l10n.diagnosticsTtft(entry.timeToFirstTokenMs!),
       if (entry.tokensPerSecond != null)
-        '${entry.tokensPerSecond!.toStringAsFixed(1)} tok/s',
-      '${(entry.totalTimeMs / 1000.0).toStringAsFixed(2)} s',
-      '$prefix${entry.promptTokens} in / $prefix${entry.completionTokens} out',
-      '${entry.historyMessageCount} ${entry.historyMessageCount == 1 ? 'msg' : 'msgs'}',
+        l10n.diagnosticsTokensPerSecond(
+          entry.tokensPerSecond!.toStringAsFixed(1),
+        ),
+      l10n.diagnosticsDurationSeconds(
+        (entry.totalTimeMs / 1000.0).toStringAsFixed(2),
+      ),
+      l10n.diagnosticsTokensInOut(
+        '$prefix${entry.promptTokens}',
+        '$prefix${entry.completionTokens}',
+      ),
+      l10n.diagnosticsMessages(entry.historyMessageCount),
       if (entry.turnsCompactedOrDropped > 0 ||
           entry.compactionDurationMs != null)
-        _formatCompactionBadge(entry),
-      if (entry.toolsRan)
-        '${entry.toolCallsCount} ${entry.toolCallsCount == 1 ? 'tool' : 'tools'}',
-      if (entry.chatTemplate != null) 'Template ${entry.chatTemplate}',
-      if (entry.thermalState != null) 'Thermal ${entry.thermalState}',
+        _formatCompactionBadge(entry, l10n),
+      if (entry.toolsRan) l10n.diagnosticsTools(entry.toolCallsCount),
+      if (entry.chatTemplate != null)
+        l10n.diagnosticsTemplate(entry.chatTemplate!),
+      if (entry.thermalState != null)
+        l10n.diagnosticsThermal(entry.thermalState!),
     ];
 
     return GlassPanel(
@@ -267,7 +283,7 @@ class _DiagnosticEntryCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 _FlatPill(
-                  label: entry.outcome.label,
+                  label: _outcomeLabel(entry.outcome, l10n),
                   destructive: isAlert,
                 ),
               ],
@@ -291,6 +307,18 @@ class _DiagnosticEntryCard extends StatelessWidget {
     );
   }
 
+  static String _outcomeLabel(
+    ChatDiagnosticOutcome outcome,
+    AppLocalizations l10n,
+  ) =>
+      switch (outcome) {
+        ChatDiagnosticOutcome.completed => l10n.diagnosticsOutcomeCompleted,
+        ChatDiagnosticOutcome.cancelled => l10n.diagnosticsOutcomeCancelled,
+        ChatDiagnosticOutcome.thermalStop => l10n.diagnosticsOutcomeThermalStop,
+        ChatDiagnosticOutcome.budgetStop => l10n.diagnosticsOutcomeBudgetStop,
+        ChatDiagnosticOutcome.error => l10n.diagnosticsOutcomeError,
+      };
+
   static IconData _outcomeIcon(ChatDiagnosticOutcome outcome) =>
       switch (outcome) {
         ChatDiagnosticOutcome.completed => Icons.check_circle_outline_rounded,
@@ -307,13 +335,26 @@ class _DiagnosticEntryCard extends StatelessWidget {
         '${two(t.hour)}:${two(t.minute)}:${two(t.second)} UTC';
   }
 
-  static String _formatCompactionBadge(ChatDiagnosticEntry entry) {
-    final verb = entry.compactionMode == 'truncated' ? 'Dropped' : 'Compacted';
-    final countPart = entry.turnsCompactedOrDropped > 0
-        ? '$verb ${entry.turnsCompactedOrDropped}'
-        : verb;
+  static String _formatCompactionBadge(
+    ChatDiagnosticEntry entry,
+    AppLocalizations l10n,
+  ) {
+    final isDropped = entry.compactionMode == 'truncated';
+    final count = entry.turnsCompactedOrDropped;
+    final String countPart;
+    if (count > 0) {
+      countPart = isDropped
+          ? l10n.diagnosticsDroppedCount(count)
+          : l10n.diagnosticsCompactedCount(count);
+    } else {
+      countPart =
+          isDropped ? l10n.diagnosticsDropped : l10n.diagnosticsCompacted;
+    }
     if (entry.compactionDurationMs != null) {
-      return '$countPart · ${entry.compactionDurationMs} ms';
+      return l10n.diagnosticsCompactionDuration(
+        countPart,
+        entry.compactionDurationMs!,
+      );
     }
     return countPart;
   }

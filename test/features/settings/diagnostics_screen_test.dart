@@ -9,6 +9,7 @@ import 'package:pocketllm_lite/core/theme/app_theme.dart';
 import 'package:pocketllm_lite/core/widgets/m3_empty_state.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/diagnostics_screen.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/settings_category_screens.dart';
+import 'package:pocketllm_lite/l10n/app_localizations.dart';
 import 'package:pocketllm_lite/services/chat_diagnostics.dart';
 import 'package:pocketllm_lite/services/device_spec_service.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
@@ -96,6 +97,7 @@ Future<void> _pumpDiagnostics(
   Brightness brightness = Brightness.light,
   double textScale = 1.0,
   Future<void> Function(String markdown)? onShare,
+  Locale? locale,
 }) async {
   tester.view.physicalSize = const Size(360, 640);
   tester.view.devicePixelRatio = 1.0;
@@ -109,6 +111,9 @@ Future<void> _pumpDiagnostics(
         deviceSpecServiceProvider.overrideWithValue(_FakeDeviceSpecService()),
       ],
       child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: brightness == Brightness.dark
             ? AppTheme.darkTheme
             : AppTheme.lightTheme,
@@ -255,6 +260,8 @@ void main() {
       ProviderScope(
         overrides: [storageServiceProvider.overrideWithValue(storage)],
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.lightTheme,
           home: const SystemToolsSettingsScreen(),
         ),
@@ -262,5 +269,35 @@ void main() {
     );
     await tester.pump();
     expect(find.text('Diagnostics'), findsOneWidget);
+  });
+
+  testWidgets('renders empty state and actions in Spanish', (tester) async {
+    final storage = _DiagnosticsTestStorage();
+    await _pumpDiagnostics(tester, storage, locale: const Locale('es'));
+
+    expect(find.text('Diagnóstico'), findsOneWidget);
+    expect(find.text('Aún no hay diagnósticos'), findsOneWidget);
+    expect(find.byTooltip('Copiar'), findsOneWidget);
+    expect(find.byTooltip('Compartir'), findsOneWidget);
+    expect(find.byTooltip('Borrar'), findsOneWidget);
+  });
+
+  testWidgets('renders localized diagnostic facts in Spanish', (tester) async {
+    final storage = _DiagnosticsTestStorage();
+    storage.saveSetting(
+      AppConstants.chatDiagnosticsKey,
+      [for (final e in _sampleEntries()) e.toJson()],
+    );
+
+    await _pumpDiagnostics(tester, storage, locale: const Locale('es'));
+
+    expect(find.text('Diagnóstico'), findsOneWidget);
+    expect(find.text('Completado'), findsOneWidget);
+    expect(find.text('Error'), findsOneWidget);
+    expect(find.text('Compactado 2 · 850 ms'), findsOneWidget);
+    expect(find.text('4 mensajes'), findsOneWidget);
+    expect(find.text('1 herramienta'), findsOneWidget);
+    expect(find.text('~80 entrada / ~40 salida'), findsOneWidget);
+    expect(find.text('Térmico moderate'), findsOneWidget);
   });
 }
