@@ -69,6 +69,25 @@ void main() {
     expect(minted.toSet(), hasLength(4));
   });
 
+  test('a greeting survives saving and a backup', () async {
+    await storage.savePersona(
+      ChatPersona(
+        id: 'greeter',
+        name: 'Ada',
+        systemPrompt: 'p',
+        greeting: 'Which berth?',
+      ),
+    );
+    final exported = storage.exportBackupData();
+    await storage.savePersona(
+      ChatPersona(id: 'greeter', name: 'Ada', systemPrompt: 'p'),
+    );
+    expect(byId('greeter').greeting, isNull);
+
+    await storage.restoreBackupDataAtomically(exported);
+    expect(byId('greeter').greeting, 'Which berth?');
+  });
+
   test('export carries the seed and restore returns it', () async {
     final seed = byId('new-one').avatarSeed;
     final exported = storage.exportBackupData();

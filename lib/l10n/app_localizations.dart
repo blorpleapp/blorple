@@ -3606,6 +3606,36 @@ abstract class AppLocalizations {
   /// **'{count} without text'**
   String ragPagesWithoutTextCount(int count);
 
+  /// No description provided for @personaGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Greeting'**
+  String get personaGreeting;
+
+  /// No description provided for @characterCardTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This card is larger than 8 MB.'**
+  String get characterCardTooLarge;
+
+  /// No description provided for @characterCardNotInPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture has no character in it. Use the original PNG, not a screenshot or a compressed copy.'**
+  String get characterCardNotInPicture;
+
+  /// No description provided for @characterCardNotACard.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a character card.'**
+  String get characterCardNotACard;
+
+  /// No description provided for @characterCardNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'This card has no character name.'**
+  String get characterCardNoName;
+
   /// No description provided for @ragPagesWithoutText.
   ///
   /// In en, this message translates to:
@@ -4008,6 +4038,12 @@ abstract class AppLocalizations {
   /// **'{count} connections (limit reached)'**
   String ragConnectionsFull(int count);
 
+  /// No description provided for @ragConnectionsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts after the next reply'**
+  String get ragConnectionsWaiting;
+
   /// No description provided for @ragConnectionsNeedModel.
   ///
   /// In en, this message translates to:
@@ -4089,13 +4125,13 @@ abstract class AppLocalizations {
   /// No description provided for @providerInputPriceLabel.
   ///
   /// In en, this message translates to:
-  /// **'Input price per 1M tokens (USD, optional)'**
+  /// **'Input price per 1M tokens (USD)'**
   String get providerInputPriceLabel;
 
   /// No description provided for @providerOutputPriceLabel.
   ///
   /// In en, this message translates to:
-  /// **'Output price per 1M tokens (USD, optional)'**
+  /// **'Output price per 1M tokens (USD)'**
   String get providerOutputPriceLabel;
 
   /// No description provided for @providerPriceInvalidError.

@@ -234,7 +234,8 @@ class _ChatBodyState extends ConsumerState<ChatBody>
                             detailedTrace: detailedFor(previous ?? const []),
                             isBusy: isGenerating,
                             isTemporary: isTemporary,
-                            onRegenerate: isAssistant
+                            // A greeting has no question to answer again.
+                            onRegenerate: isAssistant && msg != messages.first
                                 ? () => ref
                                     .read(chatProvider.notifier)
                                     .regenerateMessage(msg)

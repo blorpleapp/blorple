@@ -19,7 +19,7 @@ Future<bool> confirmLeaveTemporaryChat(
   WidgetRef ref,
 ) async {
   final chat = ref.read(chatProvider);
-  if (!chat.isTemporary || chat.messages.isEmpty) return true;
+  if (!chat.isTemporary || chat.isUnsent) return true;
 
   final l10n = AppLocalizations.of(context);
   final action = await showGlassDialog<TemporaryChatLeaveAction>(

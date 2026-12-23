@@ -1981,6 +1981,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get personaGreeting => 'Greeting';
+
+  @override
+  String get characterCardTooLarge => 'This card is larger than 8 MB.';
+
+  @override
+  String get characterCardNotInPicture =>
+      'This picture has no character in it. Use the original PNG, not a screenshot or a compressed copy.';
+
+  @override
+  String get characterCardNotACard => 'This file is not a character card.';
+
+  @override
+  String get characterCardNoName => 'This card has no character name.';
+
+  @override
   String ragPagesWithoutText(String pages) {
     return 'Pages without text: $pages';
   }
@@ -2226,6 +2242,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get ragConnectionsWaiting => 'Starts after the next reply';
+
+  @override
   String get ragConnectionsNeedModel => 'Needs a chat model on this device';
 
   @override
@@ -2265,12 +2284,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceSampleSentence => 'This is how Blorple reads replies aloud.';
 
   @override
-  String get providerInputPriceLabel =>
-      'Input price per 1M tokens (USD, optional)';
+  String get providerInputPriceLabel => 'Input price per 1M tokens (USD)';
 
   @override
-  String get providerOutputPriceLabel =>
-      'Output price per 1M tokens (USD, optional)';
+  String get providerOutputPriceLabel => 'Output price per 1M tokens (USD)';
 
   @override
   String get providerPriceInvalidError => 'Enter a valid non-negative price.';

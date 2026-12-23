@@ -1396,6 +1396,7 @@ class StorageService {
             if (persona.avatarSeed != null) 'avatarSeed': persona.avatarSeed,
             if (persona.lorebookIds.isNotEmpty)
               'lorebookIds': persona.lorebookIds,
+            if (persona.greeting != null) 'greeting': persona.greeting,
           },
         )
         .toList(growable: false);
@@ -2379,6 +2380,7 @@ class StorageService {
       lorebookIds: json['lorebookIds'] is List
           ? (json['lorebookIds'] as List).whereType<String>().toList()
           : const <String>[],
+      greeting: json['greeting'] as String?,
     ));
   }
 

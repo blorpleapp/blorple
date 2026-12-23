@@ -90,6 +90,10 @@ class AttachmentImageTile extends StatelessWidget {
                         fit: BoxFit.cover,
                         cacheWidth: (size * dpr).round(),
                         gaplessPlayback: true,
+                        errorBuilder: (_, __, ___) => Icon(
+                          LucideIcons.imageOff,
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
                       if (onTap != null)
                         Material(
