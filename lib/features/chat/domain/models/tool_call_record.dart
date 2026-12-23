@@ -335,6 +335,8 @@ class ToolCallRecord {
         return 'Read File';
       case 'surface_artifact':
         return 'Artifact';
+      case 'load_skill':
+        return 'Skills';
       case 'find_tools':
         return 'Tool Discovery';
       default:
@@ -562,6 +564,11 @@ class ToolCallRecord {
         if (running) return 'Loading $p...';
         if (failed) return 'Could not load $p';
         return 'Attached $p';
+      case 'load_skill':
+        final skill = str('skill_id') ?? '';
+        if (running) return 'Opening the skill $skill...';
+        if (failed) return 'Could not open the skill $skill';
+        return 'Opened the skill $skill';
       case 'find_tools':
         final q = str('query') ?? 'tools';
         if (running) return 'Finding tools for "$q"...';
