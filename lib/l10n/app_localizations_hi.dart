@@ -4588,6 +4588,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsSystemTitle => 'सिस्टम, बेंचमार्क और अपडेट';
 
   @override
+  String get settingsSystemPlayTitle => 'सिस्टम और बेंचमार्क';
+
+  @override
   String get settingsBuyCoffee => 'मुझे एक कॉफ़ी पिलाएँ';
 
   @override

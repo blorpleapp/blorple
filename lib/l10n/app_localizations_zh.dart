@@ -4435,6 +4435,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSystemTitle => '系统、基准测试与更新';
 
   @override
+  String get settingsSystemPlayTitle => '系统与基准测试';
+
+  @override
   String get settingsBuyCoffee => '请我喝杯咖啡';
 
   @override

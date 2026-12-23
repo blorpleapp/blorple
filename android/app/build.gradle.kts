@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 import java.io.FileInputStream
 
@@ -6,6 +7,24 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// The Google Play build needs both flags: `--dart-define=STORE=play` for the
+// Dart side and `--android-project-arg=store=play` for the manifest and the
+// native installer. One without the other would ship half an updater to Play.
+val isPlayBuild = project.findProperty("store") == "play"
+val dartStoreIsPlay = (project.findProperty("dart-defines") as String?)
+    .orEmpty()
+    .split(",")
+    .filter { it.isNotBlank() }
+    .any { String(Base64.getDecoder().decode(it)) == "STORE=play" }
+if (gradle.startParameter.taskNames.any { it.contains("Release") } &&
+    isPlayBuild != dartStoreIsPlay
+) {
+    throw GradleException(
+        "A Google Play build needs both --dart-define=STORE=play and " +
+            "--android-project-arg=store=play."
+    )
 }
 
 // Release signing inputs, in priority order:
@@ -74,7 +93,7 @@ android {
         buildConfigField(
             "boolean",
             "SELF_UPDATE",
-            (project.findProperty("store") != "play").toString(),
+            (!isPlayBuild).toString(),
         )
     }
 
@@ -97,7 +116,7 @@ android {
     // --dart-define=STORE=play --android-project-arg=store=play`. Removes the
     // self-update install permission and its file provider, which Play does
     // not allow.
-    if (project.findProperty("store") == "play") {
+    if (isPlayBuild) {
         sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
     } else {
         // Store native libraries compressed in non-Play APKs (arm64 APK ~201 MB

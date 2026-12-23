@@ -539,7 +539,9 @@ class _SystemToolsSettingsScreenState
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: l10n.settingsSystemUpdatesTitle,
+        title: BuildConfig.updaterAvailable
+            ? l10n.settingsSystemUpdatesTitle
+            : l10n.settingsSystemPlayTitle,
         onBack: () => Navigator.pop(context),
       ),
       body: AppBarFade(
@@ -616,15 +618,17 @@ class _SystemToolsSettingsScreenState
             padding: const EdgeInsets.only(left: 6, bottom: 10),
             child: Row(
               children: [
-                Text(
-                  l10n.settingsUpdatesSection,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colors.onSurface,
+                if (BuildConfig.updaterAvailable) ...[
+                  Text(
+                    l10n.settingsUpdatesSection,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colors.onSurface,
+                    ),
                   ),
-                ),
-                if (_version.isNotEmpty) ...[
                   const SizedBox(width: 8),
+                ],
+                if (_version.isNotEmpty) ...[
                   Text(
                     _version,
                     style: theme.textTheme.labelMedium?.copyWith(
@@ -635,18 +639,19 @@ class _SystemToolsSettingsScreenState
               ],
             ),
           ),
-          _GlassSettingsGroup(
-            children: [
-              LiquidGlassToggleListTile(
-                title: Text(l10n.settingsAutoCheckUpdates),
-                value: _autoUpdateEnabled,
-                onChanged: _toggleAutoUpdate,
-                secondary: AppIcon(
-                  AppIcons.update,
-                  color: colors.onSurface,
+          // Google Play updates the app there, so nothing here points to GitHub.
+          if (BuildConfig.updaterAvailable)
+            _GlassSettingsGroup(
+              children: [
+                LiquidGlassToggleListTile(
+                  title: Text(l10n.settingsAutoCheckUpdates),
+                  value: _autoUpdateEnabled,
+                  onChanged: _toggleAutoUpdate,
+                  secondary: AppIcon(
+                    AppIcons.update,
+                    color: colors.onSurface,
+                  ),
                 ),
-              ),
-              if (BuildConfig.updaterAvailable)
                 ListTile(
                   title: Text(l10n.settingsCheckUpdatesNow),
                   leading: _isCheckingForUpdates
@@ -662,26 +667,26 @@ class _SystemToolsSettingsScreenState
                   onTap:
                       _isCheckingForUpdates ? null : _checkForUpdatesManually,
                 ),
-              _GlassSettingsTile(
-                title: l10n.settingsViewReleasesGithub,
-                icon: AppIcons.openInNew,
-                onTap: () async {
-                  HapticFeedback.lightImpact();
-                  final url = Uri.parse(_updateService.getReleasesPageUrl());
-                  try {
-                    await ref
-                        .read(externalNavigationServiceProvider)
-                        .openHttpUrl(url, trigger: 'settings_releases_page');
-                  } catch (error) {
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(error.toString())),
-                    );
-                  }
-                },
-              ),
-            ],
-          ),
+                _GlassSettingsTile(
+                  title: l10n.settingsViewReleasesGithub,
+                  icon: AppIcons.openInNew,
+                  onTap: () async {
+                    HapticFeedback.lightImpact();
+                    final url = Uri.parse(_updateService.getReleasesPageUrl());
+                    try {
+                      await ref
+                          .read(externalNavigationServiceProvider)
+                          .openHttpUrl(url, trigger: 'settings_releases_page');
+                    } catch (error) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(error.toString())),
+                      );
+                    }
+                  },
+                ),
+              ],
+            ),
         ],
       )),
     );

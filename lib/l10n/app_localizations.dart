@@ -8076,6 +8076,12 @@ abstract class AppLocalizations {
   /// **'System, Benchmark & Updates'**
   String get settingsSystemTitle;
 
+  /// No description provided for @settingsSystemPlayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System & Benchmark'**
+  String get settingsSystemPlayTitle;
+
   /// No description provided for @settingsBuyCoffee.
   ///
   /// In en, this message translates to:
