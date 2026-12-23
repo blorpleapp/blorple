@@ -25,6 +25,13 @@ _Renamed from PocketLLM Lite to Blorple on 2026-12-02. Same app, same MIT code, 
 
 ---
 
+<p align="center">
+  <img src="docs/screenshots/android/readme-chat.png" width="200" alt="A chat with a model that runs on the phone">
+  <img src="docs/screenshots/android/readme-documents.png" width="200" alt="An answer from a document, with its sources">
+  <img src="docs/screenshots/android/readme-model-store.png" width="200" alt="The Model Store with sizes and a fit label">
+  <img src="docs/screenshots/android/readme-network.png" width="200" alt="The network page with Strict Offline on">
+</p>
+
 ## What it is
 
 Blorple is a private, local-first offline AI chat app and local LLM runner for
