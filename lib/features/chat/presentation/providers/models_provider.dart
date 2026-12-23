@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../code/domain/code_models.dart';
 import '../../../code/providers/code_providers.dart';
 import '../../../code/services/agent_chat_inference_service.dart';
+import '../../../media/domain/speech_models.dart';
 import '../../../rag/domain/rag_models.dart';
 import '../../../../core/providers.dart';
 import '../../../../providers/model_manager_provider.dart';
@@ -182,10 +183,11 @@ final unifiedModelsProvider = FutureProvider<List<UnifiedModel>>((ref) async {
   final preset = ref.watch(performancePresetProvider);
   final List<UnifiedModel> list = [];
 
-  // 1. Add all downloaded local chat models (excluding embedding-only models).
+  // 1. Add all downloaded local chat models, not embedding or speech models.
   for (final m in localState.models.values) {
     if (m.status == DownloadStatus.downloaded &&
-        !isKnownEmbeddingModelId(m.id)) {
+        !isKnownEmbeddingModelId(m.id) &&
+        speechModelById(m.id) == null) {
       list.add(UnifiedModel(
         id: m.id,
         name: m.name,

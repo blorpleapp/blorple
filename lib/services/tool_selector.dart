@@ -161,6 +161,30 @@ class ToolSelector {
     'write',
   };
 
+  /// Words in connector tool names that also turn up in messages about
+  /// anything else. "Which Android version" is not about Notion.
+  static const Set<String> _vagueWords = {
+    'access',
+    'change',
+    'content',
+    'context',
+    'detail',
+    'guide',
+    'info',
+    'item',
+    'limit',
+    'number',
+    'result',
+    'self',
+    'setup',
+    'status',
+    'text',
+    'time',
+    'type',
+    'version',
+    'view',
+  };
+
   static Set<String> _topicWords(String text) => {
         for (final term in _tokenizeForSearch(text))
           term.length > 3 && term.endsWith('s')
@@ -194,6 +218,7 @@ class ToolSelector {
     'read',
     'search',
     'show',
+    'view',
   };
 
   static const Set<String> _writeWords = {
@@ -251,13 +276,22 @@ class ToolSelector {
     Iterable<({String id, String server, String tool, bool readOnly})> tools, {
     int limit = 2,
   }) {
-    final topic = messages
-        .where(
-          (message) => tools.any(
-            (t) => isAskedFor(message, name: '${t.server} ${t.tool}'),
-          ),
-        )
-        .firstOrNull;
+    // Whether [words] name the connector, or what the tool works on.
+    bool names(Set<String> words, String server, String tool) {
+      final service = _topicWords(server);
+      return words.any(service.contains) ||
+          words.any(
+            _topicWords(tool)
+                .difference(service)
+                .difference(_vagueWords)
+                .contains,
+          );
+    }
+
+    final topic = messages.where((message) {
+      final words = _topicWords(message);
+      return tools.any((t) => names(words, t.server, t.tool));
+    }).firstOrNull;
     if (topic == null) return const [];
 
     // The newest message that names an action decides it, so "now create one"
@@ -282,9 +316,7 @@ class ToolSelector {
     for (final t in tools) {
       final server = _topicWords(t.server);
       final things = _topicWords(t.tool).difference(server);
-      if (!words.any(server.contains) && !words.any(things.contains)) {
-        continue;
-      }
+      if (!names(words, t.server, t.tool)) continue;
       final actions = _words(t.tool).toSet();
       final changes = actions.any(_writeWords.contains) ||
           !(t.readOnly || actions.any(_readWords.contains));

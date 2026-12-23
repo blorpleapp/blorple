@@ -186,7 +186,7 @@ class FolderHandler(private val activity: Activity) : MethodChannel.MethodCallHa
     private fun search(text: String, limit: Int): Map<String, Any?> {
         val roots = roots()
         if (roots.isEmpty()) throw FolderException(NO_FOLDER)
-        val words = text.lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val words = text.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
         val deadline = SystemClock.elapsedRealtime() + SEARCH_MS
         var complete = roots.all { it.available }
         val files = mutableListOf<Pair<String, Doc>>()
@@ -208,7 +208,7 @@ class FolderHandler(private val activity: Activity) : MethodChannel.MethodCallHa
         }
         files.sortByDescending { it.second.modified }
 
-        fun row(path: String, doc: Doc, excerpt: String?) = mapOf(
+        fun row(path: String, doc: Doc, excerpt: String?): Map<String, Any?> = mapOf(
             "path" to path,
             "modified" to doc.modified,
             "size" to doc.size,
@@ -225,6 +225,10 @@ class FolderHandler(private val activity: Activity) : MethodChannel.MethodCallHa
         val named = files.filter { (path, _) -> path.lowercase().let { p -> words.all(p::contains) } }
         val hits = named.map { row(it.first, it.second, null) }.take(limit).toMutableList()
         val seen = named.mapTo(mutableSetOf()) { it.first }
+        // Files with only some of the words. A model often adds a word that is
+        // not in the note ("starter name"), so these are used when no file has
+        // them all.
+        val partial = mutableListOf<Pair<Int, Map<String, Any?>>>()
         for ((path, doc) in files) {
             if (hits.size >= limit) break
             if (path in seen || !isText(doc) || doc.size > MAX_BYTES) continue
@@ -238,14 +242,19 @@ class FolderHandler(private val activity: Activity) : MethodChannel.MethodCallHa
                 continue
             }
             val lower = body.lowercase()
-            if (!words.all(lower::contains)) continue
-            val at = lower.indexOf(words.first()).coerceAtMost(body.length)
-            hits += row(
+            val found = words.filter(lower::contains)
+            if (found.size * 2 < words.size || found.isEmpty()) continue
+            val at = lower.indexOf(found.first()).coerceAtMost(body.length)
+            val hit = row(
                 path,
                 doc,
                 body.substring((at - 80).coerceAtLeast(0), (at + 160).coerceAtMost(body.length))
                     .replace(Regex("\\s+"), " ").trim(),
             )
+            if (found.size == words.size) hits.add(hit) else partial.add(found.size to hit)
+        }
+        if (hits.isEmpty()) {
+            hits.addAll(partial.sortedByDescending { it.first }.take(limit).map { it.second })
         }
         return mapOf("files" to hits, "complete" to complete)
     }

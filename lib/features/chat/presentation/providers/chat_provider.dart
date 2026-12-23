@@ -1789,7 +1789,8 @@ class ChatNotifier extends Notifier<ChatState> {
 
       final request = ChatRequest(
         modelId: selectedModel,
-        messages: messages,
+        messages:
+            replyCitations.isEmpty ? messages : withoutEarlierAsks(messages),
         systemPrompt: resolvedSystemPrompt,
         temperature:
             resolvedSampler.temperature ?? SamplerSettings.defaultTemperature,
@@ -1821,7 +1822,12 @@ class ChatNotifier extends Notifier<ChatState> {
       }
 
       String? runtimeContext;
-      if (permissionStore.isRuntimeContextEnabled && !intent.chitChat) {
+      final documentsAnswer = isLocalModel &&
+          replyCitations.isNotEmpty &&
+          !TurnIntentClassifier.dependsOnToday(lastUserText);
+      if (permissionStore.isRuntimeContextEnabled &&
+          !intent.chitChat &&
+          !documentsAnswer) {
         try {
           final snap = await ref.read(deviceTelemetryServiceProvider).collect();
           runtimeContext = snap.formatRuntimeContext(
@@ -1947,10 +1953,29 @@ class ChatNotifier extends Notifier<ChatState> {
             }
           : {for (final tool in mcpTools) tool.id};
       final askedFolders = !isLocalModel ||
-          FolderConnectorService.isAskedFor(recentAsks.join('\n'), folders);
+          FolderConnectorService.isAskedFor(
+            recentAsks.join('\n'),
+            folders,
+            documentsSearched: replyCitations.isNotEmpty,
+          );
+      // The Knowledge Base was searched for this message already. A second
+      // search costs an on-device model a whole extra round.
+      // The same goes for a message that names a folder: a small model picks
+      // the wrong one of two searches.
+      final namesFolder = isLocalModel &&
+          permittedTools.contains('folder_search') &&
+          folders.isNotEmpty &&
+          FolderConnectorService.isAskedFor(
+            recentAsks.take(1).join(),
+            folders,
+            documentsSearched: true,
+          );
+      final wanted = isLocalModel && (ragAttempted || namesFolder)
+          ? intent.tools.difference(const {'local_rag_search'})
+          : intent.tools;
       final allowedTools = <String>{
         for (final id in permittedTools)
-          if (intent.tools.contains(id) ||
+          if (wanted.contains(id) ||
               (effectiveUseWebSearch &&
                   intent.wantsWeb &&
                   ToolPermissionStore.webSearchToolIds.contains(id)) ||

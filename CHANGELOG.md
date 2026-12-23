@@ -75,6 +75,21 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- A small on-device model no longer answers "When does it run?" with the current time when your document has the answer.
+- A question such as "When does the pump run every morning?" no longer opens the automation form.
+- A question that names your folder now searches that folder with small on-device models, and the search finds a note even when one word of the search is not in it.
+- Asking about your notes no longer makes a small on-device model offer to write a new note.
+- The Model Store says when Strict Offline is the reason a search finds nothing.
+- **A reply that takes longer than three minutes no longer ends in "Blorple isn't responding".** This happened on Android 14 and newer with slow phones or large models. Downloads that reach Android 15's daily limit for background work are handled too.
+- **Asking again with Knowledge Base on reads the documents.** A small model copied its earlier answer to the same question and put a source under it.
+- **Speech models no longer offer "Use in Chat".** An installed Whisper model opens Audio Workspace, and it is not listed in the chat's model picker.
+- The calculator answers 408, not 408.0.
+- Importing a large model file shows that it is working while Android copies the file.
+- With a hardware keyboard, Android no longer draws a coloured line around the whole app.
+- **The local API server answers two requests sent at once.** Apps such as opencode do this, and the second one failed with "already generating". It now waits its turn. Streamed replies also report token counts when the app asks for them.
+- **Document questions take one search on a phone model.** With Knowledge Base on, the model no longer searches a second time, looks through connected folders, or reads the phone's details because the question says "Android version".
+- **Connectors stay out of questions that are not about them.** "Which Android version…" made an on-device model ask for a Notion tool, because both contain the word "version".
+- **No means no.** After you cancel a tool, the model goes on without it instead of asking for it again. A tool that keeps failing is also stopped after the second try.
 - **No more frozen screen on the Pixel 10.** Running a model on its GPU could hang the graphics driver, so the phone had to be restarted. Models now stay on the CPU on phones with a PowerVR GPU.
 - **Code is easier to read.** The background animation no longer shows through a code block in a reply.
 - **Small models leave your folders alone.** With a folder connected, a model on the phone searched it even for "suggest three names for a cat". It is now offered your folders only when you ask for a file, a note or a folder by name, so other replies start sooner.

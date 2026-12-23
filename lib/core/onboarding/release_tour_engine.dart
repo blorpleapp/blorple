@@ -1136,7 +1136,7 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
                                               borderRadius:
                                                   BorderRadius.circular(999),
                                               color: i == ctrl.stepIndex
-                                                  ? const Color(0xFF818CF8)
+                                                  ? strongFg
                                                   : mutedFg.withValues(
                                                       alpha: 0.30,
                                                     ),
@@ -1241,14 +1241,14 @@ class _SpotlightMaskPainter extends CustomPainter {
     final haloPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 6.0
-      ..color = const Color(0x38818CF8)
+      ..color = const Color(0x38FFFFFF)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8.0);
     canvas.drawRRect(holeRRect, haloPaint);
 
     final ringPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.7
-      ..color = const Color(0xEB818CF8);
+      ..color = const Color(0xEBFFFFFF);
     canvas.drawRRect(holeRRect, ringPaint);
   }
 

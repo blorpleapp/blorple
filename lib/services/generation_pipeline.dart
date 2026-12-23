@@ -152,7 +152,12 @@ class _ToolRepeatGuard {
       'You already have this result. Use it only if it helps, do not repeat it '
       'and do not call a tool. Answer this in plain words:';
 
-  _ToolRepeatGuard(List<ToolExecutionResult> earlier) : _results = [...earlier];
+  _ToolRepeatGuard(List<ToolExecutionResult> earlier)
+      : _results = [...earlier],
+        refused = {
+          for (final result in earlier)
+            if (result.declined) result.call.name,
+        };
 
   /// Asking these again is a repeat even when the result differs: a reading
   /// such as free memory moves every second, and a second search for the same
@@ -168,21 +173,29 @@ class _ToolRepeatGuard {
   String? _lastRound;
   bool _nudged = false;
 
+  /// Tools the person said no to in an earlier round of this reply. They are
+  /// not offered again, and asking for one is a no without a second question.
+  final Set<String> refused;
+
   static String _keyOf(List<ParsedToolCall> calls) => jsonEncode([
         for (final call in calls) [call.name, call.arguments],
       ]);
 
   /// The next reply is offered no tools: a small model that was only told to
   /// stop often calls again instead of answering.
-  List<ToolSchema> offer(List<ToolSchema> schemas) =>
-      _nudged ? const [] : schemas;
+  List<ToolSchema> offer(List<ToolSchema> schemas) => _nudged
+      ? const []
+      : [
+          for (final schema in schemas)
+            if (!refused.contains(schema.name)) schema,
+        ];
 
   /// True when the model repeats a call it was already told not to repeat.
   bool isStuck(List<ParsedToolCall> calls) =>
       _nudged && _keyOf(calls) == _lastCalls;
 
   /// Records a finished round. When it changed nothing compared with the round
-  /// before it, rewrites [messages] for a closing reply. The first [asked] turns
+  /// before it, or asked for a [refused] tool, rewrites [messages] for a closing reply. The first [asked] turns
   /// are the conversation up to the question; after them only results stay.
   /// A small model copies its own earlier calls, and answers whatever comes
   /// last, so the calls go and the question moves to the end.
@@ -199,19 +212,21 @@ class _ToolRepeatGuard {
       for (final r in results)
         [
           r.success,
-          if (!r.success || !_sameEachTime.contains(r.call.name)) ...[
-            r.output,
-            r.error,
-          ],
+          // Not the error: it can carry a request id or a time.
+          if (r.success && !_sameEachTime.contains(r.call.name)) r.output,
         ],
     ]);
-    _nudged = roundKey == _lastRound;
+    final repeated = roundKey == _lastRound;
+    final declined = {
+      for (final result in results)
+        if (result.declined) result.call.name,
+    };
+    _nudged = repeated || declined.any(refused.contains);
+    refused.addAll(declined);
     _lastCalls = callKey;
     _lastRound = roundKey;
-    if (!_nudged) {
-      _results.addAll(results);
-      return;
-    }
+    if (!repeated) _results.addAll(results);
+    if (!_nudged) return;
     final question = messages[asked - 1];
     messages
       ..length = asked - 1
@@ -1939,7 +1954,10 @@ class GenerationPipeline {
           result = budgetBlocked;
         } else {
           if (_isSearchBudgetTool(call.name)) searchCallsUsed++;
-          result = await turnTools.executeCall(call);
+          result = await turnTools.executeCall(
+            call,
+            refused: repeatGuard.refused,
+          );
         }
         roundResults.add(result);
         await options.onToolEvent?.call(
@@ -2158,7 +2176,10 @@ class GenerationPipeline {
           result = budgetBlocked;
         } else {
           if (_isSearchBudgetTool(call.name)) searchCallsUsed++;
-          result = await turnTools.executeCall(call);
+          result = await turnTools.executeCall(
+            call,
+            refused: repeatGuard.refused,
+          );
         }
         roundResults.add(result);
         results.add(result);
@@ -2705,7 +2726,10 @@ class _TurnToolState {
   List<ToolSchema> get currentSchemas =>
       List<ToolSchema>.unmodifiable(_schemas);
 
-  Future<ToolExecutionResult> executeCall(ParsedToolCall call) async {
+  Future<ToolExecutionResult> executeCall(
+    ParsedToolCall call, {
+    Set<String> refused = const {},
+  }) async {
     final selection = _selection;
     if (call.name == ToolSelector.findToolsName &&
         selection != null &&
@@ -2716,7 +2740,7 @@ class _TurnToolState {
     final result = await _toolService.execute(
       call,
       allowedTools: activeAllowedTools,
-      confirm: _options.confirmTool,
+      confirm: refused.contains(call.name) ? null : _options.confirmTool,
       policyResolver: _options.toolPolicyResolver,
     );
     // About a quarter of the window, at four characters a token.

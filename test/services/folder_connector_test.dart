@@ -46,6 +46,17 @@ void main() {
     expect(asked('What is in Trips?'), isTrue);
   });
 
+  test('once the Knowledge Base answered, only a folder name counts', () {
+    bool asked(String message) => FolderConnectorService.isAskedFor(
+          message,
+          const [ConnectedFolder(name: 'Trips', uri: 'content://trips')],
+          documentsSearched: true,
+        );
+    expect(asked('According to my document, when is the flight?'), isFalse);
+    expect(asked('What do my notes in Trips say about Japan?'), isTrue);
+    expect(asked('Look in my folder too'), isTrue);
+  });
+
   test('a long file is read in parts that join up', () async {
     final text = List.generate(3000, (i) => 'line $i\n').join();
     answer((_) => {'text': text, 'modified': 1});
