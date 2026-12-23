@@ -75,6 +75,7 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- **The Network Audit Log keeps what matters.** The check whether Ollama is still running, every 10 seconds, pushed everything else out. A run of checks is now one entry.
 - **Stopping a reply keeps what it did.** The words written and the steps already run, such as a saved note, stay in the chat. The same goes for a reply that ends with an error, a hot phone or a lost connection.
 - **Small context windows keep the conversation.** With a 2K or 3K window the reply took all the room, so the model forgot your previous message and then said the window was full.
 - **The Context sheet counts what is sent.** It also counted the thinking of earlier replies, which is not sent again, and warned too early that messages do not fit.
