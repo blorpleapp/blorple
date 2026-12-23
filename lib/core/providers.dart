@@ -38,7 +38,6 @@ import '../services/audio_recording_service.dart';
 import '../services/audio_transcription_service.dart';
 import '../services/model_download_service.dart';
 import '../services/model_storage_service.dart';
-import '../services/model_store_service.dart';
 import '../services/network_gateway.dart';
 import '../services/network_policy_service.dart';
 import '../services/search/search_module.dart';
@@ -48,6 +47,7 @@ import '../features/chat/presentation/providers/chat_provider.dart';
 import '../features/code/domain/code_models.dart' show CodeSession;
 import '../features/code/providers/code_providers.dart';
 import '../features/code/services/code_bridge_tools.dart';
+import '../features/rag/domain/rag_models.dart' show activeEmbeddingModelId;
 import 'constants/app_constants.dart';
 import 'presets/performance_preset_provider.dart';
 
@@ -100,10 +100,6 @@ final modelDownloadServiceProvider = Provider<ModelDownloadService>((ref) {
     tasks: ref.watch(backgroundTaskServiceProvider),
     storage: ref.watch(modelStorageServiceProvider),
   );
-});
-
-final modelStoreServiceProvider = Provider<ModelStoreService>((ref) {
-  return ModelStoreService();
 });
 
 final appSecretServiceProvider = Provider<AppSecretService>((ref) {
@@ -441,8 +437,9 @@ final generationPipelineProvider = Provider<GenerationPipeline>((ref) {
     toolService: ref.watch(toolCallingServiceProvider),
     summaryRepository: StorageRollingSummaryRepository(storage),
     embeddingService: ref.watch(embeddingServiceProvider),
-    activeEmbeddingModelId: () =>
-        storage.getSetting(AppConstants.ragEmbeddingModelKey) as String?,
+    activeEmbeddingModelId: () => activeEmbeddingModelId(
+      storage.getSetting(AppConstants.ragEmbeddingModelKey) as String?,
+    ),
     conversationSnapshotLoader: (conversationId) {
       if (conversationId.startsWith('code_')) {
         final codeId = conversationId.substring(5);

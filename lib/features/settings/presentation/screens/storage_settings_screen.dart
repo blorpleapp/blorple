@@ -521,6 +521,7 @@ class _StoredModelCard extends StatelessWidget {
     final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
     final quant = model.quantization ?? l10n.storageQuantUnknown;
+    final retired = model.format == StoredModelItem.retiredFormat;
 
     final (String verifiedLabel, Color badgeBg, Color badgeFg) =
         switch (model.verifiedState) {
@@ -576,7 +577,9 @@ class _StoredModelCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${_StorageSettingsScreenState.formatBytes(model.sizeBytes)} · $quant · ${model.format}',
+                        retired
+                            ? '${_StorageSettingsScreenState.formatBytes(model.sizeBytes)} · ${l10n.modelRetiredFormat}'
+                            : '${_StorageSettingsScreenState.formatBytes(model.sizeBytes)} · $quant · ${model.format}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -586,39 +589,44 @@ class _StoredModelCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: badgeBg,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    verifiedLabel,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: badgeFg,
-                      fontWeight: FontWeight.w600,
+                if (!retired) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: badgeBg,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      verifiedLabel,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: badgeFg,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
             const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
-                  child: LiquidGlassPrimaryButton(
-                    height: 38,
-                    secondary: true,
-                    label: verifying
-                        ? l10n.storageVerifying
-                        : l10n.storageVerifyFile,
-                    icon: LucideIcons.shieldCheck,
-                    onPressed: verifying ? null : onVerify,
-                  ),
+                  child: retired
+                      ? Text(l10n.modelRetiredBody,
+                          style: theme.textTheme.bodySmall)
+                      : LiquidGlassPrimaryButton(
+                          height: 38,
+                          secondary: true,
+                          label: verifying
+                              ? l10n.storageVerifying
+                              : l10n.storageVerifyFile,
+                          icon: LucideIcons.shieldCheck,
+                          onPressed: verifying ? null : onVerify,
+                        ),
                 ),
                 const SizedBox(width: 8),
                 AppIconButton(

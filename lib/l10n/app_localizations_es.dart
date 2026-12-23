@@ -2175,14 +2175,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get abiCactusUnsupportedTitle => 'Motor Cactus no disponible';
-
-  @override
-  String abiCactusUnsupportedBody(String abi) {
-    return 'Este dispositivo ($abi) no incluye el motor Cactus. Descarga un modelo GGUF o usa un proveedor remoto.';
-  }
-
-  @override
   String get abiOpenProvidersAction => 'Abrir proveedores';
 
   @override
@@ -4570,4 +4562,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get replyNothingSavedFolder => 'No se guardó nada en la carpeta.';
+
+  @override
+  String get modelRetiredTitle => 'Este modelo ya no funciona';
+
+  @override
+  String get modelRetiredBody =>
+      'Usa un formato antiguo. Elimínalo y descarga un modelo actual.';
+
+  @override
+  String get modelRetiredFormat => 'Formato antiguo';
 }

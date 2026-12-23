@@ -310,6 +310,10 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       return;
     }
     final localState = ref.read(modelManagerProvider);
+    if (localState.models[selectedModel]?.status == DownloadStatus.retired) {
+      await _showRetiredModel();
+      return;
+    }
     final isLocalModel = localState.models.containsKey(selectedModel) &&
         localState.models[selectedModel]?.status == DownloadStatus.downloaded;
     final isRemoteModel =
@@ -407,6 +411,19 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       _selectedFiles.clear();
     });
     _improve.reset();
+  }
+
+  Future<void> _showRetiredModel() async {
+    final l10n = AppLocalizations.of(context);
+    final open = await showAppConfirm(
+      context: context,
+      title: l10n.modelRetiredTitle,
+      message: l10n.modelRetiredBody,
+      confirmLabel: l10n.storageInstalledSection,
+    );
+    if (open && mounted) {
+      await context.push('/settings/model-catalog?category=installed');
+    }
   }
 
   Future<bool> _selectedModelSupportsVision(String selectedModel) async {

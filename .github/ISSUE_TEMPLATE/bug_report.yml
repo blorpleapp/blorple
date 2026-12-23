@@ -25,7 +25,7 @@ body:
     attributes:
       label: Inference path
       options:
-        - Local Cactus model
+        - Model on the phone
         - Ollama
         - OpenAI-compatible provider
         - No inference involved

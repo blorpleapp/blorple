@@ -26,17 +26,11 @@ enum RagRetrievalMode {
       );
 }
 
-enum EmbeddingModelRuntime {
-  llamaCpp,
-  cactus,
-}
-
 class EmbeddingModelOption {
   final String id;
   final String name;
   final int catalogSizeMb;
   final String summary;
-  final EmbeddingModelRuntime runtime;
   final String? repo;
   final String? commit;
   final String? filename;
@@ -55,7 +49,6 @@ class EmbeddingModelOption {
     required this.name,
     required this.catalogSizeMb,
     required this.summary,
-    this.runtime = EmbeddingModelRuntime.llamaCpp,
     this.repo,
     this.commit,
     this.filename,
@@ -70,8 +63,6 @@ class EmbeddingModelOption {
     this.offeredForNewDownloads = true,
   });
 
-  bool get isGguf => runtime == EmbeddingModelRuntime.llamaCpp;
-
   String? get downloadUrl {
     if (repo == null || commit == null || filename == null) return null;
     return 'https://huggingface.co/$repo/resolve/$commit/$filename';
@@ -82,7 +73,7 @@ class EmbeddingModelOption {
   ModelStoreModel? toStoreModel() {
     final url = downloadUrl;
     final file = filename;
-    if (!isGguf || url == null || file == null) return null;
+    if (url == null || file == null) return null;
     return ModelStoreModel(
       id: id,
       name: name,
@@ -108,16 +99,13 @@ class EmbeddingModelOption {
 /// Default embedding model for a new knowledge base.
 const String defaultEmbeddingModelId = 'bge-small-en-v1.5-q8_0';
 
-/// Hand-checked embedding models. The llama.cpp GGUF models come first and are
-/// offered for download; legacy Cactus bundles stay last and remain usable for
-/// devices that already have them installed.
+/// Hand-checked embedding models. All run on llama.cpp.
 const supportedEmbeddingModels = <EmbeddingModelOption>[
   EmbeddingModelOption(
     id: 'bge-small-en-v1.5-q8_0',
     name: 'BGE Small EN v1.5',
     catalogSizeMb: 36,
     summary: 'Small, fast English embeddings (384d, 512 tokens).',
-    runtime: EmbeddingModelRuntime.llamaCpp,
     repo: 'CompendiumLabs/bge-small-en-v1.5-gguf',
     commit: 'd32f8c040ea3b516330eeb75b72bcc2d3a780ab7',
     filename: 'bge-small-en-v1.5-q8_0.gguf',
@@ -136,7 +124,6 @@ const supportedEmbeddingModels = <EmbeddingModelOption>[
     name: 'Nomic Embed Text v1.5',
     catalogSizeMb: 140,
     summary: 'Higher-capacity English embeddings (768d, 2048 tokens).',
-    runtime: EmbeddingModelRuntime.llamaCpp,
     repo: 'nomic-ai/nomic-embed-text-v1.5-GGUF',
     commit: '0188c9bf409793f810680a5a431e7b899c46104c',
     filename: 'nomic-embed-text-v1.5.Q8_0.gguf',
@@ -155,7 +142,6 @@ const supportedEmbeddingModels = <EmbeddingModelOption>[
     name: 'EmbeddingGemma 300M',
     catalogSizeMb: 319,
     summary: 'Multilingual embeddings (768d, 2048 tokens).',
-    runtime: EmbeddingModelRuntime.llamaCpp,
     repo: 'ggml-org/embeddinggemma-300M-GGUF',
     commit: '0f741b5a6585bd53aeb15cd1372c56f2a0f65e12',
     filename: 'embeddinggemma-300M-Q8_0.gguf',
@@ -168,22 +154,6 @@ const supportedEmbeddingModels = <EmbeddingModelOption>[
     queryPrefix: 'task: search result | query: ',
     documentPrefix: 'title: none | text: ',
     offeredForNewDownloads: true,
-  ),
-  EmbeddingModelOption(
-    id: 'qwen3-0.6-embed',
-    name: 'Qwen3 Embedding 0.6B',
-    catalogSizeMb: 394,
-    summary: 'Legacy Cactus multilingual embedding bundle.',
-    runtime: EmbeddingModelRuntime.cactus,
-    offeredForNewDownloads: false,
-  ),
-  EmbeddingModelOption(
-    id: 'nomic2-embed-300m',
-    name: 'Nomic Embed Text v2 MoE',
-    catalogSizeMb: 533,
-    summary: 'Legacy Cactus multilingual embedding bundle.',
-    runtime: EmbeddingModelRuntime.cactus,
-    offeredForNewDownloads: false,
   ),
 ];
 
@@ -206,9 +176,16 @@ EmbeddingModelOption? embeddingModelByFilename(String filename) {
 
 bool isKnownEmbeddingModelId(String? id) => embeddingModelById(id) != null;
 
+/// The embedding model to use for a [stored] choice. A model that this app no
+/// longer has becomes the default one, so its documents ask to be indexed
+/// again instead of failing.
+String? activeEmbeddingModelId(String? stored) => stored == null
+    ? null
+    : embeddingModelById(stored)?.id ?? defaultEmbeddingModelId;
+
 List<ModelStoreModel> ggufEmbeddingStoreModels() => [
       for (final model in supportedEmbeddingModels)
-        if (model.offeredForNewDownloads && model.isGguf)
+        if (model.offeredForNewDownloads)
           if (model.toStoreModel() case final storeModel?) storeModel,
     ];
 

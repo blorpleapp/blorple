@@ -38,7 +38,6 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
   List<FirstModelOption> _options = const [];
   FirstModelOption? _active;
   ModelDownloadProgressView? _progress;
-  String? _taskId;
   String? _message;
   String? _installedName;
   CancelToken? _cancelToken;
@@ -134,45 +133,23 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
     });
     try {
       final downloads = ref.read(modelDownloadServiceProvider);
-      if (model.isGguf) {
-        _cancelToken = CancelToken();
-        await downloads.downloadGgufModel(
-          model,
-          cancelToken: _cancelToken,
-          trigger: 'onboarding_first_model',
-          onProgress: (progress) {
-            if (!mounted) return;
-            setState(() {
-              _progress = ModelDownloadProgressView(
-                fraction: progress.progress,
-                downloadedMb: progress.downloadedBytes / (1024 * 1024),
-                totalMb: progress.totalBytes / (1024 * 1024),
-                phase: l10n.setupPhaseDownloading,
-              );
-            });
-          },
-        );
-      } else {
-        await downloads.downloadManagedBundle(
-          modelId: model.id,
-          modelName: model.name,
-          url: model.downloadUrl,
-          archiveFilename: model.archiveFilename,
-          catalogSizeMb: model.sizeMb,
-          onTaskCreated: (id) => _taskId = id,
-          onProgress: (progress, phase) {
-            if (!mounted) return;
-            setState(() {
-              _progress = ModelDownloadProgressView(
-                fraction: progress.progress,
-                downloadedMb: progress.downloadedBytes / (1024 * 1024),
-                totalMb: progress.totalBytes / (1024 * 1024),
-                phase: phase,
-              );
-            });
-          },
-        );
-      }
+      _cancelToken = CancelToken();
+      await downloads.downloadGgufModel(
+        model,
+        cancelToken: _cancelToken,
+        trigger: 'onboarding_first_model',
+        onProgress: (progress) {
+          if (!mounted) return;
+          setState(() {
+            _progress = ModelDownloadProgressView(
+              fraction: progress.progress,
+              downloadedMb: progress.downloadedBytes / (1024 * 1024),
+              totalMb: progress.totalBytes / (1024 * 1024),
+              phase: l10n.setupPhaseDownloading,
+            );
+          });
+        },
+      );
       ref.invalidate(installedStoreModelIdsProvider);
       await ref.read(modelManagerProvider.notifier).scanLocalModels();
       await ref
@@ -192,13 +169,7 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
     }
   }
 
-  Future<void> _cancel() async {
-    _cancelToken?.cancel('User cancelled model download');
-    final id = _taskId;
-    if (id != null) {
-      await ref.read(modelDownloadServiceProvider).cancelManagedDownload(id);
-    }
-  }
+  void _cancel() => _cancelToken?.cancel('User cancelled model download');
 
   @override
   Widget build(BuildContext context) {

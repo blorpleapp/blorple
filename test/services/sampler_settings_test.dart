@@ -50,18 +50,6 @@ void main() {
       );
     });
 
-    test('Cactus supports temperature, topK, topP, maxTokens only', () {
-      expect(
-        supportedSamplerSettings(SamplerBackend.cactus),
-        {
-          SamplerSettingKey.temperature,
-          SamplerSettingKey.topK,
-          SamplerSettingKey.topP,
-          SamplerSettingKey.maxTokens,
-        },
-      );
-    });
-
     test('Ollama supports all nine settings', () {
       expect(
         supportedSamplerSettings(SamplerBackend.ollama),

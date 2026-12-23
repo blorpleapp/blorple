@@ -227,10 +227,6 @@ bool isTruncatedToolArgsJson(String? raw) {
 
 /// On-device inference for GGUF (llama.cpp) and `.litertlm` (LiteRT-LM) models
 /// through `llamadart`.
-///
-/// This is the maintained replacement for the archived Cactus runtime. Cactus
-/// bundles keep working through [LocalInferenceService]; the two are combined
-/// by `LocalRuntimeRouter`.
 class LlamaCppInferenceService
     with LocalBackgroundPreemption
     implements InferenceService {

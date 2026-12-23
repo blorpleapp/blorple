@@ -14,7 +14,7 @@ enum EmbeddingPurpose {
 }
 
 /// Applies the model-specific query or document prefix when [modelId] is a
-/// known llama.cpp GGUF embedding model. Cactus and remote models receive no
+/// known llama.cpp GGUF embedding model. Remote models receive no
 /// prefix.
 String applyEmbeddingPrefix(
   String text,
@@ -22,7 +22,7 @@ String applyEmbeddingPrefix(
   EmbeddingPurpose purpose,
 ) {
   final option = embeddingModelById(modelId);
-  if (option == null || option.runtime != EmbeddingModelRuntime.llamaCpp) {
+  if (option == null) {
     return text;
   }
   final prefix = switch (purpose) {

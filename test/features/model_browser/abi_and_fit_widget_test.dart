@@ -117,24 +117,6 @@ void main() {
       expect(openedProviders, isTrue);
     });
 
-    testWidgets('shows Cactus notice on x86_64 for Cactus bundles only',
-        (tester) async {
-      final support = DeviceAbiRuntimeSupport.fromCpuArchitecture('x86_64');
-
-      await tester.pumpWidget(
-        _wrapWithL10n(
-          UnsupportedAbiBanner(
-            support: support,
-            cactusOnly: true,
-            onOpenProviders: () {},
-          ),
-        ),
-      );
-
-      expect(find.text('Cactus runtime unavailable'), findsOneWidget);
-      expect(find.textContaining('x86_64'), findsOneWidget);
-    });
-
     testWidgets('renders nothing on supported arm64-v8a phones',
         (tester) async {
       final support = DeviceAbiRuntimeSupport.fromCpuArchitecture(
@@ -151,7 +133,6 @@ void main() {
       );
 
       expect(find.text('On-device models unavailable'), findsNothing);
-      expect(find.text('Cactus runtime unavailable'), findsNothing);
     });
   });
 

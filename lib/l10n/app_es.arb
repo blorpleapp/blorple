@@ -636,8 +636,6 @@
   "storageDeletedMessage": "{name} eliminado",
   "abiUnsupportedTitle": "Modelos en el dispositivo no disponibles",
   "abiUnsupportedBody": "Este teléfono ({abi}) no incluye un motor de modelos local. Usa un proveedor remoto como Ollama o un servidor compatible con OpenAI.",
-  "abiCactusUnsupportedTitle": "Motor Cactus no disponible",
-  "abiCactusUnsupportedBody": "Este dispositivo ({abi}) no incluye el motor Cactus. Descarga un modelo GGUF o usa un proveedor remoto.",
   "abiOpenProvidersAction": "Abrir proveedores",
   "ollamaTreatAsVisionTitle": "Tratar como modelo de visión",
   "ollamaVisionSetByYou": "Configurado por ti",
@@ -1303,5 +1301,8 @@
   "settingsTinyRouterSectionTitle": "Enrutador rápido de herramientas",
   "settingsStatsWeeklyActivity": "Actividad semanal",
   "replyNothingSaved": "No se guardó nada en {service}.",
-  "replyNothingSavedFolder": "No se guardó nada en la carpeta."
+  "replyNothingSavedFolder": "No se guardó nada en la carpeta.",
+  "modelRetiredTitle": "Este modelo ya no funciona",
+  "modelRetiredBody": "Usa un formato antiguo. Elimínalo y descarga un modelo actual.",
+  "modelRetiredFormat": "Formato antiguo"
 }

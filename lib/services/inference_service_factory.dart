@@ -8,7 +8,6 @@ import 'error_log_service.dart';
 import 'inference_service.dart';
 import 'llama_cpp_inference_service.dart';
 import 'llama_embedding_runner.dart';
-import 'local_inference_service.dart';
 import 'local_runtime_router.dart';
 import 'ollama_inference_service.dart';
 import 'ollama_service.dart';
@@ -29,7 +28,6 @@ class InferenceServiceFactory {
 
   /// Serves `agent:<engine>:<model>` ids through a coding agent on the bridge.
   final InferenceService? agentChat;
-  LocalInferenceService? _localService;
   LlamaCppInferenceService? _llamaService;
   LlamaEmbeddingRunner? _embeddingRunner;
   LocalRuntimeRouter? _localRouter;
@@ -56,13 +54,12 @@ class InferenceServiceFactory {
   }) : remoteProviderRegistry =
             remoteProviderRegistry ?? const RemoteProviderRegistry();
 
-  /// The on-device runtimes combined: llama.cpp for GGUF, Cactus for bundles.
+  /// The on-device runtimes combined: llama.cpp for GGUF, LiteRT-LM bundles.
   InferenceService local() => localRouter();
 
   LocalRuntimeRouter localRouter() {
     return _localRouter ??= LocalRuntimeRouter(
       llama: llamaCpp(),
-      cactus: cactusRuntime(),
       embeddingRunner: embeddingRunner(),
     );
   }
@@ -73,18 +70,14 @@ class InferenceServiceFactory {
       readHardwareProfile: deviceSpecService == null
           ? null
           : () => deviceSpecService!.getHardwareProfile(refresh: true),
-      isChatModelLoaded: () =>
-          (_llamaService?.hasLoadedModel ?? false) ||
-          (_localService?.hasLoadedModel ?? false),
+      isChatModelLoaded: () => _llamaService?.hasLoadedModel ?? false,
       loadedChatModelBytes: () => _llamaService?.loadedModelBytes,
       loadedChatContextSize: () => _llamaService?.contextSize ?? 4096,
       unloadChatModel: () async {
-        if ((_llamaService?.isGenerating ?? false) ||
-            (_localService?.isGenerating ?? false)) {
+        if (_llamaService?.isGenerating ?? false) {
           return false;
         }
         await _llamaService?.unloadAll();
-        await _localService?.unloadAll();
         return true;
       },
       errorLogService: errorLogService,
@@ -94,8 +87,7 @@ class InferenceServiceFactory {
   /// Makes room for a speech model of [modelBytes]. The chat model leaves only
   /// when both do not fit, and never in the middle of a reply.
   Future<SpeechRoom> makeRoomForSpeech(int modelBytes) async {
-    if ((_llamaService?.isGenerating ?? false) ||
-        (_localService?.isGenerating ?? false)) {
+    if (_llamaService?.isGenerating ?? false) {
       return SpeechRoom.busy;
     }
     final needed = modelBytes * 1.25 / (1 << 30) + 0.3;
@@ -113,7 +105,6 @@ class InferenceServiceFactory {
 
     if (await fits()) return SpeechRoom.ready;
     await _llamaService?.unloadAll();
-    await _localService?.unloadAll();
     return await fits() ? SpeechRoom.ready : SpeechRoom.tooSmall;
   }
 
@@ -121,12 +112,6 @@ class InferenceServiceFactory {
     return _llamaService ??= LlamaCppInferenceService(
       errorLogService: errorLogService,
       chatTemplateResolver: chatTemplateForModel,
-    );
-  }
-
-  LocalInferenceService cactusRuntime() {
-    return _localService ??= LocalInferenceService(
-      errorLogService: errorLogService,
     );
   }
 
@@ -212,6 +197,9 @@ class InferenceServiceFactory {
       (model) => model.id == modelId && model.isDownloaded,
     );
     if (localMatch) return localService;
+    if (localService is LocalRuntimeRouter) {
+      await localService.throwIfRetired(modelId);
+    }
 
     final ollamaService = ollama();
     if (await ollamaService.isAvailable()) return ollamaService;

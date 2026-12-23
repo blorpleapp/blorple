@@ -60,6 +60,7 @@ We use a specific versioning pattern:
 - **Remote provider token counts and cost.** Replies from OpenAI-compatible servers now keep their reported token counts and cost, and Usage statistics shows monthly totals per provider. You can optionally enter per-million input and output prices on each provider to estimate spending when the server does not report a cost.
 
 ### Changed
+- **The old Cactus engine is gone.** Chat, document search and transcription all run on llama.cpp and LiteRT-LM, and the app is about 49 MB smaller on arm64 phones. Models in the old format no longer run: they are marked "Old format" in Model Store and Storage, where you can delete them. Documents indexed with an old embedding model ask to be indexed again.
 - A reply from an on-device model stops after five minutes of work or about 4,000 tokens, so a stuck model cannot keep heating the phone. What it wrote stays, and "continue" picks it up. Lite mode stops sooner; Code mode gets more room.
 - Diagnostics lists each tool a reply used, with its result and time.
 - On-device models are offered connectors and skills only when your recent messages ask for them. Small models used to call them for ordinary questions.

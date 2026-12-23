@@ -23,7 +23,7 @@ Reproduce the emulator numbers with
 
 | Item | Reason |
 | --- | --- |
-| Model load time, first-token latency, tokens per second | The Cactus native library is shipped for `arm64-v8a` only (checked in the built APK). The x86_64 emulator cannot load it, and no arm64 device was available. The in-app Benchmark screen measures these on a real phone and can export a report (see below) |
+| Model load time, first-token latency, tokens per second | No arm64 device was available, and a desktop CPU says nothing about a phone. The in-app Benchmark screen measures these on a real phone and can export a report (see below) |
 | Peak RAM during inference, memory recovery after unload | Same |
 | Battery and thermal behavior | No physical device |
 | Scroll jank, frame timing, rebuild counts | No profiling session was run; `flutter run --profile` with DevTools on a device is the next step |

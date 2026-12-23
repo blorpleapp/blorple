@@ -94,7 +94,7 @@ class _ModelBrowserScreenState extends ConsumerState<ModelBrowserScreen> {
         padding: EdgeInsets.only(top: topInset),
         child: Column(
           children: [
-            if (!abiSupport.supportsAnyLocalRuntime)
+            if (!abiSupport.supportsLocalModels)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 child: UnsupportedAbiBanner(

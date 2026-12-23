@@ -69,25 +69,20 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
             final inspection =
                 await const ModelBundleValidator().inspect(entity);
             final id = p.basename(entity.path);
-            if (inspection.isRunnable) {
-              // A Cactus bundle. `config.txt` stands in as the registered file so
-              // removing the model deletes the whole folder.
-              final manifest = persisted[id]?.copyWith(
-                    status: persisted[id]!.status ==
-                            ModelSupportStatus.backendUnsupported
-                        ? ModelSupportStatus.installedUntested
-                        : persisted[id]!.status,
-                  ) ??
-                  _manifestForLocalFile(
-                    id: id,
-                    filename: id,
-                    sizeBytes: inspection.totalBytes,
-                    status: ModelSupportStatus.installedUntested,
-                  );
+            if (inspection.format == LocalModelFormat.retiredBundle) {
+              // `config.txt` stands in as the registered file so removing the
+              // model deletes the whole folder.
               discovered[id] = _localModelFromManifest(
-                manifest,
+                (persisted[id] ??
+                        _manifestForLocalFile(
+                          id: id,
+                          filename: id,
+                          sizeBytes: inspection.totalBytes,
+                          status: ModelSupportStatus.backendUnsupported,
+                        ))
+                    .copyWith(status: ModelSupportStatus.backendUnsupported),
                 localPath: p.join(entity.path, 'config.txt'),
-                customImport: manifest.source != 'cactus-download',
+                customImport: false,
               );
             } else if (inspection.format == LocalModelFormat.gguf) {
               // GGUF folders run through llama.cpp. Use the exact same primary
@@ -340,7 +335,7 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
     if (localPath != null) {
       await ModelStorageService.instance.deleteRegisteredModel(localPath);
     } else {
-      // Also clean up bundle folders (e.g. Cactus / LiteRT-LM) by id when the
+      // Also clean up bundle folders (e.g. LiteRT-LM) by id when the
       // manifest was not in memory yet.
       final root = await ModelStorageService.instance.getModelDirectory();
       final candidate = Directory(p.join(root.path, id));
@@ -453,7 +448,7 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
           ? const ['LiteRT-LM (.litertlm)']
           : detectedGguf
               ? const ['llama.cpp (GGUF)']
-              : const ['Cactus bundle runtime'],
+              : const <String>[],
       minimumBackendVersion:
           (detectedLiteRt || detectedGguf) ? '0.21.0' : '1.3.0',
       status: status,
@@ -472,7 +467,9 @@ class ModelManagerNotifier extends Notifier<ModelManagerState> {
       downloadUrl: '',
       fileSizeInBytes: manifest.fileSizeBytes,
       localPath: localPath,
-      status: DownloadStatus.downloaded,
+      status: manifest.status == ModelSupportStatus.backendUnsupported
+          ? DownloadStatus.retired
+          : DownloadStatus.downloaded,
       downloadProgress: 1,
       isCustomImport: customImport,
       description: manifest.status.label,

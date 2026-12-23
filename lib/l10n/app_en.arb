@@ -856,9 +856,6 @@
   "abiUnsupportedTitle": "On-device models unavailable",
   "abiUnsupportedBody": "This phone ({abi}) has no on-device model runtime. Use a remote provider such as Ollama or an OpenAI-compatible server instead.",
   "@abiUnsupportedBody": {"placeholders": {"abi": {"type": "String"}}},
-  "abiCactusUnsupportedTitle": "Cactus runtime unavailable",
-  "abiCactusUnsupportedBody": "This device ({abi}) does not include the Cactus runtime. Download a GGUF model or use a remote provider instead.",
-  "@abiCactusUnsupportedBody": {"placeholders": {"abi": {"type": "String"}}},
   "abiOpenProvidersAction": "Open Providers",
   "ollamaTreatAsVisionTitle": "Treat as vision model",
   "ollamaVisionSetByYou": "Set by you",
@@ -1621,5 +1618,8 @@
   "settingsStatsWeeklyActivity": "Weekly Activity",
   "replyNothingSaved": "Nothing was saved in {service}.",
   "@replyNothingSaved": {"placeholders": {"service": {"type": "String"}}},
-  "replyNothingSavedFolder": "Nothing was saved in the folder."
+  "replyNothingSavedFolder": "Nothing was saved in the folder.",
+  "modelRetiredTitle": "This model no longer runs",
+  "modelRetiredBody": "It uses an old format. Delete it and download a current model.",
+  "modelRetiredFormat": "Old format"
 }

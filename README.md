@@ -45,7 +45,6 @@ no ads and no analytics SDK, and a regression test in
   desktop, uncompiled NPU and mismatched-chip builds).
 - **Remote servers:** [Ollama](https://ollama.com) (local or LAN), LM Studio,
   vLLM or any OpenAI-compatible `/v1` endpoint, from the same model switcher.
-- **Legacy:** Cactus bundles still load for older installs.
 - **Model Store:** pinned starter models with sizes, SHA-256 digests and
   licences; Hugging Face GGUF search (gated repos with your token); resumable,
   hash-verified downloads; import of any local `.gguf` file.

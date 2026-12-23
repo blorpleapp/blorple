@@ -426,9 +426,7 @@ class ImageStudioService {
 final imageStudioServiceProvider = Provider<ImageStudioService>((ref) {
   return ImageStudioService(
     unloadActiveLlm: () async {
-      final factory = ref.read(inferenceServiceFactoryProvider);
-      await factory.llamaCpp().unloadAll();
-      await factory.cactusRuntime().unloadAll();
+      await ref.read(inferenceServiceFactoryProvider).llamaCpp().unloadAll();
     },
   );
 });

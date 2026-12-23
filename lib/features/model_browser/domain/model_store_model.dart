@@ -13,8 +13,8 @@ class ModelStoreModel {
   final String? license;
   final String? licenseUrl;
 
-  /// True for a single GGUF file served to the llama.cpp runtime (as opposed
-  /// to a Cactus archive that is extracted).
+  /// True for a GGUF chat or embedding model, false for a speech model, which
+  /// has its own files.
   final bool isGguf;
 
   /// Expected SHA-256 of the downloaded file, when the source publishes one.
@@ -71,7 +71,6 @@ class ModelStoreModel {
 
   String get format {
     final file = archiveFilename.toLowerCase();
-    if (isGguf || file.endsWith('.gguf')) return 'GGUF';
-    return file.endsWith('.litertlm') ? 'LiteRT-LM' : 'Cactus';
+    return !isGguf && file.endsWith('.litertlm') ? 'LiteRT-LM' : 'GGUF';
   }
 }

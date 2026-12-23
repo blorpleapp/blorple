@@ -104,7 +104,7 @@ const appPages = <AppPageInfo>[
     title: 'Model Store',
     route: '/settings/model-catalog',
     group: 'Models',
-    summary: 'Starter library, Cactus catalog, installed models.',
+    summary: 'Starter library, search, installed models.',
   ),
   AppPageInfo(
     title: 'Local models',

@@ -3924,18 +3924,6 @@ abstract class AppLocalizations {
   /// **'This phone ({abi}) has no on-device model runtime. Use a remote provider such as Ollama or an OpenAI-compatible server instead.'**
   String abiUnsupportedBody(String abi);
 
-  /// No description provided for @abiCactusUnsupportedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Cactus runtime unavailable'**
-  String get abiCactusUnsupportedTitle;
-
-  /// No description provided for @abiCactusUnsupportedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This device ({abi}) does not include the Cactus runtime. Download a GGUF model or use a remote provider instead.'**
-  String abiCactusUnsupportedBody(String abi);
-
   /// No description provided for @abiOpenProvidersAction.
   ///
   /// In en, this message translates to:
@@ -7942,6 +7930,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing was saved in the folder.'**
   String get replyNothingSavedFolder;
+
+  /// No description provided for @modelRetiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This model no longer runs'**
+  String get modelRetiredTitle;
+
+  /// No description provided for @modelRetiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It uses an old format. Delete it and download a current model.'**
+  String get modelRetiredBody;
+
+  /// No description provided for @modelRetiredFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Old format'**
+  String get modelRetiredFormat;
 }
 
 class _AppLocalizationsDelegate

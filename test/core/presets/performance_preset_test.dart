@@ -14,7 +14,6 @@ import 'package:pocketllm_lite/features/chat/domain/models/chat_persona.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/chat_session.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/skill.dart';
 import 'package:pocketllm_lite/features/chat/presentation/providers/chat_provider.dart';
-import 'package:pocketllm_lite/features/model_browser/domain/model_store_model.dart';
 import 'package:pocketllm_lite/features/model_browser/providers/model_store_provider.dart';
 import 'package:pocketllm_lite/features/onboarding/onboarding_screen.dart';
 import 'package:pocketllm_lite/features/settings/settings_screen.dart';
@@ -30,7 +29,6 @@ import 'package:pocketllm_lite/services/generation_pipeline.dart';
 import 'package:pocketllm_lite/services/inference_service.dart';
 import 'package:pocketllm_lite/services/inference_service_factory.dart';
 import 'package:pocketllm_lite/services/llama_cpp_inference_service.dart';
-import 'package:pocketllm_lite/services/model_store_service.dart';
 import 'package:pocketllm_lite/services/ollama_service.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
 import 'package:pocketllm_lite/services/thermal_guard.dart';
@@ -207,11 +205,6 @@ class _CappedLlama extends LlamaCppInferenceService {
   }) async {}
 }
 
-class _EmptyStoreService extends ModelStoreService {
-  @override
-  Future<List<ModelStoreModel>> fetchCatalog() async => const [];
-}
-
 DeviceHardwareProfile _profile({
   double? totalRamGB = 4.0,
   String? thermalState,
@@ -321,7 +314,6 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           storageServiceProvider.overrideWithValue(storage),
-          modelStoreServiceProvider.overrideWithValue(_EmptyStoreService()),
         ],
       );
       addTearDown(container.dispose);

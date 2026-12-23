@@ -636,8 +636,6 @@
   "storageDeletedMessage": "已删除 {name}",
   "abiUnsupportedTitle": "不支持本地模型",
   "abiUnsupportedBody": "此手机（{abi}）不包含本地模型运行时。请改用 Ollama 或 OpenAI 兼容服务器等远程提供商。",
-  "abiCactusUnsupportedTitle": "Cactus 运行时不可用",
-  "abiCactusUnsupportedBody": "此设备（{abi}）不包含 Cactus 运行时。请改用 GGUF 模型或远程提供商。",
   "abiOpenProvidersAction": "打开提供商",
   "ollamaTreatAsVisionTitle": "视为视觉模型",
   "ollamaVisionSetByYou": "由你设置",
@@ -1303,5 +1301,8 @@
   "settingsTinyRouterSectionTitle": "快速工具路由器",
   "settingsStatsWeeklyActivity": "每周活动",
   "replyNothingSaved": "没有任何内容保存到 {service}。",
-  "replyNothingSavedFolder": "没有任何内容保存到该文件夹。"
+  "replyNothingSavedFolder": "没有任何内容保存到该文件夹。",
+  "modelRetiredTitle": "此模型已无法运行",
+  "modelRetiredBody": "它使用旧格式。请将其删除并下载新的模型。",
+  "modelRetiredFormat": "旧格式"
 }

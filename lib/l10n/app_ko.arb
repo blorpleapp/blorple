@@ -636,8 +636,6 @@
   "storageDeletedMessage": "{name} 삭제됨",
   "abiUnsupportedTitle": "온디바이스 모델 사용 불가",
   "abiUnsupportedBody": "이 기기({abi})에는 온디바이스 모델 런타임이 없습니다. 대신 Ollama 또는 OpenAI 호환 서버 같은 원격 공급자를 사용하세요.",
-  "abiCactusUnsupportedTitle": "Cactus 런타임 사용 불가",
-  "abiCactusUnsupportedBody": "이 기기({abi})에는 Cactus 런타임이 포함되어 있지 않습니다. 대신 GGUF 모델을 다운로드하거나 원격 공급자를 사용하세요.",
   "abiOpenProvidersAction": "공급자 열기",
   "ollamaTreatAsVisionTitle": "비전 모델로 취급",
   "ollamaVisionSetByYou": "직접 설정함",
@@ -1303,5 +1301,8 @@
   "settingsTinyRouterSectionTitle": "빠른 도구 라우터",
   "settingsStatsWeeklyActivity": "주간 활동",
   "replyNothingSaved": "{service}에 저장된 내용이 없습니다.",
-  "replyNothingSavedFolder": "폴더에 저장된 내용이 없습니다."
+  "replyNothingSavedFolder": "폴더에 저장된 내용이 없습니다.",
+  "modelRetiredTitle": "이 모델은 더 이상 실행되지 않습니다",
+  "modelRetiredBody": "이전 형식을 사용합니다. 삭제하고 최신 모델을 다운로드하세요.",
+  "modelRetiredFormat": "이전 형식"
 }

@@ -12,9 +12,7 @@ import '../../media/domain/speech_models.dart';
 import '../../rag/domain/rag_models.dart';
 import '../domain/model_store_model.dart';
 
-/// The curated GGUF models first (they need no catalog server), then the
-/// Cactus catalog. Legacy Cactus embedding bundles are filtered out so only
-/// llama.cpp GGUF embedding models are offered for new downloads.
+/// The curated models. The list is part of the app, so it needs no server.
 final modelStoreCatalogProvider =
     FutureProvider<List<ModelStoreModel>>((ref) async {
   final preset = ref.watch(performancePresetProvider);
@@ -27,19 +25,10 @@ final modelStoreCatalogProvider =
       ...speech.where((model) => model.liteEligible),
     ];
   }
-  var remote = const <ModelStoreModel>[];
-  try {
-    final fetched = await ref.watch(modelStoreServiceProvider).fetchCatalog();
-    remote =
-        fetched.where((model) => !model.isEmbedding).toList(growable: false);
-  } catch (_) {
-    // The curated list below still works without the remote catalog.
-  }
   return [
     ...ggufStarterStoreModels(),
     ...ggufEmbeddings,
     ...speech,
-    ...remote,
   ];
 });
 
@@ -52,9 +41,7 @@ final installedStoreModelIdsProvider = FutureProvider<Set<String>>((ref) async {
       if (name.startsWith('.')) continue;
       if (entity is Directory) {
         final inspection = await const ModelBundleValidator().inspect(entity);
-        if (inspection.isRunnable) {
-          ids.add(name);
-        } else if (inspection.format == LocalModelFormat.gguf) {
+        if (inspection.format == LocalModelFormat.gguf) {
           final files = await entity
               .list(recursive: true, followLinks: false)
               .where((item) => item is File)

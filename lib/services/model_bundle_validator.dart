@@ -4,14 +4,12 @@ import 'package:path/path.dart' as p;
 
 /// What a model folder on disk actually contains.
 enum LocalModelFormat {
-  /// A Cactus-native bundle: `config.txt` plus `*.weights` tensors. This is the
-  /// only format the bundled Cactus runtime can load, and it is what the
-  /// Cactus model catalog (including Whisper) serves.
-  cactusBundle,
+  /// `config.txt` plus `*.weights` tensors: the format of the Cactus engine,
+  /// which Blorple shipped until 1.0.68. Nothing runs it any more.
+  retiredBundle,
 
-  /// One or more `.gguf` files. The Cactus runtime has no GGUF loader, so
-  /// these run through the llama.cpp engine (`LlamaCppInferenceService`). They
-  /// are also usable through Ollama or any OpenAI-compatible server.
+  /// One or more `.gguf` files. They run through the llama.cpp engine
+  /// (`LlamaCppInferenceService`).
   gguf,
 
   /// A Google LiteRT-LM `.litertlm` bundle (Gemma 4 / Gemma 3n / Qwen).
@@ -32,7 +30,7 @@ class ModelBundleInspection {
   final int liteRtLmFileCount;
   final int totalBytes;
 
-  /// Human-readable reason when [isRunnable] is false.
+  /// Why the folder holds no model that runs, when it does not.
   final String? problem;
 
   const ModelBundleInspection({
@@ -43,13 +41,9 @@ class ModelBundleInspection {
     this.totalBytes = 0,
     this.problem,
   });
-
-  bool get isRunnable => format == LocalModelFormat.cactusBundle;
 }
 
-/// Decides, from facts on disk, whether a folder is a model the on-device
-/// runtime can load. Replaces earlier GGUF-only checks that rejected every
-/// catalog bundle after it had been downloaded.
+/// Decides, from facts on disk, what kind of model a folder holds.
 class ModelBundleValidator {
   const ModelBundleValidator();
 
@@ -129,7 +123,7 @@ class ModelBundleValidator {
         }
       }
       return ModelBundleInspection(
-        format: LocalModelFormat.cactusBundle,
+        format: LocalModelFormat.retiredBundle,
         weightFileCount: weights.length,
         ggufFileCount: gguf.length,
         liteRtLmFileCount: liteRtLm.length,
@@ -142,9 +136,6 @@ class ModelBundleValidator {
         format: LocalModelFormat.gguf,
         ggufFileCount: gguf.length,
         totalBytes: total,
-        problem: 'This is a GGUF model, not a Cactus-format bundle. It runs '
-            'through the built-in llama.cpp engine rather than the Cactus '
-            'runtime.',
       );
     }
 
@@ -153,8 +144,6 @@ class ModelBundleValidator {
         format: LocalModelFormat.liteRtLm,
         liteRtLmFileCount: liteRtLm.length,
         totalBytes: total,
-        problem: 'This is a LiteRT-LM bundle. It runs through the built-in '
-            'LiteRT-LM engine rather than the Cactus runtime.',
       );
     }
 
@@ -163,7 +152,7 @@ class ModelBundleValidator {
       weightFileCount: weights.length,
       totalBytes: total,
       problem: config == null
-          ? 'config.txt is missing, so this is not a Cactus model bundle.'
+          ? 'No model file was found in this folder.'
           : 'No .weights files were found next to config.txt.',
     );
   }

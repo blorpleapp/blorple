@@ -1,6 +1,6 @@
 import '../../model_browser/domain/model_store_model.dart';
 
-enum SpeechRuntime { liteRt, llamaCpp, cactus }
+enum SpeechRuntime { liteRt, llamaCpp }
 
 /// One file of a speech model, pinned to a commit.
 class SpeechModelFile {
@@ -26,7 +26,7 @@ class SpeechModel {
     required this.id,
     required this.name,
     required this.runtime,
-    this.files = const [],
+    required this.files,
     this.languages,
     this.license,
   });
@@ -35,15 +35,13 @@ class SpeechModel {
   final String name;
   final SpeechRuntime runtime;
 
-  /// The model first, then its projector or tokenizer. Empty for the old
-  /// Cactus model, which is not offered any more.
+  /// The model first, then its projector or tokenizer.
   final List<SpeechModelFile> files;
 
   /// Null when the model finds the language itself.
   final Set<String>? languages;
   final String? license;
 
-  bool get isOffered => files.isNotEmpty;
   int get sizeBytes => files.fold(0, (sum, file) => sum + file.sizeBytes);
   int get sizeMb => (sizeBytes / (1024 * 1024)).round();
 
@@ -51,24 +49,22 @@ class SpeechModel {
   bool understands(String language) =>
       languages == null || language == 'auto' || languages!.contains(language);
 
-  ModelStoreModel? toStoreModel() => !isOffered
-      ? null
-      : ModelStoreModel(
-          id: id,
-          name: name,
-          runtime: ModelStoreRuntime.speech,
-          sizeMb: sizeMb,
-          downloadUrl: files.first.url,
-          archiveFilename: files.first.name,
-          quantizationBits: 8,
-          capabilities: const {'Speech to text'},
-          source: 'Hugging Face',
-          license: license,
-          licenseUrl: 'https://huggingface.co/${files.first.repo}',
-          sha256: files.first.sha256,
-          sizeBytes: sizeBytes,
-          liteEligible: sizeMb < 100,
-        );
+  ModelStoreModel toStoreModel() => ModelStoreModel(
+        id: id,
+        name: name,
+        runtime: ModelStoreRuntime.speech,
+        sizeMb: sizeMb,
+        downloadUrl: files.first.url,
+        archiveFilename: files.first.name,
+        quantizationBits: 8,
+        capabilities: const {'Speech to text'},
+        source: 'Hugging Face',
+        license: license,
+        licenseUrl: 'https://huggingface.co/${files.first.repo}',
+        sha256: files.first.sha256,
+        sizeBytes: sizeBytes,
+        liteEligible: sizeMb < 100,
+      );
 }
 
 const speechModels = <SpeechModel>[
@@ -121,11 +117,6 @@ const speechModels = <SpeechModel>[
       ),
     ],
   ),
-  SpeechModel(
-    id: 'whisper-tiny',
-    name: 'Whisper Tiny (older)',
-    runtime: SpeechRuntime.cactus,
-  ),
 ];
 
 SpeechModel? speechModelById(String? id) =>
@@ -149,7 +140,6 @@ SpeechModel? pickSpeechModel({
 SpeechModel suggestedSpeechModel(String language, {bool liteRt = true}) =>
     speechModels.firstWhere(
       (model) =>
-          model.isOffered &&
           model.understands(language) &&
           (liteRt || model.runtime != SpeechRuntime.liteRt),
     );
