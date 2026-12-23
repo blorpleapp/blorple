@@ -414,11 +414,18 @@ class LlamaCppInferenceService
     }
   }
 
-  /// Whether a GGUF model must stay off the GPU of this phone. On PowerVR (the
-  /// Pixel 10) the driver stops answering during a reply: the whole screen
-  /// freezes, and nothing fails that could be caught.
-  late final Future<bool> ggufGpuFreezes = _vulkanDriver()
+  /// Whether models must stay off the GPU of this phone. On PowerVR (the
+  /// Pixel 10) the driver can hang during a reply. Nothing fails that could be
+  /// caught: the screen freezes and the phone has to be restarted.
+  late final Future<bool> gpuFreezes = _vulkanDriver()
       .then((driver) => driver.toLowerCase().contains('powervr'));
+
+  /// [device], or the CPU where the GPU could freeze the phone. "Auto" counts
+  /// too, because LiteRT-LM starts with the GPU.
+  Future<ComputeDevice> _safeDevice(ComputeDevice device) async =>
+      device != ComputeDevice.npu && await gpuFreezes
+          ? ComputeDevice.cpu
+          : device;
 
   Future<LoadRecoveryGuard> _resolveRecoveryGuard() async {
     final existing = _recoveryGuard;
@@ -808,11 +815,7 @@ class LlamaCppInferenceService
       final loadContext =
           _performancePreset.effectiveContextLength(plan.contextSize);
       final loadKv = plan.kvCacheType;
-      final loadDevice = plan.computeDevice == ComputeDevice.gpu &&
-              !location.isLiteRtLm &&
-              await ggufGpuFreezes
-          ? ComputeDevice.cpu
-          : plan.computeDevice;
+      final loadDevice = plan.computeDevice;
       if (_performancePreset == PerformancePreset.standard) {
         _contextSize = loadContext;
       }
@@ -820,8 +823,7 @@ class LlamaCppInferenceService
         _cacheTypeK = loadKv;
         _cacheTypeV = loadKv;
       }
-      // The choice stays, so a LiteRT-LM model still gets the GPU.
-      _computeDevice = plan.computeDevice;
+      _computeDevice = loadDevice;
       onProgress?.call(
         InferenceProgress(
           progress: 0.2,
@@ -846,7 +848,7 @@ class LlamaCppInferenceService
             projector.path,
             cacheTypeK: loadKv,
             cacheTypeV: loadKv,
-            computeDevice: loadDevice,
+            computeDevice: await _safeDevice(loadDevice),
             isLiteRtLm: false,
             chatTemplate: chatTemplateSource,
           );
@@ -858,13 +860,13 @@ class LlamaCppInferenceService
       if (_engine == null) {
         final model = location;
         _engine = await _loadOrFallBack(
-          (context, device) => _loader(
+          (context, device) async => _loader(
             model.file.path,
             context,
             null,
             cacheTypeK: loadKv,
             cacheTypeV: loadKv,
-            computeDevice: device,
+            computeDevice: await _safeDevice(device),
             isLiteRtLm: model.isLiteRtLm,
             chatTemplate: chatTemplateSource,
           ),

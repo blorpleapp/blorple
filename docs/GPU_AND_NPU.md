@@ -7,7 +7,7 @@ Decision of 2026-12-23 for [issue #374](https://github.com/blorpleapp/blorple/is
 | | Decision |
 | --- | --- |
 | GGUF models (llama.cpp) | CPU by default. GPU through Vulkan if you choose it |
-| LiteRT-LM models (`.litertlm`) | GPU first, CPU if the GPU cannot run the model. NPU if you choose it and the file was made for your chip |
+| LiteRT-LM models (`.litertlm`) | GPU first, CPU if the GPU cannot run the model. CPU on phones with a PowerVR GPU. NPU if you choose it and the file was made for your chip |
 | Our own NPU kernels (Qualcomm QNN or Hexagon) | No |
 | Any GPU or NPU that fails | The model loads on the CPU in the same step |
 
@@ -32,7 +32,7 @@ The reply is written about as fast. The wait before it gets much shorter, which 
 
 llamadart, the runtime package Blorple uses, calls Vulkan on Android experimental and keeps its automatic choice on the CPU. On some phones the driver crashes, and on others the model runs fast and writes nonsense. A crash while loading is remembered, and the next load uses the CPU.
 
-**PowerVR phones never use the GPU for GGUF.** On a Pixel 10 (Tensor G5, Android 17) Gemma 3 1B loaded on the GPU, but the driver stopped answering during the comparison. The whole screen froze until the app was closed, and no error reached the app, so there was nothing to fall back from. On phones with this driver the GPU choice is gone for GGUF models, and a saved choice loads them on the CPU. LiteRT-LM models are not affected.
+**PowerVR phones never use the GPU.** On a Pixel 10 (Tensor G5, Android 17) Gemma 3 1B loaded on the GPU, but the driver hung during the comparison. The screen froze, and the phone had to be restarted. No error reached the app, so there was nothing to fall back from. On phones with this driver the GPU choice is hidden, Auto and a saved GPU choice mean the CPU, and the comparison leaves the GPU out. This includes LiteRT-LM models: they were not tried on this GPU, because a wrong guess costs a restart.
 
 ## Compare them on your phone
 
@@ -56,7 +56,7 @@ Memory that a GPU driver keeps for itself is not part of the app's memory, so th
 | Pixel 10 | Llama 3.2 1B Q4_K_M | CPU | 19.4 | 19.1 | 0.1 s | 26.1 to 26.1 C |
 | Pixel 10 | Qwen3 1.7B Q4_K_M | CPU | 14.9 | 14.7 | 0.8 s | 27.9 to 25.6 C |
 
-These rows are the CPU baseline from November 2026, made with four short prompts ([method and notes](DEVICE_COMPATIBILITY.md)). Android reported no heat limit in any of them. On this phone the GPU cannot run GGUF models (see above). A phone with a Snapdragon or Mali GPU is still missing.
+These rows are the CPU baseline from November 2026, made with four short prompts ([method and notes](DEVICE_COMPATIBILITY.md)). Android reported no heat limit in any of them. This phone does not use its GPU for models (see above). A phone with a Snapdragon or Mali GPU is still missing.
 
 ## When we would look again
 

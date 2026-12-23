@@ -16,7 +16,14 @@ class _Engine extends Fake implements LlamaEngine {
 
 /// A phone whose GPU is twice as fast and whose NPU refuses the model.
 class _Phone extends Fake implements LlamaCppInferenceService {
-  _Phone({this.gpuAnswer = 'Paris', this.gpuRunsOn = ComputeDevice.gpu});
+  _Phone({
+    this.gpuAnswer = 'Paris',
+    this.gpuRunsOn = ComputeDevice.gpu,
+    bool freezes = false,
+  }) : gpuFreezes = Future.value(freezes);
+
+  @override
+  final Future<bool> gpuFreezes;
 
   final String gpuAnswer;
   final ComputeDevice gpuRunsOn;
@@ -112,6 +119,12 @@ void main() {
     expect(phone.reloads.last, ('chat-model', ComputeDevice.auto, 4096));
     // No round may reuse the prompt the model has just read.
     expect(phone.prompts.toSet(), hasLength(4));
+  });
+
+  test('never touches a GPU that freezes the phone', () async {
+    final phone = _Phone(freezes: true);
+    await _compare(phone).run('m');
+    expect(phone.reloads.map((r) => r.$2), isNot(contains(ComputeDevice.gpu)));
   });
 
   test('shows a GPU that answers nonsense and one that was not used', () async {

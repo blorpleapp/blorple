@@ -268,7 +268,7 @@ class _IncreaseContextSheetState extends ConsumerState<_IncreaseContextSheet> {
       }
     }
 
-    final gpuFreezes = isLocal && !isLiteRtLm && await llama.ggufGpuFreezes;
+    final gpuFreezes = isLocal && await llama.gpuFreezes;
 
     if (!mounted) return;
     setState(() {
