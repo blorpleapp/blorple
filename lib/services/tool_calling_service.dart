@@ -55,6 +55,13 @@ class ToolDefinition {
   final String deviceScope;
   final Duration timeout;
 
+  /// The service this tool changes something in, by its shown name. Null for
+  /// tools that only read.
+  final String? writesTo;
+
+  /// [writesTo] of the tool that saves into a folder on this phone.
+  static const folderService = 'folder';
+
   ToolDefinition({
     required this.name,
     required this.description,
@@ -73,6 +80,7 @@ class ToolDefinition {
     this.filesystemScope = 'none',
     this.deviceScope = 'none',
     this.timeout = const Duration(seconds: 15),
+    this.writesTo,
   })  : _networkHost = networkHost,
         _dataSent = dataSent;
 }
@@ -227,6 +235,7 @@ class ToolCallingService {
     registerTool(
       ToolDefinition(
         name: 'folder_write',
+        writesTo: ToolDefinition.folderService,
         description:
             'Save a text file in a connected folder. mode is create (new file), append (add to the end) or replace (rewrite the whole file). Input: {"path": "Vault/ideas.md", "content": "# Ideas", "mode": "create"}',
         parameters: {

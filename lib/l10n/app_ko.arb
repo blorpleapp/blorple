@@ -777,5 +777,7 @@
   "computersAnsweredHere": "{computer}을(를) 사용할 수 없어 이 휴대전화의 {model}이(가) 답했습니다.",
   "computersConnect": "연결",
   "computersRefused": "거부되었습니다. 이 컴퓨터에서 새 코드를 받으세요.",
-  "computersRetry": "다시 시도"
+  "computersRetry": "다시 시도",
+  "replyNothingSaved": "{service}에 저장된 내용이 없습니다.",
+  "replyNothingSavedFolder": "폴더에 저장된 내용이 없습니다."
 }

@@ -68,6 +68,7 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- When a change in a connected service or folder fails, the chat now says under the reply that nothing was saved there. Small on-device models sometimes answer as if it had worked.
 - Importing a model file on a phone that cannot run models on the device now says so first, as downloading already did.
 - Gemma and other models with a strict chat format now answer in a chat that begins with the assistant's message, for example after you delete the first one.
 - Strict Offline Mode now also covers the local API server: it stays on this phone, and other devices are turned away.

@@ -2607,4 +2607,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get computersRetry => '다시 시도';
+
+  @override
+  String replyNothingSaved(String service) {
+    return '$service에 저장된 내용이 없습니다.';
+  }
+
+  @override
+  String get replyNothingSavedFolder => '폴더에 저장된 내용이 없습니다.';
 }

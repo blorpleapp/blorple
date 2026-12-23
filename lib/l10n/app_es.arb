@@ -777,5 +777,7 @@
   "computersAnsweredHere": "{computer} no estaba disponible. Respondió {model} en este teléfono.",
   "computersConnect": "Conectar",
   "computersRefused": "Rechazado. Obtén un código nuevo en ese ordenador.",
-  "computersRetry": "Reintentar"
+  "computersRetry": "Reintentar",
+  "replyNothingSaved": "No se guardó nada en {service}.",
+  "replyNothingSavedFolder": "No se guardó nada en la carpeta."
 }

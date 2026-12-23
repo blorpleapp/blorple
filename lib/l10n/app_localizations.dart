@@ -4775,6 +4775,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get computersRetry;
+
+  /// No description provided for @replyNothingSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was saved in {service}.'**
+  String replyNothingSaved(String service);
+
+  /// No description provided for @replyNothingSavedFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was saved in the folder.'**
+  String get replyNothingSavedFolder;
 }
 
 class _AppLocalizationsDelegate

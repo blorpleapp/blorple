@@ -2608,4 +2608,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get computersRetry => '再試行';
+
+  @override
+  String replyNothingSaved(String service) {
+    return '$service には何も保存されていません。';
+  }
+
+  @override
+  String get replyNothingSavedFolder => 'フォルダーには何も保存されていません。';
 }
