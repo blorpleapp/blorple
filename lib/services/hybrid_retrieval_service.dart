@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'local_memory_service.dart';
 import 'reciprocal_rank_fusion.dart';
+import 'word_overlap.dart';
 
 class MemorySearchResult {
   final UserMemoryEntry memory;
@@ -27,11 +28,25 @@ class HybridRetrievalService {
   factory HybridRetrievalService() => _instance;
   HybridRetrievalService._internal();
 
+  static const _standing = {
+    MemoryType.preference,
+    MemoryType.writingStyle,
+    MemoryType.reusableInstruction,
+  };
+
+  /// The memories that matter for [userQuery], best first.
+  ///
+  /// With [onlyRelevant], a fact counts when it shares a word with the
+  /// question, or when its embedding is at least [minimumSimilarity] close.
+  /// Pinned memories, preferences, style and instructions always count. Small
+  /// models need this: they repeat any fact they are given.
   List<MemorySearchResult> retrieveMemories({
     required String userQuery,
     required List<UserMemoryEntry> candidateMemories,
     List<double>? queryEmbedding,
     String? queryEmbeddingModelId,
+    double? minimumSimilarity,
+    bool onlyRelevant = false,
     int topK = 5,
     double lambdaMmr = 0.7,
   }) {
@@ -95,9 +110,23 @@ class HybridRetrievalService {
     final maxPossibleRrf =
         activeLists.isEmpty ? 1.0 : activeLists.length / (defaultRrfK + 1);
 
+    // "What do you know about me?" names no subject, so everything counts.
+    final everything =
+        !onlyRelevant || WordOverlap.contentWords(userQuery).isEmpty;
     final scored = <MemorySearchResult>[];
     for (final memory in enabled) {
       final dense = denseById[memory.id];
+      final relevant = everything ||
+          memory.pinned ||
+          _standing.contains(memory.type) ||
+          WordOverlap.shares(
+            userQuery,
+            '${memory.fact} ${memory.memoryKey?.replaceAll('_', ' ') ?? ''}',
+          ) ||
+          (dense != null &&
+              minimumSimilarity != null &&
+              dense >= minimumSimilarity);
+      if (!relevant) continue;
       final bm25 = bm25ById[memory.id]!;
       final daysOld = now.difference(memory.updatedAt).inDays;
       final recency = max(0.0, 1 - (daysOld / 90));

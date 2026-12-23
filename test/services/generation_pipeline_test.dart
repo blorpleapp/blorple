@@ -13,6 +13,7 @@ import 'package:pocketllm_lite/services/storage_service.dart';
 import 'package:pocketllm_lite/services/tool_calling_service.dart';
 import 'package:pocketllm_lite/services/tool_permission_store.dart';
 import 'package:pocketllm_lite/services/local_memory_service.dart';
+import 'package:pocketllm_lite/services/prompt_composer.dart';
 
 class _FakeInference implements InferenceService {
   ChatRequest? received;
@@ -68,7 +69,7 @@ class _MemoryExtractingInference extends _FakeInference {
   final List<String> callOrder = [];
 
   bool _isExtraction(ChatRequest request) =>
-      request.systemPrompt?.contains('Extract only durable') == true;
+      request.systemPrompt == PromptComposer.memoryExtractionSystemPrompt;
 
   bool _isSummarizer(ChatRequest request) =>
       request.responseFormat != null ||

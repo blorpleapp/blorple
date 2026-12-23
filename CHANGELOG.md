@@ -74,6 +74,8 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- **Remembered facts are your own.** "Remember facts from chats" saves only what you wrote, never something the model made up, and questions no longer turn into facts. Small models now find the facts they used to miss.
+- On-device models get only the saved facts that fit your message, so an answer no longer mentions something unrelated.
 - **A chat keeps its Knowledge Base and tools switches.** They were lost when the app closed, and came along when you opened another chat.
 - **Clearer document sources.** A source shows the heading, page or rows it came from instead of a section number, and a question your documents answer no longer offers to turn on Maps.
 - **LiteRT-LM models can use the phone's GPU on Android 12 and newer.** The app had not asked Android for access to the GPU driver.
