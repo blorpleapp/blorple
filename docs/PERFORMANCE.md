@@ -41,7 +41,7 @@ builds on the same machine.
 
 1. Install a release build on an arm64 phone and download a small model.
 2. Run `scripts/perf/android_cold_start.sh 6` for launch time and idle memory.
-3. In the app open **Settings > System, Benchmark & Updates > Benchmark**, run a
+3. In the app open **Settings > System, Benchmark & Updates > Inference Benchmark**, run a
    test, and tap **Copy compatibility report**. The report contains hardware
    facts and that run's time to first token and tokens per second. It contains
    no prompts or outputs and is never uploaded.

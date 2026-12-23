@@ -3105,6 +3105,29 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsBenchmarkStartTest => 'प्रदर्शन परीक्षण शुरू करें';
 
   @override
+  String get settingsBenchmarkCompare => 'CPU और GPU की तुलना करें';
+
+  @override
+  String get settingsBenchmarkProcessorTest => 'प्रोसेसर';
+
+  @override
+  String settingsBenchmarkProcessorDetail(
+      String firstWord, String ready, String memory) {
+    return 'पहला शब्द $firstWord सेकंड · $ready सेकंड में तैयार · $memory GB';
+  }
+
+  @override
+  String settingsBenchmarkRanOn(String processor) {
+    return '$processor पर चला';
+  }
+
+  @override
+  String get settingsBenchmarkWrongAnswer => 'गलत उत्तर';
+
+  @override
+  String get settingsBenchmarkDidNotRun => 'नहीं चला';
+
+  @override
   String get settingsBenchmarkSelectModelFirst =>
       'कृपया पहले कोई मॉडल चुनें या डाउनलोड करें।';
 

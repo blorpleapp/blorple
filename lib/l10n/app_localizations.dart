@@ -5550,6 +5550,43 @@ abstract class AppLocalizations {
   /// **'Start Performance Test'**
   String get settingsBenchmarkStartTest;
 
+  /// No description provided for @settingsBenchmarkCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare CPU and GPU'**
+  String get settingsBenchmarkCompare;
+
+  /// No description provided for @settingsBenchmarkProcessorTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Processors'**
+  String get settingsBenchmarkProcessorTest;
+
+  /// No description provided for @settingsBenchmarkProcessorDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'First word {firstWord} s · ready in {ready} s · {memory} GB'**
+  String settingsBenchmarkProcessorDetail(
+      String firstWord, String ready, String memory);
+
+  /// No description provided for @settingsBenchmarkRanOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ran on the {processor}'**
+  String settingsBenchmarkRanOn(String processor);
+
+  /// No description provided for @settingsBenchmarkWrongAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong answer'**
+  String get settingsBenchmarkWrongAnswer;
+
+  /// No description provided for @settingsBenchmarkDidNotRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not run'**
+  String get settingsBenchmarkDidNotRun;
+
   /// No description provided for @settingsBenchmarkSelectModelFirst.
   ///
   /// In en, this message translates to:

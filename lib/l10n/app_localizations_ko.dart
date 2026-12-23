@@ -3036,6 +3036,29 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsBenchmarkStartTest => '성능 테스트 시작';
 
   @override
+  String get settingsBenchmarkCompare => 'CPU와 GPU 비교';
+
+  @override
+  String get settingsBenchmarkProcessorTest => '프로세서';
+
+  @override
+  String settingsBenchmarkProcessorDetail(
+      String firstWord, String ready, String memory) {
+    return '첫 단어 $firstWord초 · 준비 $ready초 · $memory GB';
+  }
+
+  @override
+  String settingsBenchmarkRanOn(String processor) {
+    return '$processor에서 실행됨';
+  }
+
+  @override
+  String get settingsBenchmarkWrongAnswer => '잘못된 답변';
+
+  @override
+  String get settingsBenchmarkDidNotRun => '실행되지 않음';
+
+  @override
   String get settingsBenchmarkSelectModelFirst => '먼저 모델을 선택하거나 다운로드하세요.';
 
   @override
