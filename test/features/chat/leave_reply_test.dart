@@ -188,4 +188,32 @@ void main() {
     expect(storage.sessions, isEmpty);
     expect(state().messages, isEmpty);
   });
+
+  test('the Knowledge Base and tools switches stay with their chat', () async {
+    ChatSession saved(String id) => ChatSession(
+          id: id,
+          title: id,
+          model: 'local-model',
+          messages: [
+            ChatMessage(
+              role: 'user',
+              content: 'Question',
+              timestamp: DateTime(2026),
+            ),
+          ],
+          createdAt: DateTime(2026),
+        );
+    storage.sessions.addAll([saved('a'), saved('b')]);
+
+    chat.loadSession(storage.getChatSession('a')!);
+    chat.toggleRag();
+    chat.toggleTools();
+    await settle();
+
+    chat.loadSession(storage.getChatSession('b')!);
+    expect((state().useRag, state().useTools), (false, true));
+
+    chat.loadSession(storage.getChatSession('a')!);
+    expect((state().useRag, state().useTools), (true, false));
+  });
 }

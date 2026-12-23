@@ -73,6 +73,7 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- **A chat keeps its Knowledge Base and tools switches.** They were lost when the app closed, and came along when you opened another chat.
 - **Clearer document sources.** A source shows the heading, page or rows it came from instead of a section number, and a question your documents answer no longer offers to turn on Maps.
 - **LiteRT-LM models can use the phone's GPU on Android 12 and newer.** The app had not asked Android for access to the GPU driver.
 - A model that fails to load on the GPU or NPU now loads on the CPU in the same step.
