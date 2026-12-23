@@ -75,6 +75,7 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- A small on-device model no longer answers "When does it run?" with the current time when your document has the answer.
 - A question such as "When does the pump run every morning?" no longer opens the automation form.
 - A question that names your folder now searches that folder with small on-device models, and the search finds a note even when one word of the search is not in it.
 - Asking about your notes no longer makes a small on-device model offer to write a new note.

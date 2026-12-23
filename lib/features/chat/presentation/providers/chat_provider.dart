@@ -1822,7 +1822,12 @@ class ChatNotifier extends Notifier<ChatState> {
       }
 
       String? runtimeContext;
-      if (permissionStore.isRuntimeContextEnabled && !intent.chitChat) {
+      final documentsAnswer = isLocalModel &&
+          replyCitations.isNotEmpty &&
+          !TurnIntentClassifier.dependsOnToday(lastUserText);
+      if (permissionStore.isRuntimeContextEnabled &&
+          !intent.chitChat &&
+          !documentsAnswer) {
         try {
           final snap = await ref.read(deviceTelemetryServiceProvider).collect();
           runtimeContext = snap.formatRuntimeContext(

@@ -182,4 +182,13 @@ void main() {
     expect(offered('Can you tell me when the page changes?'), isTrue);
     expect(offered('How do I create an automation?'), isTrue);
   });
+
+  test('only a question about today needs the clock', () {
+    bool needs(String message) => TurnIntentClassifier.dependsOnToday(message);
+    expect(needs('When does the water pump run every morning?'), isFalse);
+    expect(needs('What time does the museum open?'), isFalse);
+    expect(needs('How many days until the contract ends?'), isTrue);
+    expect(needs('Is the invoice overdue?'), isTrue);
+    expect(needs('What time is it?'), isTrue);
+  });
 }

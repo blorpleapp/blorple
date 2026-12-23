@@ -195,10 +195,22 @@ class TurnIntentClassifier {
   static final RegExp _automationWord =
       RegExp(r'\bautomat', caseSensitive: false);
 
+  static final RegExp _aboutToday = RegExp(
+    r'\b(now|today|tonight|tomorrow|yesterday|current(ly)?|date|days?|weeks?|'
+    r'months?|years?|ago|until|left|next|upcoming|overdue|due|old|time is it)\b',
+    caseSensitive: false,
+  );
+
   static final RegExp _nonLatin = RegExp(r'[^\x00-\x7FÀ-ɏ]');
 
   /// Classifies [message]. When it is a short "yes, do it" reply,
   /// [previousUserMessage] supplies the request it confirms.
+  /// Whether answering [message] can depend on today's date or the time. A
+  /// small model that is given the clock answers "When does it run?" with it,
+  /// even when the document has the answer.
+  static bool dependsOnToday(String message) =>
+      _aboutToday.hasMatch(message) || _nonLatin.hasMatch(message);
+
   TurnIntent classify(String message, {String? previousUserMessage}) {
     final text = message.trim();
     var source = text;
