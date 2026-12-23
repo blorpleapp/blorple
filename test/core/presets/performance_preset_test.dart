@@ -135,6 +135,7 @@ class _CabinDocuments extends Fake implements RAGService {
     String? chatModelId,
     RagSearchOptions? optionsOverride,
     RagSourceFilter? sourceFilterOverride,
+    String? currentChatId,
   }) async =>
       RetrievedDocumentContext([
         DocumentSearchResult(

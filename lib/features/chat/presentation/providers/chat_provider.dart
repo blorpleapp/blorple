@@ -1146,7 +1146,7 @@ class ChatNotifier extends Notifier<ChatState> {
         messageIndex == null ||
         checkpoint.compactedMessageCount == 0 ||
         messageIndex < checkpoint.compactedMessageCount) {
-      await storage.deleteSetting(key);
+      await storage.deleteRollingSummary(sessionId);
     }
   }
 
@@ -1675,6 +1675,7 @@ class ChatNotifier extends Notifier<ChatState> {
                         ? null
                         : activeProject.documentIds.toSet(),
                 chatModelId: selectedModel,
+                currentChatId: conversationId,
               );
           ragAttempted = true;
           documentContext = retrieved.promptContext;

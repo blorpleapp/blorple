@@ -1,6 +1,7 @@
 class DocumentChunk {
   static const String sourceTypeDocument = 'document';
   static const String sourceTypeMemory = 'memory';
+  static const String chatSummaryType = 'chatSummary';
 
   final String id;
   final String documentId;
@@ -20,6 +21,9 @@ class DocumentChunk {
       (metadata['sourceType'] as String?) ?? sourceTypeDocument;
 
   bool get isMemory => sourceType == sourceTypeMemory;
+
+  /// Counts as a memory too.
+  bool get isChatSummary => metadata['memoryType'] == chatSummaryType;
 
   String? get headingPath {
     final raw = metadata['headingPath'];
@@ -80,6 +84,10 @@ class IngestedDocument {
       (metadata['sourceType'] as String?) ?? DocumentChunk.sourceTypeDocument;
 
   bool get isMemory => sourceType == DocumentChunk.sourceTypeMemory;
+
+  /// Counts as a memory too.
+  bool get isChatSummary =>
+      metadata['memoryType'] == DocumentChunk.chatSummaryType;
 
   String? get projectId {
     final raw = metadata['projectId'];

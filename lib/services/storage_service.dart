@@ -25,6 +25,7 @@ import 'pdf_export_service.dart';
 import '../features/chat/domain/models/reply_fallback.dart';
 import 'remote_usage.dart';
 import 'reply_run_log.dart';
+import 'vector_store_service.dart';
 import 'context_compactor.dart' show CompactionCheckpoint;
 
 class StorageService {
@@ -122,6 +123,7 @@ class StorageService {
       await _skillsBox.putAll({for (final s in initialSkills) s.id: s});
     }
     _activityLogBox = await Hive.openBox(AppConstants.activityLogBoxName);
+    await _deleteOrphanedSummaries();
 
     // Seed system prompts if empty
     if (_systemPromptBox.isEmpty) {
@@ -350,6 +352,7 @@ class StorageService {
     }
 
     await _removeStarredMessagesForChat(id);
+    await deleteRollingSummary(id);
 
     if (log) {
       await logActivity('Chat Deleted', 'Deleted chat (ID: $id)');
@@ -366,6 +369,9 @@ class StorageService {
     await _settingsBox.delete(AppConstants.starredMessagesKey);
     await _settingsBox.delete(AppConstants.chatDiagnosticsKey);
     await ReplyRunLog.clear();
+    for (final summary in getChatSummaries()) {
+      await deleteRollingSummary(summary.chatId);
+    }
     _cachedStarredMessages = null;
     await logActivity('History Cleared', 'Deleted all chat history');
   }
@@ -807,6 +813,43 @@ class StorageService {
   }
 
   Future<void> deleteSetting(String key) => _settingsBox.delete(key);
+
+  /// The summaries of earlier turns that long chats have. Code sessions keep
+  /// theirs under a `code_` id.
+  List<ChatSummary> getChatSummaries() {
+    const prefix = AppConstants.rollingSummaryPrefixKey;
+    final summaries = <ChatSummary>[];
+    for (final key in _settingsBox.keys) {
+      if (key is! String || !key.startsWith(prefix)) continue;
+      final id = key.substring(prefix.length);
+      final checkpoint = CompactionCheckpoint.fromRaw(_settingsBox.get(key));
+      if (checkpoint == null || id.startsWith('code_')) continue;
+      summaries.add((
+        chatId: id,
+        title: _chatBox.get(id)?.title,
+        text: checkpoint.summary,
+        updatedAt: checkpoint.updatedAt,
+      ));
+    }
+    return summaries;
+  }
+
+  /// Removes the summary of a chat or Code session, also from the search index.
+  Future<void> deleteRollingSummary(String conversationId) async {
+    await deleteSetting(
+      '${AppConstants.rollingSummaryPrefixKey}$conversationId',
+    );
+    await VectorStoreService.forgetChatSummary(conversationId);
+  }
+
+  /// Earlier versions kept the summary of a deleted chat.
+  Future<void> _deleteOrphanedSummaries() async {
+    for (final summary in getChatSummaries()) {
+      if (!_chatBox.containsKey(summary.chatId)) {
+        await deleteRollingSummary(summary.chatId);
+      }
+    }
+  }
 
   /// Every stored setting, for the cloud backup to pick from.
   Map<String, dynamic> settingsSnapshot() => {
