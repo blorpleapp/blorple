@@ -16,6 +16,7 @@ import 'package:pocketllm_lite/features/chat/domain/models/skill.dart';
 import 'package:pocketllm_lite/features/chat/presentation/providers/chat_provider.dart';
 import 'package:pocketllm_lite/features/model_browser/providers/model_store_provider.dart';
 import 'package:pocketllm_lite/features/onboarding/onboarding_screen.dart';
+import 'package:pocketllm_lite/features/rag/domain/document.dart';
 import 'package:pocketllm_lite/features/settings/settings_screen.dart';
 import 'package:pocketllm_lite/l10n/app_localizations.dart';
 import 'package:pocketllm_lite/models/local_model.dart';
@@ -30,6 +31,9 @@ import 'package:pocketllm_lite/services/inference_service.dart';
 import 'package:pocketllm_lite/services/inference_service_factory.dart';
 import 'package:pocketllm_lite/services/llama_cpp_inference_service.dart';
 import 'package:pocketllm_lite/services/ollama_service.dart';
+import 'package:pocketllm_lite/features/rag/domain/rag_models.dart';
+import 'package:pocketllm_lite/services/vector_store_service.dart';
+import 'package:pocketllm_lite/services/rag_service.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
 import 'package:pocketllm_lite/services/thermal_guard.dart';
 import 'package:pocketllm_lite/services/tool_calling_service.dart';
@@ -119,6 +123,31 @@ class _StaticDeviceSpecService extends DeviceSpecService {
   Future<DeviceHardwareProfile> getHardwareProfile(
           {bool refresh = false}) async =>
       profile;
+}
+
+class _CabinDocuments extends Fake implements RAGService {
+  @override
+  Future<RetrievedDocumentContext> retrieveContext(
+    String query, {
+    int topK = 3,
+    String? projectId,
+    Set<String>? filterDocIds,
+    String? chatModelId,
+    RagSearchOptions? optionsOverride,
+    RagSourceFilter? sourceFilterOverride,
+  }) async =>
+      RetrievedDocumentContext([
+        DocumentSearchResult(
+          const DocumentChunk(
+            id: 'c1',
+            documentId: 'd1',
+            content: 'The main water valve is under the sink.',
+            index: 0,
+            metadata: {'filename': 'cabin.md', 'section': 1},
+          ),
+          0.9,
+        ),
+      ]);
 }
 
 class _RecordingLocalService implements InferenceService {
@@ -736,6 +765,55 @@ void main() {
       await chat.turnOnOffTool();
       expect(container.read(chatProvider).useTools, isTrue);
       expect(container.read(chatProvider).offToolId, isNull);
+    });
+
+    test('no tool is offered when the documents cover the question', () async {
+      const modelId = 'qwen3-0.6b-q4_k_m';
+      final storage = _MemoryStorage();
+      final recorder = _RecordingLocalService();
+      final container = ProviderContainer(
+        overrides: [
+          storageServiceProvider.overrideWithValue(storage),
+          ragServiceProvider.overrideWithValue(_CabinDocuments()),
+          deviceSpecServiceProvider.overrideWithValue(
+            _StaticDeviceSpecService(_profile(thermalState: 'none')),
+          ),
+          inferenceServiceFactoryProvider.overrideWithValue(
+            _TestInferenceFactory(
+              recordingLocal: recorder,
+              testLlama: LlamaCppInferenceService(),
+            ),
+          ),
+          modelManagerProvider.overrideWith(
+            () => _SeededModelManager({
+              modelId: LocalModel(
+                id: modelId,
+                name: 'Qwen3 0.6B',
+                downloadUrl: '',
+                fileSizeInBytes: 396705472,
+                localPath: '/models/$modelId/model.gguf',
+                status: DownloadStatus.downloaded,
+              ),
+            }),
+          ),
+          generationPipelineProvider.overrideWithValue(
+            GenerationPipeline(resolveInference: (_) async => recorder),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final chat = container.read(chatProvider.notifier)..setModel(modelId);
+      if (container.read(chatProvider).useTools) chat.toggleTools();
+
+      await chat.sendMessage('Where is the main water valve?');
+      expect(container.read(chatProvider).offToolId, 'search_maps');
+
+      chat.toggleRag();
+      await chat.sendMessage('Where is the main water valve?');
+      expect(container.read(chatProvider).offToolId, isNull);
+
+      await chat.sendMessage('Set a timer for 5 minutes');
+      expect(container.read(chatProvider).offToolId, 'set_timer');
     });
   });
 

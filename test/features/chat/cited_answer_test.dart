@@ -118,6 +118,41 @@ final x = items[1];
     expect(codeBlock.rawMarkdown, contains('items[1]'));
   });
 
+  test('a document source shows its heading, page or rows', () {
+    String label(MessageCitation citation) => CitedAnswerParser.extractSources(
+          toolCalls: const [],
+          ragCitations: [citation],
+          content: 'Answer [1].',
+        ).single.domain;
+
+    expect(
+      label(const MessageCitation(
+        filename: 'cabin.md',
+        excerpt: 'The valve is under the sink.',
+        section: 6,
+        headingPath: 'Cabin guide > Water',
+      )),
+      'Water',
+    );
+    expect(
+      label(const MessageCitation(
+        filename: 'plan.pdf',
+        excerpt: 'Start in May.',
+        page: 2,
+      )),
+      'Page 2',
+    );
+    expect(
+      label(const MessageCitation(
+        filename: 'sales.csv',
+        excerpt: '12, Oslo',
+        section: 1,
+        rowRange: '1-40',
+      )),
+      'Rows 1-40',
+    );
+  });
+
   test('falls back to lexical grounding when model omits inline markers', () {
     const answer =
         'November to March is the most comfortable window for Wadi Shab with highs in the twenties. '
