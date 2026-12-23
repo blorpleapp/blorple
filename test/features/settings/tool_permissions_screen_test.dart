@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/chat_persona.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/tool_permissions_screen.dart';
+import 'package:pocketllm_lite/l10n/app_localizations.dart';
 import 'package:pocketllm_lite/services/app_secret_service.dart';
 import 'package:pocketllm_lite/services/device_telemetry_service.dart';
 import 'package:pocketllm_lite/services/search/search_settings.dart';
@@ -106,6 +107,8 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: ThemeData(colorSchemeSeed: const Color(0xFF6750A4)),
           home: const ToolPermissionsScreen(),
         ),

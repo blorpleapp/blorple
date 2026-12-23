@@ -118,7 +118,7 @@ class _PairComputerContentState extends ConsumerState<PairComputerContent> {
               ComputerState.connected =>
                 l10n.computersModelCount(status.models.length),
               ComputerState.unreachable => l10n.computersUnreachable,
-              ComputerState.blocked => 'Strict Offline',
+              ComputerState.blocked => l10n.settingsStrictOfflineShort,
               ComputerState.refused =>
                 asksKey ? l10n.connectDeviceKey : l10n.computersRefused,
             },

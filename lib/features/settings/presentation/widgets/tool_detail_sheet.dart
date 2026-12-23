@@ -6,6 +6,7 @@ import '../../../../core/avatar/pixel_orb_avatar.dart';
 import '../../../../core/avatar/pixel_orb_engine.dart';
 import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../chat/domain/models/chat_persona.dart';
 import '../../../../services/local_app_connector_service.dart';
 import '../../../../services/tool_permission_store.dart';
@@ -86,6 +87,7 @@ class _ToolDetailSheetState extends State<_ToolDetailSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final entry = widget.entry;
@@ -165,7 +167,7 @@ class _ToolDetailSheetState extends State<_ToolDetailSheet> {
             ),
             const SizedBox(height: 20),
             Text(
-              'Execution policy',
+              l10n.settingsToolExecutionPolicy,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -174,18 +176,18 @@ class _ToolDetailSheetState extends State<_ToolDetailSheet> {
             PocketGlassSegmentedControl<ToolExecutionPolicy>(
               selected: _policy,
               height: 44,
-              options: const [
+              options: [
                 PocketSegmentOption(
                   value: ToolExecutionPolicy.autoRun,
-                  label: 'Auto-run',
+                  label: l10n.settingsToolPolicyAutoRun,
                 ),
                 PocketSegmentOption(
                   value: ToolExecutionPolicy.askBeforeRunning,
-                  label: 'Ask first',
+                  label: l10n.settingsToolPolicyAskFirst,
                 ),
                 PocketSegmentOption(
                   value: ToolExecutionPolicy.disabled,
-                  label: 'Disabled',
+                  label: l10n.settingsToolPolicyDisabled,
                 ),
               ],
               onChanged: _updatePolicy,
@@ -198,13 +200,13 @@ class _ToolDetailSheetState extends State<_ToolDetailSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Persona access',
+                        l10n.settingsToolPersonaAccess,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       Text(
-                        'Scope 3–5 tools per persona to keep small local models accurate.',
+                        l10n.settingsToolPersonaScopeHint,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
@@ -232,7 +234,7 @@ class _ToolDetailSheetState extends State<_ToolDetailSheet> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  'Available to all personas. Toggle off to restrict to specific personas.',
+                  l10n.settingsToolAllPersonasNote,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
@@ -240,7 +242,7 @@ class _ToolDetailSheetState extends State<_ToolDetailSheet> {
               )
             else if (widget.personas.isEmpty)
               Text(
-                'No custom personas configured yet.',
+                l10n.settingsToolNoCustomPersonas,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -282,26 +284,27 @@ class _NetworkBadgePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final (label, bg, fg) = switch (badge) {
       ToolNetworkBadge.offline => (
-          'Offline',
+          l10n.automationStatusBlocked,
           colors.secondaryContainer,
           colors.onSecondaryContainer,
         ),
       ToolNetworkBadge.lan => (
-          'LAN',
+          l10n.settingsBadgeLan,
           colors.tertiaryContainer,
           colors.onTertiaryContainer,
         ),
       ToolNetworkBadge.handoff => (
-          'App Handoff',
+          l10n.settingsToolBadgeAppHandoff,
           colors.primaryContainer,
           colors.onPrimaryContainer,
         ),
       ToolNetworkBadge.internet => (
-          'Internet',
+          l10n.settingsBadgeInternet,
           colors.errorContainer,
           colors.onErrorContainer,
         ),

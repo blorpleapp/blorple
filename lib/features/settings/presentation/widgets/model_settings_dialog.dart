@@ -121,6 +121,7 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
   }
 
   Future<void> _saveSettings() async {
+    final l10n = AppLocalizations.of(context);
     final storage = ref.read(storageServiceProvider);
     final key = '${AppConstants.modelSettingsPrefixKey}${widget.modelName}';
     final existing = storage.getSetting(key);
@@ -155,25 +156,24 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
       HapticFeedback.mediumImpact();
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Settings saved for ${widget.modelName}')),
+        SnackBar(content: Text(l10n.settingsModelSaved(widget.modelName))),
       );
     }
   }
 
   void _showPresetsDialog() {
+    final l10n = AppLocalizations.of(context);
     final storage = ref.read(storageServiceProvider);
     final presets = storage.getSystemPrompts();
 
     showGlassDialog(
       context: context,
       builder: (context) => GlassDialog.alert(
-        title: const Text('Select System Prompt'),
+        title: Text(l10n.settingsModelSelectPromptTitle),
         content: SizedBox(
           width: double.maxFinite,
           child: presets.isEmpty
-              ? const Text(
-                  'No presets found. Create one in Settings > Prompts.',
-                )
+              ? Text(l10n.settingsModelNoPresets)
               : ListView.builder(
                   shrinkWrap: true,
                   itemCount: presets.length,
@@ -200,7 +200,7 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
         ],
       ),
@@ -222,7 +222,7 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
     final l10n = AppLocalizations.of(context);
 
     return GlassDialog.alert(
-      title: Text('Settings: ${widget.modelName}'),
+      title: Text(l10n.settingsModelDialogTitle(widget.modelName)),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -231,16 +231,16 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'System Prompt',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                Text(
+                  l10n.systemPrompt,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 TextButton(
                   onPressed: _showPresetsDialog,
                   style: TextButton.styleFrom(
                     foregroundColor: theme.colorScheme.onSurface,
                   ),
-                  child: const Text('Load Preset'),
+                  child: Text(l10n.settingsModelLoadPreset),
                 ),
               ],
             ),
@@ -248,7 +248,7 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
               controller: _systemPromptController,
               maxLines: 4,
               decoration: InputDecoration(
-                hintText: 'Enter system prompt...',
+                hintText: l10n.settingsModelPromptHint,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                 ),
@@ -341,7 +341,7 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
             Theme(
               data: theme.copyWith(dividerColor: Colors.transparent),
               child: ExpansionTile(
-                title: const Text('Advanced Parameters'),
+                title: Text(l10n.settingsModelAdvancedParams),
                 childrenPadding: const EdgeInsets.symmetric(
                   horizontal: 0,
                   vertical: 8,
@@ -357,9 +357,7 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: Text(
-                            'Using ChatGPT plan. Sampling sliders (Temperature, '
-                            'Top P, Top K) are managed automatically by the '
-                            'OpenAI Responses API for ChatGPT plan models.',
+                            l10n.settingsModelChatGptManagedNote,
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
@@ -368,9 +366,8 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
                       ]
                     : [
                         PocketPrecisionBarSlider(
-                          label: 'Temperature',
-                          hint:
-                              'Higher values make output more random/creative.',
+                          label: l10n.temperature,
+                          hint: l10n.settingsModelTempHint,
                           value: _temperature,
                           min: 0.0,
                           max: 1.0,
@@ -381,8 +378,8 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
                         ),
                         const SizedBox(height: 14),
                         PocketPrecisionBarSlider(
-                          label: 'Top P',
-                          hint: 'Controls diversity via nucleus sampling.',
+                          label: l10n.topP,
+                          hint: l10n.settingsTopPHint,
                           value: _topP,
                           min: 0.0,
                           max: 1.0,
@@ -392,9 +389,8 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
                         ),
                         const SizedBox(height: 14),
                         PocketPrecisionBarSlider(
-                          label: 'Top K',
-                          hint:
-                              'Limits the next token selection to K most likely tokens.',
+                          label: l10n.settingsTopK,
+                          hint: l10n.settingsModelTopKHint,
                           value: _topK.toDouble(),
                           min: 1,
                           max: 100,
@@ -411,12 +407,12 @@ class _ModelSettingsDialogState extends ConsumerState<ModelSettingsDialog> {
       ),
       actions: [
         PocketActionButton(
-          label: 'Cancel',
+          label: l10n.cancel,
           variant: PocketButtonVariant.secondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
         PocketActionButton(
-          label: 'Save',
+          label: l10n.projectSave,
           variant: PocketButtonVariant.primary,
           onPressed: _saveSettings,
         ),

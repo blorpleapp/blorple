@@ -7,6 +7,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../chat/domain/models/chat_message.dart';
 import '../../../chat/presentation/widgets/chat_bubble.dart';
 import '../providers/appearance_provider.dart';
@@ -38,31 +39,26 @@ class CustomizationScreen extends AppearanceThemesSettingsScreen {
 
 class _AppearanceThemesSettingsScreenState
     extends ConsumerState<AppearanceThemesSettingsScreen> {
-  static const List<ThemePreset> presets = [
-    ThemePreset(name: 'Ocean Mist', userColor: 0xFFC7E7E5),
-    ThemePreset(name: 'Sage & Stone', userColor: 0xFFD5E5D5),
-    ThemePreset(name: 'Sandstone', userColor: 0xFFEBD6C5),
-    ThemePreset(name: 'Arctic Blue', userColor: 0xFFD3E5F3),
-    ThemePreset(name: 'Buttercream', userColor: 0xFFF1E3B9),
-    ThemePreset(name: 'Eucalyptus', userColor: 0xFFCCE5DB),
-    ThemePreset(name: 'Terracotta', userColor: 0xFFECCBC2),
-    ThemePreset(name: 'Warm Linen', userColor: 0xFFE4DDD3),
-    ThemePreset(name: 'Seafoam', userColor: 0xFFCDE6EE),
-    ThemePreset(name: 'Soft Graphite', userColor: 0xFFD6D9DF),
-  ];
+  final DateTime _previewTimestamp = DateTime.now();
 
-  final List<ChatMessage> _previewMessages = [
-    ChatMessage(
-      role: 'user',
-      content: 'Hey! How does the new design look?',
-      timestamp: DateTime.now(),
-    ),
-    ChatMessage(
-      role: 'assistant',
-      content: 'Clean Liquid Glass with instant live preview.',
-      timestamp: DateTime.now(),
-    ),
-  ];
+  List<ThemePreset> _presets(AppLocalizations l10n) => [
+        ThemePreset(name: l10n.settingsPresetOceanMist, userColor: 0xFFC7E7E5),
+        ThemePreset(name: l10n.settingsPresetSageStone, userColor: 0xFFD5E5D5),
+        ThemePreset(name: l10n.settingsPresetSandstone, userColor: 0xFFEBD6C5),
+        ThemePreset(name: l10n.settingsPresetArcticBlue, userColor: 0xFFD3E5F3),
+        ThemePreset(
+          name: l10n.settingsPresetButtercream,
+          userColor: 0xFFF1E3B9,
+        ),
+        ThemePreset(name: l10n.settingsPresetEucalyptus, userColor: 0xFFCCE5DB),
+        ThemePreset(name: l10n.settingsPresetTerracotta, userColor: 0xFFECCBC2),
+        ThemePreset(name: l10n.settingsPresetWarmLinen, userColor: 0xFFE4DDD3),
+        ThemePreset(name: l10n.settingsPresetSeafoam, userColor: 0xFFCDE6EE),
+        ThemePreset(
+          name: l10n.settingsPresetSoftGraphite,
+          userColor: 0xFFD6D9DF,
+        ),
+      ];
 
   void _popScreen() {
     final router = GoRouter.maybeOf(context);
@@ -84,6 +80,7 @@ class _AppearanceThemesSettingsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final appearance = ref.watch(appearanceProvider);
     final notifier = ref.read(appearanceProvider.notifier);
     final themeMode = ref.watch(themeProvider);
@@ -110,7 +107,7 @@ class _AppearanceThemesSettingsScreenState
         backgroundColor: colors.surface,
         extendBodyBehindAppBar: true,
         appBar: LiquidGlassDetachedAppBar(
-          title: 'Appearance & Themes',
+          title: l10n.settingsAppearanceTitle,
           onBack: _popScreen,
         ),
         body: Stack(
@@ -162,7 +159,10 @@ class _AppearanceThemesSettingsScreenState
               ),
               children: [
                 // 1. Theme (title + Liquid Glass container with animated cards)
-                _SectionTitle(title: 'Theme', colors: colors),
+                _SectionTitle(
+                  title: l10n.settingsAppearanceTheme,
+                  colors: colors,
+                ),
                 const SizedBox(height: 12),
                 GlassPanel(
                   radius: 26,
@@ -195,7 +195,7 @@ class _AppearanceThemesSettingsScreenState
                 const SizedBox(height: 24),
 
                 // 2. Live Preview (User & AI bubbles inside a Liquid Glass container)
-                _buildLivePreview(context),
+                _buildLivePreview(context, l10n),
                 const SizedBox(height: 26),
 
                 // 3. User Bubble Color (10 Liquid Glass preset pills; AI replies stay on-page)
@@ -203,7 +203,7 @@ class _AppearanceThemesSettingsScreenState
                   children: [
                     Expanded(
                       child: _SectionTitle(
-                        title: 'User Bubble Color',
+                        title: l10n.settingsAppearanceUserBubbleColor,
                         colors: colors,
                       ),
                     ),
@@ -229,7 +229,7 @@ class _AppearanceThemesSettingsScreenState
                               vertical: 5,
                             ),
                             child: Text(
-                              'Reset',
+                              l10n.replySettingsReset,
                               style: theme.textTheme.labelMedium?.copyWith(
                                 color: colors.onSurface,
                                 fontWeight: FontWeight.w600,
@@ -241,11 +241,14 @@ class _AppearanceThemesSettingsScreenState
                   ],
                 ),
                 const SizedBox(height: 12),
-                _buildPresetsList(appearance, notifier),
+                _buildPresetsList(appearance, notifier, l10n),
                 const SizedBox(height: 26),
 
                 // 4. Typography & Layout (Liquid Glass container + glass steppers)
-                _SectionTitle(title: 'Typography & Layout', colors: colors),
+                _SectionTitle(
+                  title: l10n.settingsAppearanceTypographyLayout,
+                  colors: colors,
+                ),
                 const SizedBox(height: 12),
                 GlassPanel(
                   radius: 26,
@@ -260,7 +263,7 @@ class _AppearanceThemesSettingsScreenState
                       children: [
                         _buildNumberStepper(
                           context,
-                          label: 'Font Size',
+                          label: l10n.settingsAppearanceFontSize,
                           value: appearance.fontSize,
                           min: 12,
                           max: 24,
@@ -270,7 +273,7 @@ class _AppearanceThemesSettingsScreenState
                         const SizedBox(height: 14),
                         _buildNumberStepper(
                           context,
-                          label: 'Bubble Radius',
+                          label: l10n.settingsAppearanceBubbleRadius,
                           value: appearance.bubbleRadius,
                           min: 4,
                           max: 40,
@@ -281,7 +284,7 @@ class _AppearanceThemesSettingsScreenState
                         const SizedBox(height: 14),
                         _buildNumberStepper(
                           context,
-                          label: 'Padding',
+                          label: l10n.settingsAppearancePadding,
                           value: appearance.chatPadding,
                           min: 8,
                           max: 24,
@@ -296,7 +299,10 @@ class _AppearanceThemesSettingsScreenState
                 const SizedBox(height: 26),
 
                 // 5. Behavior (Liquid Glass container, zero divider lines)
-                _SectionTitle(title: 'Behavior', colors: colors),
+                _SectionTitle(
+                  title: l10n.settingsAppearanceBehavior,
+                  colors: colors,
+                ),
                 const SizedBox(height: 12),
                 GlassPanel(
                   radius: 26,
@@ -307,7 +313,7 @@ class _AppearanceThemesSettingsScreenState
                     child: Column(
                       children: [
                         LiquidGlassToggleListTile(
-                          title: const Text('Haptic Feedback'),
+                          title: Text(l10n.settingsAppearanceHapticFeedback),
                           style: toggleStyle,
                           value: haptic,
                           onChanged: (val) async {
@@ -320,7 +326,7 @@ class _AppearanceThemesSettingsScreenState
                           },
                         ),
                         LiquidGlassToggleListTile(
-                          title: const Text('Show Avatars'),
+                          title: Text(l10n.settingsAppearanceShowAvatars),
                           style: toggleStyle,
                           value: appearance.showAvatars,
                           onChanged: (val) {
@@ -332,7 +338,7 @@ class _AppearanceThemesSettingsScreenState
                           valueListenable: AppIconStyleSetting.notifier,
                           builder: (context, style, _) =>
                               LiquidGlassToggleListTile(
-                            title: const Text('Animated icons'),
+                            title: Text(l10n.settingsAppearanceAnimatedIcons),
                             style: toggleStyle,
                             value: style == AppIconStyle.animated,
                             onChanged: (value) {
@@ -348,7 +354,7 @@ class _AppearanceThemesSettingsScreenState
                           ),
                         ),
                         LiquidGlassToggleListTile(
-                          title: const Text('ASCII animations'),
+                          title: Text(l10n.settingsAppearanceAsciiAnimations),
                           style: toggleStyle,
                           value: appearance.asciiAnimations,
                           onChanged: (val) {
@@ -440,9 +446,21 @@ class _AppearanceThemesSettingsScreenState
     );
   }
 
-  Widget _buildLivePreview(BuildContext context) {
+  Widget _buildLivePreview(BuildContext context, AppLocalizations l10n) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final previewMessages = [
+      ChatMessage(
+        role: 'user',
+        content: l10n.settingsAppearancePreviewUser,
+        timestamp: _previewTimestamp,
+      ),
+      ChatMessage(
+        role: 'assistant',
+        content: l10n.settingsAppearancePreviewAi,
+        timestamp: _previewTimestamp,
+      ),
+    ];
 
     final previewTheme = theme.copyWith(
       colorScheme: colors.copyWith(
@@ -463,7 +481,7 @@ class _AppearanceThemesSettingsScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final message in _previewMessages)
+              for (final message in previewMessages)
                 ChatBubble(message: message),
             ],
           ),
@@ -475,6 +493,7 @@ class _AppearanceThemesSettingsScreenState
   Widget _buildPresetsList(
     AppearanceState appearance,
     AppearanceNotifier notifier,
+    AppLocalizations l10n,
   ) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -483,7 +502,7 @@ class _AppearanceThemesSettingsScreenState
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
       child: Row(
-        children: presets.map((preset) {
+        children: _presets(l10n).map((preset) {
           final isSelected = appearance.userMsgColor == preset.userColor;
 
           return Padding(
@@ -491,7 +510,7 @@ class _AppearanceThemesSettingsScreenState
             child: Semantics(
               selected: isSelected,
               button: true,
-              label: '${preset.name} preset',
+              label: l10n.settingsAppearancePresetSemantic(preset.name),
               child: AnimatedScale(
                 scale: isSelected ? 1.0 : 0.97,
                 duration: const Duration(milliseconds: 220),
@@ -645,11 +664,12 @@ class _DribbbleThemePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Row(
       children: [
         Expanded(
           child: _ThemePreviewOption(
-            label: 'Light',
+            label: l10n.settingsAppearanceLight,
             mode: ThemeMode.light,
             isSelected: selectedMode == ThemeMode.light,
             onTap: (origin) => onChanged(ThemeMode.light, origin),
@@ -659,7 +679,7 @@ class _DribbbleThemePicker extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: _ThemePreviewOption(
-            label: 'Dark',
+            label: l10n.settingsAppearanceDark,
             mode: ThemeMode.dark,
             isSelected: selectedMode == ThemeMode.dark,
             onTap: (origin) => onChanged(ThemeMode.dark, origin),
@@ -669,7 +689,7 @@ class _DribbbleThemePicker extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: _ThemePreviewOption(
-            label: 'System',
+            label: l10n.settingsSystem,
             mode: ThemeMode.system,
             isSelected: selectedMode == ThemeMode.system,
             onTap: (origin) => onChanged(ThemeMode.system, origin),
@@ -698,13 +718,14 @@ class _ThemePreviewOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
     return Semantics(
       button: true,
       selected: isSelected,
-      label: '$label theme',
+      label: l10n.settingsAppearanceThemeSemantic(label),
       child: Builder(
         builder: (optionContext) => GestureDetector(
           behavior: HitTestBehavior.opaque,

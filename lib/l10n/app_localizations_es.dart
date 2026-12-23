@@ -2678,6 +2678,1884 @@ class AppLocalizationsEs extends AppLocalizations {
   String get computersRetry => 'Reintentar';
 
   @override
+  String get settingsCopy => 'Copiar';
+
+  @override
+  String get settingsNone => 'Ninguno';
+
+  @override
+  String settingsErrorPrefix(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String get settingsProvidersTitle => 'Proveedores';
+
+  @override
+  String get settingsProvidersAddTooltip => 'Añadir proveedor';
+
+  @override
+  String get settingsProvidersRefreshTooltip => 'Actualizar proveedores';
+
+  @override
+  String get settingsProvidersInvalidUrl =>
+      'Introduce una URL HTTP o HTTPS válida.';
+
+  @override
+  String get settingsProvidersRemoteWarningTitle => 'Aviso de endpoint remoto';
+
+  @override
+  String settingsProvidersRemoteWarningBody(String url) {
+    return 'Los mensajes y prompts del chat se enviarán a $url. Continúa solo si confías en este servidor.';
+  }
+
+  @override
+  String get settingsProvidersTrustAndSave => 'Confiar y guardar';
+
+  @override
+  String settingsProvidersOllamaUpdated(String url) {
+    return 'Endpoint de Ollama actualizado a $url';
+  }
+
+  @override
+  String get settingsProvidersAddOpenAiCompatible =>
+      'Añadir proveedor compatible con OpenAI';
+
+  @override
+  String get settingsProvidersEditProvider => 'Editar proveedor';
+
+  @override
+  String get settingsProvidersNameLabel => 'Nombre del proveedor';
+
+  @override
+  String get settingsProvidersBaseUrlLabel => 'URL base';
+
+  @override
+  String get settingsProvidersApiKeyOptional => 'Clave API (opcional)';
+
+  @override
+  String get settingsProvidersModelIdLabel => 'ID del modelo';
+
+  @override
+  String get settingsProvidersContextLengthOptional =>
+      'Longitud de contexto (opcional)';
+
+  @override
+  String get settingsProvidersCustomHeadersOptional =>
+      'Encabezados personalizados (JSON, opcional)';
+
+  @override
+  String get settingsProvidersStreaming => 'Streaming';
+
+  @override
+  String get settingsProvidersTestAndSave => 'Probar y guardar';
+
+  @override
+  String get settingsProvidersRequiredFieldsError =>
+      'Se requieren el nombre, la URL base HTTP(S) y el ID del modelo.';
+
+  @override
+  String get settingsProvidersContextMinError =>
+      'La longitud de contexto debe ser al menos 512.';
+
+  @override
+  String get settingsProvidersConfirmTransferTitle =>
+      'Confirmar transferencia remota de datos';
+
+  @override
+  String settingsProvidersConfirmTransferBody(String host) {
+    return 'Los prompts, archivos adjuntos y parámetros del modelo pueden enviarse a $host. Continúa solo si confías en este operador.';
+  }
+
+  @override
+  String get settingsProvidersTrustAndTest => 'Confiar y probar';
+
+  @override
+  String settingsProvidersModelNotReported(String modelId) {
+    return 'El endpoint no informó del modelo $modelId.';
+  }
+
+  @override
+  String settingsProvidersValidationFailed(String error) {
+    return 'Error al validar el proveedor: $error';
+  }
+
+  @override
+  String get settingsProvidersInvalidPort =>
+      'Introduce un puerto TCP válido (0-65535).';
+
+  @override
+  String get settingsProvidersExposeApiTitle =>
+      '¿Exponer la API en la red local?';
+
+  @override
+  String get settingsProvidersExposeApiBody =>
+      'Otros dispositivos de esta red podrán acceder a Blorple en este puerto mediante HTTP sin cifrar. Úsalo solo en una red de confianza y mantén privada tu clave API.';
+
+  @override
+  String get settingsProvidersExposeWithKey => 'Exponer con clave API';
+
+  @override
+  String settingsProvidersLocalApiStartFailed(String error) {
+    return 'No se pudo iniciar el servidor API local: $error';
+  }
+
+  @override
+  String settingsProvidersAgentFolderTitle(String agent) {
+    return 'Carpeta de $agent';
+  }
+
+  @override
+  String get settingsProvidersWorkingFolderLabel => 'Carpeta de trabajo';
+
+  @override
+  String settingsProvidersNoModelsReported(String agent) {
+    return '$agent aún no ha informado de ningún modelo.';
+  }
+
+  @override
+  String settingsProvidersConnectedCount(int count) {
+    return 'Conectados ($count)';
+  }
+
+  @override
+  String settingsProvidersNotConnectedCount(int count) {
+    return 'Sin conectar ($count)';
+  }
+
+  @override
+  String get settingsProvidersCodingAgents => 'Agentes de código';
+
+  @override
+  String get settingsProvidersLoadingAgents => 'Cargando agentes de código';
+
+  @override
+  String get settingsProvidersOpenAiCompatible => 'Compatible con OpenAI';
+
+  @override
+  String get settingsProvidersDeleteTooltip => 'Eliminar proveedor';
+
+  @override
+  String get settingsProvidersConnectBridge => 'Conectar puente';
+
+  @override
+  String get settingsProvidersLocalApiSection =>
+      'API local compatible con OpenAI';
+
+  @override
+  String get settingsProvidersOnDevice => 'En el dispositivo';
+
+  @override
+  String get settingsProvidersNetworkHost => 'Host de red';
+
+  @override
+  String get settingsProvidersDisconnected => 'Desconectado';
+
+  @override
+  String get settingsProvidersModelStore => 'Tienda de modelos';
+
+  @override
+  String get settingsProvidersRetryConnection => 'Reintentar conexión';
+
+  @override
+  String get settingsProvidersNoOllamaModels =>
+      'No se encontraron modelos de Ollama.';
+
+  @override
+  String get settingsProvidersModelSettingsTooltip => 'Ajustes del modelo';
+
+  @override
+  String get settingsProvidersDeleteModelTooltip => 'Eliminar modelo';
+
+  @override
+  String get settingsProvidersLocalApiServer => 'Servidor API local';
+
+  @override
+  String get settingsProvidersPortLabel => 'Puerto';
+
+  @override
+  String get settingsProvidersLocalhostOnly => 'Solo localhost';
+
+  @override
+  String get settingsProvidersAllowedOrigins =>
+      'Orígenes de navegador permitidos';
+
+  @override
+  String get settingsProvidersServerApiKey => 'Clave API del servidor';
+
+  @override
+  String get settingsProvidersApiKeyCopied => 'Clave API copiada';
+
+  @override
+  String get settingsProvidersModelAuto => 'Automático';
+
+  @override
+  String get settingsProvidersSyncModelsTooltip =>
+      'Sincronizar modelos desde el backend';
+
+  @override
+  String get settingsProvidersFolderLabel => 'Carpeta';
+
+  @override
+  String get settingsProvidersReasoningEffort => 'Nivel de razonamiento';
+
+  @override
+  String get settingsProvidersBridgeOffline => 'Puente sin conexión';
+
+  @override
+  String get settingsProvidersNotInstalled => 'No instalado';
+
+  @override
+  String get settingsProvidersSetup => 'Configurar';
+
+  @override
+  String get settingsProvidersChatGptSignedIn =>
+      'Sesión iniciada · Usando plan de ChatGPT';
+
+  @override
+  String settingsProvidersChatGptSignInFailed(String error) {
+    return 'Error al iniciar sesión en ChatGPT: $error';
+  }
+
+  @override
+  String get settingsProvidersChatGptSignedOut => 'Sesión cerrada en ChatGPT';
+
+  @override
+  String get settingsProvidersSignedIn => 'Sesión iniciada';
+
+  @override
+  String settingsProvidersReasoningLevels(String levels) {
+    return 'Razonamiento: $levels';
+  }
+
+  @override
+  String get settingsPromptsTemplatesTitle => 'Prompts y plantillas';
+
+  @override
+  String get settingsManageAiPersonas => 'Gestionar personas de IA';
+
+  @override
+  String get settingsManageAgentSkills => 'Gestionar habilidades de agente';
+
+  @override
+  String get settingsManageSystemPrompts => 'Gestionar prompts del sistema';
+
+  @override
+  String get settingsMessageTemplates => 'Plantillas de mensajes';
+
+  @override
+  String get settingsPromptEnhancer => 'Mejorador de prompts';
+
+  @override
+  String get settingsEnhancerModel => 'Modelo mejorador';
+
+  @override
+  String get settingsViewEnhancerPrompt => 'Ver prompt del mejorador';
+
+  @override
+  String get settingsNoVerifiedModelsAvailable =>
+      'No hay modelos locales verificados, de Ollama ni remotos configurados disponibles.';
+
+  @override
+  String get settingsNoneDisabled => 'Ninguno (desactivado)';
+
+  @override
+  String get settingsEnhancerSystemPromptTitle =>
+      'Prompt del sistema del mejorador';
+
+  @override
+  String get settingsEnhancerPromptIntro =>
+      'Este prompt indica a la IA cómo mejorar tus prompts:';
+
+  @override
+  String get settingsEnhancerPromptNote =>
+      'Este prompt está optimizado para obtener mejores resultados. La edición está desactivada para mantener una calidad constante.';
+
+  @override
+  String get settingsKnowledgeSearchTitle => 'Conocimiento y búsqueda';
+
+  @override
+  String get settingsKnowledgeBase => 'Base de conocimiento';
+
+  @override
+  String get settingsWebSearchProviders => 'Proveedores de búsqueda web';
+
+  @override
+  String get settingsChatsDataTitle => 'Chats y datos';
+
+  @override
+  String get settingsAutoSaveChats => 'Guardar chats automáticamente';
+
+  @override
+  String get settingsExportData => 'Exportar datos';
+
+  @override
+  String get settingsImportData => 'Importar datos';
+
+  @override
+  String get settingsStarredMessages => 'Mensajes destacados';
+
+  @override
+  String get settingsMediaGallery => 'Galería multimedia';
+
+  @override
+  String get settingsTagManagement => 'Gestión de etiquetas';
+
+  @override
+  String get settingsClearAllHistory => 'Borrar todo el historial';
+
+  @override
+  String get settingsClearAllHistoryTitle => '¿Borrar todo el historial?';
+
+  @override
+  String get settingsClearAllHistoryBody =>
+      'Todos los chats locales se eliminarán permanentemente. Esta acción no se puede deshacer.';
+
+  @override
+  String get settingsClearPermanently => 'Borrar permanentemente';
+
+  @override
+  String get settingsHistoryCleared => 'Historial borrado';
+
+  @override
+  String get settingsTurnOffAutoUpdatesTitle =>
+      '¿Desactivar actualizaciones automáticas?';
+
+  @override
+  String get settingsTurnOffAutoUpdatesBody =>
+      'Blorple dejará de detectar automáticamente nuevas actualizaciones en GitHub. Tendrás que comprobarlas manualmente.';
+
+  @override
+  String get settingsTurnOff => 'Desactivar';
+
+  @override
+  String get settingsKeepOn => 'Mantener activado';
+
+  @override
+  String settingsUpdateCheckError(String error) {
+    return 'Error al buscar actualizaciones: $error';
+  }
+
+  @override
+  String get settingsLatestVersion => 'Ya tienes la última versión.';
+
+  @override
+  String get settingsSystemUpdatesTitle => 'Sistema y actualizaciones';
+
+  @override
+  String get settingsInferenceBenchmark => 'Prueba de inferencia';
+
+  @override
+  String get settingsDiagnostics => 'Diagnósticos';
+
+  @override
+  String get settingsUserDisplayProfile => 'Perfil de usuario';
+
+  @override
+  String get settingsActivityHistoryLog => 'Registro de actividad';
+
+  @override
+  String get settingsUsageStatistics => 'Estadísticas de uso';
+
+  @override
+  String get settingsDebugErrorLog => 'Registro de errores de depuración';
+
+  @override
+  String get settingsUpdatesSection => 'Actualizaciones';
+
+  @override
+  String get settingsAutoCheckUpdates =>
+      'Buscar actualizaciones automáticamente';
+
+  @override
+  String get settingsCheckUpdatesNow => 'Buscar actualizaciones ahora';
+
+  @override
+  String get settingsViewReleasesGithub => 'Ver versiones en GitHub';
+
+  @override
+  String get settingsBenchmarkTitle => 'Prueba de rendimiento';
+
+  @override
+  String get settingsBenchmarkShareTooltip => 'Compartir resultado';
+
+  @override
+  String get settingsBenchmarkClearHistoryTooltip => 'Borrar historial';
+
+  @override
+  String get settingsBenchmarkClearHistoryTitle =>
+      '¿Borrar historial de pruebas?';
+
+  @override
+  String get settingsBenchmarkClearHistoryBody =>
+      'Se eliminarán todos los registros locales de rendimiento anteriores.';
+
+  @override
+  String get settingsBenchmarkTargetModel => 'Modelo objetivo de la prueba';
+
+  @override
+  String get settingsBenchmarkNoModels =>
+      'No hay modelos descargados ni conectados. Ve al catálogo para descargar un modelo o inicia Ollama para realizar una prueba.';
+
+  @override
+  String settingsBenchmarkRuntimeNote(String backend) {
+    return 'Entorno: $backend. El comportamiento de red sigue el endpoint configurado y la política de modo sin conexión estricto.';
+  }
+
+  @override
+  String settingsBenchmarkLoadModelsError(String error) {
+    return 'Error al cargar modelos: $error';
+  }
+
+  @override
+  String get settingsBenchmarkScenario => 'Escenario de prueba';
+
+  @override
+  String get settingsBenchmarkQuickTest => 'Prueba rápida';
+
+  @override
+  String get settingsBenchmarkComplexReasoning => 'Razonamiento complejo';
+
+  @override
+  String get settingsBenchmarkCustomPrompt => 'Prompt personalizado';
+
+  @override
+  String get settingsBenchmarkCustomPromptHint =>
+      'Escribe un prompt de prueba personalizado...';
+
+  @override
+  String get settingsBenchmarkStartTest => 'Iniciar prueba de rendimiento';
+
+  @override
+  String get settingsBenchmarkSelectModelFirst =>
+      'Selecciona o descarga un modelo primero.';
+
+  @override
+  String get settingsBenchmarkConnecting => 'Conectando con el modelo...';
+
+  @override
+  String get settingsBenchmarkMeasuringTtft =>
+      'Ejecutando prompt de prueba (midiendo TTFT)...';
+
+  @override
+  String get settingsBenchmarkGenerating => 'Generando tokens...';
+
+  @override
+  String get settingsBenchmarkCompleted => '¡Completado!';
+
+  @override
+  String get settingsBenchmarkLiveSpeed => 'Velocidad en vivo';
+
+  @override
+  String settingsBenchmarkApproxTokens(int count) {
+    return '~$count tokens';
+  }
+
+  @override
+  String get settingsBenchmarkApproxLiveTokens => 'Tokens aprox. en vivo';
+
+  @override
+  String get settingsBenchmarkElapsedTime => 'Tiempo transcurrido';
+
+  @override
+  String get settingsBenchmarkLatestResults => 'Últimos resultados';
+
+  @override
+  String get settingsBenchmarkGenerationSpeed => 'Velocidad de generación';
+
+  @override
+  String get settingsBenchmarkTimeToFirstToken => 'Tiempo al primer token';
+
+  @override
+  String get settingsBenchmarkEstimatedOutput => 'Tamaño estimado de salida';
+
+  @override
+  String get settingsBenchmarkMeasuredOutput => 'Tamaño medido de salida';
+
+  @override
+  String get settingsBenchmarkTotalDuration => 'Duración total';
+
+  @override
+  String get settingsBenchmarkCopyReport => 'Copiar informe de compatibilidad';
+
+  @override
+  String get settingsBenchmarkCopyReportNote =>
+      'Copia los datos de hardware y estas cifras de velocidad al portapapeles. No se incluyen prompts ni respuestas y no se sube nada; pégalo en un informe de GitHub si lo deseas.';
+
+  @override
+  String get settingsBenchmarkHistory => 'Historial de pruebas';
+
+  @override
+  String get settingsBenchmarkNoPastRuns => 'Sin ejecuciones anteriores';
+
+  @override
+  String settingsBenchmarkHistoryModel(String model, String promptType) {
+    return 'Modelo: $model ($promptType)';
+  }
+
+  @override
+  String settingsBenchmarkHistoryDate(String date) {
+    return 'Fecha: $date';
+  }
+
+  @override
+  String settingsBenchmarkHistoryBackend(String backend, String device) {
+    return 'Backend: $backend · Dispositivo: $device';
+  }
+
+  @override
+  String settingsBenchmarkHistoryThermal(
+      String backend, String device, String thermal) {
+    return 'Backend: $backend · Dispositivo: $device · Térmico: $thermal';
+  }
+
+  @override
+  String get settingsBenchmarkTokenCountEstimated =>
+      'El conteo de tokens es estimado.';
+
+  @override
+  String get settingsBenchmarkReportCopied =>
+      'Informe copiado. No se subió nada; pégalo en un informe de compatibilidad en GitHub si quieres compartirlo.';
+
+  @override
+  String settingsBenchmarkReportFailed(String error) {
+    return 'No se pudo generar el informe: $error';
+  }
+
+  @override
+  String get settingsSystem => 'Sistema';
+
+  @override
+  String get settingsFormatCsv => 'CSV (Excel/Hojas de cálculo)';
+
+  @override
+  String settingsExportFailed(String error) {
+    return 'Error al exportar: $error';
+  }
+
+  @override
+  String get settingsTopK => 'Top K';
+
+  @override
+  String get settingsTopPHint =>
+      'Controla la diversidad mediante muestreo de núcleo.';
+
+  @override
+  String get settingsActivityTitle => 'Registro de actividad';
+
+  @override
+  String get settingsActivityExportTitle => 'Exportar registros de actividad';
+
+  @override
+  String get settingsActivityFormatJson => 'JSON (datos sin procesar)';
+
+  @override
+  String get settingsActivityExportCsvSubject => 'Registros de actividad (CSV)';
+
+  @override
+  String get settingsActivityExportJsonSubject =>
+      'Registros de actividad (JSON)';
+
+  @override
+  String get settingsActivityExportShareText =>
+      'Registros de actividad de Blorple';
+
+  @override
+  String get settingsActivityExportTooltip => 'Exportar registros';
+
+  @override
+  String get settingsActivityClearTooltip => 'Borrar registros';
+
+  @override
+  String get settingsActivitySearchHint => 'Buscar registros...';
+
+  @override
+  String get settingsActivityFilterPrompts => 'Prompts';
+
+  @override
+  String get settingsActivityEmpty => 'Aún no hay registros de actividad';
+
+  @override
+  String get settingsActivityNoMatches =>
+      'No se encontraron registros coincidentes';
+
+  @override
+  String get settingsActivityCopied =>
+      'Detalles del registro copiados al portapapeles';
+
+  @override
+  String get settingsActivityYesterday => 'Ayer';
+
+  @override
+  String get settingsActivityClearTitle => '¿Borrar registro de actividad?';
+
+  @override
+  String get settingsActivityClearBody =>
+      'Esto eliminará permanentemente todo tu historial de actividad. Esta acción no se puede deshacer.';
+
+  @override
+  String get settingsPromptLabTitle => 'Laboratorio de prompts';
+
+  @override
+  String settingsPromptLabTokensEstimated(int count) {
+    return '$count tokens de salida estimados';
+  }
+
+  @override
+  String settingsPromptLabTokensMeasured(int count) {
+    return '$count tokens de salida medidos';
+  }
+
+  @override
+  String get settingsPromptLabTokensUnavailable =>
+      'conteo de tokens de salida no disponible';
+
+  @override
+  String settingsPromptLabRateEstimated(String rate) {
+    return '$rate tokens/s (conteo estimado)';
+  }
+
+  @override
+  String settingsPromptLabRate(String rate) {
+    return '$rate tokens/s';
+  }
+
+  @override
+  String get settingsPromptLabSpeedUnavailable =>
+      'velocidad de tokens no disponible';
+
+  @override
+  String settingsPromptLabResultHeader(
+      String model,
+      int latencyMs,
+      String tokens,
+      String rate,
+      String temperature,
+      String topP,
+      int topK,
+      int maxTokens) {
+    return 'Modelo: $model\nLatencia: $latencyMs ms\nMétricas: $tokens · $rate\nParámetros aplicados: temperature $temperature, top_p $topP, top_k $topK, max_tokens $maxTokens';
+  }
+
+  @override
+  String settingsPromptLabFailed(String error) {
+    return 'Error en el experimento: $error';
+  }
+
+  @override
+  String settingsPromptLabLoadError(String error) {
+    return 'No se pudieron cargar los modelos: $error';
+  }
+
+  @override
+  String get settingsPromptLabNoModel => 'No hay ningún modelo ejecutable';
+
+  @override
+  String get settingsPromptLabModelHeader => 'MODELO';
+
+  @override
+  String get settingsPromptLabSelectModel => 'Seleccionar modelo';
+
+  @override
+  String get settingsPromptLabSystemPrompt => 'Prompt del sistema';
+
+  @override
+  String get settingsPromptLabUserPrompt => 'Plantilla de prompt del usuario';
+
+  @override
+  String settingsPromptLabTopicHelper(String placeholder) {
+    return 'Usa $placeholder para insertar la variable de abajo.';
+  }
+
+  @override
+  String get settingsPromptLabVariableValue => 'Valor de la variable';
+
+  @override
+  String get settingsPromptLabTempHint =>
+      'Valores más altos aumentan la creatividad y variedad.';
+
+  @override
+  String get settingsPromptLabTopKHint =>
+      'Limita la selección de tokens a los K mejores candidatos.';
+
+  @override
+  String get settingsPromptLabRunning => 'Ejecutando…';
+
+  @override
+  String get settingsPromptLabRun => 'Ejecutar experimento';
+
+  @override
+  String get settingsPromptLabOutput => 'Resultado del experimento';
+
+  @override
+  String get settingsAppearanceTitle => 'Apariencia y temas';
+
+  @override
+  String get settingsAppearanceTheme => 'Tema';
+
+  @override
+  String get settingsAppearanceUserBubbleColor =>
+      'Color de burbuja del usuario';
+
+  @override
+  String get settingsAppearanceTypographyLayout => 'Tipografía y diseño';
+
+  @override
+  String get settingsAppearanceFontSize => 'Tamaño de fuente';
+
+  @override
+  String get settingsAppearanceBubbleRadius => 'Radio de burbuja';
+
+  @override
+  String get settingsAppearancePadding => 'Espaciado';
+
+  @override
+  String get settingsAppearanceBehavior => 'Comportamiento';
+
+  @override
+  String get settingsAppearanceHapticFeedback => 'Respuesta háptica';
+
+  @override
+  String get settingsAppearanceShowAvatars => 'Mostrar avatares';
+
+  @override
+  String get settingsAppearanceAnimatedIcons => 'Iconos animados';
+
+  @override
+  String get settingsAppearanceAsciiAnimations => 'Animaciones ASCII';
+
+  @override
+  String get settingsAppearancePreviewUser =>
+      '¡Hola! ¿Cómo se ve el nuevo diseño?';
+
+  @override
+  String get settingsAppearancePreviewAi =>
+      'Liquid Glass limpio con vista previa instantánea.';
+
+  @override
+  String settingsAppearancePresetSemantic(String name) {
+    return 'Preajuste $name';
+  }
+
+  @override
+  String get settingsAppearanceLight => 'Claro';
+
+  @override
+  String get settingsAppearanceDark => 'Oscuro';
+
+  @override
+  String settingsAppearanceThemeSemantic(String theme) {
+    return 'Tema $theme';
+  }
+
+  @override
+  String get settingsPresetOceanMist => 'Bruma oceánica';
+
+  @override
+  String get settingsPresetSageStone => 'Salvia y piedra';
+
+  @override
+  String get settingsPresetSandstone => 'Arenisca';
+
+  @override
+  String get settingsPresetArcticBlue => 'Azul ártico';
+
+  @override
+  String get settingsPresetButtercream => 'Crema';
+
+  @override
+  String get settingsPresetEucalyptus => 'Eucalipto';
+
+  @override
+  String get settingsPresetTerracotta => 'Terracota';
+
+  @override
+  String get settingsPresetWarmLinen => 'Lino cálido';
+
+  @override
+  String get settingsPresetSeafoam => 'Espuma marina';
+
+  @override
+  String get settingsPresetSoftGraphite => 'Grafito suave';
+
+  @override
+  String get settingsBadgeLan => 'LAN';
+
+  @override
+  String get settingsBadgeApp => 'App';
+
+  @override
+  String get settingsBadgeInternet => 'Internet';
+
+  @override
+  String get settingsConnectorsToolsTab => 'Herramientas';
+
+  @override
+  String get settingsConnectorsAppPermissionsTab => 'Permisos de apps';
+
+  @override
+  String get settingsToolsContextDevice => 'Contexto y dispositivo';
+
+  @override
+  String get settingsToolsProductivityKnowledge =>
+      'Productividad y conocimiento';
+
+  @override
+  String get settingsToolsLocalFolderVault =>
+      'Carpeta local / Bóveda de conocimiento';
+
+  @override
+  String get settingsToolsAgentsAutomation => 'Agentes y automatización';
+
+  @override
+  String get settingsToolsLinksLocalNetwork => 'Enlaces y red local';
+
+  @override
+  String get settingsToolsLocalApiLan => 'API local / Endpoints LAN';
+
+  @override
+  String get settingsToolsLoopbackBlocked =>
+      'Solo loopback · bloqueado por modo sin conexión estricto';
+
+  @override
+  String get settingsToolsAlwaysOnTelemetry =>
+      'Fecha, hora y telemetría siempre activas';
+
+  @override
+  String settingsToolsTelemetryPreview(
+      String date, String time, String battery, String thermal) {
+    return '$date · $time · $battery% batería · $thermal';
+  }
+
+  @override
+  String settingsToolsScopedPersonas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas',
+      one: '1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsAppPermsBanner =>
+      'Blorple detecta las apps predeterminadas reales de tu teléfono. Toca cualquier app para configurar permisos de lectura y escritura, conceder permisos del sistema o desbloquear los ajustes restringidos de Android.';
+
+  @override
+  String get settingsAppPermsDefaultApp => 'App predeterminada';
+
+  @override
+  String settingsAppPermsNotFound(String appType) {
+    return 'No se encontró ninguna app para $appType';
+  }
+
+  @override
+  String get settingsPromptCreated => 'Prompt creado';
+
+  @override
+  String get settingsPromptUpdated => 'Prompt actualizado';
+
+  @override
+  String get settingsPromptDeleteTitle => '¿Eliminar prompt?';
+
+  @override
+  String settingsPromptDeleteBody(String title) {
+    return '¿Seguro que quieres eliminar \"$title\"?';
+  }
+
+  @override
+  String get settingsPromptNewTitle => 'Nuevo prompt del sistema';
+
+  @override
+  String get settingsPromptEditTitle => 'Editar prompt';
+
+  @override
+  String get settingsPromptDeleteTooltip => 'Eliminar prompt';
+
+  @override
+  String get settingsPromptDetailsHeader => 'Detalles del prompt';
+
+  @override
+  String get settingsPromptTitleHint =>
+      'p. ej., Experto en Python, Escritor creativo';
+
+  @override
+  String get settingsPromptTitleRequired => 'Introduce un título';
+
+  @override
+  String get settingsPromptInstructionsHeader => 'Instrucciones';
+
+  @override
+  String get settingsPromptInstructionsSubtitle =>
+      'Define la persona y las reglas para el modelo de IA.';
+
+  @override
+  String get settingsPromptContentHint => 'Eres un asistente útil que...';
+
+  @override
+  String get settingsPromptContentRequired =>
+      'Introduce el contenido del prompt';
+
+  @override
+  String get settingsPrivacyTitle => 'Centro de privacidad y red';
+
+  @override
+  String get settingsPrivacyStrictOfflineActive =>
+      'Modo sin conexión estricto activo';
+
+  @override
+  String get settingsPrivacyLocalFirstActive =>
+      'Inferencia local primero activa';
+
+  @override
+  String get settingsPrivacyStrictOffline => 'Modo sin conexión estricto';
+
+  @override
+  String get settingsPrivacyExternalSection =>
+      'Conexiones y servicios externos';
+
+  @override
+  String get settingsPrivacyAutoGithubUpdate =>
+      'Comprobación automática de actualizaciones en GitHub';
+
+  @override
+  String get settingsPrivacyTurnOffUpdatesBody =>
+      'Blorple dejará de detectar automáticamente nuevas versiones en GitHub. Tendrás que comprobarlas manualmente.';
+
+  @override
+  String get settingsPrivacyHfDiscovery =>
+      'Descubrimiento de modelos en Hugging Face';
+
+  @override
+  String get settingsPrivacyWebSearch => 'Búsqueda web';
+
+  @override
+  String get settingsPrivacyGithubSkills =>
+      'Instalación de habilidades de GitHub';
+
+  @override
+  String get settingsPrivacyBundledFonts => 'Fuentes locales incluidas';
+
+  @override
+  String get settingsPrivacyOfflineOnly => 'Solo sin conexión';
+
+  @override
+  String get settingsNetworkAuditTitle => 'Registro de auditoría de red';
+
+  @override
+  String get settingsShare => 'Compartir';
+
+  @override
+  String get settingsCopiedToClipboard => 'Copiado al portapapeles';
+
+  @override
+  String get settingsDiagnosticsCopied => 'Diagnósticos copiados';
+
+  @override
+  String get settingsDiagnosticsShareSubject => 'Diagnósticos de Blorple';
+
+  @override
+  String get settingsDiagnosticsClearTitle => '¿Borrar diagnósticos?';
+
+  @override
+  String get settingsDiagnosticsClearBody =>
+      'Elimina todos los diagnósticos de turno guardados en este dispositivo.';
+
+  @override
+  String get settingsDiagnosticsCleared => 'Diagnósticos borrados';
+
+  @override
+  String get settingsDiagnosticsEmpty => 'Aún no hay diagnósticos';
+
+  @override
+  String settingsDiagnosticsTokensInOut(String input, String output) {
+    return '$input entrada / $output salida';
+  }
+
+  @override
+  String settingsDiagnosticsMsgCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count msgs',
+      one: '1 msg',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsDiagnosticsDropped => 'Descartados';
+
+  @override
+  String get settingsDiagnosticsCompacted => 'Compactados';
+
+  @override
+  String settingsDiagnosticsDroppedCount(int count) {
+    return 'Descartados $count';
+  }
+
+  @override
+  String settingsDiagnosticsCompactedCount(int count) {
+    return 'Compactados $count';
+  }
+
+  @override
+  String settingsDiagnosticsTemplate(String template) {
+    return 'Plantilla $template';
+  }
+
+  @override
+  String settingsDiagnosticsThermal(String thermal) {
+    return 'Térmico $thermal';
+  }
+
+  @override
+  String get settingsNotesDeleteTitle => '¿Eliminar nota?';
+
+  @override
+  String settingsNotesDeleteBody(String title) {
+    return '\"$title\" se eliminará de este dispositivo.';
+  }
+
+  @override
+  String get settingsNotesEmpty => 'Aún no hay notas';
+
+  @override
+  String get settingsNotesActionsTooltip => 'Acciones de la nota';
+
+  @override
+  String get settingsNotesCopied => 'Nota copiada.';
+
+  @override
+  String get settingsNotesCopyText => 'Copiar texto';
+
+  @override
+  String get settingsNotesRequiredError =>
+      'La nota necesita un título y algo de texto.';
+
+  @override
+  String get settingsNotesEditTitle => 'Editar nota';
+
+  @override
+  String get settingsPromptsLibraryTitle => 'Biblioteca de prompts del sistema';
+
+  @override
+  String get settingsPromptsAddTooltip => 'Añadir nuevo prompt';
+
+  @override
+  String get settingsPromptsEmptyTitle => 'Aún no hay prompts guardados';
+
+  @override
+  String get settingsPromptsEmptyBody =>
+      'Crea prompts del sistema personalizados para\nreutilizarlos en tus chats.';
+
+  @override
+  String get settingsPromptsCreateButton => 'Crear prompt';
+
+  @override
+  String get settingsStrictOfflineShort => 'Sin conexión estricto';
+
+  @override
+  String get settingsRefresh => 'Actualizar';
+
+  @override
+  String get settingsDocsTitle => 'Documentación';
+
+  @override
+  String get settingsDocsTermuxMarkdown =>
+      '# Guía de configuración de Termux\n\n## Qué es Termux\nTermux ofrece una terminal de Android y un entorno de paquetes de Linux sin necesidad de root. Es una aplicación avanzada mantenida por separado; Blorple no la instala, actualiza ni controla.\n\n## Instalar desde una fuente oficial\n\n- Usa la [ficha de Termux en F-Droid](https://f-droid.org/packages/com.termux/) o las [versiones oficiales en GitHub](https://github.com/termux/termux-app/releases).\n- Sigue las notas de la versión actual en lugar de un nombre de archivo APK copiado de esta guía.\n- Instala Termux y todos sus complementos desde la misma fuente. Sus claves de firma difieren entre fuentes y las instalaciones mixtas son incompatibles.\n- Se requiere Android 7 o superior para el soporte actual de paquetes.\n\n## Configuración inicial\n\nActualiza el índice de paquetes tras la instalación:\n\n```bash\npkg update\npkg upgrade\n```\n\nSolicita acceso al almacenamiento compartido solo si lo necesitas:\n\n```bash\ntermux-setup-storage\n```\n\nEsto concede a Termux acceso al almacenamiento compartido del dispositivo; no es necesario solo para conectar Blorple a un servidor.\n\n## Comandos útiles\n\n- Instalar un paquete: `pkg install <package-name>`\n- Buscar paquetes: `pkg search <query>`\n- Actualizar paquetes instalados: `pkg upgrade`\n- Comprobar almacenamiento: `df -h`\n- Cambiar de servidor espejo si falla el repositorio: `termux-change-repo`\n\n## Límite importante\n\nLa documentación oficial de Ollama lista macOS, Windows y Linux. No documenta Android ni Termux como plataforma compatible. Por ello, cualquier compilación para Termux es comunitaria o experimental y sus comandos y compatibilidad pueden cambiar. Blorple puede conectarse a un endpoint HTTP funcional, pero no certifica compilaciones de Ollama en Termux.\n\n## Más información\n\n- [Repositorio oficial de la app Termux](https://github.com/termux/termux-app)\n- [Repositorio de paquetes de Termux](https://github.com/termux/termux-packages)\n';
+
+  @override
+  String get settingsDocsOllamaMarkdown =>
+      '# Conectar con Ollama\n\n## Plataformas de host compatibles\n\nLa guía oficial de Ollama es compatible con macOS, Windows y Linux. Instálalo en un ordenador de confianza desde la [documentación oficial de Ollama](https://docs.ollama.com/quickstart), inícialo y verifica que el host muestre sus modelos instalados:\n\n```bash\nollama list\n```\n\nBlorple descubre los modelos que devuelve realmente el endpoint elegido. No fija un catálogo recomendado porque la disponibilidad, los requisitos de memoria, los formatos y las capacidades cambian.\n\n## Conectar Blorple\n\n1. Abre **Ajustes > Proveedores > Ollama**.\n2. Introduce la URL base, normalmente `http://HOST_IP:11434`.\n3. Usa la prueba de conexión antes de iniciar un chat.\n4. Actualiza los modelos y elige uno devuelto por el endpoint.\n\n`localhost` y `127.0.0.1` se refieren al propio dispositivo Android. Usa la dirección LAN privada del ordenador cuando Ollama se ejecute en otra máquina.\n\n## Permitir acceso LAN con cuidado\n\nOllama escucha en `127.0.0.1:11434` de forma predeterminada. Su FAQ oficial documenta `OLLAMA_HOST` para exposición en red. Restringe el acceso con el cortafuegos del sistema operativo y úsalo solo en una red de confianza; el endpoint HTTP sin cifrar no es una frontera de autenticación segura para Internet.\n\nBlorple envía prompts, contexto de conversación y el texto de embeddings solicitado al endpoint que configures. Estas solicitudes aparecen en la auditoría de red de la app. **El modo sin conexión estricto bloquea endpoints de Ollama que no sean loopback**, incluidos los hosts en red LAN privada.\n\n## Guía de modelos y recursos\n\n- Consulta los modelos instalados con `ollama list`; añade o elimina modelos según la documentación actual de Ollama.\n- El tamaño del modelo por sí solo no predice si funcionará bien. Importan la longitud de contexto, la cuantización, la RAM disponible, el soporte del backend y los límites térmicos.\n- Empieza con un modelo cuantizado pequeño que quepa en el host y comprueba calidad y latencia en tu propio hardware.\n- Ollama puede ofrecer funciones en la nube. Revisa sus ajustes actuales de privacidad y modo solo local si necesitas un host estrictamente local.\n\n## Solución de problemas\n\n- Confirma que Ollama está en ejecución en el host.\n- Confirma que el teléfono y el host pueden comunicarse en la red seleccionada.\n- Revisa el cortafuegos del host y la dirección de escucha.\n- No uses `localhost` para un servidor que se ejecute en otro dispositivo.\n- Revisa temporalmente el modo sin conexión estricto y la auditoría de red; no lo desactives sin entender la conexión.\n\n## Más información\n\n- [Inicio rápido de Ollama](https://docs.ollama.com/quickstart)\n- [Referencia de la API de Ollama](https://docs.ollama.com/api/introduction)\n- [Preguntas frecuentes de red de Ollama](https://docs.ollama.com/faq)\n';
+
+  @override
+  String settingsStatsLoadError(String error) {
+    return 'Error al cargar estadísticas: $error';
+  }
+
+  @override
+  String get settingsStatsTotalChats => 'Total de chats';
+
+  @override
+  String get settingsStatsMessages => 'Mensajes';
+
+  @override
+  String get settingsStatsThisWeek => 'Esta semana';
+
+  @override
+  String get settingsStatsNever => 'Nunca';
+
+  @override
+  String get settingsStatsLastActivity => 'Última actividad';
+
+  @override
+  String get settingsStatsLastActiveSession => 'Última sesión activa';
+
+  @override
+  String get settingsStatsModelPreference => 'Preferencia de modelos';
+
+  @override
+  String get settingsStatsNoModelUsage => 'Aún no hay datos de uso de modelos.';
+
+  @override
+  String get settingsNetworkAuditEmpty =>
+      'No se han registrado conexiones externas en esta sesión.';
+
+  @override
+  String get settingsNetworkAuditPurposePaired => 'Ordenador vinculado';
+
+  @override
+  String get settingsNetworkAuditPurposeDiscovery => 'Buscando ordenadores';
+
+  @override
+  String get settingsStateOn => 'Activado';
+
+  @override
+  String get settingsStateOff => 'Desactivado';
+
+  @override
+  String get settingsStateActive => 'Activo';
+
+  @override
+  String get settingsLoadingEllipsis => 'Cargando…';
+
+  @override
+  String get settingsChange => 'Cambiar';
+
+  @override
+  String get settingsOptionalLower => 'opcional';
+
+  @override
+  String get settingsMcpServerUrlLabel => 'URL del servidor';
+
+  @override
+  String settingsWebSearchPaused(String reason) {
+    return 'En pausa · $reason';
+  }
+
+  @override
+  String get settingsWebSearchCoolingDown => 'en espera';
+
+  @override
+  String get settingsWebSearchKeySaved => 'Clave guardada';
+
+  @override
+  String get settingsWebSearchAddYourKey => 'Añade tu clave';
+
+  @override
+  String get settingsWebSearchServerSet => 'Servidor configurado';
+
+  @override
+  String get settingsWebSearchAddYourServer => 'Añade tu servidor';
+
+  @override
+  String get settingsWebSearchReadyKeySaved => 'Listo · clave guardada';
+
+  @override
+  String get settingsWebSearchReadyNoKey => 'Listo · sin clave';
+
+  @override
+  String get settingsWebSearchSectionTitle => 'Búsqueda web e investigación';
+
+  @override
+  String get settingsWebSearchActiveSearch => 'Búsqueda activa';
+
+  @override
+  String settingsWebSearchAutoFirst(String provider) {
+    return 'Automático · $provider primero';
+  }
+
+  @override
+  String get settingsWebSearchNothingSetUp => 'Nada configurado todavía';
+
+  @override
+  String get settingsWebSearchBehaviour => 'Comportamiento de búsqueda';
+
+  @override
+  String get settingsWebSearchGroupFree => 'Gratis y autoalojados';
+
+  @override
+  String get settingsWebSearchGroupAi => 'Búsqueda con IA · tu clave';
+
+  @override
+  String get settingsWebSearchGroupGoogle =>
+      'Resultados de Google y respaldo · tu clave';
+
+  @override
+  String get settingsWebSearchNativeGrounding =>
+      'Búsqueda web propia del modelo';
+
+  @override
+  String get settingsWebSearchGroupEnterprise => 'Empresarial · tu clave';
+
+  @override
+  String get settingsWebSearchGroupReaders => 'Lectores de páginas';
+
+  @override
+  String get settingsWebSearchGroupMcp => 'Servidores MCP';
+
+  @override
+  String get settingsWebSearchAddMcpServer => 'Añadir servidor de búsqueda MCP';
+
+  @override
+  String settingsWebSearchReadError(String error) {
+    return 'No se pudieron leer los ajustes de búsqueda web: $error';
+  }
+
+  @override
+  String settingsWebSearchProviderSaved(String name) {
+    return '$name guardado';
+  }
+
+  @override
+  String settingsWebSearchTestReaderOk(int count) {
+    return 'Página de prueba leída: $count caracteres.';
+  }
+
+  @override
+  String get settingsWebSearchTestNoResults =>
+      'Conectado, pero no se recibieron resultados.';
+
+  @override
+  String settingsWebSearchTestResults(int count, int ms, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resultados en $ms ms · $title',
+      one: '1 resultado en $ms ms · $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsWebSearchPageReader => 'Lector de páginas';
+
+  @override
+  String get settingsWebSearchUseForPages => 'Usar para leer páginas';
+
+  @override
+  String get settingsWebSearchUseForSearch => 'Usar para búsqueda web';
+
+  @override
+  String get settingsWebSearchServerAddress => 'Dirección del servidor';
+
+  @override
+  String get settingsWebSearchSearxngHelp =>
+      'Si se deja vacío se usa http://localhost:8080. La salida JSON debe estar activada en los ajustes del servidor.';
+
+  @override
+  String get settingsWebSearchCrawl4aiHelp =>
+      'El servidor Docker de Crawl4AI (puerto 11235 por defecto).';
+
+  @override
+  String settingsWebSearchKeySavedHint(String suffix) {
+    return 'Guardada ••••$suffix · escribe para reemplazar';
+  }
+
+  @override
+  String get settingsWebSearchShowKey => 'Mostrar clave';
+
+  @override
+  String get settingsWebSearchHideKey => 'Ocultar clave';
+
+  @override
+  String settingsWebSearchKeyStorageNote(String host) {
+    return 'Guardada en el almacenamiento seguro de este teléfono. Solo se envía a $host.';
+  }
+
+  @override
+  String get settingsWebSearchSerpZoneLabel => 'Nombre de zona SERP';
+
+  @override
+  String get settingsWebSearchProjectIdLabel => 'ID del proyecto (opcional)';
+
+  @override
+  String get settingsWebSearchTesting => 'Probando…';
+
+  @override
+  String get settingsWebSearchTest => 'Probar';
+
+  @override
+  String get settingsWebSearchUseAsActive => 'Usar como búsqueda activa';
+
+  @override
+  String get settingsWebSearchAddKeyToUse =>
+      'Añade una clave para usar esta búsqueda';
+
+  @override
+  String get settingsWebSearchGetKey => 'Obtener una clave';
+
+  @override
+  String get settingsWebSearchDocs => 'Documentación';
+
+  @override
+  String get settingsWebSearchRemoveKey => 'Eliminar clave';
+
+  @override
+  String get settingsWebSearchOrderFreeOnly => 'Solo gratis';
+
+  @override
+  String get settingsWebSearchOrderKeysFirst => 'Claves primero';
+
+  @override
+  String get settingsWebSearchOrderAutoDesc =>
+      'Primero tu búsqueda activa, luego tus claves, tu servidor propio y opciones gratuitas de respaldo.';
+
+  @override
+  String get settingsWebSearchOrderFreeDesc =>
+      'Solo tu servidor propio y servicios sin clave. Nunca se usan claves.';
+
+  @override
+  String get settingsWebSearchOrderKeysDesc =>
+      'Todos los proveedores con tu clave antes que cualquier servicio gratuito.';
+
+  @override
+  String get settingsWebSearchReadPages => 'Leer páginas de resultados';
+
+  @override
+  String get settingsWebSearchOnePage => '1 página';
+
+  @override
+  String get settingsWebSearchFreeFallbacks => 'Respaldos gratuitos';
+
+  @override
+  String get settingsWebSearchBudgetPerTurn => 'Límite de búsquedas por turno';
+
+  @override
+  String get settingsWebSearchOneCall => '1 consulta';
+
+  @override
+  String get settingsWebSearchAllowlistLabel =>
+      'Lista de dominios permitidos para lectura (opcional)';
+
+  @override
+  String get settingsWebSearchAllowlistHint =>
+      'wikipedia.org, docs.flutter.dev (vacío = cualquiera)';
+
+  @override
+  String get settingsWebSearchRegionLabel => 'Región (opcional)';
+
+  @override
+  String get settingsWebSearchTryIt => 'Pruébalo';
+
+  @override
+  String get settingsWebSearchTestQueryLabel => 'Búsqueda de prueba';
+
+  @override
+  String get settingsWebSearchSearching => 'Buscando…';
+
+  @override
+  String get settingsWebSearchRunTest => 'Ejecutar búsqueda de prueba';
+
+  @override
+  String get settingsWebSearchNoResults => 'Sin resultados.';
+
+  @override
+  String settingsWebSearchTestAnswered(int count, String provider) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Respondido por $provider con $count resultados.',
+      one: 'Respondido por $provider con 1 resultado.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsWebSearchMcpFound(int count, String tool) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Conectado · $count herramientas · \"$tool\" encontrada.',
+      one: 'Conectado · 1 herramienta · \"$tool\" encontrada.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsWebSearchMcpMissing(String tool, String tools) {
+    return 'Conectado, pero no ofrece \"$tool\". Herramientas: $tools';
+  }
+
+  @override
+  String get settingsWebSearchAddMcpTitle => 'Añadir servidor MCP';
+
+  @override
+  String get settingsWebSearchMcpServer => 'Servidor MCP';
+
+  @override
+  String get settingsWebSearchToolNameLabel =>
+      'Nombre de la herramienta de búsqueda';
+
+  @override
+  String get settingsWebSearchAccessTokenLabel => 'Token de acceso (opcional)';
+
+  @override
+  String settingsWebSearchSentAsHint(String header) {
+    return 'Se envía como $header';
+  }
+
+  @override
+  String get settingsWebSearchQueryArgLabel => 'Argumento de consulta';
+
+  @override
+  String get settingsWebSearchCountArgLabel => 'Argumento de cantidad';
+
+  @override
+  String get settingsWebSearchTokenHeaderLabel =>
+      'Nombre del encabezado del token';
+
+  @override
+  String get settingsWebSearchChecking => 'Comprobando…';
+
+  @override
+  String get settingsWebSearchCheck => 'Comprobar';
+
+  @override
+  String get settingsWebSearchRemoveServer => 'Eliminar servidor';
+
+  @override
+  String settingsWebSearchPickerYourKey(String tier) {
+    return 'Tu clave · $tier';
+  }
+
+  @override
+  String get settingsWebSearchPickerFree => 'Gratis · no requiere clave';
+
+  @override
+  String get settingsWebSearchTitle => 'Búsqueda web';
+
+  @override
+  String get settingsWebSearchOffTitle => 'La búsqueda web está desactivada';
+
+  @override
+  String get settingsWebSearchOpenPrivacy => 'Abrir Privacidad y red';
+
+  @override
+  String get settingsWebSearchNoneSetUpTitle =>
+      'Aún no hay ninguna búsqueda web configurada';
+
+  @override
+  String get settingsWebSearchNoneSetUpEmpty =>
+      'Configura un proveedor abajo para permitir que el modelo busque.';
+
+  @override
+  String get settingsWebSearchNoneSetUpPick =>
+      'Elige uno abajo. Las opciones gratuitas funcionan al instante; añade una clave para mejores resultados.';
+
+  @override
+  String get settingsWebSearchSetUpAnother => 'Configurar otro';
+
+  @override
+  String get settingsWebSearchAddKeyShort => 'Añadir clave';
+
+  @override
+  String get settingsWebSearchAddServerShort => 'Añadir servidor';
+
+  @override
+  String get settingsWebSearchUseWebSearch => 'Usar búsqueda web';
+
+  @override
+  String get settingsWebSearchAllConnectors => 'Todos los conectores';
+
+  @override
+  String get settingsToolPolicyAutoRun => 'Ejecución automática';
+
+  @override
+  String get settingsAppConnCapabilities => 'Capacidades';
+
+  @override
+  String get settingsAppConnDefaultPolicy =>
+      'Política de ejecución predeterminada';
+
+  @override
+  String get settingsAppConnConfirmCard => 'Tarjeta de confirmación';
+
+  @override
+  String get settingsAppConnRequesting => 'Solicitando...';
+
+  @override
+  String get settingsAppConnGrantPermission => 'Conceder permiso';
+
+  @override
+  String get settingsAppConnAndroidAppInfo => 'Info de la app en Android';
+
+  @override
+  String get settingsAppConnRestrictedTitle =>
+      'Ajustes restringidos de Android (APK externa)';
+
+  @override
+  String get settingsAppConnRestrictedSteps =>
+      '1. Toca \"Abrir info de la app\" abajo\n2. Toca el menú ⋮ (o desplázate al final en HyperOS/MIUI)\n3. Toca \"Permitir ajustes restringidos\" y vuelve aquí';
+
+  @override
+  String get settingsAppConnOpenAppInfo => 'Abrir info de la app';
+
+  @override
+  String get settingsCapCalendarReadTitle => 'Leer eventos';
+
+  @override
+  String get settingsCapCalendarReadSub =>
+      'Consulta próximos eventos del calendario sin conexión';
+
+  @override
+  String get settingsCapCalendarWriteTitle => 'Crear y editar eventos';
+
+  @override
+  String get settingsCapCalendarWriteSub =>
+      'Añade eventos tras tu confirmación';
+
+  @override
+  String get settingsCapSmsDraftTitle =>
+      'Borrador en la app de SMS (sin permisos)';
+
+  @override
+  String get settingsCapSmsDraftSub =>
+      'Abre tu app de Mensajes con el borrador listo';
+
+  @override
+  String get settingsCapSmsReadTitle => 'Lectura directa de SMS (opcional)';
+
+  @override
+  String get settingsCapSmsReadSub =>
+      'Lee los 5 mensajes recientes de entrada (requiere READ_SMS)';
+
+  @override
+  String get settingsCapSmsSendTitle => 'Envío directo de SMS (opcional)';
+
+  @override
+  String get settingsCapSmsSendSub =>
+      'Envía tras confirmación en línea (requiere SEND_SMS)';
+
+  @override
+  String get settingsCapClockAlarmTitle => 'Configurar alarmas';
+
+  @override
+  String get settingsCapClockAlarmSub =>
+      'Abre Reloj con los detalles de la alarma rellenados';
+
+  @override
+  String get settingsCapClockTimerTitle => 'Configurar temporizadores';
+
+  @override
+  String get settingsCapClockTimerSub => 'Abre Reloj con el temporizador listo';
+
+  @override
+  String get settingsCapContactsReadTitle => 'Buscar contactos';
+
+  @override
+  String get settingsCapContactsReadSub =>
+      'Consulta de solo lectura limitada a 5 contactos coincidentes';
+
+  @override
+  String get settingsCapEmailDraftTitle => 'Redactar borrador de correo';
+
+  @override
+  String get settingsCapEmailDraftSub =>
+      'Abre tu cliente de correo; nunca envía en silencio';
+
+  @override
+  String get settingsCapMapsSearchTitle => 'Buscar en mapas';
+
+  @override
+  String get settingsCapMapsSearchSub =>
+      'Abre tu app de mapas para un lugar o dirección';
+
+  @override
+  String get settingsCapPhoneDialTitle => 'Abrir marcador';
+
+  @override
+  String get settingsCapPhoneDialSub =>
+      'Rellena el número sin iniciar la llamada';
+
+  @override
+  String get settingsCapRemindersTitle => 'Programar recordatorios locales';
+
+  @override
+  String get settingsCapRemindersSub =>
+      'Crea notificaciones de recordatorio sin conexión';
+
+  @override
+  String get settingsMcpNameOptional => 'Nombre (opcional)';
+
+  @override
+  String get settingsMcpBearerTokenOptional => 'Token Bearer (opcional)';
+
+  @override
+  String get settingsMcpBearerTokenHint => 'Token Bearer';
+
+  @override
+  String get settingsMcpToolServersTitle => 'Servidores de herramientas MCP';
+
+  @override
+  String get settingsMcpDiscoveredZero =>
+      'Conectado, pero este servidor no expone herramientas.';
+
+  @override
+  String settingsMcpDiscoveredTools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count herramientas descubiertas y listas para usar.',
+      one: '1 herramienta descubierta y lista para usar.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsMcpConnectTitle => 'Conectar servidor MCP';
+
+  @override
+  String get settingsMcpEditTitle => 'Editar servidor MCP';
+
+  @override
+  String get settingsMcpSaveServer => 'Guardar servidor';
+
+  @override
+  String get settingsMcpServerNameLabel => 'Nombre del servidor';
+
+  @override
+  String get settingsMcpServerUrlLanLabel => 'URL del servidor (HTTPS o LAN)';
+
+  @override
+  String get settingsMcpAuthTokenOptional =>
+      'Token de autenticación (opcional, guardado de forma segura)';
+
+  @override
+  String get settingsMcpAuthTokenHint => 'Token Bearer o clave API';
+
+  @override
+  String get settingsMcpTransportHeader => 'TRANSPORTE';
+
+  @override
+  String get settingsMcpAuthHeaderLabel => 'Encabezado de autenticación';
+
+  @override
+  String get settingsMcpDiscoveringTools => 'Descubriendo herramientas…';
+
+  @override
+  String get settingsMcpTestDiscoverTools => 'Probar y descubrir herramientas';
+
+  @override
+  String settingsMcpDiscoveredToolsHeader(int count) {
+    return 'HERRAMIENTAS DESCUBIERTAS ($count)';
+  }
+
+  @override
+  String get settingsMcpTokenSecurityNote =>
+      'Los tokens se cifran en el almacenamiento seguro del dispositivo y nunca salen de él salvo hacia la URL indicada arriba.';
+
+  @override
+  String get settingsExportPasswordError =>
+      'Las contraseñas deben coincidir y tener al menos 8 caracteres.';
+
+  @override
+  String get settingsExportShareText => 'Exportación de Blorple';
+
+  @override
+  String get settingsExportSelectedTitle => 'Exportar seleccionados';
+
+  @override
+  String settingsExportingChatsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exportando $count chats',
+      one: 'Exportando 1 chat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsExportFormatLabel => 'Formato';
+
+  @override
+  String get settingsExportContentHeader => 'Contenido';
+
+  @override
+  String get settingsExportChats => 'Exportar chats';
+
+  @override
+  String get settingsExportPrompts => 'Exportar prompts';
+
+  @override
+  String get settingsExportSettings => 'Exportar ajustes';
+
+  @override
+  String get settingsExportSelectOneError =>
+      'Selecciona al menos un elemento para exportar.';
+
+  @override
+  String get settingsExportBackupPassword =>
+      'Contraseña de la copia de seguridad';
+
+  @override
+  String get settingsExportPasswordHelper =>
+      'Al menos 8 caracteres. Esta contraseña no se puede recuperar.';
+
+  @override
+  String get settingsExportConfirmPassword => 'Confirmar contraseña';
+
+  @override
+  String get settingsExportCsvInfo =>
+      'Exporta un resumen de todos los chats (ID, título, modelo, fecha) apto para hojas de cálculo.';
+
+  @override
+  String get settingsExportReadableInfo =>
+      'Exporta registros completos de conversación con formato para leer o compartir.';
+
+  @override
+  String get settingsExportButton => 'Exportar';
+
+  @override
+  String get settingsFormatEncryptedBackup => 'Copia cifrada (.pllm)';
+
+  @override
+  String get settingsFormatMarkdown => 'Markdown (legible)';
+
+  @override
+  String get settingsFormatPdf => 'PDF (documento)';
+
+  @override
+  String get settingsImportPasswordFirst =>
+      'Introduce la contraseña de la copia de seguridad antes de seleccionar el archivo .pllm.';
+
+  @override
+  String get settingsImportInvalidFormat =>
+      'Formato de copia de seguridad no válido';
+
+  @override
+  String settingsImportReadError(String error) {
+    return 'Error al leer el archivo: $error';
+  }
+
+  @override
+  String settingsImportSuccessSummary(int chats, int prompts, int settings,
+      int personas, int skills, int memories) {
+    return 'Se importaron $chats chats, $prompts prompts, $settings ajustes, $personas personas, $skills habilidades y $memories recuerdos.';
+  }
+
+  @override
+  String settingsImportFailed(String error) {
+    return 'Error al importar: $error';
+  }
+
+  @override
+  String get settingsImportDescription =>
+      'Restaura una copia cifrada .pllm o importa una exportación JSON en texto plano heredada.';
+
+  @override
+  String get settingsImportOverwriteNote =>
+      'Nota: los elementos existentes con el mismo ID se sobrescribirán.';
+
+  @override
+  String get settingsImportPasswordLabel =>
+      'Contraseña de copia de seguridad para archivos .pllm';
+
+  @override
+  String get settingsImportFileFound => 'Archivo de copia encontrado:';
+
+  @override
+  String get settingsImportSystemPrompts => 'Prompts del sistema';
+
+  @override
+  String get settingsImportReadyQuestion => '¿Listo para importar?';
+
+  @override
+  String get settingsImportSelectFile => 'Seleccionar archivo';
+
+  @override
+  String get settingsImportButton => 'Importar';
+
+  @override
+  String settingsModelSaved(String model) {
+    return 'Ajustes guardados para $model';
+  }
+
+  @override
+  String get settingsModelSelectPromptTitle => 'Seleccionar prompt del sistema';
+
+  @override
+  String get settingsModelNoPresets =>
+      'No se encontraron preajustes. Crea uno en Ajustes > Prompts.';
+
+  @override
+  String settingsModelDialogTitle(String model) {
+    return 'Ajustes: $model';
+  }
+
+  @override
+  String get settingsModelLoadPreset => 'Cargar preajuste';
+
+  @override
+  String get settingsModelPromptHint => 'Escribe el prompt del sistema...';
+
+  @override
+  String get settingsModelAdvancedParams => 'Parámetros avanzados';
+
+  @override
+  String get settingsModelChatGptManagedNote =>
+      'Usando el plan de ChatGPT. Los controles de muestreo (Temperature, Top P, Top K) los gestiona automáticamente la API Responses de OpenAI para los modelos del plan de ChatGPT.';
+
+  @override
+  String get settingsModelTempHint =>
+      'Valores más altos hacen la salida más aleatoria y creativa.';
+
+  @override
+  String get settingsModelTopKHint =>
+      'Limita la selección del siguiente token a los K más probables.';
+
+  @override
+  String get settingsToolExecutionPolicy => 'Política de ejecución';
+
+  @override
+  String get settingsToolPolicyAskFirst => 'Preguntar antes';
+
+  @override
+  String get settingsToolPolicyDisabled => 'Desactivado';
+
+  @override
+  String get settingsToolPersonaAccess => 'Acceso por persona';
+
+  @override
+  String get settingsToolPersonaScopeHint =>
+      'Asigna de 3 a 5 herramientas por persona para mantener la precisión en modelos locales pequeños.';
+
+  @override
+  String get settingsToolAllPersonasNote =>
+      'Disponible para todas las personas. Desactívalo para restringirla a personas concretas.';
+
+  @override
+  String get settingsToolNoCustomPersonas =>
+      'Aún no hay personas personalizadas configuradas.';
+
+  @override
+  String get settingsToolBadgeAppHandoff => 'Traspaso a app';
+
+  @override
+  String get settingsTinyRouterSheetTitle =>
+      'Enrutador rápido de herramientas (270M)';
+
+  @override
+  String get settingsTinyRouterUseActive => 'Usar modelo de chat activo';
+
+  @override
+  String get settingsTinyRouterNoModels =>
+      'No hay modelos pequeños instalados.';
+
+  @override
+  String get settingsTinyRouterRecommended => 'Recomendado';
+
+  @override
+  String get settingsTinyRouterSectionTitle =>
+      'Enrutador rápido de herramientas';
+
+  @override
+  String get settingsStatsWeeklyActivity => 'Actividad semanal';
+
+  @override
   String replyNothingSaved(String service) {
     return 'No se guardó nada en $service.';
   }

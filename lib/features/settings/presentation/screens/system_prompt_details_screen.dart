@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 import '../../../../core/providers.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../chat/domain/models/system_prompt.dart';
 
 class SystemPromptDetailsScreen extends ConsumerStatefulWidget {
@@ -57,6 +58,7 @@ class _SystemPromptDetailsScreenState
 
   Future<void> _savePrompt() async {
     if (!_formKey.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context);
 
     HapticFeedback.mediumImpact();
 
@@ -73,7 +75,9 @@ class _SystemPromptDetailsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            _existingPrompt == null ? 'Prompt created' : 'Prompt updated',
+            _existingPrompt == null
+                ? l10n.settingsPromptCreated
+                : l10n.settingsPromptUpdated,
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -84,18 +88,19 @@ class _SystemPromptDetailsScreenState
 
   Future<void> _deletePrompt() async {
     if (_existingPrompt == null) return;
+    final l10n = AppLocalizations.of(context);
 
     final confirm = await showGlassDialog<bool>(
       context: context,
       builder: (context) => GlassDialog.alert(
-        title: const Text('Delete Prompt?'),
+        title: Text(l10n.settingsPromptDeleteTitle),
         content: Text(
-          'Are you sure you want to delete "${_existingPrompt!.title}"?',
+          l10n.settingsPromptDeleteBody(_existingPrompt!.title),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
@@ -103,7 +108,7 @@ class _SystemPromptDetailsScreenState
               backgroundColor: Theme.of(context).colorScheme.error,
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
-            child: const Text('Delete'),
+            child: Text(l10n.historyDelete),
           ),
         ],
       ),
@@ -120,20 +125,22 @@ class _SystemPromptDetailsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isNew = _existingPrompt == null;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: isNew ? 'New System Prompt' : 'Edit Prompt',
+        title:
+            isNew ? l10n.settingsPromptNewTitle : l10n.settingsPromptEditTitle,
         onBack: () => context.pop(),
         actions: [
           if (!isNew)
             IconButton(
               icon: AppIcon(AppIcons.deleteOutline,
                   color: theme.colorScheme.error),
-              tooltip: 'Delete Prompt',
+              tooltip: l10n.settingsPromptDeleteTooltip,
               onPressed: _deletePrompt,
             ),
         ],
@@ -141,7 +148,7 @@ class _SystemPromptDetailsScreenState
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _savePrompt,
         icon: const AppIcon(AppIcons.save),
-        label: const Text('Save'),
+        label: Text(l10n.projectSave),
       ),
       body: Form(
         key: _formKey,
@@ -154,7 +161,7 @@ class _SystemPromptDetailsScreenState
           ),
           children: [
             Text(
-              'Prompt Details',
+              l10n.settingsPromptDetailsHeader,
               style: theme.textTheme.titleMedium?.copyWith(
                 color: theme.colorScheme.primary,
                 fontWeight: FontWeight.bold,
@@ -164,8 +171,8 @@ class _SystemPromptDetailsScreenState
             TextFormField(
               controller: _titleController,
               decoration: InputDecoration(
-                labelText: 'Title',
-                hintText: 'e.g., Python Expert, Creative Writer',
+                labelText: l10n.lorebooksEntryTitle,
+                hintText: l10n.settingsPromptTitleHint,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -178,14 +185,14 @@ class _SystemPromptDetailsScreenState
               textCapitalization: TextCapitalization.words,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Please enter a title';
+                  return l10n.settingsPromptTitleRequired;
                 }
                 return null;
               },
             ),
             const SizedBox(height: 24),
             Text(
-              'Instructions',
+              l10n.settingsPromptInstructionsHeader,
               style: theme.textTheme.titleMedium?.copyWith(
                 color: theme.colorScheme.primary,
                 fontWeight: FontWeight.bold,
@@ -193,7 +200,7 @@ class _SystemPromptDetailsScreenState
             ),
             const SizedBox(height: 8),
             Text(
-              'Define the persona and rules for the AI model.',
+              l10n.settingsPromptInstructionsSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -202,7 +209,7 @@ class _SystemPromptDetailsScreenState
             TextFormField(
               controller: _contentController,
               decoration: InputDecoration(
-                hintText: 'You are a helpful assistant who...',
+                hintText: l10n.settingsPromptContentHint,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -218,7 +225,7 @@ class _SystemPromptDetailsScreenState
               textCapitalization: TextCapitalization.sentences,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Please enter the prompt content';
+                  return l10n.settingsPromptContentRequired;
                 }
                 return null;
               },

@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/backup_migration_service.dart';
 import '../../../../services/rag_service.dart';
 
@@ -49,6 +50,7 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
   }
 
   Future<void> _handleExport() async {
+    final l10n = AppLocalizations.of(context);
     setState(() => _isLoading = true);
 
     try {
@@ -63,9 +65,7 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
         final password = _passwordController.text;
         if (password.length < 8 ||
             password != _confirmPasswordController.text) {
-          throw const BackupDecryptError(
-            'Passwords must match and contain at least 8 characters.',
-          );
+          throw BackupDecryptError(l10n.settingsExportPasswordError);
         }
         final data = storage.exportBackupData(
           chatIds: widget.selectedChatIds?.toList(),
@@ -130,7 +130,7 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
         // ignore: deprecated_member_use
         await Share.shareXFiles(
           [XFile(file.path)],
-          text: 'Blorple Export',
+          text: l10n.settingsExportShareText,
           subject: subject,
           sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
         );
@@ -143,7 +143,7 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Export failed: $e'),
+            content: Text(l10n.settingsExportFailed('$e')),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -157,12 +157,15 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isJson = _selectedFormat == ExportFormat.json;
 
     return GlassDialog.alert(
       title: Text(
-        widget.selectedChatIds != null ? 'Export Selected' : 'Export Data',
+        widget.selectedChatIds != null
+            ? l10n.settingsExportSelectedTitle
+            : l10n.settingsExportData,
       ),
       content: SingleChildScrollView(
         child: Column(
@@ -173,7 +176,9 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: Text(
-                  'Exporting ${widget.selectedChatIds!.length} chats',
+                  l10n.settingsExportingChatsCount(
+                    widget.selectedChatIds!.length,
+                  ),
                   style: TextStyle(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.bold,
@@ -181,18 +186,18 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
                 ),
               ),
             PocketGlassSelectRow(
-              label: 'Format',
-              value: _formatLabel(_selectedFormat),
+              label: l10n.settingsExportFormatLabel,
+              value: _formatLabel(_selectedFormat, l10n),
               onTap: () async {
                 final picked = await PocketGlassPickerSheet.show<ExportFormat>(
                   context: context,
-                  title: 'Format',
+                  title: l10n.settingsExportFormatLabel,
                   selectedValue: _selectedFormat,
                   items: [
                     for (final format in ExportFormat.values)
                       PocketPickerItem(
                         value: format,
-                        title: _formatLabel(format),
+                        title: _formatLabel(format, l10n),
                       ),
                   ],
                 );
@@ -203,12 +208,12 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
             ),
             const SizedBox(height: 16),
             if (isJson) ...[
-              const Text(
-                'Content',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              Text(
+                l10n.settingsExportContentHeader,
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               CheckboxListTile(
-                title: const Text('Export Chats'),
+                title: Text(l10n.settingsExportChats),
                 value: _includeChats,
                 onChanged: widget.selectedChatIds != null
                     ? null
@@ -219,7 +224,7 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
               ),
               if (widget.selectedChatIds == null) ...[
                 CheckboxListTile(
-                  title: const Text('Export Prompts'),
+                  title: Text(l10n.settingsExportPrompts),
                   value: _includePrompts,
                   onChanged: (val) {
                     if (val != null) setState(() => _includePrompts = val);
@@ -227,7 +232,7 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
                   contentPadding: EdgeInsets.zero,
                 ),
                 CheckboxListTile(
-                  title: const Text('Export Settings'),
+                  title: Text(l10n.settingsExportSettings),
                   value: _includeSettings,
                   onChanged: (val) {
                     if (val != null) setState(() => _includeSettings = val);
@@ -239,7 +244,7 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
                 Padding(
                   padding: const EdgeInsets.only(top: 8.0),
                   child: Text(
-                    'Please select at least one item to export.',
+                    l10n.settingsExportSelectOneError,
                     style: TextStyle(
                       color: theme.colorScheme.error,
                       fontSize: 12,
@@ -250,18 +255,17 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
               TextField(
                 controller: _passwordController,
                 obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Backup password',
-                  helperText:
-                      'At least 8 characters. This password cannot be recovered.',
+                decoration: InputDecoration(
+                  labelText: l10n.settingsExportBackupPassword,
+                  helperText: l10n.settingsExportPasswordHelper,
                 ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _confirmPasswordController,
                 obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Confirm password',
+                decoration: InputDecoration(
+                  labelText: l10n.settingsExportConfirmPassword,
                 ),
               ),
             ] else ...[
@@ -284,8 +288,8 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
                     Expanded(
                       child: Text(
                         _selectedFormat == ExportFormat.csv
-                            ? 'Exports a summary of all chats (ID, Title, Model, Date) suitable for spreadsheets.'
-                            : 'Exports full conversation logs formatted for reading or sharing.',
+                            ? l10n.settingsExportCsvInfo
+                            : l10n.settingsExportReadableInfo,
                         style: TextStyle(
                           fontSize: 12,
                           color: theme.colorScheme.onSurfaceVariant,
@@ -302,7 +306,7 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
       actions: [
         TextButton(
           onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: (_isLoading ||
@@ -318,22 +322,22 @@ class _ExportDialogState extends ConsumerState<ExportDialog> {
                   height: 20,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('Export'),
+              : Text(l10n.settingsExportButton),
         ),
       ],
     );
   }
 
-  static String _formatLabel(ExportFormat format) {
+  static String _formatLabel(ExportFormat format, AppLocalizations l10n) {
     switch (format) {
       case ExportFormat.json:
-        return 'Encrypted backup (.pllm)';
+        return l10n.settingsFormatEncryptedBackup;
       case ExportFormat.csv:
-        return 'CSV (Excel/Sheets)';
+        return l10n.settingsFormatCsv;
       case ExportFormat.markdown:
-        return 'Markdown (Readable)';
+        return l10n.settingsFormatMarkdown;
       case ExportFormat.pdf:
-        return 'PDF (Document)';
+        return l10n.settingsFormatPdf;
     }
   }
 }

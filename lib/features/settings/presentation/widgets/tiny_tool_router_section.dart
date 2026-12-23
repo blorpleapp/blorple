@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/tiny_tool_router_service.dart';
 
 /// Liquid Glass section inside Connectors letting the user assign a dedicated
@@ -22,6 +23,7 @@ class TinyToolRouterSection extends ConsumerStatefulWidget {
 
 class _TinyToolRouterSectionState extends ConsumerState<TinyToolRouterSection> {
   Future<void> _openPicker() async {
+    final l10n = AppLocalizations.of(context);
     HapticFeedback.selectionClick();
     final routerService = ref.read(tinyToolRouterServiceProvider);
     final current = routerService.configuredModelId;
@@ -41,10 +43,10 @@ class _TinyToolRouterSectionState extends ConsumerState<TinyToolRouterSection> {
     final chosen = await showGlassSheet<String?>(
       context: context,
       builder: (sheetCtx) => LiquidGlassSheetBody(
-        title: 'Fast Tool Router (270M)',
+        title: l10n.settingsTinyRouterSheetTitle,
         children: [
           LiquidGlassSheetTile(
-            title: 'Use active chat model',
+            title: l10n.settingsTinyRouterUseActive,
             icon: LucideIcons.sparkles,
             selected: current == null || current.isEmpty,
             onTap: () => Navigator.of(sheetCtx).pop(''),
@@ -53,7 +55,7 @@ class _TinyToolRouterSectionState extends ConsumerState<TinyToolRouterSection> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
               child: Text(
-                'No small models installed.',
+                l10n.settingsTinyRouterNoModels,
                 style: Theme.of(sheetCtx).textTheme.bodySmall?.copyWith(
                       color: Theme.of(sheetCtx).colorScheme.onSurfaceVariant,
                     ),
@@ -66,7 +68,7 @@ class _TinyToolRouterSectionState extends ConsumerState<TinyToolRouterSection> {
                 subtitle: id.toLowerCase().contains('function') ||
                         id.toLowerCase().contains('270m') ||
                         id.toLowerCase().contains('360m')
-                    ? 'Recommended'
+                    ? l10n.settingsTinyRouterRecommended
                     : null,
                 icon: LucideIcons.cpu,
                 selected: current == id,
@@ -83,6 +85,7 @@ class _TinyToolRouterSectionState extends ConsumerState<TinyToolRouterSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final storage = ref.watch(storageServiceProvider);
     final router = TinyToolRouterService(storage: storage);
     final configured = router.configuredModelId;
@@ -90,10 +93,10 @@ class _TinyToolRouterSectionState extends ConsumerState<TinyToolRouterSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const M3SectionHeader(
-          title: 'Fast Tool Router',
+        M3SectionHeader(
+          title: l10n.settingsTinyRouterSectionTitle,
           icon: LucideIcons.route,
-          padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
         ),
         AppGroup(
           children: [
@@ -103,7 +106,7 @@ class _TinyToolRouterSectionState extends ConsumerState<TinyToolRouterSection> {
                 size: 36,
               ),
               title: Text(
-                configured ?? 'Use active chat model',
+                configured ?? l10n.settingsTinyRouterUseActive,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

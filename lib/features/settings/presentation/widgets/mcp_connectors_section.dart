@@ -34,6 +34,7 @@ String? validateMcpServerUrl(
   String rawUrl, {
   bool checkStrictOffline = false,
   NetworkPolicyService? policy,
+  AppLocalizations? l10n,
 }) {
   final urlError = McpToolServerConfig.validateUrl(rawUrl);
   if (urlError != null) return urlError;
@@ -42,7 +43,7 @@ String? validateMcpServerUrl(
     final uri = Uri.parse(rawUrl.trim());
     if (effectivePolicy.isStrictOfflineMode &&
         !effectivePolicy.isLoopback(uri)) {
-      return 'Strict Offline is on.';
+      return l10n?.connectorsOffline ?? 'Strict Offline is on.';
     }
   }
   return null;
@@ -92,12 +93,12 @@ class McpServerConnectionFields extends StatelessWidget {
     required this.tokenController,
     this.urlFirst = true,
     this.enabled = true,
-    this.urlLabel = 'Server URL',
+    this.urlLabel,
     this.urlHint = 'https://mcp.example.com/mcp',
-    this.nameLabel = 'Name (optional)',
+    this.nameLabel,
     this.nameHint = 'GitHub MCP',
-    this.tokenLabel = 'Bearer token (optional)',
-    this.tokenHint = 'Bearer token',
+    this.tokenLabel,
+    this.tokenHint,
     this.betweenPrimaryAndToken,
     this.afterToken,
     this.onSubmitted,
@@ -108,18 +109,19 @@ class McpServerConnectionFields extends StatelessWidget {
   final TextEditingController tokenController;
   final bool urlFirst;
   final bool enabled;
-  final String urlLabel;
+  final String? urlLabel;
   final String urlHint;
-  final String nameLabel;
+  final String? nameLabel;
   final String nameHint;
-  final String tokenLabel;
-  final String tokenHint;
+  final String? tokenLabel;
+  final String? tokenHint;
   final Widget? betweenPrimaryAndToken;
   final Widget? afterToken;
   final ValueChanged<String>? onSubmitted;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final nameField = TextField(
       controller: nameController,
       enabled: enabled,
@@ -127,7 +129,7 @@ class McpServerConnectionFields extends StatelessWidget {
       textInputAction: TextInputAction.next,
       decoration: glassFieldDecoration(
         context,
-        label: nameLabel,
+        label: nameLabel ?? l10n.settingsMcpNameOptional,
         hint: nameHint,
       ),
     );
@@ -139,7 +141,7 @@ class McpServerConnectionFields extends StatelessWidget {
       textInputAction: TextInputAction.next,
       decoration: glassFieldDecoration(
         context,
-        label: urlLabel,
+        label: urlLabel ?? l10n.settingsMcpServerUrlLabel,
         hint: urlHint,
       ),
     );
@@ -153,8 +155,8 @@ class McpServerConnectionFields extends StatelessWidget {
       onSubmitted: onSubmitted,
       decoration: glassFieldDecoration(
         context,
-        label: tokenLabel,
-        hint: tokenHint,
+        label: tokenLabel ?? l10n.settingsMcpBearerTokenOptional,
+        hint: tokenHint ?? l10n.settingsMcpBearerTokenHint,
       ),
     );
 
@@ -205,7 +207,7 @@ class _McpToolServersSectionState extends ConsumerState<McpToolServersSection> {
     final onDemandTools = permissionStore.isOnDemandToolsEnabled;
     final strictOffline = NetworkPolicyService().isStrictOfflineMode;
     final servers = registry.listServers();
-    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final l10n = AppLocalizations.of(context);
     final monochromeToggleStyle = LiquidGlassToggleStyle.compact.copyWith(
       activeColor: colors.onSurface,
       thumbColor: colors.surface,
@@ -215,8 +217,8 @@ class _McpToolServersSectionState extends ConsumerState<McpToolServersSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const M3SectionHeader(
-          title: 'MCP Tool Servers',
+        M3SectionHeader(
+          title: l10n.settingsMcpToolServersTitle,
           icon: LucideIcons.plugZap,
         ),
         AppGroup(
@@ -228,7 +230,7 @@ class _McpToolServersSectionState extends ConsumerState<McpToolServersSection> {
                 size: 36,
               ),
               title: Text(
-                l10n?.loadToolsWhenNeededTitle ?? 'Load tools when needed',
+                l10n.loadToolsWhenNeededTitle,
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               style: monochromeToggleStyle,
@@ -282,8 +284,10 @@ class _McpToolServersSectionState extends ConsumerState<McpToolServersSection> {
                       ),
                       child: Text(
                         strictOffline
-                            ? 'Blocked'
-                            : '${server.cachedTools.length} tools',
+                            ? l10n.connectDeviceBlocked
+                            : l10n.connectorToolCount(
+                                server.cachedTools.length,
+                              ),
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
@@ -331,7 +335,7 @@ class _McpToolServersSectionState extends ConsumerState<McpToolServersSection> {
                 size: 36,
               ),
               title: Text(
-                l10n?.connectorsConnectService ?? 'Connect a service',
+                l10n.connectorsConnectService,
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               trailing: Icon(
@@ -448,7 +452,8 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
   }
 
   Future<void> _discoverTools() async {
-    final urlError = validateMcpServerUrl(_urlCtrl.text);
+    final l10n = AppLocalizations.of(context);
+    final urlError = validateMcpServerUrl(_urlCtrl.text, l10n: l10n);
     if (urlError != null) {
       setState(() {
         _statusMessage = urlError;
@@ -474,8 +479,8 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
         _signedIn = _signedIn || typed.isEmpty;
         _discovering = false;
         _statusMessage = discovered.isEmpty
-            ? 'Connected, but this server exposed 0 tools.'
-            : 'Discovered ${discovered.length} tool${discovered.length == 1 ? '' : 's'} ready to use.';
+            ? l10n.settingsMcpDiscoveredZero
+            : l10n.settingsMcpDiscoveredTools(discovered.length);
         _statusIsError = false;
       });
     } catch (error) {
@@ -489,7 +494,8 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
   }
 
   Future<void> _save() async {
-    final urlError = validateMcpServerUrl(_urlCtrl.text);
+    final l10n = AppLocalizations.of(context);
+    final urlError = validateMcpServerUrl(_urlCtrl.text, l10n: l10n);
     if (urlError != null) {
       setState(() {
         _statusMessage = urlError;
@@ -522,16 +528,18 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final tokens = PocketDesignTokens.of(context);
-    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final l10n = AppLocalizations.of(context);
 
     return LiquidGlassSheetBody(
-      title: widget.existing == null ? 'Connect MCP server' : 'Edit MCP server',
+      title: widget.existing == null
+          ? l10n.settingsMcpConnectTitle
+          : l10n.settingsMcpEditTitle,
       footer: Row(
         children: [
           if (widget.existing != null) ...[
             Expanded(
               child: LiquidGlassPrimaryButton(
-                label: 'Remove',
+                label: l10n.computersRemove,
                 secondary: true,
                 onPressed: _discovering ? null : _delete,
               ),
@@ -541,7 +549,7 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
           Expanded(
             flex: 2,
             child: LiquidGlassPrimaryButton(
-              label: 'Save server',
+              label: l10n.settingsMcpSaveServer,
               icon: LucideIcons.check,
               onPressed: _discovering ? null : _save,
             ),
@@ -554,12 +562,12 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
           nameController: _nameCtrl,
           tokenController: _tokenCtrl,
           urlFirst: false,
-          nameLabel: 'Server name',
+          nameLabel: l10n.settingsMcpServerNameLabel,
           nameHint: 'Home Assistant, GitHub MCP…',
-          urlLabel: 'Server URL (HTTPS or LAN)',
+          urlLabel: l10n.settingsMcpServerUrlLanLabel,
           urlHint: 'https://mcp.example.com/mcp',
-          tokenLabel: 'Auth token (optional, stored securely)',
-          tokenHint: 'Bearer token or API key',
+          tokenLabel: l10n.settingsMcpAuthTokenOptional,
+          tokenHint: l10n.settingsMcpAuthTokenHint,
           betweenPrimaryAndToken: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -567,7 +575,7 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  'TRANSPORT',
+                  l10n.settingsMcpTransportHeader,
                   style: theme.textTheme.labelSmall?.copyWith(
                     letterSpacing: 0.6,
                     fontWeight: FontWeight.w700,
@@ -578,16 +586,16 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
               PocketGlassSegmentedControl<McpTransportMode>(
                 selected: _transport,
                 height: 42,
-                options: const [
+                options: [
                   PocketSegmentOption(
                     value: McpTransportMode.auto,
-                    label: 'Auto',
+                    label: l10n.settingsProvidersModelAuto,
                   ),
-                  PocketSegmentOption(
+                  const PocketSegmentOption(
                     value: McpTransportMode.streamableHttp,
                     label: 'HTTP',
                   ),
-                  PocketSegmentOption(
+                  const PocketSegmentOption(
                     value: McpTransportMode.sse,
                     label: 'SSE',
                   ),
@@ -609,7 +617,7 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
                 autocorrect: false,
                 decoration: glassFieldDecoration(
                   context,
-                  label: 'Auth header',
+                  label: l10n.settingsMcpAuthHeaderLabel,
                   hint: 'Authorization',
                 ),
               ),
@@ -618,7 +626,9 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
         ),
         const SizedBox(height: 14),
         LiquidGlassPrimaryButton(
-          label: _discovering ? 'Discovering tools…' : 'Test & discover tools',
+          label: _discovering
+              ? l10n.settingsMcpDiscoveringTools
+              : l10n.settingsMcpTestDiscoverTools,
           icon: _discovering ? null : LucideIcons.radar,
           secondary: true,
           onPressed: _discovering ? null : _discoverTools,
@@ -633,7 +643,7 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
         if (_signedIn && widget.existing != null) ...[
           const SizedBox(height: 10),
           LiquidGlassPrimaryButton(
-            label: l10n?.connectorSignOut ?? 'Sign out',
+            label: l10n.connectorSignOut,
             icon: LucideIcons.logOut,
             secondary: true,
             onPressed: _discovering ? null : _signOut,
@@ -643,7 +653,7 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
           const SizedBox(height: 6),
           LiquidGlassToggleListTile(
             key: const ValueKey('mcp-reads-without-asking'),
-            title: Text(l10n?.connectorReads ?? 'Read without asking'),
+            title: Text(l10n.connectorReads),
             style: LiquidGlassToggleStyle.compact.copyWith(
               activeColor: colors.onSurface,
               thumbColor: colors.surface,
@@ -658,7 +668,7 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-              'DISCOVERED TOOLS (${_tools.length})',
+              l10n.settingsMcpDiscoveredToolsHeader(_tools.length),
               style: theme.textTheme.labelSmall?.copyWith(
                 letterSpacing: 0.6,
                 fontWeight: FontWeight.w700,
@@ -677,11 +687,7 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
               showChevron: false,
               selected: _pinnedTools.contains(tool.toolName),
               badge: _pinnedTools.contains(tool.toolName)
-                  ? (Localizations.of<AppLocalizations>(
-                        context,
-                        AppLocalizations,
-                      )?.mcpToolPinnedBadge ??
-                      'Pinned')
+                  ? l10n.mcpToolPinnedBadge
                   : null,
               onTap: () {
                 HapticFeedback.selectionClick();
@@ -697,8 +703,7 @@ class _McpToolServerSheetState extends ConsumerState<_McpToolServerSheet> {
         ],
         const SizedBox(height: 4),
         Text(
-          'Tokens are encrypted in device secure storage and never leave this '
-          'device except to the URL above.',
+          l10n.settingsMcpTokenSecurityNote,
           style: theme.textTheme.bodySmall?.copyWith(
             color: colors.onSurfaceVariant,
           ),

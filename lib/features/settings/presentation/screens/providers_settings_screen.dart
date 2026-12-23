@@ -149,11 +149,12 @@ class _ProvidersSettingsScreenState
   }
 
   Future<void> _updateOllamaEndpoint(String newUrl) async {
+    final l10n = AppLocalizations.of(context);
     final storage = ref.read(storageServiceProvider);
     final normalizedUrl = newUrl.trim();
     if (!UrlValidator.isHttpUrlString(normalizedUrl)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid HTTP or HTTPS URL.')),
+        SnackBar(content: Text(l10n.settingsProvidersInvalidUrl)),
       );
       return;
     }
@@ -168,19 +169,18 @@ class _ProvidersSettingsScreenState
             AppIcons.warningAmberRounded,
             color: Theme.of(dialogCtx).colorScheme.error,
           ),
-          title: const Text('Remote Endpoint Warning'),
+          title: Text(l10n.settingsProvidersRemoteWarningTitle),
           content: Text(
-            'Chat messages and prompts will be sent to $normalizedUrl. '
-            'Continue only if you trust this server.',
+            l10n.settingsProvidersRemoteWarningBody(normalizedUrl),
           ),
           actions: [
             PocketActionButton(
-              label: 'Cancel',
+              label: l10n.cancel,
               variant: PocketButtonVariant.secondary,
               onPressed: () => Navigator.pop(dialogCtx, false),
             ),
             PocketActionButton(
-              label: 'Trust & Save',
+              label: l10n.settingsProvidersTrustAndSave,
               onPressed: () => Navigator.pop(dialogCtx, true),
             ),
           ],
@@ -205,7 +205,7 @@ class _ProvidersSettingsScreenState
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Ollama endpoint updated to $normalizedUrl'),
+          content: Text(l10n.settingsProvidersOllamaUpdated(normalizedUrl)),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -249,8 +249,8 @@ class _ProvidersSettingsScreenState
             return GlassDialog.alert(
               title: Text(
                 existing == null
-                    ? 'Add OpenAI-compatible provider'
-                    : 'Edit provider',
+                    ? l10n.settingsProvidersAddOpenAiCompatible
+                    : l10n.settingsProvidersEditProvider,
               ),
               content: SizedBox(
                 width: 520,
@@ -261,7 +261,7 @@ class _ProvidersSettingsScreenState
                       TextField(
                         controller: name,
                         decoration: InputDecoration(
-                          labelText: 'Provider name',
+                          labelText: l10n.settingsProvidersNameLabel,
                           border: border,
                         ),
                       ),
@@ -269,7 +269,7 @@ class _ProvidersSettingsScreenState
                       TextField(
                         controller: baseUrl,
                         decoration: InputDecoration(
-                          labelText: 'Base URL',
+                          labelText: l10n.settingsProvidersBaseUrlLabel,
                           hintText: 'http://127.0.0.1:1234',
                           border: border,
                         ),
@@ -279,7 +279,7 @@ class _ProvidersSettingsScreenState
                         controller: apiKey,
                         obscureText: true,
                         decoration: InputDecoration(
-                          labelText: 'API key (optional)',
+                          labelText: l10n.settingsProvidersApiKeyOptional,
                           border: border,
                         ),
                       ),
@@ -287,7 +287,7 @@ class _ProvidersSettingsScreenState
                       TextField(
                         controller: modelId,
                         decoration: InputDecoration(
-                          labelText: 'Model ID',
+                          labelText: l10n.settingsProvidersModelIdLabel,
                           border: border,
                         ),
                       ),
@@ -296,7 +296,8 @@ class _ProvidersSettingsScreenState
                         controller: contextLength,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: 'Context length (optional)',
+                          labelText:
+                              l10n.settingsProvidersContextLengthOptional,
                           border: border,
                         ),
                       ),
@@ -327,7 +328,8 @@ class _ProvidersSettingsScreenState
                         controller: headers,
                         maxLines: 3,
                         decoration: InputDecoration(
-                          labelText: 'Custom headers (JSON, optional)',
+                          labelText:
+                              l10n.settingsProvidersCustomHeadersOptional,
                           hintText: '{"X-Project": "local"}',
                           border: border,
                         ),
@@ -336,7 +338,7 @@ class _ProvidersSettingsScreenState
                         style: _monochromeToggleStyle(
                           Theme.of(dialogContext).colorScheme,
                         ),
-                        title: const Text('Streaming'),
+                        title: Text(l10n.settingsProvidersStreaming),
                         value: streaming,
                         onChanged: (value) =>
                             setDialogState(() => streaming = value),
@@ -345,7 +347,7 @@ class _ProvidersSettingsScreenState
                         style: _monochromeToggleStyle(
                           Theme.of(dialogContext).colorScheme,
                         ),
-                        title: const Text('Vision support'),
+                        title: Text(l10n.computersVision),
                         value: supportsVision,
                         onChanged: (value) =>
                             setDialogState(() => supportsVision = value),
@@ -354,7 +356,7 @@ class _ProvidersSettingsScreenState
                         style: _monochromeToggleStyle(
                           Theme.of(dialogContext).colorScheme,
                         ),
-                        title: const Text('Tool support'),
+                        title: Text(l10n.computersTools),
                         value: supportsTools,
                         onChanged: (value) =>
                             setDialogState(() => supportsTools = value),
@@ -365,12 +367,12 @@ class _ProvidersSettingsScreenState
               ),
               actions: [
                 PocketActionButton(
-                  label: 'Cancel',
+                  label: l10n.cancel,
                   variant: PocketButtonVariant.secondary,
                   onPressed: () => Navigator.pop(dialogContext),
                 ),
                 PocketActionButton(
-                  label: 'Test and save',
+                  label: l10n.settingsProvidersTestAndSave,
                   onPressed: () async {
                     try {
                       final uri = Uri.tryParse(baseUrl.text.trim());
@@ -378,8 +380,8 @@ class _ProvidersSettingsScreenState
                           modelId.text.trim().isEmpty ||
                           uri == null ||
                           !UrlValidator.isHttpUrlString(baseUrl.text.trim())) {
-                        throw const FormatException(
-                          'Name, HTTP(S) Base URL, and Model ID are required.',
+                        throw FormatException(
+                          l10n.settingsProvidersRequiredFieldsError,
                         );
                       }
                       final parsedHeaders = headers.text.trim().isEmpty
@@ -391,8 +393,8 @@ class _ProvidersSettingsScreenState
                       final parsedContext = int.tryParse(typedContext);
                       if (typedContext.isNotEmpty &&
                           (parsedContext == null || parsedContext < 512)) {
-                        throw const FormatException(
-                          'Context length must be at least 512.',
+                        throw FormatException(
+                          l10n.settingsProvidersContextMinError,
                         );
                       }
                       final double? parsedInputPrice;
@@ -409,20 +411,22 @@ class _ProvidersSettingsScreenState
                         final trusted = await showGlassDialog<bool>(
                           context: dialogContext,
                           builder: (ctx) => GlassDialog.alert(
-                            title: const Text('Confirm remote data transfer'),
+                            title: Text(
+                              l10n.settingsProvidersConfirmTransferTitle,
+                            ),
                             content: Text(
-                              'Prompts, attachments, and model parameters may '
-                              'be sent to ${uri.host}. Continue only if you '
-                              'trust this operator.',
+                              l10n.settingsProvidersConfirmTransferBody(
+                                uri.host,
+                              ),
                             ),
                             actions: [
                               PocketActionButton(
-                                label: 'Cancel',
+                                label: l10n.cancel,
                                 variant: PocketButtonVariant.secondary,
                                 onPressed: () => Navigator.pop(ctx, false),
                               ),
                               PocketActionButton(
-                                label: 'Trust and test',
+                                label: l10n.settingsProvidersTrustAndTest,
                                 onPressed: () => Navigator.pop(ctx, true),
                               ),
                             ],
@@ -456,7 +460,9 @@ class _ProvidersSettingsScreenState
                         (model) => model.id == config.selectionId,
                       )) {
                         throw FormatException(
-                          'The endpoint did not report model ${config.modelId}.',
+                          l10n.settingsProvidersModelNotReported(
+                            config.modelId,
+                          ),
                         );
                       }
                       await ref
@@ -469,7 +475,9 @@ class _ProvidersSettingsScreenState
                       if (!dialogContext.mounted) return;
                       ScaffoldMessenger.of(dialogContext).showSnackBar(
                         SnackBar(
-                          content: Text('Provider validation failed: $error'),
+                          content: Text(
+                            l10n.settingsProvidersValidationFailed('$error'),
+                          ),
                           backgroundColor:
                               Theme.of(dialogContext).colorScheme.error,
                         ),
@@ -495,6 +503,7 @@ class _ProvidersSettingsScreenState
   }
 
   Future<void> _toggleLocalApiServer(bool enabled) async {
+    final l10n = AppLocalizations.of(context);
     final server = ref.read(openAiServerServiceProvider);
     if (!enabled) {
       await server.stopServer();
@@ -504,7 +513,7 @@ class _ProvidersSettingsScreenState
     final port = int.tryParse(_serverPortController.text);
     if (port == null || port < 0 || port > 65535) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid TCP port (0–65535).')),
+        SnackBar(content: Text(l10n.settingsProvidersInvalidPort)),
       );
       return;
     }
@@ -523,20 +532,16 @@ class _ProvidersSettingsScreenState
       final confirmed = await showGlassDialog<bool>(
         context: context,
         builder: (ctx) => GlassDialog.alert(
-          title: const Text('Expose API on the local network?'),
-          content: const Text(
-            'Other devices on this network may reach Blorple on this port '
-            'over plain HTTP. Use only on a trusted network and keep your '
-            'API key private.',
-          ),
+          title: Text(l10n.settingsProvidersExposeApiTitle),
+          content: Text(l10n.settingsProvidersExposeApiBody),
           actions: [
             PocketActionButton(
-              label: 'Cancel',
+              label: l10n.cancel,
               variant: PocketButtonVariant.secondary,
               onPressed: () => Navigator.pop(ctx, false),
             ),
             PocketActionButton(
-              label: 'Expose with API key',
+              label: l10n.settingsProvidersExposeWithKey,
               onPressed: () => Navigator.pop(ctx, true),
             ),
           ],
@@ -567,7 +572,7 @@ class _ProvidersSettingsScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Local API server could not start: $error'),
+          content: Text(l10n.settingsProvidersLocalApiStartFailed('$error')),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
@@ -578,19 +583,20 @@ class _ProvidersSettingsScreenState
     CodeEngineKind kind,
     String currentFolder,
   ) async {
+    final l10n = AppLocalizations.of(context);
     final ctrl = TextEditingController(text: currentFolder);
     try {
       final result = await showGlassDialog<String>(
         context: context,
         builder: (dialogCtx) => GlassDialog.alert(
-          title: Text('${kind.displayName} folder'),
+          title: Text(l10n.settingsProvidersAgentFolderTitle(kind.displayName)),
           content: TextField(
             controller: ctrl,
             autocorrect: false,
             enableSuggestions: false,
             style: const TextStyle(fontFamily: 'CascadiaMono', fontSize: 13),
             decoration: InputDecoration(
-              labelText: 'Working folder',
+              labelText: l10n.settingsProvidersWorkingFolderLabel,
               hintText: '~/workspace',
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(28),
@@ -599,12 +605,12 @@ class _ProvidersSettingsScreenState
           ),
           actions: [
             PocketActionButton(
-              label: 'Cancel',
+              label: l10n.cancel,
               variant: PocketButtonVariant.secondary,
               onPressed: () => Navigator.pop(dialogCtx),
             ),
             PocketActionButton(
-              label: 'Save',
+              label: l10n.projectSave,
               onPressed: () => Navigator.pop(dialogCtx, ctrl.text.trim()),
             ),
           ],
@@ -627,6 +633,7 @@ class _ProvidersSettingsScreenState
     List<AgentModelOption> models,
     String? currentModelId,
   ) async {
+    final l10n = AppLocalizations.of(context);
     String? probeError;
     if (models.isEmpty) {
       probeError = await _probeAgent(kind);
@@ -638,7 +645,8 @@ class _ProvidersSettingsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            probeError ?? 'No models reported by ${kind.displayName} yet.',
+            probeError ??
+                l10n.settingsProvidersNoModelsReported(kind.displayName),
           ),
           behavior: SnackBarBehavior.floating,
         ),
@@ -734,17 +742,18 @@ class _ProvidersSettingsScreenState
         (ollamaConnected ? 0 : 1) +
         disconnectedAgents.length;
 
+    final l10n = AppLocalizations.of(context);
     final toggleStyle = _monochromeToggleStyle(colors);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Providers',
+        title: l10n.settingsProvidersTitle,
         onBack: () => Navigator.pop(context),
         groupActions: false,
         actions: [
           AppIconButton(
-            tooltip: 'Add provider',
+            tooltip: l10n.settingsProvidersAddTooltip,
             onPressed: strictOffline ? null : () => _showRemoteProviderDialog(),
             icon: AppIcons.add,
             size: 19,
@@ -753,7 +762,7 @@ class _ProvidersSettingsScreenState
                 : colors.onSurface,
           ),
           IconButton(
-            tooltip: 'Refresh providers',
+            tooltip: l10n.settingsProvidersRefreshTooltip,
             onPressed: _isRefreshing ? null : _refreshAll,
             icon: _isRefreshing
                 ? SizedBox(
@@ -795,7 +804,7 @@ class _ProvidersSettingsScreenState
                   color: colors.onSurface,
                 ),
                 title: Text(
-                  AppLocalizations.of(context).computersTitle,
+                  l10n.computersTitle,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 trailing: Icon(
@@ -815,11 +824,12 @@ class _ProvidersSettingsScreenState
             options: [
               PocketSegmentOption(
                 value: _ProviderFilterTab.connected,
-                label: 'Connected ($connectedCount)',
+                label: l10n.settingsProvidersConnectedCount(connectedCount),
               ),
               PocketSegmentOption(
                 value: _ProviderFilterTab.notConnected,
-                label: 'Not connected ($disconnectedCount)',
+                label:
+                    l10n.settingsProvidersNotConnectedCount(disconnectedCount),
               ),
             ],
           ),
@@ -836,7 +846,7 @@ class _ProvidersSettingsScreenState
             if (connectedAgents.isEmpty &&
                 _loadingAgents &&
                 activeDevice != null) ...[
-              _SectionHeading(title: 'Coding Agents'),
+              _SectionHeading(title: l10n.settingsProvidersCodingAgents),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 28),
                 child: Center(
@@ -846,7 +856,7 @@ class _ProvidersSettingsScreenState
                     child: CircularProgressIndicator(
                       strokeWidth: 2.4,
                       color: colors.onSurface,
-                      semanticsLabel: 'Loading coding agents',
+                      semanticsLabel: l10n.settingsProvidersLoadingAgents,
                     ),
                   ),
                 ),
@@ -854,7 +864,7 @@ class _ProvidersSettingsScreenState
               const SizedBox(height: 16),
             ],
             if (connectedAgents.isNotEmpty) ...[
-              _SectionHeading(title: 'Coding Agents'),
+              _SectionHeading(title: l10n.settingsProvidersCodingAgents),
               for (final kind in connectedAgents) ...[
                 _ConnectedAgentCard(
                   kind: kind,
@@ -902,9 +912,9 @@ class _ProvidersSettingsScreenState
             // 4. Connected custom OpenAI-compatible providers
             if (_remoteProviders.isNotEmpty) ...[
               _SectionHeading(
-                title: 'OpenAI-compatible',
+                title: l10n.settingsProvidersOpenAiCompatible,
                 trailing: PocketActionButton(
-                  label: 'Add',
+                  label: l10n.connectorsAdd,
                   icon: LucideIcons.plus,
                   variant: PocketButtonVariant.secondary,
                   height: 34,
@@ -945,7 +955,7 @@ class _ProvidersSettingsScreenState
                                     existing: provider,
                                   ),
                           trailing: AppIconButton(
-                            tooltip: 'Delete provider',
+                            tooltip: l10n.settingsProvidersDeleteTooltip,
                             icon: AppIcons.deleteOutlineRounded,
                             color: colors.error,
                             onPressed: () async {
@@ -981,10 +991,10 @@ class _ProvidersSettingsScreenState
 
             if (disconnectedAgents.isNotEmpty) ...[
               _SectionHeading(
-                title: 'Coding Agents',
+                title: l10n.settingsProvidersCodingAgents,
                 trailing: !bridgeConnected
                     ? PocketActionButton(
-                        label: 'Connect Bridge',
+                        label: l10n.settingsProvidersConnectBridge,
                         icon: LucideIcons.terminal,
                         variant: PocketButtonVariant.secondary,
                         height: 34,
@@ -1024,7 +1034,7 @@ class _ProvidersSettingsScreenState
               const SizedBox(height: 18),
             ],
 
-            _SectionHeading(title: 'OpenAI-compatible'),
+            _SectionHeading(title: l10n.settingsProvidersOpenAiCompatible),
             GlassPanel(
               radius: 26,
               density: GlassDensity.regular,
@@ -1037,9 +1047,9 @@ class _ProvidersSettingsScreenState
                     size: 20,
                     color: colors.onSurface,
                   ),
-                  title: const Text(
-                    'Add OpenAI-compatible provider',
-                    style: TextStyle(fontWeight: FontWeight.w600),
+                  title: Text(
+                    l10n.settingsProvidersAddOpenAiCompatible,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   trailing: AppIcon(
                     AppIcons.chevronRight,
@@ -1054,7 +1064,7 @@ class _ProvidersSettingsScreenState
           ],
 
           // ── Local OpenAI-compatible API Server (moved from Privacy & Network) ──
-          _SectionHeading(title: 'OpenAI-compatible Local API'),
+          _SectionHeading(title: l10n.settingsProvidersLocalApiSection),
           _buildLocalApiCard(context, localApiServer, toggleStyle),
         ],
       ),
@@ -1067,6 +1077,7 @@ class _ProvidersSettingsScreenState
     required String defaultModel,
     bool showModelStoreAction = false,
   }) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final storage = ref.read(storageServiceProvider);
@@ -1109,7 +1120,9 @@ class _ProvidersSettingsScreenState
                           ),
                         ),
                         Text(
-                          isLocal ? 'On device' : 'Network host',
+                          isLocal
+                              ? l10n.settingsProvidersOnDevice
+                              : l10n.settingsProvidersNetworkHost,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -1119,7 +1132,9 @@ class _ProvidersSettingsScreenState
                   ),
                   ollamaAsync.when(
                     data: (conn) => _StatusPill(
-                      label: conn.isConnected ? 'Connected' : 'Disconnected',
+                      label: conn.isConnected
+                          ? l10n.computersConnected
+                          : l10n.settingsProvidersDisconnected,
                       active: conn.isConnected,
                     ),
                     loading: () => const SizedBox(
@@ -1127,8 +1142,8 @@ class _ProvidersSettingsScreenState
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
-                    error: (_, __) => const _StatusPill(
-                      label: 'Error',
+                    error: (_, __) => _StatusPill(
+                      label: l10n.errorLogError,
                       active: false,
                     ),
                   ),
@@ -1139,7 +1154,7 @@ class _ProvidersSettingsScreenState
                 Align(
                   alignment: Alignment.centerLeft,
                   child: PocketActionButton(
-                    label: 'Model Store',
+                    label: l10n.settingsProvidersModelStore,
                     icon: LucideIcons.store,
                     variant: PocketButtonVariant.secondary,
                     height: 34,
@@ -1156,7 +1171,7 @@ class _ProvidersSettingsScreenState
                       autocorrect: false,
                       keyboardType: TextInputType.url,
                       decoration: InputDecoration(
-                        labelText: 'Base URL',
+                        labelText: l10n.settingsProvidersBaseUrlLabel,
                         isDense: true,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(28),
@@ -1167,7 +1182,7 @@ class _ProvidersSettingsScreenState
                   ),
                   const SizedBox(width: 8),
                   PocketActionButton(
-                    label: 'Save',
+                    label: l10n.projectSave,
                     height: 40,
                     onPressed: () =>
                         _updateOllamaEndpoint(_ollamaUrlController.text),
@@ -1182,7 +1197,7 @@ class _ProvidersSettingsScreenState
                       child: SizedBox(
                         width: double.infinity,
                         child: PocketActionButton(
-                          label: 'Retry connection',
+                          label: l10n.settingsProvidersRetryConnection,
                           icon: LucideIcons.refreshCw,
                           height: 42,
                           onPressed: _refreshAll,
@@ -1194,7 +1209,7 @@ class _ProvidersSettingsScreenState
                     return Padding(
                       padding: const EdgeInsets.only(top: 12),
                       child: Text(
-                        'No Ollama models found.',
+                        l10n.settingsProvidersNoOllamaModels,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
@@ -1219,7 +1234,6 @@ class _ProvidersSettingsScreenState
                                 storage,
                                 model.name,
                               );
-                              final l10n = AppLocalizations.of(context);
                               final sizeText =
                                   '${(model.size / 1024 / 1024 / 1024).toStringAsFixed(1)} GB';
                               return ListTile(
@@ -1249,7 +1263,8 @@ class _ProvidersSettingsScreenState
                                     ),
                                     AppIconButton(
                                       icon: AppIcons.edit,
-                                      tooltip: 'Model settings',
+                                      tooltip: l10n
+                                          .settingsProvidersModelSettingsTooltip,
                                       size: 18,
                                       color: colors.onSurface,
                                       onPressed: () async {
@@ -1266,7 +1281,8 @@ class _ProvidersSettingsScreenState
                                     ),
                                     AppIconButton(
                                       icon: AppIcons.deleteOutline,
-                                      tooltip: 'Delete model',
+                                      tooltip: l10n
+                                          .settingsProvidersDeleteModelTooltip,
                                       size: 18,
                                       color: colors.error,
                                       onPressed: () async {
@@ -1332,7 +1348,7 @@ class _ProvidersSettingsScreenState
                   AppIcons.apiRounded,
                   color: colors.onSurface,
                 ),
-                title: const Text('Local API server'),
+                title: Text(l10n.settingsProvidersLocalApiServer),
                 subtitle: localApiServer.isRunning
                     ? Text(
                         '${_serverLocalhostOnly ? "127.0.0.1" : "0.0.0.0"}:${localApiServer.boundPort}',
@@ -1350,7 +1366,7 @@ class _ProvidersSettingsScreenState
                       enabled: !localApiServer.isRunning,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
-                        labelText: 'Port',
+                        labelText: l10n.settingsProvidersPortLabel,
                         isDense: true,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(28),
@@ -1363,7 +1379,7 @@ class _ProvidersSettingsScreenState
                     child: LiquidGlassToggleListTile(
                       contentPadding: EdgeInsets.zero,
                       style: toggleStyle,
-                      title: const Text('Localhost only'),
+                      title: Text(l10n.settingsProvidersLocalhostOnly),
                       value: _serverLocalhostOnly,
                       onChanged: localApiServer.isRunning
                           ? null
@@ -1379,7 +1395,7 @@ class _ProvidersSettingsScreenState
                 enabled: !localApiServer.isRunning,
                 keyboardType: TextInputType.url,
                 decoration: InputDecoration(
-                  labelText: 'Allowed browser origins',
+                  labelText: l10n.settingsProvidersAllowedOrigins,
                   hintText: 'http://localhost:5173',
                   isDense: true,
                   border: OutlineInputBorder(
@@ -1422,9 +1438,9 @@ class _ProvidersSettingsScreenState
                       AppIcons.keyRounded,
                       color: colors.onSurface,
                     ),
-                    title: const Text('Server API key'),
+                    title: Text(l10n.settingsProvidersServerApiKey),
                     trailing: PocketActionButton(
-                      label: 'Copy',
+                      label: l10n.settingsCopy,
                       icon: LucideIcons.copy,
                       variant: PocketButtonVariant.secondary,
                       height: 34,
@@ -1434,8 +1450,8 @@ class _ProvidersSettingsScreenState
                         );
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('API key copied'),
+                          SnackBar(
+                            content: Text(l10n.settingsProvidersApiKeyCopied),
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
@@ -1570,6 +1586,7 @@ class _ConnectedAgentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
@@ -1583,7 +1600,9 @@ class _ConnectedAgentCard extends StatelessWidget {
         models.where((m) => m.id == defaults.modelId).firstOrNull ??
             (models.isNotEmpty ? models.first : null);
     final modelLabel = selectedModel?.name ??
-        (defaults.modelId?.isNotEmpty == true ? defaults.modelId! : 'Auto');
+        (defaults.modelId?.isNotEmpty == true
+            ? defaults.modelId!
+            : l10n.settingsProvidersModelAuto);
 
     final reasoningLevels =
         selectedModel != null && selectedModel.reasoningLevels.isNotEmpty
@@ -1634,10 +1653,10 @@ class _ConnectedAgentCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const _StatusPill(label: 'Connected', active: true),
+                  _StatusPill(label: l10n.computersConnected, active: true),
                   const SizedBox(width: 6),
                   IconButton(
-                    tooltip: 'Sync models from backend',
+                    tooltip: l10n.settingsProvidersSyncModelsTooltip,
                     onPressed:
                         (probing || strictOffline) ? null : onRefreshModels,
                     icon: probing
@@ -1661,7 +1680,7 @@ class _ConnectedAgentCard extends StatelessWidget {
               // Working folder selector
               _AgentFieldRow(
                 icon: LucideIcons.folder,
-                label: 'Folder',
+                label: l10n.settingsProvidersFolderLabel,
                 value: folder,
                 monospace: true,
                 onTap: () => onEditFolder(folder),
@@ -1670,7 +1689,7 @@ class _ConnectedAgentCard extends StatelessWidget {
               // Backend model selector
               _AgentFieldRow(
                 icon: LucideIcons.cpu,
-                label: 'Model',
+                label: l10n.historyModelLabel,
                 value: modelLabel,
                 onTap: strictOffline
                     ? null
@@ -1684,7 +1703,7 @@ class _ConnectedAgentCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 2, bottom: 6),
                   child: Text(
-                    'Reasoning effort',
+                    l10n.settingsProvidersReasoningEffort,
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colors.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
@@ -1805,11 +1824,13 @@ class _DisconnectedAgentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final statusLabel = !bridgeConnected
-        ? 'Bridge offline'
-        : (descriptor?.availability.badgeLabel ?? 'Not installed');
+        ? l10n.settingsProvidersBridgeOffline
+        : (descriptor?.availability.badgeLabel ??
+            l10n.settingsProvidersNotInstalled);
     return ListTile(
       leading: _AgentLogoAvatar(kind: kind),
       title: Text(
@@ -1825,7 +1846,9 @@ class _DisconnectedAgentRow extends StatelessWidget {
         ),
       ),
       trailing: PocketActionButton(
-        label: bridgeConnected ? 'Setup' : 'Connect',
+        label: bridgeConnected
+            ? l10n.settingsProvidersSetup
+            : l10n.computersConnect,
         variant: PocketButtonVariant.secondary,
         height: 34,
         onPressed: onSetup,
@@ -1966,6 +1989,7 @@ class _ChatGptProviderCardState extends ConsumerState<_ChatGptProviderCard>
 
   Future<void> _signIn() async {
     if (_busy || widget.strictOffline) return;
+    final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
       final auth = ref.read(chatGptAuthServiceProvider);
@@ -1989,8 +2013,8 @@ class _ChatGptProviderCardState extends ConsumerState<_ChatGptProviderCard>
       ref.invalidate(unifiedModelsProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Signed in — Using ChatGPT plan'),
+        SnackBar(
+          content: Text(l10n.settingsProvidersChatGptSignedIn),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -2002,7 +2026,7 @@ class _ChatGptProviderCardState extends ConsumerState<_ChatGptProviderCard>
           content: Text(
             err is ChatGptSignInException
                 ? err.message
-                : 'ChatGPT sign-in failed: $err',
+                : l10n.settingsProvidersChatGptSignInFailed('$err'),
           ),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
@@ -2013,6 +2037,7 @@ class _ChatGptProviderCardState extends ConsumerState<_ChatGptProviderCard>
   }
 
   Future<void> _signOut() async {
+    final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
       await ref.read(chatGptAuthServiceProvider).signOut();
@@ -2020,8 +2045,8 @@ class _ChatGptProviderCardState extends ConsumerState<_ChatGptProviderCard>
       ref.invalidate(unifiedModelsProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Signed out of ChatGPT'),
+        SnackBar(
+          content: Text(l10n.settingsProvidersChatGptSignedOut),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -2032,6 +2057,7 @@ class _ChatGptProviderCardState extends ConsumerState<_ChatGptProviderCard>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final account = ref.watch(chatGptAccountProvider).value;
@@ -2078,10 +2104,15 @@ class _ChatGptProviderCardState extends ConsumerState<_ChatGptProviderCard>
                     ),
                   ),
                   if (signedIn)
-                    const _StatusPill(label: 'Signed in', active: true)
+                    _StatusPill(
+                      label: l10n.settingsProvidersSignedIn,
+                      active: true,
+                    )
                   else
                     PocketActionButton(
-                      label: widget.strictOffline ? 'Offline' : 'Continue',
+                      label: widget.strictOffline
+                          ? l10n.automationStatusBlocked
+                          : l10n.cloudContinue,
                       icon: LucideIcons.logIn,
                       variant: widget.strictOffline
                           ? PocketButtonVariant.secondary
@@ -2099,7 +2130,7 @@ class _ChatGptProviderCardState extends ConsumerState<_ChatGptProviderCard>
                   children: [
                     Expanded(
                       child: PocketActionButton(
-                        label: 'Manage usage',
+                        label: l10n.chatGptManageUsage,
                         icon: LucideIcons.externalLink,
                         variant: PocketButtonVariant.secondary,
                         height: 38,
@@ -2116,7 +2147,7 @@ class _ChatGptProviderCardState extends ConsumerState<_ChatGptProviderCard>
                     const SizedBox(width: 8),
                     Expanded(
                       child: PocketActionButton(
-                        label: 'Sign out',
+                        label: l10n.chatGptSignOut,
                         icon: LucideIcons.logOut,
                         variant: PocketButtonVariant.danger,
                         height: 38,
@@ -2150,6 +2181,7 @@ class _AgentModelSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
@@ -2180,7 +2212,7 @@ class _AgentModelSheet extends StatelessWidget {
                   ),
                 ),
                 GlassCloseCircleButton(
-                  tooltip: 'Close',
+                  tooltip: l10n.errorLogClose,
                   size: 40,
                   onTap: () => Navigator.pop(context),
                 ),
@@ -2202,7 +2234,9 @@ class _AgentModelSheet extends StatelessWidget {
                   else if (m.name != m.id)
                     m.id,
                   if (m.reasoningLevels.isNotEmpty)
-                    'Reasoning: ${m.reasoningLevels.join(', ')}',
+                    l10n.settingsProvidersReasoningLevels(
+                      m.reasoningLevels.join(', '),
+                    ),
                 ].join(' · ');
                 return Material(
                   color: selected
