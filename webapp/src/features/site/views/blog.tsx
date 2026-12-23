@@ -3835,7 +3835,7 @@ export function MobileAiHardwarePost() {
       breadcrumb="CPU vs GPU vs NPU vs TPU on mobile"
       lede="How mobile silicon, unified LPDDR5X RAM bandwidth, prefill vs decode bottlenecks, and runtimes like llama.cpp and LiteRT-LM determine local LLM speed on Android and iPhone."
       published="2026-12-08"
-      modified="2026-12-08"
+      modified="2026-12-28"
       schemaTitle="CPU vs GPU vs NPU vs TPU on Mobile: What Runs Local AI Models on Your Phone"
       schemaDescription="How CPU, GPU, NPU, and TPU run LLMs on Android and iPhone: unified LPDDR5X RAM bandwidth math, prefill vs decode bottlenecks, llama.cpp vs LiteRT-LM, Vulkan, QNN, and real phone speeds."
       relatedPaths={[
@@ -3860,6 +3860,18 @@ export function MobileAiHardwarePost() {
         {
           label: 'Qualcomm AI Engine Direct (QNN) overview',
           href: 'https://www.qualcomm.com/developer/software/qualcomm-ai-engine-direct-sdk',
+        },
+        {
+          label: 'LiteRT-LM overview and benchmarks',
+          href: 'https://developers.google.com/edge/litert-lm/overview',
+        },
+        {
+          label: 'llama.cpp on a Snapdragon NPU, 2026 study (arXiv:2605.27435)',
+          href: 'https://arxiv.org/html/2605.27435',
+        },
+        {
+          label: 'Blorple: CPU, GPU and NPU decision',
+          href: `${GITHUB_REPO}/blob/main/docs/GPU_AND_NPU.md`,
         },
         {
           label: 'Blorple Pixel 10 benchmarks',
@@ -4250,6 +4262,64 @@ Real-world chat     ≈ 14 – 22 tok/s (after KV cache reads, OS sharing & sync
           foreground keep-alive notification during long replies.
         </p>
 
+        <h2>Is the NPU faster than the CPU for a local LLM?</h2>
+        <p>
+          Less than the name suggests. A{' '}
+          <a
+            href="https://arxiv.org/html/2605.27435"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            2026 study
+          </a>{' '}
+          ran llama.cpp on the NPU of a Snapdragon 8 Gen 3. Whole replies were
+          written 1.05 to 1.20 times as fast as on the CPU. Reading the prompt
+          was slower: the main calculation took 1.27 to 1.62 times as long. With
+          a 3B model fully on the NPU, the battery drained 22% to 51% faster.
+        </p>
+        <p>
+          That is why we decided{' '}
+          <a
+            href={`${GITHUB_REPO}/blob/main/docs/GPU_AND_NPU.md`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            not to build our own NPU code
+          </a>
+          . LiteRT-LM can use an NPU when the model file was compiled for your
+          exact chip, and Blorple lets you choose that.
+        </p>
+
+        <h2>Test CPU vs GPU on your own phone</h2>
+        <p>
+          Somebody else&apos;s phone can only give you a guess. Blorple 1.0.69
+          has a comparison built in:
+        </p>
+        <ol>
+          <li>Download a small model from the Model Store.</li>
+          <li>
+            Open <strong>Settings</strong>, then{' '}
+            <strong>System, Benchmark &amp; Updates</strong>, then{' '}
+            <strong>Inference Benchmark</strong>.
+          </li>
+          <li>
+            Tap <strong>Compare CPU and GPU</strong> and leave the app open.
+          </li>
+        </ol>
+        <p>
+          It loads the model on each processor and first asks for the capital of
+          France, because some phone GPU drivers calculate wrong results without
+          reporting an error. Then it runs three rounds and shows the median
+          speed, the slowest round, the wait for the first word, memory use and
+          battery temperature. Your chat settings are put back afterwards.
+        </p>
+        <p>
+          If the GPU&apos;s first word comes much sooner and its answer is right,
+          use the GPU for documents. If the slowest round is far below the
+          median, your phone is getting warm, and a smaller model will help more
+          than another processor.
+        </p>
+
         <h2>How to pick the right model and backend for your phone</h2>
         <p>
           Match the model footprint to your free RAM—leaving ~2.5–3.5 GB for
@@ -4312,8 +4382,7 @@ Real-world chat     ≈ 14 – 22 tok/s (after KV cache reads, OS sharing & sync
 
       <Prose>
         <p>
-          Want to see exact numbers on your own hardware? Open{' '}
-          <strong>Settings › Benchmark</strong> inside Blorple or follow our{' '}
+          New to GGUF files? Follow our{' '}
           <Link href="/blog/run-gguf-models-on-android">
             GGUF Android setup guide
           </Link>{' '}

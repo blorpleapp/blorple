@@ -486,10 +486,10 @@ export const SITE_PAGES: SitePage[] = [
     group: 'Blog',
     priority: 0.9,
     changeFrequency: 'monthly',
-    lastModified: '2026-12-22',
+    lastModified: '2026-12-28',
     type: 'article',
     publishedTime: '2026-12-08',
-    modifiedTime: '2026-12-08',
+    modifiedTime: '2026-12-28',
     keywords: [
       'CPU vs GPU vs NPU vs TPU mobile',
       'how AI models run on mobile',
@@ -1205,25 +1205,6 @@ export const SITE_PAGES: SitePage[] = [
       'mcp server android',
       'npx mcp server phone',
       'stdio mcp android',
-    ],
-  },
-  {
-    path: '/blog/cpu-gpu-npu-local-llm-android',
-    title: 'CPU, GPU or NPU for a local LLM on Android?',
-    description:
-      'The GPU reads prompts much faster but writes only a little faster. Real CPU, GPU and NPU numbers for Android phones, and a five-minute test for yours.',
-    kicker: 'Guide',
-    group: 'Blog',
-    priority: 0.8,
-    changeFrequency: 'monthly',
-    lastModified: '2026-12-28',
-    type: 'article',
-    publishedTime: '2026-12-28',
-    modifiedTime: '2026-12-28',
-    keywords: [
-      'local llm android gpu',
-      'cpu vs gpu llm android',
-      'npu llm android',
     ],
   },
   {
