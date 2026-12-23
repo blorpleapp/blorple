@@ -447,12 +447,12 @@ export function FeaturesPage() {
               {
                 label: 'On-device runtimes',
                 value:
-                  'llama.cpp through llamadart (CPU by default; Android Vulkan backend is experimental and off) alongside LiteRT-LM (.litertlm) and legacy Cactus bundles.',
+                  'llama.cpp through llamadart (CPU by default; Android Vulkan backend is experimental and off) alongside LiteRT-LM (.litertlm).',
               },
               {
                 label: 'Model formats',
                 value:
-                  'GGUF (including any local .gguf file you import), LiteRT-LM (.litertlm), and legacy Cactus bundles.',
+                  'GGUF (including any local .gguf file you import) and LiteRT-LM (.litertlm).',
               },
               {
                 label: 'Starter models',
@@ -517,7 +517,7 @@ export function FeaturesPage() {
               {
                 label: 'Voice',
                 value:
-                  'A SHA-256-verified Whisper bundle for on-device transcription. Text-to-speech uses the phone’s installed speech engine, or an optional on-device neural TTS model.',
+                  'On-device transcription of recordings and audio files with SHA-256-verified Whisper Tiny (English, 42 MB, LiteRT-LM) or Qwen3-ASR 0.6B (972 MB, 30 languages, llama.cpp). Live chat dictation and hands-free voice mode use Android’s own speech service, which works offline only with an offline language pack. Text-to-speech uses the phone’s installed speech engine, or an optional on-device neural TTS model.',
               },
               {
                 label: 'Network boundary',
@@ -800,20 +800,23 @@ export function DocsPage() {
 
             <section id="voice">
               <p className="eyebrow">09 · Voice</p>
-              <h2>Dictate or talk.</h2>
+              <h2>Dictate, talk, or transcribe.</h2>
               <p>
                 Tap the microphone in the composer to dictate. With the
                 composer empty, the round voice button opens a hands-free
-                conversation. Transcription uses a SHA-256-verified Whisper
-                bundle that runs on the phone; text-to-speech uses your phone’s
+                conversation. Both use Android’s own speech service, not
+                Whisper, and work offline only when that service has an offline
+                language pack installed. Text-to-speech uses your phone’s
                 installed speech engine, which may have its own network
                 behaviour.
               </p>
               <p>
-                Whisper quality, voice barge-in and Bluetooth behaviour have
-                not been verified on a physical phone in the current
-                engineering notes. Try a short recording before relying on it
-                for anything important.
+                To transcribe recordings and audio files on the phone, open
+                Settings › Audio &amp; Speech and download SHA-256-verified
+                Whisper Tiny (English, 42 MB, LiteRT-LM) or Qwen3-ASR 0.6B
+                (972 MB, 30 languages, llama.cpp). Voice quality, barge-in and
+                Bluetooth behaviour have limited physical-phone verification, so
+                try a short recording before relying on them.
               </p>
             </section>
 
@@ -1088,10 +1091,9 @@ shasum -a 256 app-arm64-v8a-release.apk`}</code>
             </p>
             <h3>The download keeps failing</h3>
             <p>
-              Downloads need huggingface.co (or the Cactus catalog for legacy
-              bundles). A killed app can leave a partial file; retry and it
-              resumes. Starter downloads are checked against a pinned size and
-              SHA-256 before install.
+              Downloads need huggingface.co. A killed app can leave a partial
+              file; retry and it resumes. Starter downloads and speech models
+              are checked against a pinned size and SHA-256 before install.
             </p>
             <h3>Answers stop mid-thought</h3>
             <p>
@@ -1190,7 +1192,7 @@ export function DownloadPage() {
               <h2>arm64-v8a</h2>
               <p className="muted-note">
                 Most Android phones from the last several years. Includes the
-                llama.cpp and Cactus runtimes for on-device models.
+                llama.cpp and LiteRT-LM runtimes for on-device models.
               </p>
               <span className="asset-name">
                 {arm64?.name ?? 'No arm64 APK in this release'}
@@ -1337,7 +1339,7 @@ export function DownloadPage() {
                   <tr>
                     <th scope="col">Build</th>
                     <th scope="col">On-device llama.cpp</th>
-                    <th scope="col">Legacy Cactus</th>
+                    <th scope="col">On-device LiteRT-LM</th>
                     <th scope="col">Remote servers</th>
                     <th scope="col">Best for</th>
                   </tr>

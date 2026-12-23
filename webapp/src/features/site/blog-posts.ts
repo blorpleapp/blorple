@@ -33,6 +33,12 @@ const post = (
 ): BlogPostMeta => ({ category, minutes, topics });
 
 export const BLOG_POSTS: Record<string, BlogPostMeta> = {
+  '/blog/blorple-1-0-69': post('news', 4, 'servers', 'voice'),
+  '/blog/transcribe-audio-offline-android': post('guides', 6, 'voice', 'offline'),
+  '/blog/sillytavern-lorebook-android': post('guides', 6, 'offline', 'models'),
+  '/blog/chat-with-pc-models-from-phone': post('guides', 5, 'servers', 'offline'),
+  '/blog/npx-mcp-server-android': post('guides', 5, 'code', 'servers'),
+  '/blog/better-rag-answers-android': post('guides', 5, 'offline', 'verification'),
   '/blog/backup-ai-chats-android-supabase': post('privacy', 4, 'servers', 'offline'),
   '/blog/check-claude-code-codex-usage-limits-android': post('news', 3, 'code'),
   '/blog/blorple-1-0-68': post('news', 4, 'code', 'offline'),

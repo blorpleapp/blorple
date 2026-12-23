@@ -173,10 +173,10 @@ export function BestOfflineAiChatAppsAndroidPost() {
                 <td>Google Play, GitHub, Obtainium</td>
               </tr>
               <tr>
-                <th scope="row">Blorple 1.0.67</th>
+                <th scope="row">Blorple 1.0.69</th>
                 <td>GGUF (llama.cpp), LiteRT-LM</td>
                 <td>Yes, with citations</td>
-                <td>Offline Whisper input</td>
+                <td>Offline transcripts (Whisper Tiny, Qwen3-ASR); Android speech for dictation</td>
                 <td>Yes, free</td>
                 <td>MIT</td>
                 <td>GitHub APK (Google Play in testing)</td>
@@ -298,10 +298,11 @@ export function BestOfflineAiChatAppsAndroidPost() {
           </li>
         </ul>
         <p>
-          It also has offline Whisper voice input, an offline translator, a
-          Strict Offline mode that keeps every request on the phone, and a Code
-          mode that works with Termux. It also connects to Ollama, LM Studio and
-          MCP servers.
+          It also has on-device audio transcription (Whisper Tiny and
+          Qwen3-ASR), live dictation via Android&apos;s speech service, an
+          offline translator, a Strict Offline mode that keeps every request on
+          the phone, and a Code mode that works with Termux. It also connects to
+          Ollama, LM Studio and MCP servers.
         </p>
         <p>
           <strong>Missing:</strong> an iOS version and a public Google Play

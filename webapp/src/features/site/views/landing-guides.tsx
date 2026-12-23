@@ -119,7 +119,7 @@ export function OfflineAiChatAndroidPage() {
         data={webPageSchema({
           name: 'Offline AI chat app for Android: AI chat without internet',
           description:
-            'Run open GGUF and LiteRT-LM AI models completely offline on Android with Blorple (formerly PocketLLM Lite). Local PDF RAG, 59-language translator, Whisper voice and Strict Offline mode.',
+            'Run open GGUF and LiteRT-LM AI models offline on Android with Blorple. Local PDF RAG, 59-language translator, offline transcripts and Strict Offline mode.',
           path: '/use-cases/offline-ai-chat-android',
         })}
       />
@@ -237,11 +237,15 @@ export function OfflineAiChatAndroidPage() {
                   ),
                 },
                 {
-                  label: 'Voice dictation & Whisper',
+                  label: 'Audio transcripts & live dictation',
                   value: (
                     <>
-                      <span className="yes">100% offline</span> once the
-                      SHA-256-verified Whisper bundle is installed.
+                      <span className="yes">Offline transcripts</span> with
+                      SHA-256-verified Whisper Tiny (English, 42 MB, LiteRT-LM)
+                      or Qwen3-ASR 0.6B (972 MB, 30 languages, llama.cpp). Live
+                      chat dictation and voice mode use Android&apos;s own
+                      speech service, which works offline only with an offline
+                      language pack.
                     </>
                   ),
                 },
@@ -316,8 +320,10 @@ export function OfflineAiChatAndroidPage() {
                 </>,
                 <>
                   <strong>Download any optional offline packs on Wi-Fi.</strong>
-                  If you want offline voice transcription or translation, grab
-                  the Whisper bundle and language packs before disconnecting.
+                  For offline audio transcripts or translation, download Whisper
+                  Tiny (42 MB) or Qwen3-ASR 0.6B (972 MB) and your translation
+                  packs before disconnecting. For offline live dictation,
+                  install an offline pack in Android&apos;s speech settings.
                 </>,
                 <>
                   <strong>Turn on Strict Offline Mode.</strong>
@@ -546,7 +552,7 @@ export function RunLocalLlmAndroidPage() {
                 {
                   label: '12 GB+ RAM',
                   value:
-                    '3B–4B Q4_K_M or Q5_K_M models at full 4,096-token context, Gemma 4 E2B LiteRT-LM, plus concurrent Whisper transcription or PDF retrieval without frequent reloads.',
+                    '3B–4B Q4_K_M or Q5_K_M models at full 4,096-token context, Gemma 4 E2B LiteRT-LM, plus on-device audio transcription (Whisper Tiny or Qwen3-ASR) or PDF retrieval without frequent reloads.',
                 },
               ]}
             />
@@ -1052,7 +1058,7 @@ const CHATGPT_ALT_FAQ: Faq[] = [
   {
     question: 'Does Blorple have voice mode, PDF uploads and image generation like ChatGPT?',
     answer:
-      'Yes, locally. Blorple includes on-device Whisper dictation and hands-free voice conversation, offline PDF/TXT/Markdown/CSV RAG with citations, Stable Diffusion Image Studio (arm64), a 59-language offline translator, and Termux Code mode.',
+      'Yes, locally. Blorple includes on-device audio transcription (Whisper Tiny and Qwen3-ASR), live dictation and hands-free voice conversation via Android’s speech service, offline PDF/TXT/Markdown/CSV RAG with citations, Stable Diffusion Image Studio (arm64), a 59-language offline translator, and Termux Code mode.',
   },
   {
     question: 'Is Blorple available on iOS or Google Play?',
@@ -1187,8 +1193,10 @@ export function LocalChatGptAlternativePage() {
                   <tr>
                     <th scope="row">Voice, images &amp; translation</th>
                     <td>
-                      Offline Whisper voice, 59-language offline text/camera
-                      translator, on-device Stable Diffusion Image Studio.
+                      On-device audio transcription (Whisper Tiny and Qwen3-ASR),
+                      live dictation via Android&apos;s speech service,
+                      59-language offline text/camera translator, and on-device
+                      Stable Diffusion Image Studio.
                     </td>
                     <td>Cloud voice mode and cloud image generation.</td>
                   </tr>

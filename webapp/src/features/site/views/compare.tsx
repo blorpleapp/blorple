@@ -315,7 +315,7 @@ export function CompareHubPage() {
                   <tr>
                     <th scope="row">A complete, free, ad-free Android AI workspace</th>
                     <td>Blorple</td>
-                    <td>GGUF + LiteRT-LM, hybrid PDF RAG with citations, 59-language translator, Image Studio, Whisper + neural TTS, 20+ tools, MCP, /ui API server, Strict Offline, no paid tier.</td>
+                    <td>GGUF + LiteRT-LM, hybrid PDF RAG with citations, 59-language translator, Image Studio, offline transcripts (Whisper Tiny and Qwen3-ASR) + neural TTS, 20+ tools, MCP, /ui API server, Strict Offline, no paid tier.</td>
                   </tr>
                   <tr>
                     <th scope="row">Cross-platform store installs on iPhone and Android</th>
@@ -376,7 +376,7 @@ const POCKETPAL_FAQ: Faq[] = [
   {
     question: 'Does Blorple paywall voice or the local API server?',
     answer:
-      'No. Blorple has zero ads, no tracking SDK of its own, and zero paid Plus or Pro tier. Hands-free Whisper voice conversation, neural TTS, Image Studio, offline translation and the local OpenAI server + browser UI (/ui) are all free and open source.',
+      'No. Blorple has zero ads, no tracking SDK of its own, and zero paid Plus or Pro tier. On-device audio transcription, hands-free voice conversation, neural TTS, Image Studio, offline translation and the local OpenAI server + browser UI (/ui) are all free and open source.',
   },
 ];
 
@@ -452,7 +452,7 @@ export function PocketPalComparison() {
               },
               {
                 label: 'On-device runtimes',
-                us: 'llama.cpp (GGUF) + LiteRT-LM (.litertlm) + legacy Cactus bundles',
+                us: 'llama.cpp (GGUF) + LiteRT-LM (.litertlm)',
                 them: 'llama.cpp through llama.rn (GGUF); whisper.cpp and ONNX Runtime for voice',
               },
               {
@@ -472,7 +472,7 @@ export function PocketPalComparison() {
               },
               {
                 label: 'Voice & neural TTS',
-                us: 'SHA-256-verified Whisper dictation, hands-free voice conversation, audio transcription, system TTS and on-device neural TTS',
+                us: 'On-device audio transcription with SHA-256-verified Whisper Tiny (English, 42 MB) or Qwen3-ASR 0.6B (972 MB, 30 languages); live dictation and hands-free voice conversation via Android’s speech service; system TTS and on-device neural TTS',
                 them: 'On-device Whisper plus neural voices (Kokoro, Kitten, Supertonic, Phonon) or system TTS',
               },
               {
@@ -740,7 +740,7 @@ export function PocketLlmComparison() {
               },
               {
                 label: 'Runtime',
-                us: 'llama.cpp through llamadart (GGUF); LiteRT-LM (.litertlm) bundles; legacy Cactus bundles',
+                us: 'llama.cpp through llamadart (GGUF) and LiteRT-LM (.litertlm) bundles',
                 them: 'LiteRT and ONNX Runtime; GGUF and Hugging Face import on the Play build',
               },
               {
@@ -755,7 +755,7 @@ export function PocketLlmComparison() {
               },
               {
                 label: 'Voice',
-                us: 'On-device Whisper dictation and voice conversation; system TTS, plus optional on-device neural TTS models',
+                us: 'On-device audio transcription with Whisper Tiny (English, 42 MB) or Qwen3-ASR 0.6B (972 MB, 30 languages); live dictation and voice conversation via Android’s speech service; system TTS and optional on-device neural TTS models',
                 them: 'Offline multilingual Whisper dictation; audio-file transcription; native audio on compatible models',
               },
               {
@@ -941,7 +941,7 @@ const MLC_FAQ: Faq[] = [
   {
     question: 'Can Blorple load MLC models?',
     answer:
-      'No. MLC LLM uses model libraries compiled for a target device, not general GGUF files. Blorple loads GGUF through llama.cpp and legacy Cactus bundles. A model prepared for one runtime is not a drop-in file for the other.',
+      'No. MLC LLM uses model libraries compiled for a target device, not general GGUF files. Blorple loads GGUF through llama.cpp and .litertlm through LiteRT-LM. A model prepared for one runtime is not a drop-in file for the other.',
   },
   {
     question: 'Is MLC LLM faster than Blorple?',
@@ -1018,7 +1018,7 @@ export function MlcComparison() {
               },
               {
                 label: 'Model format',
-                us: 'GGUF through llama.cpp; legacy Cactus bundles',
+                us: 'GGUF through llama.cpp and .litertlm through LiteRT-LM',
                 them: 'Models converted and compiled into MLC libraries for the target device',
               },
               {
@@ -1303,7 +1303,7 @@ export function OllamaComparison() {
               },
               {
                 label: 'Model format',
-                us: 'GGUF through llama.cpp + LiteRT-LM (.litertlm) + legacy Cactus bundles',
+                us: 'GGUF through llama.cpp and LiteRT-LM (.litertlm)',
                 them: 'GGUF through its own runtime and model library',
               },
               {
@@ -1519,7 +1519,7 @@ const ROUNDUP_FAQ: Faq[] = [
   {
     question: 'What is the best free offline AI app for Android in 2026?',
     answer:
-      'For Android users who want everything unlocked with no paywall, Blorple is the most complete free open-source option: GGUF (llama.cpp) + LiteRT-LM models, hybrid PDF RAG with source citations, 20+ Android tools, MCP servers, Image Studio, 59-language offline translation, Whisper + neural TTS, an embedded /v1 API server with /ui web chat, Strict Offline traffic blocking and encrypted .pllm backups under the MIT licence.',
+      'For Android users who want everything unlocked with no paywall, Blorple is the most complete free open-source option: GGUF (llama.cpp) + LiteRT-LM models, hybrid PDF RAG with source citations, 20+ Android tools, MCP servers, Image Studio, 59-language offline translation, offline audio transcripts + neural TTS, an embedded /v1 API server with /ui web chat, Strict Offline traffic blocking and encrypted .pllm backups under the MIT licence.',
   },
   {
     question: 'Are these apps free?',
@@ -1543,9 +1543,9 @@ const ROUNDUP_TABLE = [
     name: 'Blorple',
     platforms: 'Android 7.0+',
     distribution: 'Production-signed GitHub APK (since v1.0.60)',
-    runtime: 'llama.cpp (GGUF) + LiteRT-LM + Cactus',
+    runtime: 'llama.cpp (GGUF) + LiteRT-LM',
     documents: 'PDF/TXT/MD/CSV hybrid RAG + citations + OCR',
-    voice: 'Whisper + hands-free voice + Neural TTS',
+    voice: 'Whisper Tiny / Qwen3-ASR transcripts, Android dictation, Neural TTS',
     price: 'Free, MIT, zero paid tier',
     best: 'Complete free offline AI workspace',
   },
@@ -1649,9 +1649,9 @@ export function BestOfflineAppsPage() {
                   SHA-256-pinned starters. Ships hybrid PDF/Markdown/CSV RAG
                   with citations, 20+ confirmed Android tools, MCP servers,
                   Image Studio (Stable Diffusion + background removal),
-                  59-language offline translation, Whisper + neural TTS, a
-                  built-in /v1 API + LAN /ui chat, Strict Offline blocking and
-                  encrypted .pllm backups.
+                  59-language offline translation, offline audio transcripts +
+                  neural TTS, a built-in /v1 API + LAN /ui chat, Strict Offline
+                  blocking and encrypted .pllm backups.
                 </p>
                 <p className="muted-note">
                   Scope: Android 7.0+ (production-signed GitHub APK; not yet on
@@ -1795,7 +1795,7 @@ export function BestOfflineAppsPage() {
                 Blorple. Every feature is unlocked with zero ads, no analytics of its own
                 and zero paid tier: dual GGUF + LiteRT-LM models, hybrid PDF RAG
                 with source citations, 59-language text &amp; camera translation,
-                Image Studio, Whisper + neural TTS, 20+ Android tools, MCP
+                Image Studio, offline audio transcripts + neural TTS, 20+ Android tools, MCP
                 servers, `/v1` API + `/ui` web chat, Strict Offline mode and
                 encrypted `.pllm` backups.
               </p>
@@ -1846,7 +1846,7 @@ export function BestOfflineAppsPage() {
                 zero subscriptions or paywalls, Blorple delivers the broadest
                 MIT-licensed feature set, combining GGUF + LiteRT-LM execution,
                 hybrid PDF RAG, 20+ Android tools, MCP servers, Image Studio,
-                59-language translation, Whisper + neural TTS, a local API + `/ui`
+                59-language translation, offline audio transcripts + neural TTS, a local API + `/ui`
                 browser chat and verifiable network controls. Pick PocketPal AI
                 if you need iOS or app-store updates, and pair with Ollama
                 whenever you want desktop GPU power.
@@ -2114,8 +2114,9 @@ export function PocketPalAlternativesPage() {
                   Free, MIT licensed and built for Android 7.0+. Blorple runs
                   both GGUF (<code>llama.cpp</code>) and LiteRT-LM models on
                   device. It includes offline PDF RAG with citations, offline
-                  Whisper voice, a 59-language offline translator, remote Ollama
-                  and OpenAI-compatible APIs, and{' '}
+                  audio transcription (Whisper Tiny and Qwen3-ASR), a
+                  59-language offline translator, remote Ollama and
+                  OpenAI-compatible APIs, and{' '}
                   <Link href="/code">Code mode</Link> paired with Termux,
                   Android Linux Terminal or SSH. Install via signed GitHub APKs
                   or join the{' '}
@@ -2549,7 +2550,7 @@ export function GoogleAiEdgeGalleryComparison() {
               },
               {
                 label: 'Vision & audio',
-                us: 'Vision inputs, Whisper dictation/transcription, hands-free voice and neural TTS',
+                us: 'Vision inputs, on-device transcription (Whisper Tiny and Qwen3-ASR), Android speech dictation and voice mode, and neural TTS',
                 them: 'Ask Image, Audio Scribe and instant media search',
               },
               {
@@ -3202,7 +3203,7 @@ export function LaylaComparison() {
               },
               {
                 label: 'Voice & TTS',
-                us: 'Offline Whisper dictation/transcription, hands-free voice and neural TTS',
+                us: 'On-device transcription (Whisper Tiny and Qwen3-ASR), Android speech dictation and voice mode, and neural TTS',
                 them: '100+ TTS voices for companion chat',
               },
               {

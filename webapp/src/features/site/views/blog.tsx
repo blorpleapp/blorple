@@ -1232,7 +1232,7 @@ export function AirplaneModeAiPost() {
       lede="See every Blorple feature that runs with Wi-Fi and mobile data off, and what you must download before leaving."
       published="2026-11-30"
       schemaTitle="Offline AI on Android: what works in airplane mode"
-      schemaDescription="Checklist of what runs inside Blorple with all radios turned off: GGUF and LiteRT-LM chat, PDF RAG, offline translation, Whisper audio transcription, and local tools."
+      schemaDescription="Checklist of what runs inside Blorple with all radios turned off: GGUF and LiteRT-LM chat, PDF RAG, offline translation, audio transcription, and local tools."
       relatedPaths={[
         '/blog/strict-offline-is-not-airplane-mode',
         '/blog/local-rag-pdf-android',
@@ -1258,15 +1258,15 @@ export function AirplaneModeAiPost() {
         <ul>
           <li>
             <strong>On-device chat (arm64-v8a and x86_64):</strong>{' '}
-            <code>.gguf</code> models run through <code>llama.cpp</code>,{' '}
-            <code>.litertlm</code> bundles run through LiteRT-LM, and legacy
-            bundles run through Cactus.
+            <code>.gguf</code> models run through <code>llama.cpp</code> and{' '}
+            <code>.litertlm</code> bundles run through LiteRT-LM.
           </li>
           <li>
             <strong>Local document RAG:</strong> imported text PDFs, TXT,
             Markdown, and CSV files stay searchable offline. Keyword search
-            needs no extra model; semantic and hybrid search run offline once an
-            embedding bundle is installed.
+            needs no extra model; semantic and hybrid search run offline once a{' '}
+            <code>llama.cpp</code> embedding model (BGE Small, Nomic Embed Text,
+            or EmbeddingGemma) is installed.
           </li>
           <li>
             <strong>59-language translator and camera OCR:</strong> works
@@ -1279,9 +1279,10 @@ export function AirplaneModeAiPost() {
             subject cutouts run without internet access.
           </li>
           <li>
-            <strong>Whisper audio transcription:</strong> Audio Workspace
-            transcribes voice recordings and audio files offline once the{' '}
-            <code>whisper-tiny</code> bundle is installed.
+            <strong>On-device audio transcription:</strong> Settings › Audio
+            &amp; Speech transcribes recordings and audio files offline once
+            SHA-256-verified Whisper Tiny (English, 42 MB, LiteRT-LM) or
+            Qwen3-ASR 0.6B (972 MB, 30 languages, llama.cpp) is installed.
           </li>
           <li>
             <strong>Local tools and encrypted backups:</strong> calculator,
@@ -1306,9 +1307,10 @@ export function AirplaneModeAiPost() {
             stays reachable.
           </li>
           <li>
-            <strong>Cloud speech voices:</strong> live chat dictation and
-            default TTS use Android&apos;s installed speech services unless an
-            offline voice pack or local neural TTS model is installed.
+            <strong>Live dictation, voice mode, and system TTS:</strong> live
+            chat dictation, hands-free voice mode, and default TTS use
+            Android&apos;s own speech services unless an offline language pack
+            or local neural TTS model is installed.
           </li>
         </ul>
 
@@ -1334,17 +1336,18 @@ export function GgufVsCactusPost() {
     <BlogArticle
       path="/blog/gguf-vs-cactus-bundles"
       kicker="Architecture"
-      muted="Inside our model runtimes: "
-      title="llama.cpp, LiteRT-LM, and Cactus."
-      breadcrumb="llama.cpp, LiteRT-LM & Cactus"
-      lede="Learn why Blorple moved from Cactus bundles to llama.cpp and LiteRT-LM, and how each APK split packages native runtimes."
+      muted="From Cactus to llama.cpp and LiteRT-LM: "
+      title="how Blorple's runtimes changed."
+      breadcrumb="From Cactus to llama.cpp and LiteRT-LM"
+      lede="Blorple started on Cactus, added llama.cpp and LiteRT-LM, and removed Cactus in 1.0.69. Here is why it changed and what to do with old bundles."
       published="2026-11-30"
-      schemaTitle="Why Blorple runs llama.cpp and LiteRT-LM instead of Cactus alone"
-      schemaDescription="Why Blorple pairs llama.cpp GGUF inference with LiteRT-LM (.litertlm) bundles while keeping legacy Cactus compatibility behind an adapter."
+      modified="2026-12-28"
+      schemaTitle="From Cactus to llama.cpp and LiteRT-LM in Blorple"
+      schemaDescription="Blorple started on Cactus, added llama.cpp and LiteRT-LM, and removed Cactus in 1.0.69. Why it changed and how to delete old bundles."
       relatedPaths={[
         '/blog/run-gguf-models-on-android',
+        '/blog/litertlm-vs-gguf',
         '/blog/building-flutter-on-device-llm-app',
-        '/blog/pixel-10-llama-cpp-benchmark',
         '/blog/run-gemma-4-on-android-offline',
       ]}
       sources={[
@@ -1359,63 +1362,84 @@ export function GgufVsCactusPost() {
     >
       <Prose>
         <p>
-          Blorple runs three local model formats on Android: standard{' '}
-          <code>.gguf</code> files through <code>llama.cpp</code> (
-          <code>llamadart</code>), <code>.litertlm</code> bundles through
-          LiteRT-LM, and legacy <code>config.txt</code> plus{' '}
-          <code>.weights</code> folders through the Cactus runtime.
+          Blorple now runs two on-device engines on Android:{' '}
+          <code>llama.cpp</code> (through <code>llamadart</code>) for{' '}
+          <code>.gguf</code> models, and LiteRT-LM for <code>.litertlm</code>{' '}
+          bundles. In version 1.0.69, Blorple removed the old Cactus engine
+          completely.
         </p>
 
-        <h2>Why Cactus alone hit a ceiling</h2>
+        <h2>How Blorple started on Cactus</h2>
         <p>
-          Early versions relied solely on Cactus Flutter 1.3 for local
-          inference. Upstream development on Cactus Flutter was archived in July
-          2026, while new open-weight releases shipped first on Hugging Face as
-          GGUF quantizations and LiteRT-LM mobile bundles.
+          Early versions of the app relied on Cactus Flutter 1.3 for local
+          chat, embeddings, and speech transcription. Cactus models used a{' '}
+          <code>config.txt</code> plus <code>.weights</code> folder layout from
+          the Cactus catalog.
         </p>
         <p>
-          To support new models without breaking existing installs, Blorple
-          kept Cactus behind a narrow adapter, made <code>llama.cpp</code> (via{' '}
-          <code>llamadart 0.21.0</code>) the default GGUF engine, and added
-          LiteRT-LM in v1.0.63.
+          Upstream development on Cactus Flutter was archived in July 2026.
+          Meanwhile, new open-weight models shipped first on Hugging Face as
+          standard GGUF files and <code>.litertlm</code> mobile bundles.
         </p>
 
-        <h2>What llama.cpp and LiteRT-LM add</h2>
-        <ul>
+        <h2>Adding llama.cpp and LiteRT-LM, then removing Cactus</h2>
+        <p>
+          Blorple made <code>llama.cpp</code> its default GGUF engine and added
+          LiteRT-LM in version 1.0.63. For a few releases, Cactus stayed behind
+          an adapter only for old model folders, embeddings, and Whisper.
+        </p>
+        <p>
+          In version 1.0.69, the remaining pieces moved over. Embedding models
+          (BGE Small, Nomic Embed Text, and EmbeddingGemma) now run on{' '}
+          <code>llama.cpp</code>. Audio transcription runs on Whisper Tiny
+          (English, 42 MB, LiteRT-LM) and Qwen3-ASR 0.6B (972 MB, 30 languages,{' '}
+          <code>llama.cpp</code>). With nothing left on Cactus, Blorple removed
+          the Cactus engine, dropped the Cactus catalog, and removed{' '}
+          <code>libcactus.so</code>, making the <code>arm64-v8a</code> APK
+          about 49 MB smaller.
+        </p>
+
+        <h2>What to do if you have old Cactus bundles</h2>
+        <p>
+          Nothing in Blorple 1.0.69 runs Cactus bundles. Your files are not
+          erased automatically; Blorple lists them as{' '}
+          <strong>Old format</strong> so you can free the space and switch:
+        </p>
+        <ol>
           <li>
-            <strong>Open model ecosystem:</strong> search Hugging Face directly
-            in the Model Store, pick from 10 SHA-256-pinned starter GGUF models,
-            load mobile <code>.litertlm</code> files such as Gemma 4 E2B, or
-            import weights from local storage.
+            Open <strong>Settings › Storage</strong> (or{' '}
+            <strong>Model Store</strong>).
           </li>
           <li>
-            <strong>Predictable context and RAM management:</strong>{' '}
-            <code>llama.cpp</code> defaults to a 4,096-token context window with
-            replies up to 2,048 tokens in chat (4,096 in Code mode) and retries
-            at 2,048 context if memory is tight.
+            Find any model marked <strong>Old format</strong> and tap{' '}
+            <strong>Delete</strong>.
           </li>
           <li>
-            <strong>Safe hardware defaults:</strong> GGUF models default to CPU
-            execution so phones stay stable across diverse GPU drivers, while
-            LiteRT-LM filters out incompatible desktop or browser bundles.
+            Open <strong>Model Store</strong> and download a{' '}
+            <code>.gguf</code> or <code>.litertlm</code> model instead.
           </li>
-        </ul>
+          <li>
+            If you had Knowledge Base documents indexed with an old embedding
+            model, download BGE Small, Nomic Embed Text, or EmbeddingGemma and
+            re-index those documents.
+          </li>
+        </ol>
 
         <h2>Which native libraries ship in each APK</h2>
         <ul>
           <li>
-            <strong><code>arm64-v8a</code>:</strong> includes{' '}
-            <code>llama.cpp</code>, LiteRT-LM support, and legacy{' '}
-            <code>libcactus.so</code> for modern 64-bit phones.
+            <strong><code>arm64-v8a</code>:</strong> ships{' '}
+            <code>llama.cpp</code> (<code>libllama.so</code>) and LiteRT-LM
+            libraries for modern 64-bit phones. No <code>libcactus.so</code>.
           </li>
           <li>
-            <strong><code>x86_64</code>:</strong> includes{' '}
-            <code>llama.cpp</code> for desktop Android emulators and x86
-            tablets.
+            <strong><code>x86_64</code>:</strong> ships{' '}
+            <code>llama.cpp</code> (<code>libllama.so</code>) for desktop
+            Android emulators and x86 tablets.
           </li>
           <li>
-            <strong><code>armeabi-v7a</code>:</strong> omits local model
-            runtimes and acts as a lightweight client for remote Ollama or
+            <strong><code>armeabi-v7a</code>:</strong> omits native model
+            runtimes and acts as a client for remote Ollama or
             OpenAI-compatible servers.
           </li>
         </ul>
@@ -1833,9 +1857,9 @@ export function BuildingFlutterLlmPost() {
         <h2>1. Adapter boundaries keep engines replaceable</h2>
         <p>
           Blorple started on Cactus Flutter 1.3 before that plugin was archived
-          in July 2026. Keeping Cactus behind its own adapter preserved Whisper
-          transcription and legacy model folders while new text and vision
-          models moved to <code>llama.cpp</code> and LiteRT-LM.
+          in July 2026. Keeping Cactus behind its own adapter let chat, vision,
+          embedding, and speech models move cleanly to <code>llama.cpp</code>{' '}
+          and LiteRT-LM until Cactus was removed in version 1.0.69.
         </p>
 
         <h2>2. Split-ABI APKs keep downloads lean</h2>
@@ -1846,8 +1870,8 @@ export function BuildingFlutterLlmPost() {
         <ul>
           <li>
             <strong><code>arm64-v8a</code>:</strong> ships{' '}
-            <code>libllama.so</code>, LiteRT-LM support, and legacy{' '}
-            <code>libcactus.so</code> for 64-bit Android phones.
+            <code>libllama.so</code> and LiteRT-LM libraries for 64-bit Android
+            phones, with no <code>libcactus.so</code>.
           </li>
           <li>
             <strong><code>x86_64</code>:</strong> ships <code>llama.cpp</code>{' '}
@@ -3049,16 +3073,16 @@ export function WhisperOfflineVoiceAndroidPost() {
       muted="Offline Whisper transcription "
       title="and voice dictation on Android."
       breadcrumb="Whisper & offline voice on Android"
-      lede="Transcribe voice recordings and audio files offline with Whisper Tiny in Blorple, and set up Android's speech engine for offline live dictation."
+      lede="Transcribe recordings and audio files offline with Whisper Tiny (42 MB) or Qwen3-ASR 0.6B (972 MB) with phrase times and editing, and set up Android's speech service for offline live dictation."
       published="2026-12-02"
-      schemaTitle="Offline Speech to Text on Android: Whisper Transcription and Dictation"
-      schemaDescription="How Blorple runs Whisper Tiny offline for voice recordings and audio files in Audio Workspace, and how live chat dictation uses Android's speech service."
+      modified="2026-12-28"
+      schemaTitle="Offline Voice on Android: Whisper, Qwen3-ASR and Dictation"
+      schemaDescription="Transcribe recordings offline with Whisper Tiny (42 MB) or Qwen3-ASR 0.6B (972 MB) with phrase times and editing, or set up Android offline dictation."
       relatedPaths={[
+        '/blog/transcribe-audio-offline-android',
         '/blog/offline-speech-to-text-android',
         '/blog/airplane-mode-ai-android-2026',
         '/blog/offline-translator-android',
-        '/blog/strict-offline-is-not-airplane-mode',
-        '/blog/local-rag-pdf-android',
       ]}
       sources={[
         {
@@ -3066,11 +3090,15 @@ export function WhisperOfflineVoiceAndroidPost() {
           href: 'https://github.com/openai/whisper',
         },
         {
+          label: 'Qwen3-ASR 0.6B GGUF on Hugging Face',
+          href: 'https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF',
+        },
+        {
           label: 'Android SpeechRecognizer API reference',
           href: 'https://developer.android.com/reference/android/speech/SpeechRecognizer',
         },
         {
-          label: 'Blorple Whisper audio transcription service',
+          label: 'Blorple audio transcription service',
           href: `${GITHUB_REPO}/blob/main/lib/services/audio_transcription_service.dart`,
         },
         {
@@ -3079,15 +3107,15 @@ export function WhisperOfflineVoiceAndroidPost() {
         },
       ]}
       ctaTitle="Transcribe audio on your own phone."
-      ctaBody="Install Whisper Tiny once on Wi-Fi and transcribe recordings inside the app sandbox with no cloud upload."
+      ctaBody="Download Whisper Tiny (42 MB) or Qwen3-ASR 0.6B (972 MB) once on Wi-Fi and transcribe recordings inside the app sandbox with no cloud upload."
     >
       <Prose>
         <p>
           People searching for offline voice AI on Android usually want one of
           two things: transcribing recorded voice memos and audio files on the
           device, or dictating live into a chat box without sending audio to a
-          cloud server. Blorple handles both, using two separate mechanisms you
-          should understand before going offline.
+          cloud server. Blorple handles both using two separate paths you should
+          understand before going offline.
         </p>
 
         <h2>Two separate voice paths in Blorple</h2>
@@ -3097,19 +3125,14 @@ export function WhisperOfflineVoiceAndroidPost() {
         headers={['Feature', 'Engine and offline behaviour']}
         rows={[
           {
-            label: 'Audio Workspace (recordings and files)',
-            value: (
-              <>
-                Runs OpenAI&apos;s <code>whisper-tiny</code> bundle directly on
-                the phone inside <code>models/whisper-tiny</code>. Works
-                completely offline once installed.
-              </>
-            ),
+            label: 'Settings › Audio & Speech (recordings and files)',
+            value:
+              'Runs SHA-256-verified Whisper Tiny (English, 42 MB, LiteRT-LM) or Qwen3-ASR 0.6B (972 MB, 30 languages, llama.cpp) directly on the phone. Works offline once downloaded, with phrase times and line editing.',
           },
           {
             label: 'Chat mic button and Voice Mode',
             value:
-              'Uses Android’s system SpeechRecognizer (speech_to_text). Offline operation depends on the speech engine and offline packs installed in Android settings.',
+              'Uses Android’s own SpeechRecognizer service, not Whisper. Offline operation depends on the speech engine and offline language packs installed in Android settings.',
           },
           {
             label: 'Spoken AI replies (TTS)',
@@ -3120,30 +3143,45 @@ export function WhisperOfflineVoiceAndroidPost() {
       />
 
       <Prose>
-        <h2>Transcribe recordings and audio files with Whisper Tiny</h2>
+        <h2>Transcribe recordings and audio files on the phone</h2>
+        <p>
+          Blorple 1.0.69 ships two SHA-256-verified on-device speech models.
+          Pick <strong>Whisper Tiny</strong> (English, 42 MB, LiteRT-LM) for
+          English audio and tight storage, or <strong>Qwen3-ASR 0.6B</strong>{' '}
+          (972 MB, 30 languages, <code>llama.cpp</code>) for other languages and
+          automatic language detection.
+        </p>
         <ol>
           <li>
-            Open <strong>Audio Workspace</strong> and tap Set up on the{' '}
-            <strong>Whisper Tiny speech model</strong> card while on Wi-Fi.
-            Blorple downloads and validates the bundle through its audited{' '}
-            <code>NetworkGateway</code> (silent background SDK downloads are
-            disabled in code).
+            Open <strong>Settings › Audio &amp; Speech</strong> and choose the
+            spoken language (or leave it on automatic).
           </li>
           <li>
-            Record a voice note directly in Audio Workspace or pick an existing{' '}
-            <code>.wav</code>, <code>.mp3</code>, <code>.m4a</code>,{' '}
-            <code>.aac</code>, or <code>.flac</code> file from storage.
+            Record a voice note in the app or pick an existing audio file from
+            storage. The first time you transcribe, Blorple offers to download
+            the speech model over Wi-Fi and verifies its SHA-256 hash.
           </li>
           <li>
-            Choose <strong>Auto Detect</strong> or lock one of eight languages
-            (English, Spanish, Chinese, Japanese, Korean, Hindi, German, or
-            French) and start transcription.
+            Watch lines stream in with a timestamp at the start of each phrase.
+            Blorple splits speech at pauses into pieces of at most 15 seconds so
+            the times match the audio and silence is skipped.
           </li>
           <li>
-            Copy the finished Markdown transcript to your clipboard or paste it
-            into a local chat for summarisation.
+            Tap any line to hear that moment. Search the text, tap{' '}
+            <strong>Edit text</strong> to fix a word or fill in a{' '}
+            <strong>Not understood</strong> line, create summary notes with
+            action items, add the transcript to Knowledge Base, or save as TXT,
+            Markdown, or SRT subtitles.
           </li>
         </ol>
+        <p>
+          For the full walkthrough of both models, pause-based timestamps,
+          resume on long files, notes and SRT export, read{' '}
+          <Link href="/blog/transcribe-audio-offline-android">
+            transcribe audio offline on Android
+          </Link>
+          .
+        </p>
 
         <h2>Keep live chat dictation and Voice Mode offline</h2>
         <p>
@@ -3165,14 +3203,17 @@ export function WhisperOfflineVoiceAndroidPost() {
         <h2>Practical limits to keep in mind</h2>
         <ul>
           <li>
-            <strong>Plain transcript output:</strong> the current{' '}
-            <code>whisper-tiny</code> runtime returns full transcript text and
-            processing time, without per-word timestamps or speaker diarization.
+            <strong>Phrase times, not per-word times:</strong> timestamps mark
+            where each spoken phrase starts (pieces up to 15 seconds), not each
+            word. <strong>Guess speaker changes</strong> compares voice pitch
+            and tone as a guess and does not name speakers.
           </li>
           <li>
-            <strong>Compact model accuracy:</strong> Whisper Tiny is fast and
-            small enough for phone RAM, so clear close-mic speech transcribes
-            much better than noisy rooms or overlapping voices.
+            <strong>Long files and memory:</strong> recordings can be up to 4
+            hours long, and <strong>Continue</strong> resumes from the last
+            finished phrase if stopped. When memory is tight, Blorple unloads
+            the chat model while transcribing without interrupting an active
+            reply.
           </li>
           <li>
             <strong>Hardware testing scope:</strong> the transcription pipeline
@@ -4261,8 +4302,8 @@ Real-world chat     ≈ 14 – 22 tok/s (after KV cache reads, OS sharing & sync
               <>
                 <code>Gemma 4 E2B / E4B</code> (LiteRT-LM with{' '}
                 <code>auto/gpu/npu</code>), 4B–8B <code>Q4_K_M</code> GGUFs at
-                8,192 context, plus simultaneous Whisper voice or Stable
-                Diffusion Image Studio.
+                8,192 context, plus on-device audio transcription (Whisper Tiny
+                or Qwen3-ASR) or Stable Diffusion Image Studio.
               </>
             ),
           },
