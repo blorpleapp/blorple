@@ -15,7 +15,6 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../services/inference_service.dart';
 import '../../../../services/compatibility_report.dart';
 import '../../../../services/device_spec_service.dart';
-import '../../../../services/llama_cpp_inference_service.dart';
 import '../../../../services/processor_comparison.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../chat/presentation/providers/models_provider.dart';
@@ -320,15 +319,9 @@ class BenchmarkNotifier extends Notifier<BenchmarkState> {
       phase: BenchmarkPhase.connecting,
     );
     try {
-      final service = await ref
-          .read(inferenceServiceFactoryProvider)
-          .chooseForModel(modelId);
-      if (service is! LlamaCppInferenceService) {
-        throw const InferenceError('This model does not run on the phone.');
-      }
       final device = ref.read(deviceSpecServiceProvider);
       final comparison = _comparison = ProcessorComparison(
-        service: service,
+        service: ref.read(inferenceServiceFactoryProvider).llamaCpp(),
         readDevice: () => device.getHardwareProfile(refresh: true),
       );
       final results = await comparison.run(
@@ -883,6 +876,14 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
             ],
             const SizedBox(height: 24),
 
+            if (state.phase == BenchmarkPhase.error) ...[
+              AppBanner(
+                kind: AppBannerKind.error,
+                liveRegion: true,
+                message: _statusText(l10n, state),
+              ),
+              const SizedBox(height: 24),
+            ],
             if (state.processors.isNotEmpty) ...[
               Text(
                 l10n.settingsBenchmarkProcessorTest,
