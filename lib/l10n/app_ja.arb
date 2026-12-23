@@ -879,6 +879,7 @@
   "settingsTurnOff": "オフにする",
   "settingsKeepOn": "オンのままにする",
   "settingsUpdateCheckError": "更新の確認中にエラーが発生しました: {error}",
+  "settingsVersion": "バージョン {version}",
   "settingsLatestVersion": "最新バージョンをご利用中です。",
   "settingsSystemUpdatesTitle": "システムと更新",
   "settingsInferenceBenchmark": "推論ベンチマーク",

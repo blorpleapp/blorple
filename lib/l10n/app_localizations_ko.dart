@@ -2945,6 +2945,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String settingsVersion(String version) {
+    return '버전 $version';
+  }
+
+  @override
   String get settingsLatestVersion => '최신 버전을 사용 중입니다.';
 
   @override

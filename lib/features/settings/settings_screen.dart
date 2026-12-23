@@ -172,7 +172,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ],
                               const SizedBox(height: 2),
                               Text(
-                                'Version $_version',
+                                l10n.settingsVersion(_version),
                                 style: theme.textTheme.labelSmall?.copyWith(
                                   color: colors.onSurfaceVariant.withValues(
                                     alpha: 0.72,
@@ -245,65 +245,70 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     title: l10n.settingsProvidersTitle,
                     onTap: () => _openScreen(const ProvidersSettingsScreen()),
                   ),
-                  LiquidGlassToggleListTile(
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 4,
-                    ),
-                    secondary: Icon(
-                      LucideIcons.feather,
-                      size: 20,
-                      color: colors.onSurface,
-                    ),
-                    title: Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            l10n.liteModeTitle,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w500,
-                              fontSize: 15.5,
+                  // Same gap between icon and title as the rows around it.
+                  ListTileTheme.merge(
+                    minLeadingWidth: 20,
+                    horizontalTitleGap: 14,
+                    child: LiquidGlassToggleListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
+                      secondary: Icon(
+                        LucideIcons.feather,
+                        size: 20,
+                        color: colors.onSurface,
+                      ),
+                      title: Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              l10n.liteModeTitle,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 15.5,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 8),
-                        const BetaBadge(),
-                      ],
+                          const SizedBox(width: 8),
+                          const BetaBadge(),
+                        ],
+                      ),
+                      style: monochromeToggleStyle,
+                      value: preset.isLite,
+                      onChanged: (enabled) async {
+                        HapticFeedback.selectionClick();
+                        await ref
+                            .read(performancePresetProvider.notifier)
+                            .toggleLite(enabled);
+                        if (!enabled || !context.mounted) return;
+                        final installedIds = ref
+                            .read(modelManagerProvider)
+                            .models
+                            .values
+                            .where((m) => m.status == DownloadStatus.downloaded)
+                            .map((m) => m.id);
+                        final smallest = suggestedLiteModelWhenNoneInstalled(
+                          preset: PerformancePreset.lite,
+                          installedModelIds: installedIds,
+                        );
+                        if (smallest == null) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              l10n.liteOfferSmallestModel(smallest.name),
+                            ),
+                            behavior: SnackBarBehavior.floating,
+                            action: SnackBarAction(
+                              label: l10n.liteOfferDownloadAction,
+                              onPressed: () {
+                                if (mounted) _open('/settings/model-catalog');
+                              },
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                    style: monochromeToggleStyle,
-                    value: preset.isLite,
-                    onChanged: (enabled) async {
-                      HapticFeedback.selectionClick();
-                      await ref
-                          .read(performancePresetProvider.notifier)
-                          .toggleLite(enabled);
-                      if (!enabled || !context.mounted) return;
-                      final installedIds = ref
-                          .read(modelManagerProvider)
-                          .models
-                          .values
-                          .where((m) => m.status == DownloadStatus.downloaded)
-                          .map((m) => m.id);
-                      final smallest = suggestedLiteModelWhenNoneInstalled(
-                        preset: PerformancePreset.lite,
-                        installedModelIds: installedIds,
-                      );
-                      if (smallest == null) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            l10n.liteOfferSmallestModel(smallest.name),
-                          ),
-                          behavior: SnackBarBehavior.floating,
-                          action: SnackBarAction(
-                            label: l10n.liteOfferDownloadAction,
-                            onPressed: () {
-                              if (mounted) _open('/settings/model-catalog');
-                            },
-                          ),
-                        ),
-                      );
-                    },
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.bookOpen,

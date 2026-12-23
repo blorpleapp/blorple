@@ -1143,6 +1143,8 @@
   "settingsKeepOn": "Keep On",
   "settingsUpdateCheckError": "Error checking for updates: {error}",
   "@settingsUpdateCheckError": {"placeholders": {"error": {"type": "String"}}},
+  "settingsVersion": "Version {version}",
+  "@settingsVersion": {"placeholders": {"version": {"type": "String"}}},
   "settingsLatestVersion": "You are on the latest version.",
   "settingsSystemUpdatesTitle": "System & Updates",
   "settingsInferenceBenchmark": "Inference Benchmark",

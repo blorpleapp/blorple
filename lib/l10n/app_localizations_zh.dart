@@ -2917,6 +2917,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String settingsVersion(String version) {
+    return '版本 $version';
+  }
+
+  @override
   String get settingsLatestVersion => '当前已是最新版本。';
 
   @override

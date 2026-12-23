@@ -3011,6 +3011,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String settingsVersion(String version) {
+    return 'संस्करण $version';
+  }
+
+  @override
   String get settingsLatestVersion => 'आप नवीनतम संस्करण पर हैं।';
 
   @override

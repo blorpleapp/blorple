@@ -3009,6 +3009,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String settingsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
   String get settingsLatestVersion => 'You are on the latest version.';
 
   @override

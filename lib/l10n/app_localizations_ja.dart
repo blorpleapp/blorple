@@ -2945,6 +2945,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String settingsVersion(String version) {
+    return 'バージョン $version';
+  }
+
+  @override
   String get settingsLatestVersion => '最新バージョンをご利用中です。';
 
   @override

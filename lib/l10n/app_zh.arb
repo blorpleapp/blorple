@@ -879,6 +879,7 @@
   "settingsTurnOff": "关闭",
   "settingsKeepOn": "保持开启",
   "settingsUpdateCheckError": "检查更新出错：{error}",
+  "settingsVersion": "版本 {version}",
   "settingsLatestVersion": "当前已是最新版本。",
   "settingsSystemUpdatesTitle": "系统与更新",
   "settingsInferenceBenchmark": "推理性能测试",

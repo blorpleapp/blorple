@@ -879,6 +879,7 @@
   "settingsTurnOff": "Desactivar",
   "settingsKeepOn": "Mantener activado",
   "settingsUpdateCheckError": "Error al buscar actualizaciones: {error}",
+  "settingsVersion": "Versión {version}",
   "settingsLatestVersion": "Ya tienes la última versión.",
   "settingsSystemUpdatesTitle": "Sistema y actualizaciones",
   "settingsInferenceBenchmark": "Prueba de inferencia",

@@ -879,6 +879,7 @@
   "settingsTurnOff": "बंद करें",
   "settingsKeepOn": "चालू रखें",
   "settingsUpdateCheckError": "अपडेट जाँचने में त्रुटि: {error}",
+  "settingsVersion": "संस्करण {version}",
   "settingsLatestVersion": "आप नवीनतम संस्करण पर हैं।",
   "settingsSystemUpdatesTitle": "सिस्टम और अपडेट",
   "settingsInferenceBenchmark": "इंफ़रेंस बेंचमार्क",
