@@ -17,16 +17,16 @@ void main() {
         ),
       ),
     );
-    expect(find.bySemanticsLabel(RegExp('Chat behind')), findsOneWidget);
+    expect(find.semantics.byLabel(RegExp('Chat behind')), findsOne);
 
     controller.open();
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel(RegExp('Model Store')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('Chat behind')), findsNothing);
+    expect(find.semantics.byLabel(RegExp('Model Store')), findsOne);
+    expect(find.semantics.byLabel(RegExp('Chat behind')), findsNothing);
 
     controller.close();
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel(RegExp('Chat behind')), findsOneWidget);
+    expect(find.semantics.byLabel(RegExp('Chat behind')), findsOne);
     handle.dispose();
   });
 }
