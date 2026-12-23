@@ -116,4 +116,17 @@ void main() {
     expect(forced('how do I create an automation?'), isNull);
     expect(forced('make a project plan for the launch'), isNull);
   });
+
+  test('a question about a document does not read the phone', () {
+    Set<String> tools(String text) => classifier.classify(text).tools;
+    expect(
+      tools('According to my document, which Android version is needed?'),
+      {'local_rag_search'},
+    );
+    expect(tools('Which Android version do I have?'), contains('system_info'));
+    expect(
+      tools('Does my phone have the storage my document asks for?'),
+      containsAll(['local_rag_search', 'system_info']),
+    );
+  });
 }

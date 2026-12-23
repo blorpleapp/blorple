@@ -65,6 +65,9 @@ class TurnIntentClassifier {
       r'```|\b(def|class|function|import|SELECT|const|var|let)\b|[{};]\s*$',
       multiLine: true);
 
+  static final RegExp _thisDevice =
+      RegExp(r'\b(my|this) (phone|device|battery)\b', caseSensitive: false);
+
   static final Map<String, RegExp> _toolPatterns = {
     'calculator': RegExp(
       r'\d\s*[-+*/x×÷^%]\s*\d|\b(calculate|calculation|compute|sum of|square root|sqrt|percent(age)? of|how much is|what is \d)\b',
@@ -221,6 +224,11 @@ class TurnIntentClassifier {
       for (final entry in _toolPatterns.entries)
         if (entry.value.hasMatch(source)) entry.key,
     };
+    // "According to my document, which Android version…" asks the document, not
+    // the phone.
+    if (tools.contains('local_rag_search') && !_thisDevice.hasMatch(source)) {
+      tools.removeAll(const {'system_info', 'device_telemetry'});
+    }
     final wantsWeb = _web.hasMatch(source) ||
         (source.contains('?') && source.split(RegExp(r'\s+')).length >= 4);
     String? forcedTool;

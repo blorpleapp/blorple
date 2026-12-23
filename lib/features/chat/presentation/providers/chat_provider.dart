@@ -1948,9 +1948,14 @@ class ChatNotifier extends Notifier<ChatState> {
           : {for (final tool in mcpTools) tool.id};
       final askedFolders = !isLocalModel ||
           FolderConnectorService.isAskedFor(recentAsks.join('\n'), folders);
+      // The Knowledge Base was searched for this message already. A second
+      // search costs an on-device model a whole extra round.
+      final wanted = isLocalModel && ragAttempted
+          ? intent.tools.difference(const {'local_rag_search'})
+          : intent.tools;
       final allowedTools = <String>{
         for (final id in permittedTools)
-          if (intent.tools.contains(id) ||
+          if (wanted.contains(id) ||
               (effectiveUseWebSearch &&
                   intent.wantsWeb &&
                   ToolPermissionStore.webSearchToolIds.contains(id)) ||
