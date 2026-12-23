@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pocketllm_lite/core/theme/app_theme.dart';
 import 'package:pocketllm_lite/features/splash/splash_screen.dart';
 import 'package:pocketllm_lite/features/splash/widgets/botanical_matrix_splash.dart';
 
@@ -125,6 +126,15 @@ void main() {
       expect(a.shouldRepaint(b), isFalse);
       expect(a.shouldRepaint(c), isTrue);
     });
+  });
+
+  test('the navigation bar is see-through in both themes', () {
+    for (final brightness in Brightness.values) {
+      expect(
+        AppTheme.systemUiOverlayStyle(brightness).systemNavigationBarColor,
+        Colors.transparent,
+      );
+    }
   });
 
   group('SplashScreen', () {

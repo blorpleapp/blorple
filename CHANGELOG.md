@@ -77,6 +77,7 @@ We use a specific versioning pattern:
 
 ### Fixed
 - **The opening flower blooms in full.** When the phone was busy starting the app, part of the bloom was skipped. It now waits and carries on.
+- **No black strip at the bottom on Android 14 and older.** The app now shows behind the navigation bar on the opening flower and every other screen.
 - A small on-device model no longer answers "When does it run?" with the current time when your document has the answer.
 - A question such as "When does the pump run every morning?" no longer opens the automation form.
 - A question that names your folder now searches that folder with small on-device models, and the search finds a note even when one word of the search is not in it.
