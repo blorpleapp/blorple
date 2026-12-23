@@ -150,6 +150,7 @@ class _IncreaseContextSheetState extends ConsumerState<_IncreaseContextSheet> {
   int _projectorBytes = 0;
   bool _isLocal = false;
   bool _isLiteRtLm = false;
+  bool _gpuFreezes = false;
   bool _loadingInfo = true;
   bool _applying = false;
 
@@ -267,8 +268,11 @@ class _IncreaseContextSheetState extends ConsumerState<_IncreaseContextSheet> {
       }
     }
 
+    final gpuFreezes = isLocal && await llama.gpuFreezes;
+
     if (!mounted) return;
     setState(() {
+      _gpuFreezes = gpuFreezes;
       _device = device;
       _header = header;
       _modelBytes = modelBytes;
@@ -432,7 +436,8 @@ class _IncreaseContextSheetState extends ConsumerState<_IncreaseContextSheet> {
             ),
           ),
           PocketGlassSegmentedControl<ComputeDevice>(
-            selected: (!_isLiteRtLm && _selectedDevice == ComputeDevice.npu)
+            selected: (!_isLiteRtLm && _selectedDevice == ComputeDevice.npu) ||
+                    (_gpuFreezes && _selectedDevice == ComputeDevice.gpu)
                 ? ComputeDevice.auto
                 : _selectedDevice,
             height: 44,
@@ -445,10 +450,11 @@ class _IncreaseContextSheetState extends ConsumerState<_IncreaseContextSheet> {
                 value: ComputeDevice.cpu,
                 label: 'CPU',
               ),
-              const PocketSegmentOption(
-                value: ComputeDevice.gpu,
-                label: 'GPU',
-              ),
+              if (!_gpuFreezes)
+                const PocketSegmentOption(
+                  value: ComputeDevice.gpu,
+                  label: 'GPU',
+                ),
               if (_isLiteRtLm)
                 const PocketSegmentOption(
                   value: ComputeDevice.npu,

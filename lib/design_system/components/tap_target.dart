@@ -12,40 +12,59 @@ class TapTarget extends StatelessWidget {
   const TapTarget({
     super.key,
     this.alignment = Alignment.center,
+    this.width = size,
     required this.child,
   });
+
+  /// For a row of small icons that belong together, such as the actions under
+  /// a reply: full height, but close to each other. With a screen reader on
+  /// they get the full width too.
+  TapTarget.inRow(
+    BuildContext context, {
+    super.key,
+    required this.child,
+  })  : alignment = Alignment.centerLeft,
+        width = MediaQuery.accessibleNavigationOf(context) ? size : 32;
 
   static const double size = 48;
 
   final Alignment alignment;
+  final double width;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => Semantics(
         container: true,
-        child: _TapTargetBox(alignment: alignment, child: child),
+        child: _TapTargetBox(alignment: alignment, width: width, child: child),
       );
 }
 
 class _TapTargetBox extends SingleChildRenderObjectWidget {
-  const _TapTargetBox({required this.alignment, super.child});
+  const _TapTargetBox({
+    required this.alignment,
+    required this.width,
+    super.child,
+  });
 
   final Alignment alignment;
+  final double width;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderTapTargetBox(alignment);
+      _RenderTapTargetBox(alignment, width);
 
   @override
   void updateRenderObject(
     BuildContext context,
     _RenderTapTargetBox renderObject,
   ) =>
-      renderObject.alignment = alignment;
+      renderObject
+        ..alignment = alignment
+        ..width = width;
 }
 
 class _RenderTapTargetBox extends RenderShiftedBox {
-  _RenderTapTargetBox(this._alignment) : super(null);
+  _RenderTapTargetBox(this._alignment, this._width) : super(null);
 
   Alignment _alignment;
   set alignment(Alignment value) {
@@ -54,13 +73,20 @@ class _RenderTapTargetBox extends RenderShiftedBox {
     markNeedsLayout();
   }
 
+  double _width;
+  set width(double value) {
+    if (value == _width) return;
+    _width = value;
+    markNeedsLayout();
+  }
+
   @override
   double computeMinIntrinsicWidth(double height) =>
-      math.max(super.computeMinIntrinsicWidth(height), TapTarget.size);
+      math.max(super.computeMinIntrinsicWidth(height), _width);
 
   @override
   double computeMaxIntrinsicWidth(double height) =>
-      math.max(super.computeMaxIntrinsicWidth(height), TapTarget.size);
+      math.max(super.computeMaxIntrinsicWidth(height), _width);
 
   @override
   double computeMinIntrinsicHeight(double width) =>
@@ -73,14 +99,14 @@ class _RenderTapTargetBox extends RenderShiftedBox {
   /// A minimum up to the target size is met by this box, not by the child.
   BoxConstraints _childConstraints(BoxConstraints constraints) =>
       constraints.copyWith(
-        minWidth: constraints.minWidth <= TapTarget.size ? 0 : null,
+        minWidth: constraints.minWidth <= _width ? 0 : null,
         minHeight: constraints.minHeight <= TapTarget.size ? 0 : null,
       );
 
   Size _sizeFor(BoxConstraints constraints, Size child) =>
       constraints.constrain(
         Size(
-          math.max(child.width, TapTarget.size),
+          math.max(child.width, _width),
           math.max(child.height, TapTarget.size),
         ),
       );

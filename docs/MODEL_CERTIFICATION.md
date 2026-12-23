@@ -34,6 +34,8 @@ Every question runs once at temperature 0, with a context of 2,048 tokens. This 
 | --- | ---: | ---: | ---: | --- | --- | --- | --- |
 | SmolLM2-360M-Instruct-Q4_K_M | 271 MB | 0.4 GB | 4 GB | Computer (windows) | No | No | Yes |
 | Qwen3-0.6B-Q4_K_M | 397 MB | 0.8 GB | 4 GB | Computer (windows) | Yes | Yes | Yes |
+| Qwen3.5-0.8B-Q4_K_M | 533 MB | 1.0 GB | 4 GB | Computer (windows) | Yes | Yes | Yes |
+| LFM2.5-1.2B-Instruct-Q4_K_M | 731 MB | 0.9 GB | 4 GB | Computer (windows) | Yes | No | Yes |
 | gemma-3-1b-it-Q4_K_M | 806 MB | 1.3 GB | 4 GB | Computer (windows) | Yes | No | Yes |
 | Llama-3.2-1B-Instruct-Q4_K_M | 808 MB | 1.0 GB | 4 GB | Computer (windows) | No | No | Yes |
 | Qwen3-1.7B-Q4_K_M | 1,107 MB | 1.4 GB | 4 GB | Computer (windows) | Yes | Yes | Yes |

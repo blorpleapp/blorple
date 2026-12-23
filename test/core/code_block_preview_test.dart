@@ -19,5 +19,14 @@ void main() {
     ));
 
     expect(find.byTooltip('Preview'), findsOneWidget);
+    final block = tester.widget<Container>(
+      find
+          .descendant(
+            of: find.byType(PocketCodeBlock).last,
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    expect((block.decoration! as BoxDecoration).color!.a, 1);
   });
 }

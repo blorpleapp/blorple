@@ -239,6 +239,7 @@ class LlamaCppInferenceService
   final Future<Directory> Function()? _modelsDirectoryOverride;
   final LlamaTemplatedEngineLoader _loader;
   final ChatTemplatePreset Function(String modelId)? _chatTemplateResolver;
+  final Future<String> Function() _vulkanDriver;
   LoadRecoveryGuard? _recoveryGuard;
   LoadRecoveryEvent? _lastRecoveryEvent;
 
@@ -365,7 +366,9 @@ class LlamaCppInferenceService
     LlamaConfiguredEngineLoader? configuredLoader,
     LlamaTemplatedEngineLoader? templatedLoader,
     ChatTemplatePreset Function(String modelId)? chatTemplateResolver,
-  })  : _errorLogService = errorLogService,
+    Future<String> Function()? vulkanDriver,
+  })  : _vulkanDriver = vulkanDriver ?? _readVulkanDriver,
+        _errorLogService = errorLogService,
         _contextSize = contextSize,
         _cacheTypeK = cacheTypeK,
         _cacheTypeV = cacheTypeV,
@@ -400,6 +403,29 @@ class LlamaCppInferenceService
                             chatTemplate}) =>
                         loader(path, ctx, proj)
                     : _defaultLoader));
+
+  static Future<String> _readVulkanDriver() async {
+    if (!Platform.isAndroid) return '';
+    try {
+      final result = await Process.run('getprop', ['ro.hardware.vulkan']);
+      return '${result.stdout}'.trim();
+    } catch (_) {
+      return '';
+    }
+  }
+
+  /// Whether models must stay off the GPU of this phone. On PowerVR (the
+  /// Pixel 10) the driver can hang during a reply. Nothing fails that could be
+  /// caught: the screen freezes and the phone has to be restarted.
+  late final Future<bool> gpuFreezes = _vulkanDriver()
+      .then((driver) => driver.toLowerCase().contains('powervr'));
+
+  /// [device], or the CPU where the GPU could freeze the phone. "Auto" counts
+  /// too, because LiteRT-LM starts with the GPU.
+  Future<ComputeDevice> _safeDevice(ComputeDevice device) async =>
+      device != ComputeDevice.npu && await gpuFreezes
+          ? ComputeDevice.cpu
+          : device;
 
   Future<LoadRecoveryGuard> _resolveRecoveryGuard() async {
     final existing = _recoveryGuard;
@@ -822,7 +848,7 @@ class LlamaCppInferenceService
             projector.path,
             cacheTypeK: loadKv,
             cacheTypeV: loadKv,
-            computeDevice: loadDevice,
+            computeDevice: await _safeDevice(loadDevice),
             isLiteRtLm: false,
             chatTemplate: chatTemplateSource,
           );
@@ -834,13 +860,13 @@ class LlamaCppInferenceService
       if (_engine == null) {
         final model = location;
         _engine = await _loadOrFallBack(
-          (context, device) => _loader(
+          (context, device) async => _loader(
             model.file.path,
             context,
             null,
             cacheTypeK: loadKv,
             cacheTypeV: loadKv,
-            computeDevice: device,
+            computeDevice: await _safeDevice(device),
             isLiteRtLm: model.isLiteRtLm,
             chatTemplate: chatTemplateSource,
           ),

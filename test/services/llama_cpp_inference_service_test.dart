@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:pocketllm_lite/services/error_log_service.dart';
 import 'package:pocketllm_lite/services/inference_service.dart';
 import 'package:pocketllm_lite/services/llama_cpp_inference_service.dart';
+import 'package:pocketllm_lite/services/load_recovery_guard.dart';
 import 'package:pocketllm_lite/services/tool_calling_service.dart'
     show ToolCallingService;
 
@@ -81,6 +82,53 @@ void main() {
       throwsA(isA<ModelCorruptedError>()),
     );
     expect(loaderCalled, isFalse);
+  });
+
+  test('no model format reaches a GPU whose driver freezes the phone',
+      () async {
+    writeGguf('gemma.gguf');
+    File(p.join(root.path, 'lite.litertlm'))
+        .writeAsBytesSync([...ascii.encode('LITERTLM'), 0, 0, 0, 0]);
+    Future<Set<ComputeDevice>> loadedOn(
+      String driver,
+      String model,
+      ComputeDevice choice,
+    ) async {
+      final devices = <ComputeDevice>{};
+      final service = LlamaCppInferenceService(
+        modelsDirectory: () async => root,
+        recoveryGuard: LoadRecoveryGuard(),
+        computeDevice: choice,
+        vulkanDriver: () async => driver,
+        configuredLoader: (
+          _,
+          __,
+          ___, {
+          cacheTypeK = KvCacheType.f16,
+          cacheTypeV = KvCacheType.f16,
+          computeDevice = ComputeDevice.auto,
+          isLiteRtLm = false,
+        }) async {
+          devices.add(computeDevice);
+          throw LlamaUnsupportedException('refused');
+        },
+      );
+      await expectLater(service.loadModel(model), throwsA(anything));
+      return devices;
+    }
+
+    const auto = ComputeDevice.auto;
+    const cpu = ComputeDevice.cpu;
+    const gpu = ComputeDevice.gpu;
+    const npu = ComputeDevice.npu;
+    for (final model in ['gemma', 'lite']) {
+      for (final choice in [auto, gpu]) {
+        expect(await loadedOn('powervr', model, choice), {cpu});
+        expect(await loadedOn('adreno', model, choice), contains(choice));
+      }
+      // A refused NPU falls back to "auto", which must not mean the GPU.
+      expect(await loadedOn('powervr', model, npu), {npu, cpu});
+    }
   });
 
   test('logs which file failed to load and how large it is', () async {

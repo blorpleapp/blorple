@@ -58,7 +58,8 @@ class ProcessorResult {
   bool get fellBack => used != null && used != requested;
 }
 
-/// Runs the same prompts on the CPU, the GPU and, where the model format has
+/// Runs the same prompts on the CPU, the GPU unless it is known to freeze the
+/// phone and, where the model format has
 /// one, the NPU. Everything stays on the phone.
 class ProcessorComparison {
   final LlamaCppInferenceService service;
@@ -93,7 +94,7 @@ class ProcessorComparison {
     try {
       for (final device in [
         ComputeDevice.cpu,
-        ComputeDevice.gpu,
+        if (!await service.gpuFreezes) ComputeDevice.gpu,
         if (location?.isLiteRtLm ?? false) ComputeDevice.npu,
       ]) {
         if (_cancelled) break;

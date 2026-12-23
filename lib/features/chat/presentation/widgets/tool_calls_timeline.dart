@@ -1085,7 +1085,10 @@ class _InlineConfirmationCardState extends State<_InlineConfirmationCard> {
       width: double.infinity,
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
+        color: Color.alphaBlend(
+          colors.surfaceContainerHighest.withValues(alpha: 0.5),
+          colors.surface,
+        ),
         borderRadius: BorderRadius.circular(12),
       ),
       child: SelectableText(
@@ -1840,7 +1843,10 @@ class _DiffPreviewBox extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+        color: Color.alphaBlend(
+          colors.surfaceContainerHighest.withValues(alpha: 0.45),
+          colors.surface,
+        ),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -1964,7 +1970,10 @@ class _PayloadCodeBoxState extends State<_PayloadCodeBox> {
         Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+            color: Color.alphaBlend(
+              colors.surfaceContainerHighest.withValues(alpha: 0.45),
+              colors.surface,
+            ),
             borderRadius: BorderRadius.circular(12),
           ),
           child: SingleChildScrollView(

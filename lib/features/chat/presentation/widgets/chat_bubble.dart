@@ -1297,8 +1297,7 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                                           widget.onRegenerate?.call();
                                         },
                                       ),
-                                    TapTarget(
-                                        alignment: Alignment.centerLeft,
+                                    TapTarget.inRow(context,
                                         child: GlassMenuButton<
                                             _ReplyOverflowAction>(
                                           tooltip: moreLabel,
@@ -1777,8 +1776,7 @@ class _AssistantInlineAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TapTarget(
-        alignment: Alignment.centerLeft,
+    return TapTarget.inRow(context,
         child: Semantics(
           button: true,
           enabled: enabled,
