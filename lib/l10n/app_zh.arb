@@ -582,6 +582,8 @@
   "ragOcrConfidenceSection": "每页 OCR 置信度",
   "ragOcrPageConfidence": "第 {page} 页：{percent}%",
   "ragOcrConfidenceUnavailable": "未报告每页 OCR 置信度。",
+  "ragPagesWithoutTextCount": "{count} 页无文字",
+  "ragPagesWithoutText": "无文字的页面：{pages}",
   "ragIndexingCancelled": "已取消文档索引。",
   "ragCancelIndexing": "取消",
   "ragEditMemoryTitle": "编辑记忆条目",

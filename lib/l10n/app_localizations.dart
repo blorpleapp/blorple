@@ -3600,6 +3600,18 @@ abstract class AppLocalizations {
   /// **'Per-page OCR confidence was not reported.'**
   String get ragOcrConfidenceUnavailable;
 
+  /// No description provided for @ragPagesWithoutTextCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} without text'**
+  String ragPagesWithoutTextCount(int count);
+
+  /// No description provided for @ragPagesWithoutText.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages without text: {pages}'**
+  String ragPagesWithoutText(String pages);
+
   /// No description provided for @ragIndexingCancelled.
   ///
   /// In en, this message translates to:

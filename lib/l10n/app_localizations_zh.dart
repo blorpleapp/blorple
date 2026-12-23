@@ -1923,6 +1923,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ragOcrConfidenceUnavailable => '未报告每页 OCR 置信度。';
 
   @override
+  String ragPagesWithoutTextCount(int count) {
+    return '$count 页无文字';
+  }
+
+  @override
+  String ragPagesWithoutText(String pages) {
+    return '无文字的页面：$pages';
+  }
+
+  @override
   String get ragIndexingCancelled => '已取消文档索引。';
 
   @override

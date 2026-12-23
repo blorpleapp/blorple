@@ -582,6 +582,8 @@
   "ragOcrConfidenceSection": "Confianza OCR por página",
   "ragOcrPageConfidence": "Página {page}: {percent}%",
   "ragOcrConfidenceUnavailable": "No se informó la confianza OCR por página.",
+  "ragPagesWithoutTextCount": "{count} sin texto",
+  "ragPagesWithoutText": "Páginas sin texto: {pages}",
   "ragIndexingCancelled": "Indexación del documento cancelada.",
   "ragCancelIndexing": "Cancelar",
   "ragEditMemoryTitle": "Editar recuerdo",

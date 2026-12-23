@@ -730,6 +730,7 @@ class _DocumentCard extends ConsumerWidget {
       document.metadata['retrievalMode'] as String?,
     );
     final needsReview = document.hasPagesNeedingReview;
+    final withoutText = document.pagesWithoutText.length;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: GlassPanel(
@@ -744,7 +745,8 @@ class _DocumentCard extends ConsumerWidget {
             title: Text(document.title, overflow: TextOverflow.ellipsis),
             subtitle: Text(
               '${pageCount ?? 1} page${pageCount == 1 ? '' : 's'} · '
-              '${document.totalChunks} chunks · ${mode.label}',
+              '${document.totalChunks} chunks · ${mode.label}'
+              '${withoutText == 0 ? '' : ' · ${l10n.ragPagesWithoutTextCount(withoutText)}'}',
             ),
             trailing: needsReview
                 ? Container(
@@ -797,6 +799,12 @@ class _DocumentCard extends ConsumerWidget {
               Text('File: ${document.filename}'),
               Text('Size: ${document.sizeBytes} bytes'),
               Text('Pages: ${document.metadata['pageCount'] ?? 1}'),
+              if (document.pagesWithoutText.isNotEmpty)
+                Text(
+                  l10n.ragPagesWithoutText(
+                    document.pagesWithoutText.join(', '),
+                  ),
+                ),
               Text('Chunks: ${document.totalChunks}'),
               Text('Mode: ${document.metadata['retrievalMode'] ?? 'legacy'}'),
               if (document.metadata['embeddingModelId'] != null)
