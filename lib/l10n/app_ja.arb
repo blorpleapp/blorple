@@ -777,5 +777,7 @@
   "computersAnsweredHere": "{computer} を利用できなかったため、このスマートフォンの {model} が回答しました。",
   "computersConnect": "接続",
   "computersRefused": "拒否されました。このコンピューターで新しいコードを表示してください。",
-  "computersRetry": "再試行"
+  "computersRetry": "再試行",
+  "replyNothingSaved": "{service} には何も保存されていません。",
+  "replyNothingSavedFolder": "フォルダーには何も保存されていません。"
 }

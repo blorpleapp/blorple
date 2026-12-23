@@ -777,5 +777,7 @@
   "computersAnsweredHere": "{computer} 不可用，由本机的 {model} 回答。",
   "computersConnect": "连接",
   "computersRefused": "已被拒绝。请在该电脑上获取新的二维码。",
-  "computersRetry": "重试"
+  "computersRetry": "重试",
+  "replyNothingSaved": "没有任何内容保存到 {service}。",
+  "replyNothingSavedFolder": "没有任何内容保存到该文件夹。"
 }

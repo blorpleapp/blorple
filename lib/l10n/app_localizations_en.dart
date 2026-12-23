@@ -2663,4 +2663,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get computersRetry => 'Try again';
+
+  @override
+  String replyNothingSaved(String service) {
+    return 'Nothing was saved in $service.';
+  }
+
+  @override
+  String get replyNothingSavedFolder => 'Nothing was saved in the folder.';
 }

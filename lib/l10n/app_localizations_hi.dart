@@ -2665,4 +2665,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get computersRetry => 'फिर कोशिश करें';
+
+  @override
+  String replyNothingSaved(String service) {
+    return '$service में कुछ भी सहेजा नहीं गया।';
+  }
+
+  @override
+  String get replyNothingSavedFolder => 'फ़ोल्डर में कुछ भी सहेजा नहीं गया।';
 }

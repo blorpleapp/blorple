@@ -1028,5 +1028,8 @@
   "@computersAnsweredHere": {"placeholders": {"computer": {"type": "String"}, "model": {"type": "String"}}},
   "computersConnect": "Connect",
   "computersRefused": "Refused. Get a new code from this computer.",
-  "computersRetry": "Try again"
+  "computersRetry": "Try again",
+  "replyNothingSaved": "Nothing was saved in {service}.",
+  "@replyNothingSaved": {"placeholders": {"service": {"type": "String"}}},
+  "replyNothingSavedFolder": "Nothing was saved in the folder."
 }

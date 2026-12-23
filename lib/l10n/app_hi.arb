@@ -777,5 +777,7 @@
   "computersAnsweredHere": "{computer} उपलब्ध नहीं था। इस फ़ोन पर {model} ने जवाब दिया।",
   "computersConnect": "कनेक्ट करें",
   "computersRefused": "अस्वीकार किया गया। इस कंप्यूटर से नया कोड लें।",
-  "computersRetry": "फिर कोशिश करें"
+  "computersRetry": "फिर कोशिश करें",
+  "replyNothingSaved": "{service} में कुछ भी सहेजा नहीं गया।",
+  "replyNothingSavedFolder": "फ़ोल्डर में कुछ भी सहेजा नहीं गया।"
 }

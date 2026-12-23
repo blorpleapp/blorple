@@ -2582,4 +2582,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get computersRetry => '重试';
+
+  @override
+  String replyNothingSaved(String service) {
+    return '没有任何内容保存到 $service。';
+  }
+
+  @override
+  String get replyNothingSavedFolder => '没有任何内容保存到该文件夹。';
 }

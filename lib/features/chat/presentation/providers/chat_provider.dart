@@ -2080,6 +2080,7 @@ class ChatNotifier extends Notifier<ChatState> {
                     targetName: targetName,
                     targetModel: targetModel,
                     subagentSeed: subagentSeed,
+                    writesTo: event.writesTo,
                   );
                   emit(state.copyWith(
                     isModelLoading: false,
