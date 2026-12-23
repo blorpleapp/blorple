@@ -1,5 +1,7 @@
 # Device compatibility: measured speed
 
+This page is about speed. Which models give correct replies is in [MODEL_CERTIFICATION.md](MODEL_CERTIFICATION.md).
+
 Measured with `integration_test/llama_bench_test.dart` (4 back-to-back replies of up to 160 tokens, context 2048, Q4_K_M, CPU only) on a real phone. Collected by `tool/bench_report.py`.
 
 | | |
