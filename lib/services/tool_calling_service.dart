@@ -466,7 +466,11 @@ class ToolCallingService {
         },
         handler: (args) async {
           final expr = args['expression'] as String? ?? '';
-          final result = _evaluateBasicExpression(expr);
+          final value = _evaluateBasicExpression(expr);
+          // 408, not 408.0. Above 2^53 a double is no longer exact.
+          final whole =
+              value == value.roundToDouble() && value.abs() <= 9007199254740992;
+          final result = whole ? value.toInt() : value;
           return 'Calculation result for "$expr": $result';
         },
       ),

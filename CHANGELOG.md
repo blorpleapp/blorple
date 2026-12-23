@@ -75,6 +75,10 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- **Speech models no longer offer "Use in Chat".** An installed Whisper model opens Audio Workspace, and it is not listed in the chat's model picker.
+- The calculator answers 408, not 408.0.
+- Importing a large model file shows that it is working while Android copies the file.
+- With a hardware keyboard, Android no longer draws a coloured line around the whole app.
 - **The local API server answers two requests sent at once.** Apps such as opencode do this, and the second one failed with "already generating". It now waits its turn. Streamed replies also report token counts when the app asks for them.
 - **Document questions take one search on a phone model.** With Knowledge Base on, the model no longer searches a second time, looks through connected folders, or reads the phone's details because the question says "Android version".
 - **Connectors stay out of questions that are not about them.** "Which Android version…" made an on-device model ask for a Notion tool, because both contain the word "version".

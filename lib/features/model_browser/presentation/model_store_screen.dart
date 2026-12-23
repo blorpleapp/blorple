@@ -191,8 +191,23 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
       return;
     }
     try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.any);
-      if (result == null || result.files.isEmpty || !mounted) return;
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.any,
+        // Android copies the file first, which takes a while for a big model.
+        onFileLoading: (status) {
+          if (status != FilePickerStatus.picking || !mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Importing…'),
+              duration: Duration(minutes: 10),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        },
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      if (result == null || result.files.isEmpty) return;
       final picked = result.files.first;
       final lower = picked.name.toLowerCase();
 
@@ -1045,6 +1060,8 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
               const SizedBox(height: 10),
               if (retired)
                 Text(l10n.modelRetiredBody, style: theme.textTheme.bodyMedium)
+              else if (speechModelById(local.id) != null)
+                const _AudioWorkspaceButton(height: 40)
               else
                 Row(
                   children: [
@@ -1147,41 +1164,44 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: LiquidGlassPrimaryButton(
-                      height: 40,
-                      secondary: true,
-                      label: isLoaded ? 'Offload' : 'Load',
-                      icon: isLoaded ? LucideIcons.powerOff : LucideIcons.zap,
-                      onPressed: () async {
-                        final notifier =
-                            ref.read(modelManagerProvider.notifier);
-                        if (isLoaded) {
-                          notifier.unloadActiveModel();
-                        } else {
-                          await notifier.scanLocalModels();
-                          await notifier.loadModelToRAM(model.id);
-                        }
-                      },
+              if (speechModelById(model.id) != null)
+                const _AudioWorkspaceButton(height: 40)
+              else
+                Row(
+                  children: [
+                    Expanded(
+                      child: LiquidGlassPrimaryButton(
+                        height: 40,
+                        secondary: true,
+                        label: isLoaded ? 'Offload' : 'Load',
+                        icon: isLoaded ? LucideIcons.powerOff : LucideIcons.zap,
+                        onPressed: () async {
+                          final notifier =
+                              ref.read(modelManagerProvider.notifier);
+                          if (isLoaded) {
+                            notifier.unloadActiveModel();
+                          } else {
+                            await notifier.scanLocalModels();
+                            await notifier.loadModelToRAM(model.id);
+                          }
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: LiquidGlassPrimaryButton(
-                      height: 40,
-                      label: 'Use in Chat',
-                      icon: LucideIcons.messageSquare,
-                      onPressed: () {
-                        ref.invalidate(unifiedModelsProvider);
-                        ref.read(chatProvider.notifier).setModel(model.id);
-                        context.go('/chat');
-                      },
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: LiquidGlassPrimaryButton(
+                        height: 40,
+                        label: 'Use in Chat',
+                        icon: LucideIcons.messageSquare,
+                        onPressed: () {
+                          ref.invalidate(unifiedModelsProvider);
+                          ref.read(chatProvider.notifier).setModel(model.id);
+                          context.go('/chat');
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
             ],
           ),
         ),
@@ -2000,80 +2020,88 @@ class _ModelProductDetailPageState
   }) {
     final colors = Theme.of(context).colorScheme;
     final isLoaded = ref.watch(modelManagerProvider).activeLoadedId == modelId;
+    final isSpeech = speechModelById(modelId) != null;
     return Row(
       children: [
         Expanded(
-          child: LiquidGlassPrimaryButton(
-            label: 'Use in Chat',
-            icon: LucideIcons.messageSquare,
-            onPressed: () async {
-              final nav = Navigator.of(context);
-              final router = GoRouter.of(context);
-              final manager = ref.read(modelManagerProvider.notifier);
-              if (!ref.read(modelManagerProvider).models.containsKey(modelId)) {
-                await manager.scanLocalModels();
-              }
-              final loc = await ref
-                  .read(inferenceServiceFactoryProvider)
-                  .llamaCpp()
-                  .findLocation(modelId);
-              if (loc != null) {
-                final allowed = await _guardDeviceFit(
-                  modelName: displayName,
-                  modelId: loc.id,
-                  filePath: loc.file.path,
-                  sizeBytes: loc.totalBytes,
-                  forDownload: false,
-                );
-                if (!allowed) return;
-              }
-              ref.invalidate(unifiedModelsProvider);
-              ref.read(chatProvider.notifier).setModel(modelId);
-              if (!mounted) return;
-              nav.pop();
-              router.go('/chat');
-            },
-          ),
+          child: isSpeech
+              ? const _AudioWorkspaceButton()
+              : LiquidGlassPrimaryButton(
+                  label: 'Use in Chat',
+                  icon: LucideIcons.messageSquare,
+                  onPressed: () async {
+                    final nav = Navigator.of(context);
+                    final router = GoRouter.of(context);
+                    final manager = ref.read(modelManagerProvider.notifier);
+                    if (!ref
+                        .read(modelManagerProvider)
+                        .models
+                        .containsKey(modelId)) {
+                      await manager.scanLocalModels();
+                    }
+                    final loc = await ref
+                        .read(inferenceServiceFactoryProvider)
+                        .llamaCpp()
+                        .findLocation(modelId);
+                    if (loc != null) {
+                      final allowed = await _guardDeviceFit(
+                        modelName: displayName,
+                        modelId: loc.id,
+                        filePath: loc.file.path,
+                        sizeBytes: loc.totalBytes,
+                        forDownload: false,
+                      );
+                      if (!allowed) return;
+                    }
+                    ref.invalidate(unifiedModelsProvider);
+                    ref.read(chatProvider.notifier).setModel(modelId);
+                    if (!mounted) return;
+                    nav.pop();
+                    router.go('/chat');
+                  },
+                ),
         ),
-        const SizedBox(width: 10),
-        GlassPanel(
-          radius: 999,
-          shadow: false,
-          child: SizedBox(
-            width: 50,
-            height: 50,
-            child: AppIconButton(
-              icon: isLoaded
-                  ? AppIcons.powerSettingsNewRounded
-                  : AppIcons.boltRounded,
-              tooltip: isLoaded ? 'Offload' : 'Load',
-              size: 18,
-              color: colors.onSurface,
-              onPressed: () async {
-                final notifier = ref.read(modelManagerProvider.notifier);
-                if (isLoaded) {
-                  notifier.unloadActiveModel();
-                } else {
-                  final loc = await ref
-                      .read(inferenceServiceFactoryProvider)
-                      .llamaCpp()
-                      .findLocation(modelId);
-                  if (loc != null) {
-                    final allowed = await _guardDeviceFit(
-                      modelName: displayName,
-                      modelId: loc.id,
-                      filePath: loc.file.path,
-                      sizeBytes: loc.totalBytes,
-                      forDownload: false,
-                    );
-                    if (!allowed) return;
+        if (!isSpeech) ...[
+          const SizedBox(width: 10),
+          GlassPanel(
+            radius: 999,
+            shadow: false,
+            child: SizedBox(
+              width: 50,
+              height: 50,
+              child: AppIconButton(
+                icon: isLoaded
+                    ? AppIcons.powerSettingsNewRounded
+                    : AppIcons.boltRounded,
+                tooltip: isLoaded ? 'Offload' : 'Load',
+                size: 18,
+                color: colors.onSurface,
+                onPressed: () async {
+                  final notifier = ref.read(modelManagerProvider.notifier);
+                  if (isLoaded) {
+                    notifier.unloadActiveModel();
+                  } else {
+                    final loc = await ref
+                        .read(inferenceServiceFactoryProvider)
+                        .llamaCpp()
+                        .findLocation(modelId);
+                    if (loc != null) {
+                      final allowed = await _guardDeviceFit(
+                        modelName: displayName,
+                        modelId: loc.id,
+                        filePath: loc.file.path,
+                        sizeBytes: loc.totalBytes,
+                        forDownload: false,
+                      );
+                      if (!allowed) return;
+                    }
+                    await notifier.loadModelToRAM(modelId);
                   }
-                  await notifier.loadModelToRAM(modelId);
-                }
-              },
+                },
+              ),
             ),
           ),
-        ),
+        ],
         const SizedBox(width: 8),
         GlassPanel(
           radius: 999,
@@ -2828,6 +2856,21 @@ class _HfVariantTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A speech model writes down recordings; it cannot answer a chat.
+class _AudioWorkspaceButton extends StatelessWidget {
+  const _AudioWorkspaceButton({this.height = 50});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => LiquidGlassPrimaryButton(
+        height: height,
+        label: AppLocalizations.of(context).audioWorkspace,
+        icon: LucideIcons.audioLines,
+        onPressed: () => context.push('/settings/audio-transcription'),
+      );
 }
 
 class _ActiveDownloadBanner extends ConsumerWidget {
