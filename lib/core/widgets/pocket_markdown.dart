@@ -243,7 +243,11 @@ class _PocketCodeBlockState extends State<PocketCodeBlock> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: colors.onSurface.withValues(alpha: 0.05),
+        // Solid, so the shark behind the chat does not show through the code.
+        color: Color.alphaBlend(
+          colors.onSurface.withValues(alpha: 0.05),
+          colors.surface,
+        ),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(

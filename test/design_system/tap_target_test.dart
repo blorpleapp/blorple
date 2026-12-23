@@ -32,6 +32,31 @@ void main() {
     expect(taps, 2);
   });
 
+  testWidgets('icons in a row sit close, and spread out for a screen reader',
+      (tester) async {
+    Future<Size> area({required bool screenReader}) async {
+      await show(
+        tester,
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(accessibleNavigation: screenReader),
+            child: Builder(
+              builder: (context) => TapTarget.inRow(
+                context,
+                child: const SizedBox(width: 28, height: 28),
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getSize(find.byType(TapTarget));
+    }
+
+    expect(await area(screenReader: false), const Size(32, 48));
+    expect(await area(screenReader: true), const Size(48, 48));
+  });
+
   testWidgets('a larger control keeps its size', (tester) async {
     await show(
       tester,
