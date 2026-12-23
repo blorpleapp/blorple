@@ -215,4 +215,27 @@ void main() {
       expect(result.allowed, isTrue, reason: purpose.name);
     }
   });
+
+  test('asking a server whether it still runs does not fill the log', () {
+    for (final host in ['127.0.0.1', '192.168.1.4']) {
+      service.init(_PolicyStorage({}));
+      void connect(String trigger) => service.evaluateConnection(
+            uri: Uri.parse('http://$host:11434/api/tags'),
+            purpose: ConnectionPurpose.remoteInference,
+            trigger: trigger,
+            infoSent: 'HTTP request metadata',
+          );
+
+      connect('mcp_tool');
+      for (var i = 0; i < 200; i++) {
+        connect(NetworkPolicyService.ollamaCheckTrigger);
+      }
+
+      expect(
+        service.auditLog.map((entry) => entry.trigger),
+        unorderedEquals(['mcp_tool', NetworkPolicyService.ollamaCheckTrigger]),
+        reason: host,
+      );
+    }
+  });
 }

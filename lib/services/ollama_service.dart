@@ -96,7 +96,7 @@ class OllamaService {
           .get(
             Uri.parse('$_baseUrl/api/tags'),
             purpose: ConnectionPurpose.remoteInference,
-            trigger: 'Ollama connection check',
+            trigger: NetworkPolicyService.ollamaCheckTrigger,
             infoSent: 'HTTP request metadata',
           )
           .timeout(AppConstants.apiConnectionTimeout);
