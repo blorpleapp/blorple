@@ -32,6 +32,8 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze
       - run: flutter test
+      - name: The Google Play build has no updater
+        run: flutter test --dart-define=STORE=play test/play_build_test.dart
 
   web:
     runs-on: ubuntu-latest

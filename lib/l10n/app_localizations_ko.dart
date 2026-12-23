@@ -4474,6 +4474,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSystemTitle => '시스템, 벤치마크 및 업데이트';
 
   @override
+  String get settingsSystemPlayTitle => '시스템 및 벤치마크';
+
+  @override
   String get settingsBuyCoffee => '커피 한 잔 사주기';
 
   @override

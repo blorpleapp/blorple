@@ -4474,6 +4474,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSystemTitle => 'システム、ベンチマーク、更新';
 
   @override
+  String get settingsSystemPlayTitle => 'システムとベンチマーク';
+
+  @override
   String get settingsBuyCoffee => 'コーヒーをおごる';
 
   @override

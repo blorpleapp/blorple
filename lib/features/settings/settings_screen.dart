@@ -374,7 +374,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.gauge,
-                    title: l10n.settingsSystemTitle,
+                    title: BuildConfig.updaterAvailable
+                        ? l10n.settingsSystemTitle
+                        : l10n.settingsSystemPlayTitle,
                     onTap: () => _openScreen(const SystemToolsSettingsScreen()),
                   ),
                   // Hidden for now; the page and its route still exist.

@@ -4649,6 +4649,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSystemTitle => 'Sistema, benchmark y actualizaciones';
 
   @override
+  String get settingsSystemPlayTitle => 'Sistema y benchmark';
+
+  @override
   String get settingsBuyCoffee => 'Invítame a un café';
 
   @override

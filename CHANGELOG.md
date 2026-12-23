@@ -63,6 +63,7 @@ We use a specific versioning pattern:
 - **Remote provider token counts and cost.** Replies from OpenAI-compatible servers now keep their reported token counts and cost, and Usage statistics shows monthly totals per provider. You can optionally enter per-million input and output prices on each provider to estimate spending when the server does not report a cost.
 
 ### Changed
+- **The Google Play version leaves updates to Google Play.** It no longer shows the update switch or the GitHub releases link in Settings, and its privacy policy no longer mentions them.
 - **Easier to tap and to hear.** Buttons, switches, sliders and the actions under a reply have a larger touch area, and every one has a name TalkBack can say. A swipe up or down changes a slider.
 - Save under a reply is now a star without a word, and the reply's speed and cost have their own line.
 - **The old Cactus engine is gone.** Chat, document search and transcription all run on llama.cpp and LiteRT-LM, and the app is about 49 MB smaller on arm64 phones. Models in the old format no longer run: they are marked "Old format" in Model Store and Storage, where you can delete them. Documents indexed with an old embedding model ask to be indexed again.
