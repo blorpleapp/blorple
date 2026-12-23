@@ -19,7 +19,7 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 // ignore: implementation_imports
 import 'package:cactus/src/services/context.dart';
-import 'package:pocketllm_lite/services/audio_transcription_service.dart';
+import 'package:pocketllm_lite/services/model_storage_service.dart';
 import 'package:pocketllm_lite/services/inference_service.dart';
 import 'package:pocketllm_lite/services/local_inference_service.dart';
 import 'package:pocketllm_lite/services/model_download_service.dart';
@@ -74,7 +74,9 @@ Future<void> main() async {
       // Speech bundle: verify installation detection and that the runtime can
       // create a context from it. Transcribing needs real speech audio, which
       // this probe does not synthesize.
-      final installed = await AudioTranscriptionService().isModelInstalled();
+      final installed =
+          (await ModelStorageService.instance.installedSpeechModelIds())
+              .contains(_modelId);
       probe('whisper_installed', {'detected': installed});
       final watch = Stopwatch()..start();
       final context = await CactusContext.initContext(installedPath, 1024);
