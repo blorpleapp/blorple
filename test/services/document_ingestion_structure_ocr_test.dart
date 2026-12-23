@@ -129,6 +129,56 @@ Desktop builds use the standard Flutter toolchain.
     );
   });
 
+  test('a short section or file becomes one passage, without repeated tails',
+      () async {
+    final markdown = File('${tempDir.path}/cabin.md');
+    await markdown.writeAsString('''
+## Heating
+
+Turn the dial to 3. The cabin needs 40 minutes. Never cover the vent.
+
+## Water
+
+The valve is under the sink. Close it in winter.
+''');
+    final text = File('${tempDir.path}/cabin.txt');
+    await text.writeAsString(
+      'The key is in the grey box. Check-in is at 3 pm. The boat is free.',
+    );
+    final service = DocumentIngestionService();
+
+    final sections = (await service.ingestFile(markdown))['chunks'] as List;
+    final plain = (await service.ingestFile(text))['chunks'] as List;
+
+    expect(sections, hasLength(2));
+    expect(plain, hasLength(1));
+  });
+
+  test(
+      'long text overlaps between passages and keeps every sentence once more '
+      'at most', () async {
+    final sentences = [
+      for (var i = 0; i < 120; i++)
+        'Sentence number $i describes one more shelf in the old library.',
+    ];
+    final file = File('${tempDir.path}/long.txt');
+    await file.writeAsString(sentences.join(' '));
+
+    final chunks = (await DocumentIngestionService().ingestFile(file))['chunks']
+        as List<DocumentChunk>;
+
+    expect(chunks.length, greaterThan(2));
+    for (final sentence in sentences) {
+      final holders = chunks.where((c) => c.content.contains(sentence)).length;
+      expect(holders, inInclusiveRange(1, 2), reason: sentence);
+    }
+    for (var i = 1; i < chunks.length; i++) {
+      final first = chunks[i].content.split('\n\n').first;
+      expect(chunks[i - 1].content, contains(first));
+      expect(chunks[i - 1].content, isNot(contains(chunks[i].content)));
+    }
+  });
+
   test('CSV ingestion repeats headers, stores rowRange, and cites row ranges',
       () async {
     final csvFile = File('${tempDir.path}/sales.csv');
