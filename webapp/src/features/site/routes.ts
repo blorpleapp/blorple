@@ -1208,6 +1208,25 @@ export const SITE_PAGES: SitePage[] = [
     ],
   },
   {
+    path: '/blog/cpu-gpu-npu-local-llm-android',
+    title: 'CPU, GPU or NPU for a local LLM on Android?',
+    description:
+      'The GPU reads prompts much faster but writes only a little faster. Real CPU, GPU and NPU numbers for Android phones, and a five-minute test for yours.',
+    kicker: 'Guide',
+    group: 'Blog',
+    priority: 0.8,
+    changeFrequency: 'monthly',
+    lastModified: '2026-12-28',
+    type: 'article',
+    publishedTime: '2026-12-28',
+    modifiedTime: '2026-12-28',
+    keywords: [
+      'local llm android gpu',
+      'cpu vs gpu llm android',
+      'npu llm android',
+    ],
+  },
+  {
     path: '/blog/better-rag-answers-android',
     title: 'Wrong answers from your PDFs? Fix document chat on Android',
     description:
