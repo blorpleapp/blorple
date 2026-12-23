@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/build_config.dart';
 import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/intent_action_service.dart';
 import '../../../../services/local_app_connector_service.dart';
 import '../../../../services/tool_permission_store.dart';
@@ -89,10 +90,11 @@ class _AppConnectorSheetState extends State<_AppConnectorSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final requiredPerms = _requiredAndroidPermissions();
-    final capabilities = _capabilitiesFor(_app.connectorId);
+    final capabilities = _capabilitiesFor(_app.connectorId, l10n);
     final primaryToolId = _primaryToolIdFor(_app.connectorId);
     final currentPolicy = primaryToolId != null
         ? widget.store.policyFor(primaryToolId)
@@ -171,7 +173,7 @@ class _AppConnectorSheetState extends State<_AppConnectorSheet> {
             ],
             const SizedBox(height: 18),
             Text(
-              'Capabilities',
+              l10n.settingsAppConnCapabilities,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -216,7 +218,7 @@ class _AppConnectorSheetState extends State<_AppConnectorSheet> {
             if (primaryToolId != null) ...[
               const SizedBox(height: 18),
               Text(
-                'Default execution policy',
+                l10n.settingsAppConnDefaultPolicy,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -227,14 +229,14 @@ class _AppConnectorSheetState extends State<_AppConnectorSheet> {
                     ? ToolExecutionPolicy.autoRun
                     : ToolExecutionPolicy.askBeforeRunning,
                 height: 44,
-                options: const [
+                options: [
                   PocketSegmentOption(
                     value: ToolExecutionPolicy.autoRun,
-                    label: 'Auto-run',
+                    label: l10n.settingsToolPolicyAutoRun,
                   ),
                   PocketSegmentOption(
                     value: ToolExecutionPolicy.askBeforeRunning,
-                    label: 'Confirm card',
+                    label: l10n.settingsAppConnConfirmCard,
                   ),
                 ],
                 onChanged: (policy) async {
@@ -258,7 +260,10 @@ class _AppConnectorSheetState extends State<_AppConnectorSheet> {
                       onPressed: _requesting ? null : _grantPermissions,
                       icon: const Icon(LucideIcons.shieldCheck, size: 18),
                       label: Text(
-                          _requesting ? 'Requesting...' : 'Grant Permission'),
+                        _requesting
+                            ? l10n.settingsAppConnRequesting
+                            : l10n.settingsAppConnGrantPermission,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -270,7 +275,7 @@ class _AppConnectorSheetState extends State<_AppConnectorSheet> {
                       widget.connectors.openAppSettings();
                     },
                     icon: const Icon(LucideIcons.externalLink, size: 18),
-                    label: const Text('Android App Info'),
+                    label: Text(l10n.settingsAppConnAndroidAppInfo),
                   ),
                 ),
               ],
@@ -305,113 +310,113 @@ class _AppConnectorSheetState extends State<_AppConnectorSheet> {
   }
 
   List<({String capKey, String toolId, String title, String subtitle})>
-      _capabilitiesFor(String connectorId) {
+      _capabilitiesFor(String connectorId, AppLocalizations l10n) {
     switch (connectorId) {
       case AppConnectorId.calendar:
-        return const [
+        return [
           (
             capKey: AppCapabilityKeys.calendarRead,
             toolId: 'list_calendar_events',
-            title: 'Read Events',
-            subtitle: 'Query upcoming calendar events offline',
+            title: l10n.settingsCapCalendarReadTitle,
+            subtitle: l10n.settingsCapCalendarReadSub,
           ),
           (
             capKey: AppCapabilityKeys.calendarWrite,
             toolId: 'create_calendar_event',
-            title: 'Create & Edit Events',
-            subtitle: 'Insert events after confirmation',
+            title: l10n.settingsCapCalendarWriteTitle,
+            subtitle: l10n.settingsCapCalendarWriteSub,
           ),
         ];
       case AppConnectorId.sms:
         if (BuildConfig.isPlayBuild) {
           // The Play build has no READ_SMS/SEND_SMS; drafting needs neither.
-          return const [
+          return [
             (
               capKey: AppCapabilityKeys.smsDraft,
               toolId: 'draft_sms',
-              title: 'Draft via SMS App (Zero Permissions)',
-              subtitle: 'Opens your Messages app with draft filled in',
+              title: l10n.settingsCapSmsDraftTitle,
+              subtitle: l10n.settingsCapSmsDraftSub,
             ),
           ];
         }
-        return const [
+        return [
           (
             capKey: AppCapabilityKeys.smsDraft,
             toolId: 'draft_sms',
-            title: 'Draft via SMS App (Zero Permissions)',
-            subtitle: 'Opens your Messages app with draft filled in',
+            title: l10n.settingsCapSmsDraftTitle,
+            subtitle: l10n.settingsCapSmsDraftSub,
           ),
           (
             capKey: AppCapabilityKeys.smsRead,
             toolId: 'read_sms',
-            title: 'Direct Read SMS (Opt-In)',
-            subtitle: 'Read top 5 recent inbox texts (requires READ_SMS)',
+            title: l10n.settingsCapSmsReadTitle,
+            subtitle: l10n.settingsCapSmsReadSub,
           ),
           (
             capKey: AppCapabilityKeys.smsSend,
             toolId: 'send_sms',
-            title: 'Direct Send SMS (Opt-In)',
-            subtitle: 'Send after inline confirmation (requires SEND_SMS)',
+            title: l10n.settingsCapSmsSendTitle,
+            subtitle: l10n.settingsCapSmsSendSub,
           ),
         ];
       case AppConnectorId.clock:
-        return const [
+        return [
           (
             capKey: AppCapabilityKeys.clockAlarm,
             toolId: IntentToolCatalog.setAlarm,
-            title: 'Set Alarms',
-            subtitle: 'Open Clock with alarm details pre-filled',
+            title: l10n.settingsCapClockAlarmTitle,
+            subtitle: l10n.settingsCapClockAlarmSub,
           ),
           (
             capKey: AppCapabilityKeys.clockTimer,
             toolId: IntentToolCatalog.setTimer,
-            title: 'Set Timers',
-            subtitle: 'Open Clock with countdown timer ready',
+            title: l10n.settingsCapClockTimerTitle,
+            subtitle: l10n.settingsCapClockTimerSub,
           ),
         ];
       case AppConnectorId.contacts:
-        return const [
+        return [
           (
             capKey: AppCapabilityKeys.contactsRead,
             toolId: 'search_contacts',
-            title: 'Search Contacts',
-            subtitle: 'Read-only lookup capped at 5 matching contacts',
+            title: l10n.settingsCapContactsReadTitle,
+            subtitle: l10n.settingsCapContactsReadSub,
           ),
         ];
       case AppConnectorId.email:
-        return const [
+        return [
           (
             capKey: AppCapabilityKeys.emailDraft,
             toolId: 'draft_email',
-            title: 'Compose Email Draft',
-            subtitle: 'Opens your email client; never sends silently',
+            title: l10n.settingsCapEmailDraftTitle,
+            subtitle: l10n.settingsCapEmailDraftSub,
           ),
         ];
       case AppConnectorId.maps:
-        return const [
+        return [
           (
             capKey: AppCapabilityKeys.mapsSearch,
             toolId: IntentToolCatalog.searchMaps,
-            title: 'Search Maps',
-            subtitle: 'Opens your maps app for a place or address',
+            title: l10n.settingsCapMapsSearchTitle,
+            subtitle: l10n.settingsCapMapsSearchSub,
           ),
         ];
       case AppConnectorId.phone:
-        return const [
+        return [
           (
             capKey: AppCapabilityKeys.phoneDial,
             toolId: IntentToolCatalog.dialNumber,
-            title: 'Open Dialer',
-            subtitle: 'Fills in a number without placing the call',
+            title: l10n.settingsCapPhoneDialTitle,
+            subtitle: l10n.settingsCapPhoneDialSub,
           ),
         ];
       case AppConnectorId.notifications:
-        return const [
+        return [
           (
             capKey: AppCapabilityKeys.notificationsSchedule,
             toolId: 'reminders',
-            title: 'Schedule Local Reminders',
-            subtitle: 'Create offline reminder notifications',
+            title: l10n.settingsCapRemindersTitle,
+            subtitle: l10n.settingsCapRemindersSub,
           ),
         ];
       default:
@@ -450,6 +455,7 @@ class _RestrictedSettingsGuideCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
@@ -469,7 +475,7 @@ class _RestrictedSettingsGuideCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Android Restricted Settings (Sideloaded APK)',
+                  l10n.settingsAppConnRestrictedTitle,
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: colors.onErrorContainer,
                     fontWeight: FontWeight.w700,
@@ -480,9 +486,7 @@ class _RestrictedSettingsGuideCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '1. Tap "Open App Info" below\n'
-            '2. Tap the ⋮ menu (or scroll to the bottom on HyperOS/MIUI)\n'
-            '3. Tap "Allow restricted settings", then return here',
+            l10n.settingsAppConnRestrictedSteps,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colors.onErrorContainer,
               height: 1.45,
@@ -492,7 +496,7 @@ class _RestrictedSettingsGuideCard extends StatelessWidget {
           FilledButton.tonalIcon(
             onPressed: onOpenAppInfo,
             icon: const Icon(LucideIcons.externalLink, size: 16),
-            label: const Text('Open App Info'),
+            label: Text(l10n.settingsAppConnOpenAppInfo),
           ),
         ],
       ),

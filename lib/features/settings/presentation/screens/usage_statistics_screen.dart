@@ -106,6 +106,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final statsAsync = ref.watch(usageStatisticsProvider);
     final remoteAsync = ref.watch(_remoteUsageSnapshotProvider);
     final theme = Theme.of(context);
@@ -115,7 +116,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Usage Statistics',
+        title: l10n.settingsUsageStatistics,
         onBack: () => Navigator.pop(context),
         actions: [
           IconButton(
@@ -176,7 +177,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
           padding: EdgeInsets.only(top: topInset),
           child: Center(
             child: Text(
-              'Error loading stats: $err',
+              l10n.settingsStatsLoadError('$err'),
               style: TextStyle(color: theme.colorScheme.error),
             ),
           ),
@@ -186,6 +187,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
   }
 
   Widget _buildSummaryCards(BuildContext context, UsageStatistics stats) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -200,7 +202,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
           children: [
             _buildStatCard(
               context,
-              'Total Chats',
+              l10n.settingsStatsTotalChats,
               stats.totalChats.toString(),
               Icons.chat_bubble_outline_rounded,
               theme.colorScheme.primary,
@@ -209,7 +211,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
             ),
             _buildStatCard(
               context,
-              'Messages',
+              l10n.settingsStatsMessages,
               stats.totalMessages.toString(),
               Icons.message_outlined,
               theme.colorScheme.secondary,
@@ -218,7 +220,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
             ),
             _buildStatCard(
               context,
-              'This Week',
+              l10n.settingsStatsThisWeek,
               stats.chatsLast7Days.toString(),
               Icons.calendar_today_rounded,
               theme.colorScheme.error,
@@ -289,16 +291,17 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
   }
 
   Widget _buildActivitySection(BuildContext context, UsageStatistics stats) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final lastActive = stats.lastActiveDate != null
         ? DateFormat.yMMMd().add_jm().format(stats.lastActiveDate!)
-        : 'Never';
+        : l10n.settingsStatsNever;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Last Activity',
+          l10n.settingsStatsLastActivity,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -330,7 +333,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Last Active Session',
+                      l10n.settingsStatsLastActiveSession,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -354,6 +357,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
   }
 
   Widget _buildModelUsageSection(BuildContext context, UsageStatistics stats) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final sortedModels = stats.modelUsage.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
@@ -362,7 +366,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Model Preference',
+          l10n.settingsStatsModelPreference,
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -375,7 +379,7 @@ class _UsageStatisticsScreenState extends ConsumerState<UsageStatisticsScreen>
             borderRadius: BorderRadius.circular(24),
           ),
           child: sortedModels.isEmpty
-              ? const Center(child: Text('No model usage data yet.'))
+              ? Center(child: Text(l10n.settingsStatsNoModelUsage))
               : ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),

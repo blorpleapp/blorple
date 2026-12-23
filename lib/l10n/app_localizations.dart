@@ -4349,6 +4349,3161 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get computersRetry;
+
+  /// No description provided for @settingsCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get settingsCopy;
+
+  /// No description provided for @settingsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get settingsNone;
+
+  /// No description provided for @settingsErrorPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
+  String settingsErrorPrefix(String error);
+
+  /// No description provided for @settingsProvidersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Providers'**
+  String get settingsProvidersTitle;
+
+  /// No description provided for @settingsProvidersAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add provider'**
+  String get settingsProvidersAddTooltip;
+
+  /// No description provided for @settingsProvidersRefreshTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh providers'**
+  String get settingsProvidersRefreshTooltip;
+
+  /// No description provided for @settingsProvidersInvalidUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid HTTP or HTTPS URL.'**
+  String get settingsProvidersInvalidUrl;
+
+  /// No description provided for @settingsProvidersRemoteWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote Endpoint Warning'**
+  String get settingsProvidersRemoteWarningTitle;
+
+  /// No description provided for @settingsProvidersRemoteWarningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat messages and prompts will be sent to {url}. Continue only if you trust this server.'**
+  String settingsProvidersRemoteWarningBody(String url);
+
+  /// No description provided for @settingsProvidersTrustAndSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust & Save'**
+  String get settingsProvidersTrustAndSave;
+
+  /// No description provided for @settingsProvidersOllamaUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Ollama endpoint updated to {url}'**
+  String settingsProvidersOllamaUpdated(String url);
+
+  /// No description provided for @settingsProvidersAddOpenAiCompatible.
+  ///
+  /// In en, this message translates to:
+  /// **'Add OpenAI-compatible provider'**
+  String get settingsProvidersAddOpenAiCompatible;
+
+  /// No description provided for @settingsProvidersEditProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit provider'**
+  String get settingsProvidersEditProvider;
+
+  /// No description provided for @settingsProvidersNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider name'**
+  String get settingsProvidersNameLabel;
+
+  /// No description provided for @settingsProvidersBaseUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Base URL'**
+  String get settingsProvidersBaseUrlLabel;
+
+  /// No description provided for @settingsProvidersApiKeyOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'API key (optional)'**
+  String get settingsProvidersApiKeyOptional;
+
+  /// No description provided for @settingsProvidersModelIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model ID'**
+  String get settingsProvidersModelIdLabel;
+
+  /// No description provided for @settingsProvidersContextLengthOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Context length (optional)'**
+  String get settingsProvidersContextLengthOptional;
+
+  /// No description provided for @settingsProvidersCustomHeadersOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom headers (JSON, optional)'**
+  String get settingsProvidersCustomHeadersOptional;
+
+  /// No description provided for @settingsProvidersStreaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming'**
+  String get settingsProvidersStreaming;
+
+  /// No description provided for @settingsProvidersTestAndSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Test and save'**
+  String get settingsProvidersTestAndSave;
+
+  /// No description provided for @settingsProvidersRequiredFieldsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, HTTP(S) Base URL, and Model ID are required.'**
+  String get settingsProvidersRequiredFieldsError;
+
+  /// No description provided for @settingsProvidersContextMinError.
+  ///
+  /// In en, this message translates to:
+  /// **'Context length must be at least 512.'**
+  String get settingsProvidersContextMinError;
+
+  /// No description provided for @settingsProvidersConfirmTransferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm remote data transfer'**
+  String get settingsProvidersConfirmTransferTitle;
+
+  /// No description provided for @settingsProvidersConfirmTransferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompts, attachments, and model parameters may be sent to {host}. Continue only if you trust this operator.'**
+  String settingsProvidersConfirmTransferBody(String host);
+
+  /// No description provided for @settingsProvidersTrustAndTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust and test'**
+  String get settingsProvidersTrustAndTest;
+
+  /// No description provided for @settingsProvidersModelNotReported.
+  ///
+  /// In en, this message translates to:
+  /// **'The endpoint did not report model {modelId}.'**
+  String settingsProvidersModelNotReported(String modelId);
+
+  /// No description provided for @settingsProvidersValidationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider validation failed: {error}'**
+  String settingsProvidersValidationFailed(String error);
+
+  /// No description provided for @settingsProvidersInvalidPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid TCP port (0–65535).'**
+  String get settingsProvidersInvalidPort;
+
+  /// No description provided for @settingsProvidersExposeApiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expose API on the local network?'**
+  String get settingsProvidersExposeApiTitle;
+
+  /// No description provided for @settingsProvidersExposeApiBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Other devices on this network may reach Blorple on this port over plain HTTP. Use only on a trusted network and keep your API key private.'**
+  String get settingsProvidersExposeApiBody;
+
+  /// No description provided for @settingsProvidersExposeWithKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Expose with API key'**
+  String get settingsProvidersExposeWithKey;
+
+  /// No description provided for @settingsProvidersLocalApiStartFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Local API server could not start: {error}'**
+  String settingsProvidersLocalApiStartFailed(String error);
+
+  /// No description provided for @settingsProvidersAgentFolderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} folder'**
+  String settingsProvidersAgentFolderTitle(String agent);
+
+  /// No description provided for @settingsProvidersWorkingFolderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Working folder'**
+  String get settingsProvidersWorkingFolderLabel;
+
+  /// No description provided for @settingsProvidersNoModelsReported.
+  ///
+  /// In en, this message translates to:
+  /// **'No models reported by {agent} yet.'**
+  String settingsProvidersNoModelsReported(String agent);
+
+  /// No description provided for @settingsProvidersConnectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected ({count})'**
+  String settingsProvidersConnectedCount(int count);
+
+  /// No description provided for @settingsProvidersNotConnectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected ({count})'**
+  String settingsProvidersNotConnectedCount(int count);
+
+  /// No description provided for @settingsProvidersCodingAgents.
+  ///
+  /// In en, this message translates to:
+  /// **'Coding Agents'**
+  String get settingsProvidersCodingAgents;
+
+  /// No description provided for @settingsProvidersLoadingAgents.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading coding agents'**
+  String get settingsProvidersLoadingAgents;
+
+  /// No description provided for @settingsProvidersOpenAiCompatible.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenAI-compatible'**
+  String get settingsProvidersOpenAiCompatible;
+
+  /// No description provided for @settingsProvidersDeleteTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete provider'**
+  String get settingsProvidersDeleteTooltip;
+
+  /// No description provided for @settingsProvidersConnectBridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Bridge'**
+  String get settingsProvidersConnectBridge;
+
+  /// No description provided for @settingsProvidersLocalApiSection.
+  ///
+  /// In en, this message translates to:
+  /// **'OpenAI-compatible Local API'**
+  String get settingsProvidersLocalApiSection;
+
+  /// No description provided for @settingsProvidersOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'On device'**
+  String get settingsProvidersOnDevice;
+
+  /// No description provided for @settingsProvidersNetworkHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Network host'**
+  String get settingsProvidersNetworkHost;
+
+  /// No description provided for @settingsProvidersDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get settingsProvidersDisconnected;
+
+  /// No description provided for @settingsProvidersModelStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Model Store'**
+  String get settingsProvidersModelStore;
+
+  /// No description provided for @settingsProvidersRetryConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry connection'**
+  String get settingsProvidersRetryConnection;
+
+  /// No description provided for @settingsProvidersNoOllamaModels.
+  ///
+  /// In en, this message translates to:
+  /// **'No Ollama models found.'**
+  String get settingsProvidersNoOllamaModels;
+
+  /// No description provided for @settingsProvidersModelSettingsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Model settings'**
+  String get settingsProvidersModelSettingsTooltip;
+
+  /// No description provided for @settingsProvidersDeleteModelTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete model'**
+  String get settingsProvidersDeleteModelTooltip;
+
+  /// No description provided for @settingsProvidersLocalApiServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Local API server'**
+  String get settingsProvidersLocalApiServer;
+
+  /// No description provided for @settingsProvidersPortLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get settingsProvidersPortLabel;
+
+  /// No description provided for @settingsProvidersLocalhostOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Localhost only'**
+  String get settingsProvidersLocalhostOnly;
+
+  /// No description provided for @settingsProvidersAllowedOrigins.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed browser origins'**
+  String get settingsProvidersAllowedOrigins;
+
+  /// No description provided for @settingsProvidersServerApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Server API key'**
+  String get settingsProvidersServerApiKey;
+
+  /// No description provided for @settingsProvidersApiKeyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'API key copied'**
+  String get settingsProvidersApiKeyCopied;
+
+  /// No description provided for @settingsProvidersModelAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get settingsProvidersModelAuto;
+
+  /// No description provided for @settingsProvidersSyncModelsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync models from backend'**
+  String get settingsProvidersSyncModelsTooltip;
+
+  /// No description provided for @settingsProvidersFolderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get settingsProvidersFolderLabel;
+
+  /// No description provided for @settingsProvidersReasoningEffort.
+  ///
+  /// In en, this message translates to:
+  /// **'Reasoning effort'**
+  String get settingsProvidersReasoningEffort;
+
+  /// No description provided for @settingsProvidersBridgeOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge offline'**
+  String get settingsProvidersBridgeOffline;
+
+  /// No description provided for @settingsProvidersNotInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not installed'**
+  String get settingsProvidersNotInstalled;
+
+  /// No description provided for @settingsProvidersSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup'**
+  String get settingsProvidersSetup;
+
+  /// No description provided for @settingsProvidersChatGptSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in — Using ChatGPT plan'**
+  String get settingsProvidersChatGptSignedIn;
+
+  /// No description provided for @settingsProvidersChatGptSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'ChatGPT sign-in failed: {error}'**
+  String settingsProvidersChatGptSignInFailed(String error);
+
+  /// No description provided for @settingsProvidersChatGptSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out of ChatGPT'**
+  String get settingsProvidersChatGptSignedOut;
+
+  /// No description provided for @settingsProvidersSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get settingsProvidersSignedIn;
+
+  /// No description provided for @settingsProvidersReasoningLevels.
+  ///
+  /// In en, this message translates to:
+  /// **'Reasoning: {levels}'**
+  String settingsProvidersReasoningLevels(String levels);
+
+  /// No description provided for @settingsPromptsTemplatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompts & Templates'**
+  String get settingsPromptsTemplatesTitle;
+
+  /// No description provided for @settingsManageAiPersonas.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage AI Personas'**
+  String get settingsManageAiPersonas;
+
+  /// No description provided for @settingsManageAgentSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Agent Skills'**
+  String get settingsManageAgentSkills;
+
+  /// No description provided for @settingsManageSystemPrompts.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage System Prompts'**
+  String get settingsManageSystemPrompts;
+
+  /// No description provided for @settingsMessageTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Message Templates'**
+  String get settingsMessageTemplates;
+
+  /// No description provided for @settingsPromptEnhancer.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt Enhancer'**
+  String get settingsPromptEnhancer;
+
+  /// No description provided for @settingsEnhancerModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enhancer Model'**
+  String get settingsEnhancerModel;
+
+  /// No description provided for @settingsViewEnhancerPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'View Enhancer Prompt'**
+  String get settingsViewEnhancerPrompt;
+
+  /// No description provided for @settingsNoVerifiedModelsAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No verified local, Ollama, or configured remote models are available.'**
+  String get settingsNoVerifiedModelsAvailable;
+
+  /// No description provided for @settingsNoneDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'None (Disabled)'**
+  String get settingsNoneDisabled;
+
+  /// No description provided for @settingsEnhancerSystemPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enhancer System Prompt'**
+  String get settingsEnhancerSystemPromptTitle;
+
+  /// No description provided for @settingsEnhancerPromptIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'This prompt instructs the AI how to enhance your prompts:'**
+  String get settingsEnhancerPromptIntro;
+
+  /// No description provided for @settingsEnhancerPromptNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This prompt is optimized for best results. Editing is disabled to ensure consistent enhancement quality.'**
+  String get settingsEnhancerPromptNote;
+
+  /// No description provided for @settingsKnowledgeSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge & Search'**
+  String get settingsKnowledgeSearchTitle;
+
+  /// No description provided for @settingsKnowledgeBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Knowledge Base'**
+  String get settingsKnowledgeBase;
+
+  /// No description provided for @settingsWebSearchProviders.
+  ///
+  /// In en, this message translates to:
+  /// **'Web Search Providers'**
+  String get settingsWebSearchProviders;
+
+  /// No description provided for @settingsChatsDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats & Data'**
+  String get settingsChatsDataTitle;
+
+  /// No description provided for @settingsAutoSaveChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-save chats'**
+  String get settingsAutoSaveChats;
+
+  /// No description provided for @settingsExportData.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Data'**
+  String get settingsExportData;
+
+  /// No description provided for @settingsImportData.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Data'**
+  String get settingsImportData;
+
+  /// No description provided for @settingsStarredMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Starred Messages'**
+  String get settingsStarredMessages;
+
+  /// No description provided for @settingsMediaGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Media Gallery'**
+  String get settingsMediaGallery;
+
+  /// No description provided for @settingsTagManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag Management'**
+  String get settingsTagManagement;
+
+  /// No description provided for @settingsClearAllHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All History'**
+  String get settingsClearAllHistory;
+
+  /// No description provided for @settingsClearAllHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All History?'**
+  String get settingsClearAllHistoryTitle;
+
+  /// No description provided for @settingsClearAllHistoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All local chats will be permanently deleted. This cannot be undone.'**
+  String get settingsClearAllHistoryBody;
+
+  /// No description provided for @settingsClearPermanently.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear permanently'**
+  String get settingsClearPermanently;
+
+  /// No description provided for @settingsHistoryCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'History cleared'**
+  String get settingsHistoryCleared;
+
+  /// No description provided for @settingsTurnOffAutoUpdatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn Off Automatic Updates?'**
+  String get settingsTurnOffAutoUpdatesTitle;
+
+  /// No description provided for @settingsTurnOffAutoUpdatesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple will stop automatically detecting new GitHub updates. You will need to check for updates manually.'**
+  String get settingsTurnOffAutoUpdatesBody;
+
+  /// No description provided for @settingsTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn Off'**
+  String get settingsTurnOff;
+
+  /// No description provided for @settingsKeepOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep On'**
+  String get settingsKeepOn;
+
+  /// No description provided for @settingsUpdateCheckError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error checking for updates: {error}'**
+  String settingsUpdateCheckError(String error);
+
+  /// No description provided for @settingsLatestVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on the latest version.'**
+  String get settingsLatestVersion;
+
+  /// No description provided for @settingsSystemUpdatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System & Updates'**
+  String get settingsSystemUpdatesTitle;
+
+  /// No description provided for @settingsInferenceBenchmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Inference Benchmark'**
+  String get settingsInferenceBenchmark;
+
+  /// No description provided for @settingsDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get settingsDiagnostics;
+
+  /// No description provided for @settingsUserDisplayProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'User Display Profile'**
+  String get settingsUserDisplayProfile;
+
+  /// No description provided for @settingsActivityHistoryLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity History Log'**
+  String get settingsActivityHistoryLog;
+
+  /// No description provided for @settingsUsageStatistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage Statistics'**
+  String get settingsUsageStatistics;
+
+  /// No description provided for @settingsDebugErrorLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug Error Log'**
+  String get settingsDebugErrorLog;
+
+  /// No description provided for @settingsUpdatesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get settingsUpdatesSection;
+
+  /// No description provided for @settingsAutoCheckUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-check for Updates'**
+  String get settingsAutoCheckUpdates;
+
+  /// No description provided for @settingsCheckUpdatesNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for Updates Now'**
+  String get settingsCheckUpdatesNow;
+
+  /// No description provided for @settingsViewReleasesGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'View Releases on GitHub'**
+  String get settingsViewReleasesGithub;
+
+  /// No description provided for @settingsBenchmarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Performance Benchmark'**
+  String get settingsBenchmarkTitle;
+
+  /// No description provided for @settingsBenchmarkShareTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Benchmark Result'**
+  String get settingsBenchmarkShareTooltip;
+
+  /// No description provided for @settingsBenchmarkClearHistoryTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear History'**
+  String get settingsBenchmarkClearHistoryTooltip;
+
+  /// No description provided for @settingsBenchmarkClearHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Benchmark History?'**
+  String get settingsBenchmarkClearHistoryTitle;
+
+  /// No description provided for @settingsBenchmarkClearHistoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will delete all past local performance logs.'**
+  String get settingsBenchmarkClearHistoryBody;
+
+  /// No description provided for @settingsBenchmarkTargetModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmark Target Model'**
+  String get settingsBenchmarkTargetModel;
+
+  /// No description provided for @settingsBenchmarkNoModels.
+  ///
+  /// In en, this message translates to:
+  /// **'No models downloaded or connected. Go to the Catalog to download a model or start Ollama to perform a benchmark.'**
+  String get settingsBenchmarkNoModels;
+
+  /// No description provided for @settingsBenchmarkRuntimeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime: {backend}. Network behavior follows the configured endpoint and Strict Offline policy.'**
+  String settingsBenchmarkRuntimeNote(String backend);
+
+  /// No description provided for @settingsBenchmarkLoadModelsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading models: {error}'**
+  String settingsBenchmarkLoadModelsError(String error);
+
+  /// No description provided for @settingsBenchmarkScenario.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmark Scenario'**
+  String get settingsBenchmarkScenario;
+
+  /// No description provided for @settingsBenchmarkQuickTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Test'**
+  String get settingsBenchmarkQuickTest;
+
+  /// No description provided for @settingsBenchmarkComplexReasoning.
+  ///
+  /// In en, this message translates to:
+  /// **'Complex Reasoning'**
+  String get settingsBenchmarkComplexReasoning;
+
+  /// No description provided for @settingsBenchmarkCustomPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Prompt'**
+  String get settingsBenchmarkCustomPrompt;
+
+  /// No description provided for @settingsBenchmarkCustomPromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter custom test prompt...'**
+  String get settingsBenchmarkCustomPromptHint;
+
+  /// No description provided for @settingsBenchmarkStartTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Performance Test'**
+  String get settingsBenchmarkStartTest;
+
+  /// No description provided for @settingsBenchmarkSelectModelFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select or download a model first.'**
+  String get settingsBenchmarkSelectModelFirst;
+
+  /// No description provided for @settingsBenchmarkConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to model...'**
+  String get settingsBenchmarkConnecting;
+
+  /// No description provided for @settingsBenchmarkMeasuringTtft.
+  ///
+  /// In en, this message translates to:
+  /// **'Running test prompt (measuring TTFT)...'**
+  String get settingsBenchmarkMeasuringTtft;
+
+  /// No description provided for @settingsBenchmarkGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating tokens...'**
+  String get settingsBenchmarkGenerating;
+
+  /// No description provided for @settingsBenchmarkCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed!'**
+  String get settingsBenchmarkCompleted;
+
+  /// No description provided for @settingsBenchmarkLiveSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Speed'**
+  String get settingsBenchmarkLiveSpeed;
+
+  /// No description provided for @settingsBenchmarkApproxTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'~{count} tokens'**
+  String settingsBenchmarkApproxTokens(int count);
+
+  /// No description provided for @settingsBenchmarkApproxLiveTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Approx. live tokens'**
+  String get settingsBenchmarkApproxLiveTokens;
+
+  /// No description provided for @settingsBenchmarkElapsedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed Time'**
+  String get settingsBenchmarkElapsedTime;
+
+  /// No description provided for @settingsBenchmarkLatestResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest Results'**
+  String get settingsBenchmarkLatestResults;
+
+  /// No description provided for @settingsBenchmarkGenerationSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Generation Speed'**
+  String get settingsBenchmarkGenerationSpeed;
+
+  /// No description provided for @settingsBenchmarkTimeToFirstToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to 1st Token'**
+  String get settingsBenchmarkTimeToFirstToken;
+
+  /// No description provided for @settingsBenchmarkEstimatedOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated output size'**
+  String get settingsBenchmarkEstimatedOutput;
+
+  /// No description provided for @settingsBenchmarkMeasuredOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured output size'**
+  String get settingsBenchmarkMeasuredOutput;
+
+  /// No description provided for @settingsBenchmarkTotalDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Duration'**
+  String get settingsBenchmarkTotalDuration;
+
+  /// No description provided for @settingsBenchmarkCopyReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy compatibility report'**
+  String get settingsBenchmarkCopyReport;
+
+  /// No description provided for @settingsBenchmarkCopyReportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies hardware facts and these speed figures to the clipboard. No prompts or outputs are included and nothing is uploaded; paste it into a GitHub report if you choose.'**
+  String get settingsBenchmarkCopyReportNote;
+
+  /// No description provided for @settingsBenchmarkHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmark History'**
+  String get settingsBenchmarkHistory;
+
+  /// No description provided for @settingsBenchmarkNoPastRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'No past runs'**
+  String get settingsBenchmarkNoPastRuns;
+
+  /// No description provided for @settingsBenchmarkHistoryModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: {model} ({promptType})'**
+  String settingsBenchmarkHistoryModel(String model, String promptType);
+
+  /// No description provided for @settingsBenchmarkHistoryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date: {date}'**
+  String settingsBenchmarkHistoryDate(String date);
+
+  /// No description provided for @settingsBenchmarkHistoryBackend.
+  ///
+  /// In en, this message translates to:
+  /// **'Backend: {backend} · Device: {device}'**
+  String settingsBenchmarkHistoryBackend(String backend, String device);
+
+  /// No description provided for @settingsBenchmarkHistoryThermal.
+  ///
+  /// In en, this message translates to:
+  /// **'Backend: {backend} · Device: {device} · Thermal: {thermal}'**
+  String settingsBenchmarkHistoryThermal(
+      String backend, String device, String thermal);
+
+  /// No description provided for @settingsBenchmarkTokenCountEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Token count is estimated.'**
+  String get settingsBenchmarkTokenCountEstimated;
+
+  /// No description provided for @settingsBenchmarkReportCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Report copied. Nothing was uploaded; paste it into a GitHub compatibility report if you want to share it.'**
+  String get settingsBenchmarkReportCopied;
+
+  /// No description provided for @settingsBenchmarkReportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not build the report: {error}'**
+  String settingsBenchmarkReportFailed(String error);
+
+  /// No description provided for @settingsSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsSystem;
+
+  /// No description provided for @settingsFormatCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV (Excel/Sheets)'**
+  String get settingsFormatCsv;
+
+  /// No description provided for @settingsExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String settingsExportFailed(String error);
+
+  /// No description provided for @settingsTopK.
+  ///
+  /// In en, this message translates to:
+  /// **'Top K'**
+  String get settingsTopK;
+
+  /// No description provided for @settingsTopPHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls diversity via nucleus sampling.'**
+  String get settingsTopPHint;
+
+  /// No description provided for @settingsActivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity Audit Trail'**
+  String get settingsActivityTitle;
+
+  /// No description provided for @settingsActivityExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Activity Logs'**
+  String get settingsActivityExportTitle;
+
+  /// No description provided for @settingsActivityFormatJson.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON (Raw Data)'**
+  String get settingsActivityFormatJson;
+
+  /// No description provided for @settingsActivityExportCsvSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity Logs (CSV)'**
+  String get settingsActivityExportCsvSubject;
+
+  /// No description provided for @settingsActivityExportJsonSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity Logs (JSON)'**
+  String get settingsActivityExportJsonSubject;
+
+  /// No description provided for @settingsActivityExportShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple Activity Logs'**
+  String get settingsActivityExportShareText;
+
+  /// No description provided for @settingsActivityExportTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Logs'**
+  String get settingsActivityExportTooltip;
+
+  /// No description provided for @settingsActivityClearTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Logs'**
+  String get settingsActivityClearTooltip;
+
+  /// No description provided for @settingsActivitySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search logs...'**
+  String get settingsActivitySearchHint;
+
+  /// No description provided for @settingsActivityFilterPrompts.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompts'**
+  String get settingsActivityFilterPrompts;
+
+  /// No description provided for @settingsActivityEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity logs yet'**
+  String get settingsActivityEmpty;
+
+  /// No description provided for @settingsActivityNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching logs found'**
+  String get settingsActivityNoMatches;
+
+  /// No description provided for @settingsActivityCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Log details copied to clipboard'**
+  String get settingsActivityCopied;
+
+  /// No description provided for @settingsActivityYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get settingsActivityYesterday;
+
+  /// No description provided for @settingsActivityClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Audit Trail?'**
+  String get settingsActivityClearTitle;
+
+  /// No description provided for @settingsActivityClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will permanently delete your entire activity history. This action cannot be undone.'**
+  String get settingsActivityClearBody;
+
+  /// No description provided for @settingsPromptLabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt Lab'**
+  String get settingsPromptLabTitle;
+
+  /// No description provided for @settingsPromptLabTokensEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} estimated output tokens'**
+  String settingsPromptLabTokensEstimated(int count);
+
+  /// No description provided for @settingsPromptLabTokensMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} measured output tokens'**
+  String settingsPromptLabTokensMeasured(int count);
+
+  /// No description provided for @settingsPromptLabTokensUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'output token count unavailable'**
+  String get settingsPromptLabTokensUnavailable;
+
+  /// No description provided for @settingsPromptLabRateEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} tokens/sec (estimated token count)'**
+  String settingsPromptLabRateEstimated(String rate);
+
+  /// No description provided for @settingsPromptLabRate.
+  ///
+  /// In en, this message translates to:
+  /// **'{rate} tokens/sec'**
+  String settingsPromptLabRate(String rate);
+
+  /// No description provided for @settingsPromptLabSpeedUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'token speed unavailable'**
+  String get settingsPromptLabSpeedUnavailable;
+
+  /// No description provided for @settingsPromptLabResultHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: {model}\nLatency: {latencyMs} ms\nMetrics: {tokens} · {rate}\nParameters applied: temperature {temperature}, top_p {topP}, top_k {topK}, max_tokens {maxTokens}'**
+  String settingsPromptLabResultHeader(
+      String model,
+      int latencyMs,
+      String tokens,
+      String rate,
+      String temperature,
+      String topP,
+      int topK,
+      int maxTokens);
+
+  /// No description provided for @settingsPromptLabFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Experiment failed: {error}'**
+  String settingsPromptLabFailed(String error);
+
+  /// No description provided for @settingsPromptLabLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load models: {error}'**
+  String settingsPromptLabLoadError(String error);
+
+  /// No description provided for @settingsPromptLabNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'No runnable model'**
+  String get settingsPromptLabNoModel;
+
+  /// No description provided for @settingsPromptLabModelHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'MODEL'**
+  String get settingsPromptLabModelHeader;
+
+  /// No description provided for @settingsPromptLabSelectModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Model'**
+  String get settingsPromptLabSelectModel;
+
+  /// No description provided for @settingsPromptLabSystemPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'System prompt'**
+  String get settingsPromptLabSystemPrompt;
+
+  /// No description provided for @settingsPromptLabUserPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'User prompt template'**
+  String get settingsPromptLabUserPrompt;
+
+  /// No description provided for @settingsPromptLabTopicHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {placeholder} to insert the variable below.'**
+  String settingsPromptLabTopicHelper(String placeholder);
+
+  /// No description provided for @settingsPromptLabVariableValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Variable value'**
+  String get settingsPromptLabVariableValue;
+
+  /// No description provided for @settingsPromptLabTempHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher values increase creativity and variety.'**
+  String get settingsPromptLabTempHint;
+
+  /// No description provided for @settingsPromptLabTopKHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits token selection to top K candidates.'**
+  String get settingsPromptLabTopKHint;
+
+  /// No description provided for @settingsPromptLabRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running…'**
+  String get settingsPromptLabRunning;
+
+  /// No description provided for @settingsPromptLabRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run experiment'**
+  String get settingsPromptLabRun;
+
+  /// No description provided for @settingsPromptLabOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Experiment output'**
+  String get settingsPromptLabOutput;
+
+  /// No description provided for @settingsAppearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & Themes'**
+  String get settingsAppearanceTitle;
+
+  /// No description provided for @settingsAppearanceTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsAppearanceTheme;
+
+  /// No description provided for @settingsAppearanceUserBubbleColor.
+  ///
+  /// In en, this message translates to:
+  /// **'User Bubble Color'**
+  String get settingsAppearanceUserBubbleColor;
+
+  /// No description provided for @settingsAppearanceTypographyLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Typography & Layout'**
+  String get settingsAppearanceTypographyLayout;
+
+  /// No description provided for @settingsAppearanceFontSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Font Size'**
+  String get settingsAppearanceFontSize;
+
+  /// No description provided for @settingsAppearanceBubbleRadius.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubble Radius'**
+  String get settingsAppearanceBubbleRadius;
+
+  /// No description provided for @settingsAppearancePadding.
+  ///
+  /// In en, this message translates to:
+  /// **'Padding'**
+  String get settingsAppearancePadding;
+
+  /// No description provided for @settingsAppearanceBehavior.
+  ///
+  /// In en, this message translates to:
+  /// **'Behavior'**
+  String get settingsAppearanceBehavior;
+
+  /// No description provided for @settingsAppearanceHapticFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic Feedback'**
+  String get settingsAppearanceHapticFeedback;
+
+  /// No description provided for @settingsAppearanceShowAvatars.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Avatars'**
+  String get settingsAppearanceShowAvatars;
+
+  /// No description provided for @settingsAppearanceAnimatedIcons.
+  ///
+  /// In en, this message translates to:
+  /// **'Animated icons'**
+  String get settingsAppearanceAnimatedIcons;
+
+  /// No description provided for @settingsAppearanceAsciiAnimations.
+  ///
+  /// In en, this message translates to:
+  /// **'ASCII animations'**
+  String get settingsAppearanceAsciiAnimations;
+
+  /// No description provided for @settingsAppearancePreviewUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Hey! How does the new design look?'**
+  String get settingsAppearancePreviewUser;
+
+  /// No description provided for @settingsAppearancePreviewAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean Liquid Glass with instant live preview.'**
+  String get settingsAppearancePreviewAi;
+
+  /// No description provided for @settingsAppearancePresetSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} preset'**
+  String settingsAppearancePresetSemantic(String name);
+
+  /// No description provided for @settingsAppearanceLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsAppearanceLight;
+
+  /// No description provided for @settingsAppearanceDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsAppearanceDark;
+
+  /// No description provided for @settingsAppearanceThemeSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'{theme} theme'**
+  String settingsAppearanceThemeSemantic(String theme);
+
+  /// No description provided for @settingsPresetOceanMist.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean Mist'**
+  String get settingsPresetOceanMist;
+
+  /// No description provided for @settingsPresetSageStone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sage & Stone'**
+  String get settingsPresetSageStone;
+
+  /// No description provided for @settingsPresetSandstone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sandstone'**
+  String get settingsPresetSandstone;
+
+  /// No description provided for @settingsPresetArcticBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Arctic Blue'**
+  String get settingsPresetArcticBlue;
+
+  /// No description provided for @settingsPresetButtercream.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttercream'**
+  String get settingsPresetButtercream;
+
+  /// No description provided for @settingsPresetEucalyptus.
+  ///
+  /// In en, this message translates to:
+  /// **'Eucalyptus'**
+  String get settingsPresetEucalyptus;
+
+  /// No description provided for @settingsPresetTerracotta.
+  ///
+  /// In en, this message translates to:
+  /// **'Terracotta'**
+  String get settingsPresetTerracotta;
+
+  /// No description provided for @settingsPresetWarmLinen.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm Linen'**
+  String get settingsPresetWarmLinen;
+
+  /// No description provided for @settingsPresetSeafoam.
+  ///
+  /// In en, this message translates to:
+  /// **'Seafoam'**
+  String get settingsPresetSeafoam;
+
+  /// No description provided for @settingsPresetSoftGraphite.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft Graphite'**
+  String get settingsPresetSoftGraphite;
+
+  /// No description provided for @settingsBadgeLan.
+  ///
+  /// In en, this message translates to:
+  /// **'LAN'**
+  String get settingsBadgeLan;
+
+  /// No description provided for @settingsBadgeApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get settingsBadgeApp;
+
+  /// No description provided for @settingsBadgeInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet'**
+  String get settingsBadgeInternet;
+
+  /// No description provided for @settingsConnectorsToolsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get settingsConnectorsToolsTab;
+
+  /// No description provided for @settingsConnectorsAppPermissionsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'App permissions'**
+  String get settingsConnectorsAppPermissionsTab;
+
+  /// No description provided for @settingsToolsContextDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Context & Device'**
+  String get settingsToolsContextDevice;
+
+  /// No description provided for @settingsToolsProductivityKnowledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity & Knowledge'**
+  String get settingsToolsProductivityKnowledge;
+
+  /// No description provided for @settingsToolsLocalFolderVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Folder / Knowledge Vault'**
+  String get settingsToolsLocalFolderVault;
+
+  /// No description provided for @settingsToolsAgentsAutomation.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents & Automation'**
+  String get settingsToolsAgentsAutomation;
+
+  /// No description provided for @settingsToolsLinksLocalNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Links & Local Network'**
+  String get settingsToolsLinksLocalNetwork;
+
+  /// No description provided for @settingsToolsLocalApiLan.
+  ///
+  /// In en, this message translates to:
+  /// **'Local API / LAN Endpoints'**
+  String get settingsToolsLocalApiLan;
+
+  /// No description provided for @settingsToolsLoopbackBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Loopback only · blocked by Strict Offline'**
+  String get settingsToolsLoopbackBlocked;
+
+  /// No description provided for @settingsToolsAlwaysOnTelemetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Always-On Date, Time & Telemetry'**
+  String get settingsToolsAlwaysOnTelemetry;
+
+  /// No description provided for @settingsToolsTelemetryPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {time} · {battery}% battery · {thermal}'**
+  String settingsToolsTelemetryPreview(
+      String date, String time, String battery, String thermal);
+
+  /// No description provided for @settingsToolsScopedPersonas.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 persona} other{{count} personas}}'**
+  String settingsToolsScopedPersonas(int count);
+
+  /// No description provided for @settingsAppPermsBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple detects your phone\'s real default apps. Tap any app to configure read/write capabilities, grant OS permissions, or unlock Android Restricted Settings.'**
+  String get settingsAppPermsBanner;
+
+  /// No description provided for @settingsAppPermsDefaultApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Default app'**
+  String get settingsAppPermsDefaultApp;
+
+  /// No description provided for @settingsAppPermsNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No app found for {appType}'**
+  String settingsAppPermsNotFound(String appType);
+
+  /// No description provided for @settingsPromptCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt created'**
+  String get settingsPromptCreated;
+
+  /// No description provided for @settingsPromptUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt updated'**
+  String get settingsPromptUpdated;
+
+  /// No description provided for @settingsPromptDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Prompt?'**
+  String get settingsPromptDeleteTitle;
+
+  /// No description provided for @settingsPromptDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete \"{title}\"?'**
+  String settingsPromptDeleteBody(String title);
+
+  /// No description provided for @settingsPromptNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New System Prompt'**
+  String get settingsPromptNewTitle;
+
+  /// No description provided for @settingsPromptEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Prompt'**
+  String get settingsPromptEditTitle;
+
+  /// No description provided for @settingsPromptDeleteTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Prompt'**
+  String get settingsPromptDeleteTooltip;
+
+  /// No description provided for @settingsPromptDetailsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Prompt Details'**
+  String get settingsPromptDetailsHeader;
+
+  /// No description provided for @settingsPromptTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., Python Expert, Creative Writer'**
+  String get settingsPromptTitleHint;
+
+  /// No description provided for @settingsPromptTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a title'**
+  String get settingsPromptTitleRequired;
+
+  /// No description provided for @settingsPromptInstructionsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get settingsPromptInstructionsHeader;
+
+  /// No description provided for @settingsPromptInstructionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Define the persona and rules for the AI model.'**
+  String get settingsPromptInstructionsSubtitle;
+
+  /// No description provided for @settingsPromptContentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You are a helpful assistant who...'**
+  String get settingsPromptContentHint;
+
+  /// No description provided for @settingsPromptContentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the prompt content'**
+  String get settingsPromptContentRequired;
+
+  /// No description provided for @settingsPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy & Network Centre'**
+  String get settingsPrivacyTitle;
+
+  /// No description provided for @settingsPrivacyStrictOfflineActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict Offline Mode Active'**
+  String get settingsPrivacyStrictOfflineActive;
+
+  /// No description provided for @settingsPrivacyLocalFirstActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Local-First Inference Active'**
+  String get settingsPrivacyLocalFirstActive;
+
+  /// No description provided for @settingsPrivacyStrictOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict Offline Mode'**
+  String get settingsPrivacyStrictOffline;
+
+  /// No description provided for @settingsPrivacyExternalSection.
+  ///
+  /// In en, this message translates to:
+  /// **'External Connections & Services'**
+  String get settingsPrivacyExternalSection;
+
+  /// No description provided for @settingsPrivacyAutoGithubUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic GitHub Update Check'**
+  String get settingsPrivacyAutoGithubUpdate;
+
+  /// No description provided for @settingsPrivacyTurnOffUpdatesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple will stop automatically detecting new GitHub releases. You will need to check for updates manually.'**
+  String get settingsPrivacyTurnOffUpdatesBody;
+
+  /// No description provided for @settingsPrivacyHfDiscovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Hugging Face Model Discovery'**
+  String get settingsPrivacyHfDiscovery;
+
+  /// No description provided for @settingsPrivacyWebSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Web Search'**
+  String get settingsPrivacyWebSearch;
+
+  /// No description provided for @settingsPrivacyGithubSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub Skill Installation'**
+  String get settingsPrivacyGithubSkills;
+
+  /// No description provided for @settingsPrivacyBundledFonts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundled Local Fonts'**
+  String get settingsPrivacyBundledFonts;
+
+  /// No description provided for @settingsPrivacyOfflineOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline Only'**
+  String get settingsPrivacyOfflineOnly;
+
+  /// No description provided for @settingsNetworkAuditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Network Audit Log'**
+  String get settingsNetworkAuditTitle;
+
+  /// No description provided for @settingsShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get settingsShare;
+
+  /// No description provided for @settingsCopiedToClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get settingsCopiedToClipboard;
+
+  /// No description provided for @settingsDiagnosticsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics copied'**
+  String get settingsDiagnosticsCopied;
+
+  /// No description provided for @settingsDiagnosticsShareSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple Diagnostics'**
+  String get settingsDiagnosticsShareSubject;
+
+  /// No description provided for @settingsDiagnosticsClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear diagnostics?'**
+  String get settingsDiagnosticsClearTitle;
+
+  /// No description provided for @settingsDiagnosticsClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all saved turn diagnostics from this device.'**
+  String get settingsDiagnosticsClearBody;
+
+  /// No description provided for @settingsDiagnosticsCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics cleared'**
+  String get settingsDiagnosticsCleared;
+
+  /// No description provided for @settingsDiagnosticsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No diagnostics yet'**
+  String get settingsDiagnosticsEmpty;
+
+  /// No description provided for @settingsDiagnosticsTokensInOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{input} in / {output} out'**
+  String settingsDiagnosticsTokensInOut(String input, String output);
+
+  /// No description provided for @settingsDiagnosticsMsgCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 msg} other{{count} msgs}}'**
+  String settingsDiagnosticsMsgCount(int count);
+
+  /// No description provided for @settingsDiagnosticsDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropped'**
+  String get settingsDiagnosticsDropped;
+
+  /// No description provided for @settingsDiagnosticsCompacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Compacted'**
+  String get settingsDiagnosticsCompacted;
+
+  /// No description provided for @settingsDiagnosticsDroppedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropped {count}'**
+  String settingsDiagnosticsDroppedCount(int count);
+
+  /// No description provided for @settingsDiagnosticsCompactedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Compacted {count}'**
+  String settingsDiagnosticsCompactedCount(int count);
+
+  /// No description provided for @settingsDiagnosticsTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Template {template}'**
+  String settingsDiagnosticsTemplate(String template);
+
+  /// No description provided for @settingsDiagnosticsThermal.
+  ///
+  /// In en, this message translates to:
+  /// **'Thermal {thermal}'**
+  String settingsDiagnosticsThermal(String thermal);
+
+  /// No description provided for @settingsNotesDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete note?'**
+  String get settingsNotesDeleteTitle;
+
+  /// No description provided for @settingsNotesDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" will be removed from this device.'**
+  String settingsNotesDeleteBody(String title);
+
+  /// No description provided for @settingsNotesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
+  String get settingsNotesEmpty;
+
+  /// No description provided for @settingsNotesActionsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Note actions'**
+  String get settingsNotesActionsTooltip;
+
+  /// No description provided for @settingsNotesCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Note copied.'**
+  String get settingsNotesCopied;
+
+  /// No description provided for @settingsNotesCopyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get settingsNotesCopyText;
+
+  /// No description provided for @settingsNotesRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'A note needs both a title and some text.'**
+  String get settingsNotesRequiredError;
+
+  /// No description provided for @settingsNotesEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get settingsNotesEditTitle;
+
+  /// No description provided for @settingsPromptsLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System Prompts Library'**
+  String get settingsPromptsLibraryTitle;
+
+  /// No description provided for @settingsPromptsAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new prompt'**
+  String get settingsPromptsAddTooltip;
+
+  /// No description provided for @settingsPromptsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved prompts yet'**
+  String get settingsPromptsEmptyTitle;
+
+  /// No description provided for @settingsPromptsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom system prompts to\nreuse across your chats.'**
+  String get settingsPromptsEmptyBody;
+
+  /// No description provided for @settingsPromptsCreateButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Prompt'**
+  String get settingsPromptsCreateButton;
+
+  /// No description provided for @settingsStrictOfflineShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict Offline'**
+  String get settingsStrictOfflineShort;
+
+  /// No description provided for @settingsRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get settingsRefresh;
+
+  /// No description provided for @settingsDocsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Documentation'**
+  String get settingsDocsTitle;
+
+  /// No description provided for @settingsDocsTermuxMarkdown.
+  ///
+  /// In en, this message translates to:
+  /// **'# Termux Setup Guide\n\n## What Termux Is\nTermux provides an Android terminal and Linux package environment without requiring root. It is an advanced, separately maintained app; Blorple does not install, update, or control it.\n\n## Install from an Official Source\n\n- Use the [Termux F-Droid listing](https://f-droid.org/packages/com.termux/) or [official GitHub releases](https://github.com/termux/termux-app/releases).\n- Follow the current release notes instead of an APK filename copied from this guide.\n- Install Termux and every Termux plugin from the same source. Their signing keys differ across sources and mixed installations are incompatible.\n- Android 7 or newer is required for current package support.\n\n## Initial Setup\n\nUpdate the package index after installation:\n\n```bash\npkg update\npkg upgrade\n```\n\nOnly request shared-storage access if you need it:\n\n```bash\ntermux-setup-storage\n```\n\nThis grants Termux access to shared device storage; it is not required merely to connect Blorple to a server.\n\n## Useful Commands\n\n- Install a package: `pkg install <package-name>`\n- Search packages: `pkg search <query>`\n- Update installed packages: `pkg upgrade`\n- Check storage: `df -h`\n- Change mirrors if repository access fails: `termux-change-repo`\n\n## Important Boundary\n\nOllama\'s official documentation lists macOS, Windows, and Linux. It does not document Android or Termux as a supported platform. Any Termux build is therefore a community or experimental setup whose commands and compatibility may change. Blorple can connect to a working HTTP endpoint, but it does not certify a Termux Ollama build.\n\n## More Information\n\n- [Official Termux app repository](https://github.com/termux/termux-app)\n- [Termux packages repository](https://github.com/termux/termux-packages)\n'**
+  String get settingsDocsTermuxMarkdown;
+
+  /// No description provided for @settingsDocsOllamaMarkdown.
+  ///
+  /// In en, this message translates to:
+  /// **'# Connect to Ollama\n\n## Supported Host Platforms\n\nOllama\'s official quickstart supports macOS, Windows, and Linux. Install it on a trusted computer from the [official Ollama documentation](https://docs.ollama.com/quickstart), start it, and verify the host can list its installed models:\n\n```bash\nollama list\n```\n\nBlorple discovers the models actually returned by your chosen endpoint. It does not hardcode a recommended catalog because model availability, memory needs, formats, and capabilities change.\n\n## Connect Blorple\n\n1. Open **Settings > Providers > Ollama**.\n2. Enter the base URL, normally `http://HOST_IP:11434`.\n3. Use the connection test before starting a chat.\n4. Refresh models and choose one returned by the endpoint.\n\n`localhost` and `127.0.0.1` refer to the Android device itself. Use the computer\'s private LAN address when Ollama runs on another machine.\n\n## Allow LAN Access Carefully\n\nOllama binds to `127.0.0.1:11434` by default. Its official FAQ documents `OLLAMA_HOST` for network exposure. Restrict access with your operating-system firewall and use only a trusted network; the plain HTTP endpoint is not an Internet-safe authentication boundary.\n\nBlorple sends prompts, conversation context, and requested embedding text to the endpoint you configure. These requests appear in the app\'s network audit. **Strict Offline Mode blocks non-loopback Ollama endpoints**, including private LAN hosts.\n\n## Model and Resource Guidance\n\n- Inspect installed models with `ollama list`; add or remove models using current Ollama documentation.\n- Model size alone does not predict whether a model will run well. Context length, quantization, available RAM, backend support, and thermal limits all matter.\n- Begin with a small quantized model that fits the host, then verify output quality and latency on your own hardware.\n- Ollama may offer cloud features. Consult its current privacy and local-only settings if you require a local-only host.\n\n## Troubleshooting\n\n- Confirm Ollama is running on the host.\n- Confirm the phone and host can reach each other on the selected network.\n- Check the host firewall and bind address.\n- Do not use `localhost` for a server running on another device.\n- Temporarily review Strict Offline Mode and the network audit; do not disable it without understanding the connection.\n\n## More Information\n\n- [Ollama quickstart](https://docs.ollama.com/quickstart)\n- [Ollama API reference](https://docs.ollama.com/api/introduction)\n- [Ollama networking FAQ](https://docs.ollama.com/faq)\n'**
+  String get settingsDocsOllamaMarkdown;
+
+  /// No description provided for @settingsStatsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading stats: {error}'**
+  String settingsStatsLoadError(String error);
+
+  /// No description provided for @settingsStatsTotalChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Chats'**
+  String get settingsStatsTotalChats;
+
+  /// No description provided for @settingsStatsMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get settingsStatsMessages;
+
+  /// No description provided for @settingsStatsThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This Week'**
+  String get settingsStatsThisWeek;
+
+  /// No description provided for @settingsStatsNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get settingsStatsNever;
+
+  /// No description provided for @settingsStatsLastActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Activity'**
+  String get settingsStatsLastActivity;
+
+  /// No description provided for @settingsStatsLastActiveSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Active Session'**
+  String get settingsStatsLastActiveSession;
+
+  /// No description provided for @settingsStatsModelPreference.
+  ///
+  /// In en, this message translates to:
+  /// **'Model Preference'**
+  String get settingsStatsModelPreference;
+
+  /// No description provided for @settingsStatsNoModelUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'No model usage data yet.'**
+  String get settingsStatsNoModelUsage;
+
+  /// No description provided for @settingsNetworkAuditEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No external connections recorded in this session.'**
+  String get settingsNetworkAuditEmpty;
+
+  /// No description provided for @settingsNetworkAuditPurposePaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired computer'**
+  String get settingsNetworkAuditPurposePaired;
+
+  /// No description provided for @settingsNetworkAuditPurposeDiscovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for computers'**
+  String get settingsNetworkAuditPurposeDiscovery;
+
+  /// No description provided for @settingsStateOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get settingsStateOn;
+
+  /// No description provided for @settingsStateOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsStateOff;
+
+  /// No description provided for @settingsStateActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get settingsStateActive;
+
+  /// No description provided for @settingsLoadingEllipsis.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get settingsLoadingEllipsis;
+
+  /// No description provided for @settingsChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get settingsChange;
+
+  /// No description provided for @settingsOptionalLower.
+  ///
+  /// In en, this message translates to:
+  /// **'optional'**
+  String get settingsOptionalLower;
+
+  /// No description provided for @settingsMcpServerUrlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Server URL'**
+  String get settingsMcpServerUrlLabel;
+
+  /// No description provided for @settingsWebSearchPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused · {reason}'**
+  String settingsWebSearchPaused(String reason);
+
+  /// No description provided for @settingsWebSearchCoolingDown.
+  ///
+  /// In en, this message translates to:
+  /// **'cooling down'**
+  String get settingsWebSearchCoolingDown;
+
+  /// No description provided for @settingsWebSearchKeySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Key saved'**
+  String get settingsWebSearchKeySaved;
+
+  /// No description provided for @settingsWebSearchAddYourKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your key'**
+  String get settingsWebSearchAddYourKey;
+
+  /// No description provided for @settingsWebSearchServerSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Server set'**
+  String get settingsWebSearchServerSet;
+
+  /// No description provided for @settingsWebSearchAddYourServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your server'**
+  String get settingsWebSearchAddYourServer;
+
+  /// No description provided for @settingsWebSearchReadyKeySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready · key saved'**
+  String get settingsWebSearchReadyKeySaved;
+
+  /// No description provided for @settingsWebSearchReadyNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready · no key'**
+  String get settingsWebSearchReadyNoKey;
+
+  /// No description provided for @settingsWebSearchSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Web Search & Research'**
+  String get settingsWebSearchSectionTitle;
+
+  /// No description provided for @settingsWebSearchActiveSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Active search'**
+  String get settingsWebSearchActiveSearch;
+
+  /// No description provided for @settingsWebSearchAutoFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic · {provider} first'**
+  String settingsWebSearchAutoFirst(String provider);
+
+  /// No description provided for @settingsWebSearchNothingSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing set up yet'**
+  String get settingsWebSearchNothingSetUp;
+
+  /// No description provided for @settingsWebSearchBehaviour.
+  ///
+  /// In en, this message translates to:
+  /// **'Search behaviour'**
+  String get settingsWebSearchBehaviour;
+
+  /// No description provided for @settingsWebSearchGroupFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free & self-hosted'**
+  String get settingsWebSearchGroupFree;
+
+  /// No description provided for @settingsWebSearchGroupAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI search · your key'**
+  String get settingsWebSearchGroupAi;
+
+  /// No description provided for @settingsWebSearchGroupGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google results & grounding · your key'**
+  String get settingsWebSearchGroupGoogle;
+
+  /// No description provided for @settingsWebSearchNativeGrounding.
+  ///
+  /// In en, this message translates to:
+  /// **'Model\'s own web search'**
+  String get settingsWebSearchNativeGrounding;
+
+  /// No description provided for @settingsWebSearchGroupEnterprise.
+  ///
+  /// In en, this message translates to:
+  /// **'Enterprise · your key'**
+  String get settingsWebSearchGroupEnterprise;
+
+  /// No description provided for @settingsWebSearchGroupReaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Page readers'**
+  String get settingsWebSearchGroupReaders;
+
+  /// No description provided for @settingsWebSearchGroupMcp.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP servers'**
+  String get settingsWebSearchGroupMcp;
+
+  /// No description provided for @settingsWebSearchAddMcpServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add MCP search server'**
+  String get settingsWebSearchAddMcpServer;
+
+  /// No description provided for @settingsWebSearchReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read web search settings: {error}'**
+  String settingsWebSearchReadError(String error);
+
+  /// No description provided for @settingsWebSearchProviderSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} saved'**
+  String settingsWebSearchProviderSaved(String name);
+
+  /// No description provided for @settingsWebSearchTestReaderOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a test page: {count} characters.'**
+  String settingsWebSearchTestReaderOk(int count);
+
+  /// No description provided for @settingsWebSearchTestNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected, but no results came back.'**
+  String get settingsWebSearchTestNoResults;
+
+  /// No description provided for @settingsWebSearchTestResults.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 result in {ms} ms · {title}} other{{count} results in {ms} ms · {title}}}'**
+  String settingsWebSearchTestResults(int count, int ms, String title);
+
+  /// No description provided for @settingsWebSearchPageReader.
+  ///
+  /// In en, this message translates to:
+  /// **'Page reader'**
+  String get settingsWebSearchPageReader;
+
+  /// No description provided for @settingsWebSearchUseForPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Use to read pages'**
+  String get settingsWebSearchUseForPages;
+
+  /// No description provided for @settingsWebSearchUseForSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Use for web search'**
+  String get settingsWebSearchUseForSearch;
+
+  /// No description provided for @settingsWebSearchServerAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get settingsWebSearchServerAddress;
+
+  /// No description provided for @settingsWebSearchSearxngHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty uses http://localhost:8080. JSON output must be on in the server settings.'**
+  String get settingsWebSearchSearxngHelp;
+
+  /// No description provided for @settingsWebSearchCrawl4aiHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The Crawl4AI Docker server (port 11235 by default).'**
+  String get settingsWebSearchCrawl4aiHelp;
+
+  /// No description provided for @settingsWebSearchKeySavedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved ••••{suffix} · type to replace'**
+  String settingsWebSearchKeySavedHint(String suffix);
+
+  /// No description provided for @settingsWebSearchShowKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Show key'**
+  String get settingsWebSearchShowKey;
+
+  /// No description provided for @settingsWebSearchHideKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide key'**
+  String get settingsWebSearchHideKey;
+
+  /// No description provided for @settingsWebSearchKeyStorageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored in this phone\'s secure storage. Sent only to {host}.'**
+  String settingsWebSearchKeyStorageNote(String host);
+
+  /// No description provided for @settingsWebSearchSerpZoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SERP zone name'**
+  String get settingsWebSearchSerpZoneLabel;
+
+  /// No description provided for @settingsWebSearchProjectIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Project ID (optional)'**
+  String get settingsWebSearchProjectIdLabel;
+
+  /// No description provided for @settingsWebSearchTesting.
+  ///
+  /// In en, this message translates to:
+  /// **'Testing…'**
+  String get settingsWebSearchTesting;
+
+  /// No description provided for @settingsWebSearchTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get settingsWebSearchTest;
+
+  /// No description provided for @settingsWebSearchUseAsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as active search'**
+  String get settingsWebSearchUseAsActive;
+
+  /// No description provided for @settingsWebSearchAddKeyToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a key to use this search'**
+  String get settingsWebSearchAddKeyToUse;
+
+  /// No description provided for @settingsWebSearchGetKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a key'**
+  String get settingsWebSearchGetKey;
+
+  /// No description provided for @settingsWebSearchDocs.
+  ///
+  /// In en, this message translates to:
+  /// **'Docs'**
+  String get settingsWebSearchDocs;
+
+  /// No description provided for @settingsWebSearchRemoveKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove key'**
+  String get settingsWebSearchRemoveKey;
+
+  /// No description provided for @settingsWebSearchOrderFreeOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Free only'**
+  String get settingsWebSearchOrderFreeOnly;
+
+  /// No description provided for @settingsWebSearchOrderKeysFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys first'**
+  String get settingsWebSearchOrderKeysFirst;
+
+  /// No description provided for @settingsWebSearchOrderAutoDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your active search first, then your keys, your own server, and free fallbacks.'**
+  String get settingsWebSearchOrderAutoDesc;
+
+  /// No description provided for @settingsWebSearchOrderFreeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your own server and keyless services. Keys are never used.'**
+  String get settingsWebSearchOrderFreeDesc;
+
+  /// No description provided for @settingsWebSearchOrderKeysDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Every provider with your key before any free service.'**
+  String get settingsWebSearchOrderKeysDesc;
+
+  /// No description provided for @settingsWebSearchReadPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Read result pages'**
+  String get settingsWebSearchReadPages;
+
+  /// No description provided for @settingsWebSearchOnePage.
+  ///
+  /// In en, this message translates to:
+  /// **'1 page'**
+  String get settingsWebSearchOnePage;
+
+  /// No description provided for @settingsWebSearchFreeFallbacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Free fallbacks'**
+  String get settingsWebSearchFreeFallbacks;
+
+  /// No description provided for @settingsWebSearchBudgetPerTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Search budget per turn'**
+  String get settingsWebSearchBudgetPerTurn;
+
+  /// No description provided for @settingsWebSearchOneCall.
+  ///
+  /// In en, this message translates to:
+  /// **'1 call'**
+  String get settingsWebSearchOneCall;
+
+  /// No description provided for @settingsWebSearchAllowlistLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Page reader domain allowlist (optional)'**
+  String get settingsWebSearchAllowlistLabel;
+
+  /// No description provided for @settingsWebSearchAllowlistHint.
+  ///
+  /// In en, this message translates to:
+  /// **'wikipedia.org, docs.flutter.dev (empty = any)'**
+  String get settingsWebSearchAllowlistHint;
+
+  /// No description provided for @settingsWebSearchRegionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Region (optional)'**
+  String get settingsWebSearchRegionLabel;
+
+  /// No description provided for @settingsWebSearchTryIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it'**
+  String get settingsWebSearchTryIt;
+
+  /// No description provided for @settingsWebSearchTestQueryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Test search'**
+  String get settingsWebSearchTestQueryLabel;
+
+  /// No description provided for @settingsWebSearchSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get settingsWebSearchSearching;
+
+  /// No description provided for @settingsWebSearchRunTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Run test search'**
+  String get settingsWebSearchRunTest;
+
+  /// No description provided for @settingsWebSearchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results.'**
+  String get settingsWebSearchNoResults;
+
+  /// No description provided for @settingsWebSearchTestAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Answered by {provider} with 1 result.} other{Answered by {provider} with {count} results.}}'**
+  String settingsWebSearchTestAnswered(int count, String provider);
+
+  /// No description provided for @settingsWebSearchMcpFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Connected · 1 tool · \"{tool}\" found.} other{Connected · {count} tools · \"{tool}\" found.}}'**
+  String settingsWebSearchMcpFound(int count, String tool);
+
+  /// No description provided for @settingsWebSearchMcpMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected, but \"{tool}\" is not offered. Tools: {tools}'**
+  String settingsWebSearchMcpMissing(String tool, String tools);
+
+  /// No description provided for @settingsWebSearchAddMcpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add MCP server'**
+  String get settingsWebSearchAddMcpTitle;
+
+  /// No description provided for @settingsWebSearchMcpServer.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP server'**
+  String get settingsWebSearchMcpServer;
+
+  /// No description provided for @settingsWebSearchToolNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tool name'**
+  String get settingsWebSearchToolNameLabel;
+
+  /// No description provided for @settingsWebSearchAccessTokenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Access token (optional)'**
+  String get settingsWebSearchAccessTokenLabel;
+
+  /// No description provided for @settingsWebSearchSentAsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent as {header}'**
+  String settingsWebSearchSentAsHint(String header);
+
+  /// No description provided for @settingsWebSearchQueryArgLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Query argument'**
+  String get settingsWebSearchQueryArgLabel;
+
+  /// No description provided for @settingsWebSearchCountArgLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Count argument'**
+  String get settingsWebSearchCountArgLabel;
+
+  /// No description provided for @settingsWebSearchTokenHeaderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Token header name'**
+  String get settingsWebSearchTokenHeaderLabel;
+
+  /// No description provided for @settingsWebSearchChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get settingsWebSearchChecking;
+
+  /// No description provided for @settingsWebSearchCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check'**
+  String get settingsWebSearchCheck;
+
+  /// No description provided for @settingsWebSearchRemoveServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove server'**
+  String get settingsWebSearchRemoveServer;
+
+  /// No description provided for @settingsWebSearchPickerYourKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Your key · {tier}'**
+  String settingsWebSearchPickerYourKey(String tier);
+
+  /// No description provided for @settingsWebSearchPickerFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free · no key needed'**
+  String get settingsWebSearchPickerFree;
+
+  /// No description provided for @settingsWebSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Web search'**
+  String get settingsWebSearchTitle;
+
+  /// No description provided for @settingsWebSearchOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Web search is off'**
+  String get settingsWebSearchOffTitle;
+
+  /// No description provided for @settingsWebSearchOpenPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Privacy & Network'**
+  String get settingsWebSearchOpenPrivacy;
+
+  /// No description provided for @settingsWebSearchNoneSetUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No web search is set up yet'**
+  String get settingsWebSearchNoneSetUpTitle;
+
+  /// No description provided for @settingsWebSearchNoneSetUpEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a provider below to let the model search.'**
+  String get settingsWebSearchNoneSetUpEmpty;
+
+  /// No description provided for @settingsWebSearchNoneSetUpPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one below. Free options work right away; add a key for better results.'**
+  String get settingsWebSearchNoneSetUpPick;
+
+  /// No description provided for @settingsWebSearchSetUpAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up another'**
+  String get settingsWebSearchSetUpAnother;
+
+  /// No description provided for @settingsWebSearchAddKeyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add key'**
+  String get settingsWebSearchAddKeyShort;
+
+  /// No description provided for @settingsWebSearchAddServerShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add server'**
+  String get settingsWebSearchAddServerShort;
+
+  /// No description provided for @settingsWebSearchUseWebSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Use web search'**
+  String get settingsWebSearchUseWebSearch;
+
+  /// No description provided for @settingsWebSearchAllConnectors.
+  ///
+  /// In en, this message translates to:
+  /// **'All connectors'**
+  String get settingsWebSearchAllConnectors;
+
+  /// No description provided for @settingsToolPolicyAutoRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-run'**
+  String get settingsToolPolicyAutoRun;
+
+  /// No description provided for @settingsAppConnCapabilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Capabilities'**
+  String get settingsAppConnCapabilities;
+
+  /// No description provided for @settingsAppConnDefaultPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Default execution policy'**
+  String get settingsAppConnDefaultPolicy;
+
+  /// No description provided for @settingsAppConnConfirmCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm card'**
+  String get settingsAppConnConfirmCard;
+
+  /// No description provided for @settingsAppConnRequesting.
+  ///
+  /// In en, this message translates to:
+  /// **'Requesting...'**
+  String get settingsAppConnRequesting;
+
+  /// No description provided for @settingsAppConnGrantPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant Permission'**
+  String get settingsAppConnGrantPermission;
+
+  /// No description provided for @settingsAppConnAndroidAppInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Android App Info'**
+  String get settingsAppConnAndroidAppInfo;
+
+  /// No description provided for @settingsAppConnRestrictedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Android Restricted Settings (Sideloaded APK)'**
+  String get settingsAppConnRestrictedTitle;
+
+  /// No description provided for @settingsAppConnRestrictedSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Tap \"Open App Info\" below\n2. Tap the ⋮ menu (or scroll to the bottom on HyperOS/MIUI)\n3. Tap \"Allow restricted settings\", then return here'**
+  String get settingsAppConnRestrictedSteps;
+
+  /// No description provided for @settingsAppConnOpenAppInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Open App Info'**
+  String get settingsAppConnOpenAppInfo;
+
+  /// No description provided for @settingsCapCalendarReadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Events'**
+  String get settingsCapCalendarReadTitle;
+
+  /// No description provided for @settingsCapCalendarReadSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Query upcoming calendar events offline'**
+  String get settingsCapCalendarReadSub;
+
+  /// No description provided for @settingsCapCalendarWriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create & Edit Events'**
+  String get settingsCapCalendarWriteTitle;
+
+  /// No description provided for @settingsCapCalendarWriteSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert events after confirmation'**
+  String get settingsCapCalendarWriteSub;
+
+  /// No description provided for @settingsCapSmsDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft via SMS App (Zero Permissions)'**
+  String get settingsCapSmsDraftTitle;
+
+  /// No description provided for @settingsCapSmsDraftSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens your Messages app with draft filled in'**
+  String get settingsCapSmsDraftSub;
+
+  /// No description provided for @settingsCapSmsReadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Read SMS (Opt-In)'**
+  String get settingsCapSmsReadTitle;
+
+  /// No description provided for @settingsCapSmsReadSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Read top 5 recent inbox texts (requires READ_SMS)'**
+  String get settingsCapSmsReadSub;
+
+  /// No description provided for @settingsCapSmsSendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct Send SMS (Opt-In)'**
+  String get settingsCapSmsSendTitle;
+
+  /// No description provided for @settingsCapSmsSendSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Send after inline confirmation (requires SEND_SMS)'**
+  String get settingsCapSmsSendSub;
+
+  /// No description provided for @settingsCapClockAlarmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Alarms'**
+  String get settingsCapClockAlarmTitle;
+
+  /// No description provided for @settingsCapClockAlarmSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Clock with alarm details pre-filled'**
+  String get settingsCapClockAlarmSub;
+
+  /// No description provided for @settingsCapClockTimerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Timers'**
+  String get settingsCapClockTimerTitle;
+
+  /// No description provided for @settingsCapClockTimerSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Clock with countdown timer ready'**
+  String get settingsCapClockTimerSub;
+
+  /// No description provided for @settingsCapContactsReadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Contacts'**
+  String get settingsCapContactsReadTitle;
+
+  /// No description provided for @settingsCapContactsReadSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only lookup capped at 5 matching contacts'**
+  String get settingsCapContactsReadSub;
+
+  /// No description provided for @settingsCapEmailDraftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compose Email Draft'**
+  String get settingsCapEmailDraftTitle;
+
+  /// No description provided for @settingsCapEmailDraftSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens your email client; never sends silently'**
+  String get settingsCapEmailDraftSub;
+
+  /// No description provided for @settingsCapMapsSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Maps'**
+  String get settingsCapMapsSearchTitle;
+
+  /// No description provided for @settingsCapMapsSearchSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens your maps app for a place or address'**
+  String get settingsCapMapsSearchSub;
+
+  /// No description provided for @settingsCapPhoneDialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Dialer'**
+  String get settingsCapPhoneDialTitle;
+
+  /// No description provided for @settingsCapPhoneDialSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills in a number without placing the call'**
+  String get settingsCapPhoneDialSub;
+
+  /// No description provided for @settingsCapRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule Local Reminders'**
+  String get settingsCapRemindersTitle;
+
+  /// No description provided for @settingsCapRemindersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Create offline reminder notifications'**
+  String get settingsCapRemindersSub;
+
+  /// No description provided for @settingsMcpNameOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get settingsMcpNameOptional;
+
+  /// No description provided for @settingsMcpBearerTokenOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearer token (optional)'**
+  String get settingsMcpBearerTokenOptional;
+
+  /// No description provided for @settingsMcpBearerTokenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearer token'**
+  String get settingsMcpBearerTokenHint;
+
+  /// No description provided for @settingsMcpToolServersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP Tool Servers'**
+  String get settingsMcpToolServersTitle;
+
+  /// No description provided for @settingsMcpDiscoveredZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected, but this server exposed 0 tools.'**
+  String get settingsMcpDiscoveredZero;
+
+  /// No description provided for @settingsMcpDiscoveredTools.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Discovered 1 tool ready to use.} other{Discovered {count} tools ready to use.}}'**
+  String settingsMcpDiscoveredTools(int count);
+
+  /// No description provided for @settingsMcpConnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect MCP server'**
+  String get settingsMcpConnectTitle;
+
+  /// No description provided for @settingsMcpEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit MCP server'**
+  String get settingsMcpEditTitle;
+
+  /// No description provided for @settingsMcpSaveServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Save server'**
+  String get settingsMcpSaveServer;
+
+  /// No description provided for @settingsMcpServerNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Server name'**
+  String get settingsMcpServerNameLabel;
+
+  /// No description provided for @settingsMcpServerUrlLanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Server URL (HTTPS or LAN)'**
+  String get settingsMcpServerUrlLanLabel;
+
+  /// No description provided for @settingsMcpAuthTokenOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Auth token (optional, stored securely)'**
+  String get settingsMcpAuthTokenOptional;
+
+  /// No description provided for @settingsMcpAuthTokenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearer token or API key'**
+  String get settingsMcpAuthTokenHint;
+
+  /// No description provided for @settingsMcpTransportHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'TRANSPORT'**
+  String get settingsMcpTransportHeader;
+
+  /// No description provided for @settingsMcpAuthHeaderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Auth header'**
+  String get settingsMcpAuthHeaderLabel;
+
+  /// No description provided for @settingsMcpDiscoveringTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Discovering tools…'**
+  String get settingsMcpDiscoveringTools;
+
+  /// No description provided for @settingsMcpTestDiscoverTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Test & discover tools'**
+  String get settingsMcpTestDiscoverTools;
+
+  /// No description provided for @settingsMcpDiscoveredToolsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'DISCOVERED TOOLS ({count})'**
+  String settingsMcpDiscoveredToolsHeader(int count);
+
+  /// No description provided for @settingsMcpTokenSecurityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokens are encrypted in device secure storage and never leave this device except to the URL above.'**
+  String get settingsMcpTokenSecurityNote;
+
+  /// No description provided for @settingsExportPasswordError.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords must match and contain at least 8 characters.'**
+  String get settingsExportPasswordError;
+
+  /// No description provided for @settingsExportShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple Export'**
+  String get settingsExportShareText;
+
+  /// No description provided for @settingsExportSelectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Selected'**
+  String get settingsExportSelectedTitle;
+
+  /// No description provided for @settingsExportingChatsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Exporting 1 chat} other{Exporting {count} chats}}'**
+  String settingsExportingChatsCount(int count);
+
+  /// No description provided for @settingsExportFormatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get settingsExportFormatLabel;
+
+  /// No description provided for @settingsExportContentHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get settingsExportContentHeader;
+
+  /// No description provided for @settingsExportChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Chats'**
+  String get settingsExportChats;
+
+  /// No description provided for @settingsExportPrompts.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Prompts'**
+  String get settingsExportPrompts;
+
+  /// No description provided for @settingsExportSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Settings'**
+  String get settingsExportSettings;
+
+  /// No description provided for @settingsExportSelectOneError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select at least one item to export.'**
+  String get settingsExportSelectOneError;
+
+  /// No description provided for @settingsExportBackupPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password'**
+  String get settingsExportBackupPassword;
+
+  /// No description provided for @settingsExportPasswordHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters. This password cannot be recovered.'**
+  String get settingsExportPasswordHelper;
+
+  /// No description provided for @settingsExportConfirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get settingsExportConfirmPassword;
+
+  /// No description provided for @settingsExportCsvInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Exports a summary of all chats (ID, Title, Model, Date) suitable for spreadsheets.'**
+  String get settingsExportCsvInfo;
+
+  /// No description provided for @settingsExportReadableInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Exports full conversation logs formatted for reading or sharing.'**
+  String get settingsExportReadableInfo;
+
+  /// No description provided for @settingsExportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get settingsExportButton;
+
+  /// No description provided for @settingsFormatEncryptedBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted backup (.pllm)'**
+  String get settingsFormatEncryptedBackup;
+
+  /// No description provided for @settingsFormatMarkdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Markdown (Readable)'**
+  String get settingsFormatMarkdown;
+
+  /// No description provided for @settingsFormatPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF (Document)'**
+  String get settingsFormatPdf;
+
+  /// No description provided for @settingsImportPasswordFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the backup password before selecting the .pllm file.'**
+  String get settingsImportPasswordFirst;
+
+  /// No description provided for @settingsImportInvalidFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid backup format'**
+  String get settingsImportInvalidFormat;
+
+  /// No description provided for @settingsImportReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error reading file: {error}'**
+  String settingsImportReadError(String error);
+
+  /// No description provided for @settingsImportSuccessSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {chats} chats, {prompts} prompts, {settings} settings, {personas} personas, {skills} skills, and {memories} memories.'**
+  String settingsImportSuccessSummary(int chats, int prompts, int settings,
+      int personas, int skills, int memories);
+
+  /// No description provided for @settingsImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: {error}'**
+  String settingsImportFailed(String error);
+
+  /// No description provided for @settingsImportDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore an encrypted .pllm backup, or import a legacy plaintext JSON export.'**
+  String get settingsImportDescription;
+
+  /// No description provided for @settingsImportOverwriteNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: Existing items with the same ID will be overwritten.'**
+  String get settingsImportOverwriteNote;
+
+  /// No description provided for @settingsImportPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup password for .pllm files'**
+  String get settingsImportPasswordLabel;
+
+  /// No description provided for @settingsImportFileFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup file found:'**
+  String get settingsImportFileFound;
+
+  /// No description provided for @settingsImportSystemPrompts.
+  ///
+  /// In en, this message translates to:
+  /// **'System Prompts'**
+  String get settingsImportSystemPrompts;
+
+  /// No description provided for @settingsImportReadyQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to import?'**
+  String get settingsImportReadyQuestion;
+
+  /// No description provided for @settingsImportSelectFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select File'**
+  String get settingsImportSelectFile;
+
+  /// No description provided for @settingsImportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get settingsImportButton;
+
+  /// No description provided for @settingsModelSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved for {model}'**
+  String settingsModelSaved(String model);
+
+  /// No description provided for @settingsModelSelectPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select System Prompt'**
+  String get settingsModelSelectPromptTitle;
+
+  /// No description provided for @settingsModelNoPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'No presets found. Create one in Settings > Prompts.'**
+  String get settingsModelNoPresets;
+
+  /// No description provided for @settingsModelDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings: {model}'**
+  String settingsModelDialogTitle(String model);
+
+  /// No description provided for @settingsModelLoadPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Load Preset'**
+  String get settingsModelLoadPreset;
+
+  /// No description provided for @settingsModelPromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter system prompt...'**
+  String get settingsModelPromptHint;
+
+  /// No description provided for @settingsModelAdvancedParams.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced Parameters'**
+  String get settingsModelAdvancedParams;
+
+  /// No description provided for @settingsModelChatGptManagedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Using ChatGPT plan. Sampling sliders (Temperature, Top P, Top K) are managed automatically by the OpenAI Responses API for ChatGPT plan models.'**
+  String get settingsModelChatGptManagedNote;
+
+  /// No description provided for @settingsModelTempHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher values make output more random/creative.'**
+  String get settingsModelTempHint;
+
+  /// No description provided for @settingsModelTopKHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits the next token selection to K most likely tokens.'**
+  String get settingsModelTopKHint;
+
+  /// No description provided for @settingsToolExecutionPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Execution policy'**
+  String get settingsToolExecutionPolicy;
+
+  /// No description provided for @settingsToolPolicyAskFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask first'**
+  String get settingsToolPolicyAskFirst;
+
+  /// No description provided for @settingsToolPolicyDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get settingsToolPolicyDisabled;
+
+  /// No description provided for @settingsToolPersonaAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Persona access'**
+  String get settingsToolPersonaAccess;
+
+  /// No description provided for @settingsToolPersonaScopeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope 3–5 tools per persona to keep small local models accurate.'**
+  String get settingsToolPersonaScopeHint;
+
+  /// No description provided for @settingsToolAllPersonasNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Available to all personas. Toggle off to restrict to specific personas.'**
+  String get settingsToolAllPersonasNote;
+
+  /// No description provided for @settingsToolNoCustomPersonas.
+  ///
+  /// In en, this message translates to:
+  /// **'No custom personas configured yet.'**
+  String get settingsToolNoCustomPersonas;
+
+  /// No description provided for @settingsToolBadgeAppHandoff.
+  ///
+  /// In en, this message translates to:
+  /// **'App Handoff'**
+  String get settingsToolBadgeAppHandoff;
+
+  /// No description provided for @settingsTinyRouterSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast Tool Router (270M)'**
+  String get settingsTinyRouterSheetTitle;
+
+  /// No description provided for @settingsTinyRouterUseActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Use active chat model'**
+  String get settingsTinyRouterUseActive;
+
+  /// No description provided for @settingsTinyRouterNoModels.
+  ///
+  /// In en, this message translates to:
+  /// **'No small models installed.'**
+  String get settingsTinyRouterNoModels;
+
+  /// No description provided for @settingsTinyRouterRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get settingsTinyRouterRecommended;
+
+  /// No description provided for @settingsTinyRouterSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast Tool Router'**
+  String get settingsTinyRouterSectionTitle;
+
+  /// No description provided for @settingsStatsWeeklyActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Activity'**
+  String get settingsStatsWeeklyActivity;
 }
 
 class _AppLocalizationsDelegate

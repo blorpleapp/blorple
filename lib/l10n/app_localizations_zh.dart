@@ -2357,4 +2357,1772 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get computersRetry => '重试';
+
+  @override
+  String get settingsCopy => '复制';
+
+  @override
+  String get settingsNone => '无';
+
+  @override
+  String settingsErrorPrefix(String error) {
+    return '错误：$error';
+  }
+
+  @override
+  String get settingsProvidersTitle => '提供商';
+
+  @override
+  String get settingsProvidersAddTooltip => '添加提供商';
+
+  @override
+  String get settingsProvidersRefreshTooltip => '刷新提供商';
+
+  @override
+  String get settingsProvidersInvalidUrl => '请输入有效的 HTTP 或 HTTPS 地址。';
+
+  @override
+  String get settingsProvidersRemoteWarningTitle => '远程端点警告';
+
+  @override
+  String settingsProvidersRemoteWarningBody(String url) {
+    return '对话消息和提示词将发送到 $url。请仅在信任此服务器时继续。';
+  }
+
+  @override
+  String get settingsProvidersTrustAndSave => '信任并保存';
+
+  @override
+  String settingsProvidersOllamaUpdated(String url) {
+    return 'Ollama 端点已更新为 $url';
+  }
+
+  @override
+  String get settingsProvidersAddOpenAiCompatible => '添加兼容 OpenAI 的提供商';
+
+  @override
+  String get settingsProvidersEditProvider => '编辑提供商';
+
+  @override
+  String get settingsProvidersNameLabel => '提供商名称';
+
+  @override
+  String get settingsProvidersBaseUrlLabel => '基础地址 (Base URL)';
+
+  @override
+  String get settingsProvidersApiKeyOptional => 'API 密钥（可选）';
+
+  @override
+  String get settingsProvidersModelIdLabel => '模型 ID';
+
+  @override
+  String get settingsProvidersContextLengthOptional => '上下文长度（可选）';
+
+  @override
+  String get settingsProvidersCustomHeadersOptional => '自定义请求头（JSON，可选）';
+
+  @override
+  String get settingsProvidersStreaming => '流式输出';
+
+  @override
+  String get settingsProvidersTestAndSave => '测试并保存';
+
+  @override
+  String get settingsProvidersRequiredFieldsError =>
+      '名称、HTTP(S) 基础地址和模型 ID 为必填项。';
+
+  @override
+  String get settingsProvidersContextMinError => '上下文长度至少为 512。';
+
+  @override
+  String get settingsProvidersConfirmTransferTitle => '确认远程数据传输';
+
+  @override
+  String settingsProvidersConfirmTransferBody(String host) {
+    return '提示词、附件和模型参数可能会发送到 $host。请仅在信任此运营方时继续。';
+  }
+
+  @override
+  String get settingsProvidersTrustAndTest => '信任并测试';
+
+  @override
+  String settingsProvidersModelNotReported(String modelId) {
+    return '该端点未返回模型 $modelId。';
+  }
+
+  @override
+  String settingsProvidersValidationFailed(String error) {
+    return '提供商验证失败：$error';
+  }
+
+  @override
+  String get settingsProvidersInvalidPort => '请输入有效的 TCP 端口（0-65535）。';
+
+  @override
+  String get settingsProvidersExposeApiTitle => '在局域网中开放 API？';
+
+  @override
+  String get settingsProvidersExposeApiBody =>
+      '此网络上的其他设备可通过明文 HTTP 在该端口访问 Blorple。请仅在受信任的网络中使用，并妥善保管你的 API 密钥。';
+
+  @override
+  String get settingsProvidersExposeWithKey => '使用 API 密钥开放';
+
+  @override
+  String settingsProvidersLocalApiStartFailed(String error) {
+    return '无法启动本地 API 服务器：$error';
+  }
+
+  @override
+  String settingsProvidersAgentFolderTitle(String agent) {
+    return '$agent 文件夹';
+  }
+
+  @override
+  String get settingsProvidersWorkingFolderLabel => '工作文件夹';
+
+  @override
+  String settingsProvidersNoModelsReported(String agent) {
+    return '$agent 尚未返回任何模型。';
+  }
+
+  @override
+  String settingsProvidersConnectedCount(int count) {
+    return '已连接 ($count)';
+  }
+
+  @override
+  String settingsProvidersNotConnectedCount(int count) {
+    return '未连接 ($count)';
+  }
+
+  @override
+  String get settingsProvidersCodingAgents => '编程代理';
+
+  @override
+  String get settingsProvidersLoadingAgents => '正在加载编程代理';
+
+  @override
+  String get settingsProvidersOpenAiCompatible => '兼容 OpenAI';
+
+  @override
+  String get settingsProvidersDeleteTooltip => '删除提供商';
+
+  @override
+  String get settingsProvidersConnectBridge => '连接桥接';
+
+  @override
+  String get settingsProvidersLocalApiSection => '兼容 OpenAI 的本地 API';
+
+  @override
+  String get settingsProvidersOnDevice => '本机';
+
+  @override
+  String get settingsProvidersNetworkHost => '网络主机';
+
+  @override
+  String get settingsProvidersDisconnected => '未连接';
+
+  @override
+  String get settingsProvidersModelStore => '模型商店';
+
+  @override
+  String get settingsProvidersRetryConnection => '重试连接';
+
+  @override
+  String get settingsProvidersNoOllamaModels => '未找到 Ollama 模型。';
+
+  @override
+  String get settingsProvidersModelSettingsTooltip => '模型设置';
+
+  @override
+  String get settingsProvidersDeleteModelTooltip => '删除模型';
+
+  @override
+  String get settingsProvidersLocalApiServer => '本地 API 服务器';
+
+  @override
+  String get settingsProvidersPortLabel => '端口';
+
+  @override
+  String get settingsProvidersLocalhostOnly => '仅限本机访问';
+
+  @override
+  String get settingsProvidersAllowedOrigins => '允许的浏览器来源';
+
+  @override
+  String get settingsProvidersServerApiKey => '服务器 API 密钥';
+
+  @override
+  String get settingsProvidersApiKeyCopied => '已复制 API 密钥';
+
+  @override
+  String get settingsProvidersModelAuto => '自动';
+
+  @override
+  String get settingsProvidersSyncModelsTooltip => '从后端同步模型';
+
+  @override
+  String get settingsProvidersFolderLabel => '文件夹';
+
+  @override
+  String get settingsProvidersReasoningEffort => '推理强度';
+
+  @override
+  String get settingsProvidersBridgeOffline => '桥接离线';
+
+  @override
+  String get settingsProvidersNotInstalled => '未安装';
+
+  @override
+  String get settingsProvidersSetup => '设置';
+
+  @override
+  String get settingsProvidersChatGptSignedIn => '已登录 · 正在使用 ChatGPT 套餐';
+
+  @override
+  String settingsProvidersChatGptSignInFailed(String error) {
+    return 'ChatGPT 登录失败：$error';
+  }
+
+  @override
+  String get settingsProvidersChatGptSignedOut => '已退出 ChatGPT 登录';
+
+  @override
+  String get settingsProvidersSignedIn => '已登录';
+
+  @override
+  String settingsProvidersReasoningLevels(String levels) {
+    return '推理：$levels';
+  }
+
+  @override
+  String get settingsPromptsTemplatesTitle => '提示词与模板';
+
+  @override
+  String get settingsManageAiPersonas => '管理 AI 角色';
+
+  @override
+  String get settingsManageAgentSkills => '管理代理技能';
+
+  @override
+  String get settingsManageSystemPrompts => '管理系统提示词';
+
+  @override
+  String get settingsMessageTemplates => '消息模板';
+
+  @override
+  String get settingsPromptEnhancer => '提示词优化器';
+
+  @override
+  String get settingsEnhancerModel => '优化模型';
+
+  @override
+  String get settingsViewEnhancerPrompt => '查看优化提示词';
+
+  @override
+  String get settingsNoVerifiedModelsAvailable =>
+      '没有可用的已验证本地模型、Ollama 模型或已配置的远程模型。';
+
+  @override
+  String get settingsNoneDisabled => '无（已禁用）';
+
+  @override
+  String get settingsEnhancerSystemPromptTitle => '优化器系统提示词';
+
+  @override
+  String get settingsEnhancerPromptIntro => '此提示词用于指示 AI 如何优化你的提示词：';
+
+  @override
+  String get settingsEnhancerPromptNote => '此提示词已针对最佳效果进行优化。为确保稳定的优化质量，已禁用编辑。';
+
+  @override
+  String get settingsKnowledgeSearchTitle => '知识与搜索';
+
+  @override
+  String get settingsKnowledgeBase => '知识库';
+
+  @override
+  String get settingsWebSearchProviders => '网页搜索提供商';
+
+  @override
+  String get settingsChatsDataTitle => '对话与数据';
+
+  @override
+  String get settingsAutoSaveChats => '自动保存对话';
+
+  @override
+  String get settingsExportData => '导出数据';
+
+  @override
+  String get settingsImportData => '导入数据';
+
+  @override
+  String get settingsStarredMessages => '星标消息';
+
+  @override
+  String get settingsMediaGallery => '媒体库';
+
+  @override
+  String get settingsTagManagement => '标签管理';
+
+  @override
+  String get settingsClearAllHistory => '清空所有历史记录';
+
+  @override
+  String get settingsClearAllHistoryTitle => '清空所有历史记录？';
+
+  @override
+  String get settingsClearAllHistoryBody => '所有本地对话都将被永久删除，此操作无法撤销。';
+
+  @override
+  String get settingsClearPermanently => '永久清空';
+
+  @override
+  String get settingsHistoryCleared => '已清空历史记录';
+
+  @override
+  String get settingsTurnOffAutoUpdatesTitle => '关闭自动更新？';
+
+  @override
+  String get settingsTurnOffAutoUpdatesBody =>
+      'Blorple 将不再自动检测 GitHub 上的新版本，你需要手动检查更新。';
+
+  @override
+  String get settingsTurnOff => '关闭';
+
+  @override
+  String get settingsKeepOn => '保持开启';
+
+  @override
+  String settingsUpdateCheckError(String error) {
+    return '检查更新出错：$error';
+  }
+
+  @override
+  String get settingsLatestVersion => '当前已是最新版本。';
+
+  @override
+  String get settingsSystemUpdatesTitle => '系统与更新';
+
+  @override
+  String get settingsInferenceBenchmark => '推理性能测试';
+
+  @override
+  String get settingsDiagnostics => '诊断';
+
+  @override
+  String get settingsUserDisplayProfile => '用户资料';
+
+  @override
+  String get settingsActivityHistoryLog => '活动历史日志';
+
+  @override
+  String get settingsUsageStatistics => '使用统计';
+
+  @override
+  String get settingsDebugErrorLog => '调试错误日志';
+
+  @override
+  String get settingsUpdatesSection => '更新';
+
+  @override
+  String get settingsAutoCheckUpdates => '自动检查更新';
+
+  @override
+  String get settingsCheckUpdatesNow => '立即检查更新';
+
+  @override
+  String get settingsViewReleasesGithub => '在 GitHub 上查看版本';
+
+  @override
+  String get settingsBenchmarkTitle => '性能基准测试';
+
+  @override
+  String get settingsBenchmarkShareTooltip => '分享测试结果';
+
+  @override
+  String get settingsBenchmarkClearHistoryTooltip => '清空历史记录';
+
+  @override
+  String get settingsBenchmarkClearHistoryTitle => '清空测试历史记录？';
+
+  @override
+  String get settingsBenchmarkClearHistoryBody => '这将删除所有历史本地性能日志。';
+
+  @override
+  String get settingsBenchmarkTargetModel => '测试目标模型';
+
+  @override
+  String get settingsBenchmarkNoModels =>
+      '未下载或连接任何模型。请前往模型目录下载模型，或启动 Ollama 后再运行测试。';
+
+  @override
+  String settingsBenchmarkRuntimeNote(String backend) {
+    return '运行环境：$backend。网络行为遵循已配置的端点和严格离线策略。';
+  }
+
+  @override
+  String settingsBenchmarkLoadModelsError(String error) {
+    return '加载模型出错：$error';
+  }
+
+  @override
+  String get settingsBenchmarkScenario => '测试场景';
+
+  @override
+  String get settingsBenchmarkQuickTest => '快速测试';
+
+  @override
+  String get settingsBenchmarkComplexReasoning => '复杂推理';
+
+  @override
+  String get settingsBenchmarkCustomPrompt => '自定义提示词';
+
+  @override
+  String get settingsBenchmarkCustomPromptHint => '输入自定义测试提示词...';
+
+  @override
+  String get settingsBenchmarkStartTest => '开始性能测试';
+
+  @override
+  String get settingsBenchmarkSelectModelFirst => '请先选择或下载模型。';
+
+  @override
+  String get settingsBenchmarkConnecting => '正在连接模型...';
+
+  @override
+  String get settingsBenchmarkMeasuringTtft => '正在运行测试提示词（测量 TTFT）...';
+
+  @override
+  String get settingsBenchmarkGenerating => '正在生成令牌...';
+
+  @override
+  String get settingsBenchmarkCompleted => '已完成！';
+
+  @override
+  String get settingsBenchmarkLiveSpeed => '实时速度';
+
+  @override
+  String settingsBenchmarkApproxTokens(int count) {
+    return '约 $count 令牌';
+  }
+
+  @override
+  String get settingsBenchmarkApproxLiveTokens => '约实时令牌数';
+
+  @override
+  String get settingsBenchmarkElapsedTime => '已用时间';
+
+  @override
+  String get settingsBenchmarkLatestResults => '最新结果';
+
+  @override
+  String get settingsBenchmarkGenerationSpeed => '生成速度';
+
+  @override
+  String get settingsBenchmarkTimeToFirstToken => '首令牌延迟';
+
+  @override
+  String get settingsBenchmarkEstimatedOutput => '估算输出量';
+
+  @override
+  String get settingsBenchmarkMeasuredOutput => '实测输出量';
+
+  @override
+  String get settingsBenchmarkTotalDuration => '总耗时';
+
+  @override
+  String get settingsBenchmarkCopyReport => '复制兼容性报告';
+
+  @override
+  String get settingsBenchmarkCopyReportNote =>
+      '将硬件信息和这些速度数据复制到剪贴板。不包含提示词或输出内容，也不会上传任何数据；如有需要可粘贴到 GitHub 报告中。';
+
+  @override
+  String get settingsBenchmarkHistory => '测试历史';
+
+  @override
+  String get settingsBenchmarkNoPastRuns => '暂无历史记录';
+
+  @override
+  String settingsBenchmarkHistoryModel(String model, String promptType) {
+    return '模型：$model ($promptType)';
+  }
+
+  @override
+  String settingsBenchmarkHistoryDate(String date) {
+    return '日期：$date';
+  }
+
+  @override
+  String settingsBenchmarkHistoryBackend(String backend, String device) {
+    return '后端：$backend · 设备：$device';
+  }
+
+  @override
+  String settingsBenchmarkHistoryThermal(
+      String backend, String device, String thermal) {
+    return '后端：$backend · 设备：$device · 温控：$thermal';
+  }
+
+  @override
+  String get settingsBenchmarkTokenCountEstimated => '令牌数为估算值。';
+
+  @override
+  String get settingsBenchmarkReportCopied =>
+      '已复制报告。未上传任何内容；如需分享，可粘贴到 GitHub 兼容性报告中。';
+
+  @override
+  String settingsBenchmarkReportFailed(String error) {
+    return '无法生成报告：$error';
+  }
+
+  @override
+  String get settingsSystem => '系统';
+
+  @override
+  String get settingsFormatCsv => 'CSV (Excel/表格)';
+
+  @override
+  String settingsExportFailed(String error) {
+    return '导出失败：$error';
+  }
+
+  @override
+  String get settingsTopK => 'Top K';
+
+  @override
+  String get settingsTopPHint => '通过核采样控制生成内容的多样性。';
+
+  @override
+  String get settingsActivityTitle => '活动审计记录';
+
+  @override
+  String get settingsActivityExportTitle => '导出活动日志';
+
+  @override
+  String get settingsActivityFormatJson => 'JSON（原始数据）';
+
+  @override
+  String get settingsActivityExportCsvSubject => '活动日志 (CSV)';
+
+  @override
+  String get settingsActivityExportJsonSubject => '活动日志 (JSON)';
+
+  @override
+  String get settingsActivityExportShareText => 'Blorple 活动日志';
+
+  @override
+  String get settingsActivityExportTooltip => '导出日志';
+
+  @override
+  String get settingsActivityClearTooltip => '清空日志';
+
+  @override
+  String get settingsActivitySearchHint => '搜索日志...';
+
+  @override
+  String get settingsActivityFilterPrompts => '提示词';
+
+  @override
+  String get settingsActivityEmpty => '暂无活动日志';
+
+  @override
+  String get settingsActivityNoMatches => '未找到匹配的日志';
+
+  @override
+  String get settingsActivityCopied => '日志详情已复制到剪贴板';
+
+  @override
+  String get settingsActivityYesterday => '昨天';
+
+  @override
+  String get settingsActivityClearTitle => '清空审计记录？';
+
+  @override
+  String get settingsActivityClearBody => '这将永久删除你的全部活动历史，此操作无法撤销。';
+
+  @override
+  String get settingsPromptLabTitle => '提示词实验室';
+
+  @override
+  String settingsPromptLabTokensEstimated(int count) {
+    return '约 $count 个输出令牌';
+  }
+
+  @override
+  String settingsPromptLabTokensMeasured(int count) {
+    return '$count 个实测输出令牌';
+  }
+
+  @override
+  String get settingsPromptLabTokensUnavailable => '输出令牌数不可用';
+
+  @override
+  String settingsPromptLabRateEstimated(String rate) {
+    return '$rate 令牌/秒（估算值）';
+  }
+
+  @override
+  String settingsPromptLabRate(String rate) {
+    return '$rate 令牌/秒';
+  }
+
+  @override
+  String get settingsPromptLabSpeedUnavailable => '令牌速度不可用';
+
+  @override
+  String settingsPromptLabResultHeader(
+      String model,
+      int latencyMs,
+      String tokens,
+      String rate,
+      String temperature,
+      String topP,
+      int topK,
+      int maxTokens) {
+    return '模型：$model\n延迟：$latencyMs ms\n指标：$tokens · $rate\n已应用参数：temperature $temperature, top_p $topP, top_k $topK, max_tokens $maxTokens';
+  }
+
+  @override
+  String settingsPromptLabFailed(String error) {
+    return '实验失败：$error';
+  }
+
+  @override
+  String settingsPromptLabLoadError(String error) {
+    return '无法加载模型：$error';
+  }
+
+  @override
+  String get settingsPromptLabNoModel => '暂无可运行模型';
+
+  @override
+  String get settingsPromptLabModelHeader => '模型';
+
+  @override
+  String get settingsPromptLabSelectModel => '选择模型';
+
+  @override
+  String get settingsPromptLabSystemPrompt => '系统提示词';
+
+  @override
+  String get settingsPromptLabUserPrompt => '用户提示词模板';
+
+  @override
+  String settingsPromptLabTopicHelper(String placeholder) {
+    return '使用 $placeholder 插入下方变量。';
+  }
+
+  @override
+  String get settingsPromptLabVariableValue => '变量值';
+
+  @override
+  String get settingsPromptLabTempHint => '数值越高，回复越有创意和变化。';
+
+  @override
+  String get settingsPromptLabTopKHint => '将令牌选择限制在概率最高的前 K 个候选词。';
+
+  @override
+  String get settingsPromptLabRunning => '运行中…';
+
+  @override
+  String get settingsPromptLabRun => '运行实验';
+
+  @override
+  String get settingsPromptLabOutput => '实验输出';
+
+  @override
+  String get settingsAppearanceTitle => '外观与主题';
+
+  @override
+  String get settingsAppearanceTheme => '主题';
+
+  @override
+  String get settingsAppearanceUserBubbleColor => '用户气泡颜色';
+
+  @override
+  String get settingsAppearanceTypographyLayout => '排版与布局';
+
+  @override
+  String get settingsAppearanceFontSize => '字体大小';
+
+  @override
+  String get settingsAppearanceBubbleRadius => '气泡圆角';
+
+  @override
+  String get settingsAppearancePadding => '边距';
+
+  @override
+  String get settingsAppearanceBehavior => '行为';
+
+  @override
+  String get settingsAppearanceHapticFeedback => '触感反馈';
+
+  @override
+  String get settingsAppearanceShowAvatars => '显示头像';
+
+  @override
+  String get settingsAppearanceAnimatedIcons => '动态图标';
+
+  @override
+  String get settingsAppearanceAsciiAnimations => 'ASCII 动画';
+
+  @override
+  String get settingsAppearancePreviewUser => '嗨！新设计看起来怎么样？';
+
+  @override
+  String get settingsAppearancePreviewAi => '简洁的液态玻璃效果，支持实时预览。';
+
+  @override
+  String settingsAppearancePresetSemantic(String name) {
+    return '$name 预设';
+  }
+
+  @override
+  String get settingsAppearanceLight => '浅色';
+
+  @override
+  String get settingsAppearanceDark => '深色';
+
+  @override
+  String settingsAppearanceThemeSemantic(String theme) {
+    return '$theme 主题';
+  }
+
+  @override
+  String get settingsPresetOceanMist => '海雾青';
+
+  @override
+  String get settingsPresetSageStone => '鼠尾草石';
+
+  @override
+  String get settingsPresetSandstone => '砂岩';
+
+  @override
+  String get settingsPresetArcticBlue => '极地蓝';
+
+  @override
+  String get settingsPresetButtercream => '奶油黄';
+
+  @override
+  String get settingsPresetEucalyptus => '桉树绿';
+
+  @override
+  String get settingsPresetTerracotta => '陶土红';
+
+  @override
+  String get settingsPresetWarmLinen => '暖亚麻';
+
+  @override
+  String get settingsPresetSeafoam => '海沫绿';
+
+  @override
+  String get settingsPresetSoftGraphite => '柔石墨';
+
+  @override
+  String get settingsBadgeLan => '局域网';
+
+  @override
+  String get settingsBadgeApp => '应用';
+
+  @override
+  String get settingsBadgeInternet => '互联网';
+
+  @override
+  String get settingsConnectorsToolsTab => '工具';
+
+  @override
+  String get settingsConnectorsAppPermissionsTab => '应用权限';
+
+  @override
+  String get settingsToolsContextDevice => '上下文与设备';
+
+  @override
+  String get settingsToolsProductivityKnowledge => '效率与知识';
+
+  @override
+  String get settingsToolsLocalFolderVault => '本地文件夹 / 知识库';
+
+  @override
+  String get settingsToolsAgentsAutomation => '代理与自动化';
+
+  @override
+  String get settingsToolsLinksLocalNetwork => '链接与局域网';
+
+  @override
+  String get settingsToolsLocalApiLan => '本地 API / 局域网端点';
+
+  @override
+  String get settingsToolsLoopbackBlocked => '仅限回环 · 已被严格离线模式阻止';
+
+  @override
+  String get settingsToolsAlwaysOnTelemetry => '常驻日期、时间与设备状态';
+
+  @override
+  String settingsToolsTelemetryPreview(
+      String date, String time, String battery, String thermal) {
+    return '$date · $time · 电量 $battery% · $thermal';
+  }
+
+  @override
+  String settingsToolsScopedPersonas(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个角色',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsAppPermsBanner =>
+      'Blorple 会检测手机上实际的默认应用。点击任意应用即可配置读写权限、授予系统权限，或解锁 Android 受限设置。';
+
+  @override
+  String get settingsAppPermsDefaultApp => '默认应用';
+
+  @override
+  String settingsAppPermsNotFound(String appType) {
+    return '未找到用于 $appType 的应用';
+  }
+
+  @override
+  String get settingsPromptCreated => '已创建提示词';
+
+  @override
+  String get settingsPromptUpdated => '已更新提示词';
+
+  @override
+  String get settingsPromptDeleteTitle => '删除提示词？';
+
+  @override
+  String settingsPromptDeleteBody(String title) {
+    return '确定要删除“$title”吗？';
+  }
+
+  @override
+  String get settingsPromptNewTitle => '新建系统提示词';
+
+  @override
+  String get settingsPromptEditTitle => '编辑提示词';
+
+  @override
+  String get settingsPromptDeleteTooltip => '删除提示词';
+
+  @override
+  String get settingsPromptDetailsHeader => '提示词详情';
+
+  @override
+  String get settingsPromptTitleHint => '例如：Python 专家、创意写手';
+
+  @override
+  String get settingsPromptTitleRequired => '请输入标题';
+
+  @override
+  String get settingsPromptInstructionsHeader => '指令';
+
+  @override
+  String get settingsPromptInstructionsSubtitle => '为 AI 模型定义角色和规则。';
+
+  @override
+  String get settingsPromptContentHint => '你是一位乐于助人的助手，擅长...';
+
+  @override
+  String get settingsPromptContentRequired => '请输入提示词内容';
+
+  @override
+  String get settingsPrivacyTitle => '隐私与网络中心';
+
+  @override
+  String get settingsPrivacyStrictOfflineActive => '严格离线模式已开启';
+
+  @override
+  String get settingsPrivacyLocalFirstActive => '本地优先推理已启用';
+
+  @override
+  String get settingsPrivacyStrictOffline => '严格离线模式';
+
+  @override
+  String get settingsPrivacyExternalSection => '外部连接与服务';
+
+  @override
+  String get settingsPrivacyAutoGithubUpdate => '自动检查 GitHub 更新';
+
+  @override
+  String get settingsPrivacyTurnOffUpdatesBody =>
+      'Blorple 将不再自动检测 GitHub 上的新版本，你需要手动检查更新。';
+
+  @override
+  String get settingsPrivacyHfDiscovery => 'Hugging Face 模型发现';
+
+  @override
+  String get settingsPrivacyWebSearch => '网页搜索';
+
+  @override
+  String get settingsPrivacyGithubSkills => 'GitHub 技能安装';
+
+  @override
+  String get settingsPrivacyBundledFonts => '内置本地字体';
+
+  @override
+  String get settingsPrivacyOfflineOnly => '仅离线';
+
+  @override
+  String get settingsNetworkAuditTitle => '网络审计日志';
+
+  @override
+  String get settingsShare => '分享';
+
+  @override
+  String get settingsCopiedToClipboard => '已复制到剪贴板';
+
+  @override
+  String get settingsDiagnosticsCopied => '已复制诊断信息';
+
+  @override
+  String get settingsDiagnosticsShareSubject => 'Blorple 诊断信息';
+
+  @override
+  String get settingsDiagnosticsClearTitle => '清空诊断记录？';
+
+  @override
+  String get settingsDiagnosticsClearBody => '从此设备删除所有已保存的回合诊断信息。';
+
+  @override
+  String get settingsDiagnosticsCleared => '已清空诊断记录';
+
+  @override
+  String get settingsDiagnosticsEmpty => '暂无诊断记录';
+
+  @override
+  String settingsDiagnosticsTokensInOut(String input, String output) {
+    return '输入 $input / 输出 $output';
+  }
+
+  @override
+  String settingsDiagnosticsMsgCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条消息',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsDiagnosticsDropped => '已丢弃';
+
+  @override
+  String get settingsDiagnosticsCompacted => '已压缩';
+
+  @override
+  String settingsDiagnosticsDroppedCount(int count) {
+    return '已丢弃 $count';
+  }
+
+  @override
+  String settingsDiagnosticsCompactedCount(int count) {
+    return '已压缩 $count';
+  }
+
+  @override
+  String settingsDiagnosticsTemplate(String template) {
+    return '模板 $template';
+  }
+
+  @override
+  String settingsDiagnosticsThermal(String thermal) {
+    return '温控 $thermal';
+  }
+
+  @override
+  String get settingsNotesDeleteTitle => '删除笔记？';
+
+  @override
+  String settingsNotesDeleteBody(String title) {
+    return '“$title”将从此设备中移除。';
+  }
+
+  @override
+  String get settingsNotesEmpty => '暂无笔记';
+
+  @override
+  String get settingsNotesActionsTooltip => '笔记操作';
+
+  @override
+  String get settingsNotesCopied => '已复制笔记。';
+
+  @override
+  String get settingsNotesCopyText => '复制文本';
+
+  @override
+  String get settingsNotesRequiredError => '笔记需要同时包含标题和正文内容。';
+
+  @override
+  String get settingsNotesEditTitle => '编辑笔记';
+
+  @override
+  String get settingsPromptsLibraryTitle => '系统提示词库';
+
+  @override
+  String get settingsPromptsAddTooltip => '添加新提示词';
+
+  @override
+  String get settingsPromptsEmptyTitle => '暂无已保存的提示词';
+
+  @override
+  String get settingsPromptsEmptyBody => '创建自定义系统提示词，\n以便在对话中重复使用。';
+
+  @override
+  String get settingsPromptsCreateButton => '创建提示词';
+
+  @override
+  String get settingsStrictOfflineShort => '严格离线';
+
+  @override
+  String get settingsRefresh => '刷新';
+
+  @override
+  String get settingsDocsTitle => '文档';
+
+  @override
+  String get settingsDocsTermuxMarkdown =>
+      '# Termux 设置指南\n\n## 什么是 Termux\nTermux 无需 root 权限即可在 Android 上提供终端和 Linux 软件包环境。它是一款独立维护的高级应用；Blorple 不会安装、更新或控制它。\n\n## 从官方渠道安装\n\n- 使用 [Termux F-Droid 页面](https://f-droid.org/packages/com.termux/) 或 [官方 GitHub 发布页](https://github.com/termux/termux-app/releases)。\n- 请参考最新版本的发布说明，不要直接套用本文中的 APK 文件名。\n- Termux 及其所有插件必须从同一来源安装。不同来源的签名密钥不同，混装会导致不兼容。\n- 当前软件包支持需要 Android 7 或更高版本。\n\n## 初始设置\n\n安装后更新软件包索引：\n\n```bash\npkg update\npkg upgrade\n```\n\n仅在需要时请求共享存储权限：\n\n```bash\ntermux-setup-storage\n```\n\n这会授予 Termux 访问设备共享存储的权限；仅将 Blorple 连接到服务器并不需要此权限。\n\n## 常用命令\n\n- 安装软件包：`pkg install <package-name>`\n- 搜索软件包：`pkg search <query>`\n- 更新已安装软件包：`pkg upgrade`\n- 查看存储空间：`df -h`\n- 仓库访问失败时更换镜像源：`termux-change-repo`\n\n## 重要说明\n\nOllama 官方文档列出的支持平台为 macOS、Windows 和 Linux，并未将 Android 或 Termux 列为官方支持平台。因此任何 Termux 构建都属于社区或实验性方案，其命令和兼容性可能会变化。Blorple 可以连接可用的 HTTP 端点，但不对 Termux 版 Ollama 构建提供认证。\n\n## 更多信息\n\n- [Termux 官方应用仓库](https://github.com/termux/termux-app)\n- [Termux 软件包仓库](https://github.com/termux/termux-packages)\n';
+
+  @override
+  String get settingsDocsOllamaMarkdown =>
+      '# 连接到 Ollama\n\n## 支持的主机平台\n\nOllama 官方快速入门支持 macOS、Windows 和 Linux。请在受信任的电脑上按 [Ollama 官方文档](https://docs.ollama.com/quickstart) 安装并启动它，然后验证主机能否列出已安装的模型：\n\n```bash\nollama list\n```\n\nBlorple 会直接发现所选端点实际返回的模型，而不会硬编码推荐列表，因为模型可用性、内存需求、格式与能力都在不断变化。\n\n## 连接 Blorple\n\n1. 打开 **设置 > 提供商 > Ollama**。\n2. 输入基础地址，通常为 `http://HOST_IP:11434`。\n3. 开始对话前先进行连接测试。\n4. 刷新模型列表并选择端点返回的模型。\n\n`localhost` 和 `127.0.0.1` 指的是 Android 设备本身。当 Ollama 运行在另一台电脑上时，请使用该电脑的局域网私有 IP 地址。\n\n## 谨慎开放局域网访问\n\nOllama 默认绑定在 `127.0.0.1:11434`。官方常见问题说明了如何使用 `OLLAMA_HOST` 开放网络访问。请使用系统防火墙限制访问，且仅在受信任的网络中使用；明文 HTTP 端点不具备面向公网的安全认证边界。\n\nBlorple 会将提示词、对话上下文和请求的嵌入文本发送到你配置的端点，这些请求会显示在应用的网络审计中。**严格离线模式会阻止所有非回环的 Ollama 端点**，包括私有局域网主机。\n\n## 模型与资源建议\n\n- 使用 `ollama list` 查看已安装模型；按最新的 Ollama 文档添加或移除模型。\n- 仅凭模型大小无法判断是否能流畅运行。上下文长度、量化方式、可用内存、后端支持和温控限制都很重要。\n- 建议先从适合主机内存的小型量化模型开始，在自己的硬件上验证输出质量和延迟。\n- Ollama 可能提供云端功能。如果你需要完全本地运行的主机，请查阅其最新的隐私与纯本地设置。\n\n## 故障排查\n\n- 确认主机上的 Ollama 正在运行。\n- 确认手机和主机在同一网络中可以互通。\n- 检查主机防火墙设置和绑定地址。\n- 不要对运行在其他设备上的服务器使用 `localhost`。\n- 检查严格离线模式和网络审计日志；在未明确连接用途前不要关闭它。\n\n## 更多信息\n\n- [Ollama 快速入门](https://docs.ollama.com/quickstart)\n- [Ollama API 参考](https://docs.ollama.com/api/introduction)\n- [Ollama 网络常见问题](https://docs.ollama.com/faq)\n';
+
+  @override
+  String settingsStatsLoadError(String error) {
+    return '加载统计数据出错：$error';
+  }
+
+  @override
+  String get settingsStatsTotalChats => '对话总数';
+
+  @override
+  String get settingsStatsMessages => '消息数';
+
+  @override
+  String get settingsStatsThisWeek => '本周';
+
+  @override
+  String get settingsStatsNever => '从未';
+
+  @override
+  String get settingsStatsLastActivity => '最近活动';
+
+  @override
+  String get settingsStatsLastActiveSession => '上次活跃会话';
+
+  @override
+  String get settingsStatsModelPreference => '模型偏好';
+
+  @override
+  String get settingsStatsNoModelUsage => '暂无模型使用数据。';
+
+  @override
+  String get settingsNetworkAuditEmpty => '本次会话未记录任何外部连接。';
+
+  @override
+  String get settingsNetworkAuditPurposePaired => '已配对电脑';
+
+  @override
+  String get settingsNetworkAuditPurposeDiscovery => '正在查找电脑';
+
+  @override
+  String get settingsStateOn => '开';
+
+  @override
+  String get settingsStateOff => '关';
+
+  @override
+  String get settingsStateActive => '当前';
+
+  @override
+  String get settingsLoadingEllipsis => '加载中…';
+
+  @override
+  String get settingsChange => '更改';
+
+  @override
+  String get settingsOptionalLower => '可选';
+
+  @override
+  String get settingsMcpServerUrlLabel => '服务器地址';
+
+  @override
+  String settingsWebSearchPaused(String reason) {
+    return '已暂停 · $reason';
+  }
+
+  @override
+  String get settingsWebSearchCoolingDown => '冷却中';
+
+  @override
+  String get settingsWebSearchKeySaved => '已保存密钥';
+
+  @override
+  String get settingsWebSearchAddYourKey => '添加你的密钥';
+
+  @override
+  String get settingsWebSearchServerSet => '已设置服务器';
+
+  @override
+  String get settingsWebSearchAddYourServer => '添加你的服务器';
+
+  @override
+  String get settingsWebSearchReadyKeySaved => '就绪 · 已保存密钥';
+
+  @override
+  String get settingsWebSearchReadyNoKey => '就绪 · 无需密钥';
+
+  @override
+  String get settingsWebSearchSectionTitle => '网页搜索与研究';
+
+  @override
+  String get settingsWebSearchActiveSearch => '当前搜索';
+
+  @override
+  String settingsWebSearchAutoFirst(String provider) {
+    return '自动 · 优先 $provider';
+  }
+
+  @override
+  String get settingsWebSearchNothingSetUp => '尚未配置';
+
+  @override
+  String get settingsWebSearchBehaviour => '搜索行为';
+
+  @override
+  String get settingsWebSearchGroupFree => '免费与自托管';
+
+  @override
+  String get settingsWebSearchGroupAi => 'AI 搜索 · 使用你的密钥';
+
+  @override
+  String get settingsWebSearchGroupGoogle => 'Google 结果与检索增强 · 使用你的密钥';
+
+  @override
+  String get settingsWebSearchNativeGrounding => '模型自带网页搜索';
+
+  @override
+  String get settingsWebSearchGroupEnterprise => '企业级 · 使用你的密钥';
+
+  @override
+  String get settingsWebSearchGroupReaders => '网页阅读器';
+
+  @override
+  String get settingsWebSearchGroupMcp => 'MCP 服务器';
+
+  @override
+  String get settingsWebSearchAddMcpServer => '添加 MCP 搜索服务器';
+
+  @override
+  String settingsWebSearchReadError(String error) {
+    return '无法读取网页搜索设置：$error';
+  }
+
+  @override
+  String settingsWebSearchProviderSaved(String name) {
+    return '已保存 $name';
+  }
+
+  @override
+  String settingsWebSearchTestReaderOk(int count) {
+    return '已读取测试页面：$count 个字符。';
+  }
+
+  @override
+  String get settingsWebSearchTestNoResults => '已连接，但未返回结果。';
+
+  @override
+  String settingsWebSearchTestResults(int count, int ms, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条结果，耗时 $ms ms · $title',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsWebSearchPageReader => '网页阅读器';
+
+  @override
+  String get settingsWebSearchUseForPages => '用于读取网页';
+
+  @override
+  String get settingsWebSearchUseForSearch => '用于网页搜索';
+
+  @override
+  String get settingsWebSearchServerAddress => '服务器地址';
+
+  @override
+  String get settingsWebSearchSearxngHelp =>
+      '留空将使用 http://localhost:8080。服务器设置中必须启用 JSON 输出。';
+
+  @override
+  String get settingsWebSearchCrawl4aiHelp =>
+      'Crawl4AI Docker 服务器（默认端口 11235）。';
+
+  @override
+  String settingsWebSearchKeySavedHint(String suffix) {
+    return '已保存 ••••$suffix · 输入可替换';
+  }
+
+  @override
+  String get settingsWebSearchShowKey => '显示密钥';
+
+  @override
+  String get settingsWebSearchHideKey => '隐藏密钥';
+
+  @override
+  String settingsWebSearchKeyStorageNote(String host) {
+    return '加密存储在此手机的安全存储中，仅发送给 $host。';
+  }
+
+  @override
+  String get settingsWebSearchSerpZoneLabel => 'SERP 区域名称';
+
+  @override
+  String get settingsWebSearchProjectIdLabel => '项目 ID（可选）';
+
+  @override
+  String get settingsWebSearchTesting => '测试中…';
+
+  @override
+  String get settingsWebSearchTest => '测试';
+
+  @override
+  String get settingsWebSearchUseAsActive => '设为当前搜索';
+
+  @override
+  String get settingsWebSearchAddKeyToUse => '添加密钥以使用此搜索';
+
+  @override
+  String get settingsWebSearchGetKey => '获取密钥';
+
+  @override
+  String get settingsWebSearchDocs => '文档';
+
+  @override
+  String get settingsWebSearchRemoveKey => '移除密钥';
+
+  @override
+  String get settingsWebSearchOrderFreeOnly => '仅免费';
+
+  @override
+  String get settingsWebSearchOrderKeysFirst => '密钥优先';
+
+  @override
+  String get settingsWebSearchOrderAutoDesc =>
+      '优先使用当前搜索，其次是你配置密钥的服务、自建服务器和免费备选。';
+
+  @override
+  String get settingsWebSearchOrderFreeDesc => '仅使用你的自建服务器和无需密钥的服务，绝不使用密钥。';
+
+  @override
+  String get settingsWebSearchOrderKeysDesc => '优先使用所有已配置密钥的提供商，再使用免费服务。';
+
+  @override
+  String get settingsWebSearchReadPages => '读取结果页面';
+
+  @override
+  String get settingsWebSearchOnePage => '1 页';
+
+  @override
+  String get settingsWebSearchFreeFallbacks => '免费备选';
+
+  @override
+  String get settingsWebSearchBudgetPerTurn => '每轮搜索次数上限';
+
+  @override
+  String get settingsWebSearchOneCall => '1 次';
+
+  @override
+  String get settingsWebSearchAllowlistLabel => '网页阅读器域名白名单（可选）';
+
+  @override
+  String get settingsWebSearchAllowlistHint =>
+      'wikipedia.org, docs.flutter.dev（留空 = 不限）';
+
+  @override
+  String get settingsWebSearchRegionLabel => '地区（可选）';
+
+  @override
+  String get settingsWebSearchTryIt => '试一试';
+
+  @override
+  String get settingsWebSearchTestQueryLabel => '测试搜索';
+
+  @override
+  String get settingsWebSearchSearching => '搜索中…';
+
+  @override
+  String get settingsWebSearchRunTest => '运行测试搜索';
+
+  @override
+  String get settingsWebSearchNoResults => '无结果。';
+
+  @override
+  String settingsWebSearchTestAnswered(int count, String provider) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '由 $provider 返回了 $count 条结果。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsWebSearchMcpFound(int count, String tool) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已连接 · $count 个工具 · 已找到“$tool”。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsWebSearchMcpMissing(String tool, String tools) {
+    return '已连接，但未提供“$tool”。可用工具：$tools';
+  }
+
+  @override
+  String get settingsWebSearchAddMcpTitle => '添加 MCP 服务器';
+
+  @override
+  String get settingsWebSearchMcpServer => 'MCP 服务器';
+
+  @override
+  String get settingsWebSearchToolNameLabel => '搜索工具名称';
+
+  @override
+  String get settingsWebSearchAccessTokenLabel => '访问令牌（可选）';
+
+  @override
+  String settingsWebSearchSentAsHint(String header) {
+    return '通过 $header 发送';
+  }
+
+  @override
+  String get settingsWebSearchQueryArgLabel => '查询参数名';
+
+  @override
+  String get settingsWebSearchCountArgLabel => '数量参数名';
+
+  @override
+  String get settingsWebSearchTokenHeaderLabel => '令牌请求头名称';
+
+  @override
+  String get settingsWebSearchChecking => '检查中…';
+
+  @override
+  String get settingsWebSearchCheck => '检查';
+
+  @override
+  String get settingsWebSearchRemoveServer => '移除服务器';
+
+  @override
+  String settingsWebSearchPickerYourKey(String tier) {
+    return '你的密钥 · $tier';
+  }
+
+  @override
+  String get settingsWebSearchPickerFree => '免费 · 无需密钥';
+
+  @override
+  String get settingsWebSearchTitle => '网页搜索';
+
+  @override
+  String get settingsWebSearchOffTitle => '网页搜索已关闭';
+
+  @override
+  String get settingsWebSearchOpenPrivacy => '打开隐私与网络';
+
+  @override
+  String get settingsWebSearchNoneSetUpTitle => '尚未设置网页搜索';
+
+  @override
+  String get settingsWebSearchNoneSetUpEmpty => '请在下方配置一个提供商，让模型可以进行搜索。';
+
+  @override
+  String get settingsWebSearchNoneSetUpPick => '在下方选择一个。免费选项可直接使用；添加密钥可获得更好结果。';
+
+  @override
+  String get settingsWebSearchSetUpAnother => '配置其他提供商';
+
+  @override
+  String get settingsWebSearchAddKeyShort => '添加密钥';
+
+  @override
+  String get settingsWebSearchAddServerShort => '添加服务器';
+
+  @override
+  String get settingsWebSearchUseWebSearch => '使用网页搜索';
+
+  @override
+  String get settingsWebSearchAllConnectors => '所有连接器';
+
+  @override
+  String get settingsToolPolicyAutoRun => '自动运行';
+
+  @override
+  String get settingsAppConnCapabilities => '功能权限';
+
+  @override
+  String get settingsAppConnDefaultPolicy => '默认执行策略';
+
+  @override
+  String get settingsAppConnConfirmCard => '确认卡片';
+
+  @override
+  String get settingsAppConnRequesting => '请求中...';
+
+  @override
+  String get settingsAppConnGrantPermission => '授予权限';
+
+  @override
+  String get settingsAppConnAndroidAppInfo => 'Android 应用信息';
+
+  @override
+  String get settingsAppConnRestrictedTitle => 'Android 受限设置（侧载 APK）';
+
+  @override
+  String get settingsAppConnRestrictedSteps =>
+      '1. 点击下方的“打开应用信息”\n2. 点击右上角 ⋮ 菜单（在 HyperOS/MIUI 上请滑到底部）\n3. 点击“允许受限设置”，然后返回此页面';
+
+  @override
+  String get settingsAppConnOpenAppInfo => '打开应用信息';
+
+  @override
+  String get settingsCapCalendarReadTitle => '读取日程';
+
+  @override
+  String get settingsCapCalendarReadSub => '离线查询即将到来的日历日程';
+
+  @override
+  String get settingsCapCalendarWriteTitle => '创建与编辑日程';
+
+  @override
+  String get settingsCapCalendarWriteSub => '确认后插入日历日程';
+
+  @override
+  String get settingsCapSmsDraftTitle => '通过短信应用草拟（无需权限）';
+
+  @override
+  String get settingsCapSmsDraftSub => '打开信息应用并填好草稿内容';
+
+  @override
+  String get settingsCapSmsReadTitle => '直接读取短信（可选）';
+
+  @override
+  String get settingsCapSmsReadSub => '读取收件箱最近 5 条短信（需要 READ_SMS）';
+
+  @override
+  String get settingsCapSmsSendTitle => '直接发送短信（可选）';
+
+  @override
+  String get settingsCapSmsSendSub => '内联确认后发送（需要 SEND_SMS）';
+
+  @override
+  String get settingsCapClockAlarmTitle => '设置闹钟';
+
+  @override
+  String get settingsCapClockAlarmSub => '打开时钟应用并预填闹钟详情';
+
+  @override
+  String get settingsCapClockTimerTitle => '设置计时器';
+
+  @override
+  String get settingsCapClockTimerSub => '打开时钟应用并准备好倒计时';
+
+  @override
+  String get settingsCapContactsReadTitle => '搜索联系人';
+
+  @override
+  String get settingsCapContactsReadSub => '只读查询，最多返回 5 位匹配联系人';
+
+  @override
+  String get settingsCapEmailDraftTitle => '撰写邮件草稿';
+
+  @override
+  String get settingsCapEmailDraftSub => '打开邮件客户端，绝不静默发送';
+
+  @override
+  String get settingsCapMapsSearchTitle => '搜索地图';
+
+  @override
+  String get settingsCapMapsSearchSub => '打开地图应用查找地点或地址';
+
+  @override
+  String get settingsCapPhoneDialTitle => '打开拨号盘';
+
+  @override
+  String get settingsCapPhoneDialSub => '填入号码但不直接拨出';
+
+  @override
+  String get settingsCapRemindersTitle => '安排本地提醒';
+
+  @override
+  String get settingsCapRemindersSub => '创建离线提醒通知';
+
+  @override
+  String get settingsMcpNameOptional => '名称（可选）';
+
+  @override
+  String get settingsMcpBearerTokenOptional => 'Bearer 令牌（可选）';
+
+  @override
+  String get settingsMcpBearerTokenHint => 'Bearer 令牌';
+
+  @override
+  String get settingsMcpToolServersTitle => 'MCP 工具服务器';
+
+  @override
+  String get settingsMcpDiscoveredZero => '已连接，但此服务器未提供任何工具。';
+
+  @override
+  String settingsMcpDiscoveredTools(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已发现 $count 个可用工具。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsMcpConnectTitle => '连接 MCP 服务器';
+
+  @override
+  String get settingsMcpEditTitle => '编辑 MCP 服务器';
+
+  @override
+  String get settingsMcpSaveServer => '保存服务器';
+
+  @override
+  String get settingsMcpServerNameLabel => '服务器名称';
+
+  @override
+  String get settingsMcpServerUrlLanLabel => '服务器地址（HTTPS 或局域网）';
+
+  @override
+  String get settingsMcpAuthTokenOptional => '认证令牌（可选，安全存储）';
+
+  @override
+  String get settingsMcpAuthTokenHint => 'Bearer 令牌或 API 密钥';
+
+  @override
+  String get settingsMcpTransportHeader => '传输协议';
+
+  @override
+  String get settingsMcpAuthHeaderLabel => '认证请求头';
+
+  @override
+  String get settingsMcpDiscoveringTools => '正在发现工具…';
+
+  @override
+  String get settingsMcpTestDiscoverTools => '测试并发现工具';
+
+  @override
+  String settingsMcpDiscoveredToolsHeader(int count) {
+    return '已发现的工具 ($count)';
+  }
+
+  @override
+  String get settingsMcpTokenSecurityNote =>
+      '令牌加密保存在设备的安全存储中，除发送到上述地址外绝不离开此设备。';
+
+  @override
+  String get settingsExportPasswordError => '两次输入的密码必须一致，且至少包含 8 个字符。';
+
+  @override
+  String get settingsExportShareText => 'Blorple 导出文件';
+
+  @override
+  String get settingsExportSelectedTitle => '导出所选内容';
+
+  @override
+  String settingsExportingChatsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '正在导出 $count 个对话',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsExportFormatLabel => '格式';
+
+  @override
+  String get settingsExportContentHeader => '内容';
+
+  @override
+  String get settingsExportChats => '导出对话';
+
+  @override
+  String get settingsExportPrompts => '导出提示词';
+
+  @override
+  String get settingsExportSettings => '导出设置';
+
+  @override
+  String get settingsExportSelectOneError => '请至少选择一项要导出的内容。';
+
+  @override
+  String get settingsExportBackupPassword => '备份密码';
+
+  @override
+  String get settingsExportPasswordHelper => '至少 8 个字符。此密码无法找回。';
+
+  @override
+  String get settingsExportConfirmPassword => '确认密码';
+
+  @override
+  String get settingsExportCsvInfo => '导出适合电子表格使用的所有对话摘要（ID、标题、模型、日期）。';
+
+  @override
+  String get settingsExportReadableInfo => '导出适合阅读或分享的完整对话记录。';
+
+  @override
+  String get settingsExportButton => '导出';
+
+  @override
+  String get settingsFormatEncryptedBackup => '加密备份 (.pllm)';
+
+  @override
+  String get settingsFormatMarkdown => 'Markdown（可读）';
+
+  @override
+  String get settingsFormatPdf => 'PDF（文档）';
+
+  @override
+  String get settingsImportPasswordFirst => '请先输入备份密码，再选择 .pllm 文件。';
+
+  @override
+  String get settingsImportInvalidFormat => '备份格式无效';
+
+  @override
+  String settingsImportReadError(String error) {
+    return '读取文件出错：$error';
+  }
+
+  @override
+  String settingsImportSuccessSummary(int chats, int prompts, int settings,
+      int personas, int skills, int memories) {
+    return '已导入 $chats 个对话、$prompts 条提示词、$settings 项设置、$personas 个角色、$skills 项技能和 $memories 条记忆。';
+  }
+
+  @override
+  String settingsImportFailed(String error) {
+    return '导入失败：$error';
+  }
+
+  @override
+  String get settingsImportDescription => '恢复加密的 .pllm 备份，或导入旧版纯文本 JSON 导出文件。';
+
+  @override
+  String get settingsImportOverwriteNote => '注意：具有相同 ID 的现有项目将被覆盖。';
+
+  @override
+  String get settingsImportPasswordLabel => '.pllm 文件的备份密码';
+
+  @override
+  String get settingsImportFileFound => '找到备份文件：';
+
+  @override
+  String get settingsImportSystemPrompts => '系统提示词';
+
+  @override
+  String get settingsImportReadyQuestion => '准备好导入了吗？';
+
+  @override
+  String get settingsImportSelectFile => '选择文件';
+
+  @override
+  String get settingsImportButton => '导入';
+
+  @override
+  String settingsModelSaved(String model) {
+    return '已保存 $model 的设置';
+  }
+
+  @override
+  String get settingsModelSelectPromptTitle => '选择系统提示词';
+
+  @override
+  String get settingsModelNoPresets => '未找到预设。请在 设置 > 提示词 中创建。';
+
+  @override
+  String settingsModelDialogTitle(String model) {
+    return '设置：$model';
+  }
+
+  @override
+  String get settingsModelLoadPreset => '加载预设';
+
+  @override
+  String get settingsModelPromptHint => '输入系统提示词...';
+
+  @override
+  String get settingsModelAdvancedParams => '高级参数';
+
+  @override
+  String get settingsModelChatGptManagedNote =>
+      '正在使用 ChatGPT 套餐。采样滑块（温度、Top P、Top K）由 OpenAI Responses API 为 ChatGPT 套餐模型自动管理。';
+
+  @override
+  String get settingsModelTempHint => '数值越高，输出越随机且更有创意。';
+
+  @override
+  String get settingsModelTopKHint => '将下一个令牌选择限制在概率最高的前 K 个令牌内。';
+
+  @override
+  String get settingsToolExecutionPolicy => '执行策略';
+
+  @override
+  String get settingsToolPolicyAskFirst => '先询问';
+
+  @override
+  String get settingsToolPolicyDisabled => '已禁用';
+
+  @override
+  String get settingsToolPersonaAccess => '角色访问权限';
+
+  @override
+  String get settingsToolPersonaScopeHint => '为每个角色限定 3 到 5 个工具，以保持小型本地模型的准确性。';
+
+  @override
+  String get settingsToolAllPersonasNote => '对所有角色可用。关闭后可限制仅特定角色使用。';
+
+  @override
+  String get settingsToolNoCustomPersonas => '尚未配置自定义角色。';
+
+  @override
+  String get settingsToolBadgeAppHandoff => '应用跳转';
+
+  @override
+  String get settingsTinyRouterSheetTitle => '快速工具路由器 (270M)';
+
+  @override
+  String get settingsTinyRouterUseActive => '使用当前对话模型';
+
+  @override
+  String get settingsTinyRouterNoModels => '未安装小型模型。';
+
+  @override
+  String get settingsTinyRouterRecommended => '推荐';
+
+  @override
+  String get settingsTinyRouterSectionTitle => '快速工具路由器';
+
+  @override
+  String get settingsStatsWeeklyActivity => '每周活动';
 }

@@ -9,6 +9,7 @@ import 'package:pocketllm_lite/core/theme/app_theme.dart';
 import 'package:pocketllm_lite/core/widgets/m3_empty_state.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/diagnostics_screen.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/settings_category_screens.dart';
+import 'package:pocketllm_lite/l10n/app_localizations.dart';
 import 'package:pocketllm_lite/services/chat_diagnostics.dart';
 import 'package:pocketllm_lite/services/device_spec_service.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
@@ -109,6 +110,8 @@ Future<void> _pumpDiagnostics(
         deviceSpecServiceProvider.overrideWithValue(_FakeDeviceSpecService()),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: brightness == Brightness.dark
             ? AppTheme.darkTheme
             : AppTheme.lightTheme,
@@ -255,6 +258,8 @@ void main() {
       ProviderScope(
         overrides: [storageServiceProvider.overrideWithValue(storage)],
         child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.lightTheme,
           home: const SystemToolsSettingsScreen(),
         ),

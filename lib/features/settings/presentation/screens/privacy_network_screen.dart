@@ -9,6 +9,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/design_system/pocket_design_tokens.dart';
 import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../models/network_audit_log.dart';
 import '../../../../services/network_policy_service.dart';
 import '../../../chat/presentation/providers/models_provider.dart';
@@ -25,6 +26,7 @@ class PrivacyNetworkScreen extends ConsumerStatefulWidget {
 class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final storage = ref.watch(storageServiceProvider);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -70,7 +72,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Privacy & Network Centre',
+        title: l10n.settingsPrivacyTitle,
         onBack: () => Navigator.pop(context),
       ),
       body: ListView(
@@ -101,8 +103,8 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                   Expanded(
                     child: Text(
                       strictOffline
-                          ? 'Strict Offline Mode Active'
-                          : 'Local-First Inference Active',
+                          ? l10n.settingsPrivacyStrictOfflineActive
+                          : l10n.settingsPrivacyLocalFirstActive,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -127,9 +129,9 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                   AppIcons.cloudOffRounded,
                   color: colors.onSurface,
                 ),
-                title: const Text(
-                  'Strict Offline Mode',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                title: Text(
+                  l10n.settingsPrivacyStrictOffline,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 value: strictOffline,
                 onChanged: (val) async {
@@ -154,7 +156,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
           Padding(
             padding: const EdgeInsets.only(left: 6, bottom: 8),
             child: Text(
-              'External Connections & Services',
+              l10n.settingsPrivacyExternalSection,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: colors.onSurface,
@@ -178,7 +180,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                           AppIcons.systemUpdateRounded,
                           color: colors.onSurface,
                         ),
-                        title: const Text('Automatic GitHub Update Check'),
+                        title: Text(l10n.settingsPrivacyAutoGithubUpdate),
                         value: autoUpdate,
                         onChanged: strictOffline
                             ? null
@@ -187,11 +189,11 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                                   final confirmed =
                                       await showGlassConfirmDialog(
                                     context: context,
-                                    title: 'Turn Off Automatic Updates?',
+                                    title: l10n.settingsTurnOffAutoUpdatesTitle,
                                     message:
-                                        'Blorple will stop automatically detecting new GitHub releases. You will need to check for updates manually.',
-                                    confirmLabel: 'Turn Off',
-                                    cancelLabel: 'Keep On',
+                                        l10n.settingsPrivacyTurnOffUpdatesBody,
+                                    confirmLabel: l10n.settingsTurnOff,
+                                    cancelLabel: l10n.settingsKeepOn,
                                     destructive: true,
                                   );
                                   if (!confirmed) return;
@@ -209,7 +211,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                         AppIcons.exploreRounded,
                         color: colors.onSurface,
                       ),
-                      title: const Text('Hugging Face Model Discovery'),
+                      title: Text(l10n.settingsPrivacyHfDiscovery),
                       value: onlineModels,
                       onChanged: strictOffline
                           ? null
@@ -227,7 +229,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                         AppIcons.searchRounded,
                         color: colors.onSurface,
                       ),
-                      title: const Text('Web Search'),
+                      title: Text(l10n.settingsPrivacyWebSearch),
                       value: tavilyEnabled,
                       onChanged: strictOffline
                           ? null
@@ -245,7 +247,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                         AppIcons.extensionRounded,
                         color: colors.onSurface,
                       ),
-                      title: const Text('GitHub Skill Installation'),
+                      title: Text(l10n.settingsPrivacyGithubSkills),
                       value: githubSkillsEnabled,
                       onChanged: strictOffline
                           ? null
@@ -275,7 +277,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                         AppIcons.fontDownloadOffRounded,
                         color: colors.onSurface,
                       ),
-                      title: const Text('Bundled Local Fonts'),
+                      title: Text(l10n.settingsPrivacyBundledFonts),
                       trailing: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -286,7 +288,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
-                          'Offline Only',
+                          l10n.settingsPrivacyOfflineOnly,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: colors.onSurface,
                             fontWeight: FontWeight.w600,
@@ -319,9 +321,9 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                       size: 20,
                       color: colors.onSurface,
                     ),
-                    title: const Text(
-                      'Network Audit Log',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    title: Text(
+                      l10n.settingsNetworkAuditTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
