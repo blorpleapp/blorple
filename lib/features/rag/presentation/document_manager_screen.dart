@@ -38,7 +38,11 @@ class DocumentManagerScreen extends ConsumerWidget {
           bottom: 24,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.only(top: topInset, bottom: 96),
+            padding: EdgeInsets.only(
+              top: topInset,
+              // The last row scrolls clear of the Add document button.
+              bottom: 96 + MediaQuery.paddingOf(context).bottom,
+            ),
             children: [
               _SetupCard(
                 setup: setup,
