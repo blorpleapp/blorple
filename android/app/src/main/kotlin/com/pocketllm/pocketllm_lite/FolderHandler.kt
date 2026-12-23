@@ -251,10 +251,10 @@ class FolderHandler(private val activity: Activity) : MethodChannel.MethodCallHa
                 body.substring((at - 80).coerceAtLeast(0), (at + 160).coerceAtMost(body.length))
                     .replace(Regex("\\s+"), " ").trim(),
             )
-            if (found.size == words.size) hits += hit else partial += found.size to hit
+            if (found.size == words.size) hits.add(hit) else partial.add(found.size to hit)
         }
         if (hits.isEmpty()) {
-            hits += partial.sortedByDescending { it.first }.take(limit).map { it.second }
+            hits.addAll(partial.sortedByDescending { it.first }.take(limit).map { it.second })
         }
         return mapOf("files" to hits, "complete" to complete)
     }
