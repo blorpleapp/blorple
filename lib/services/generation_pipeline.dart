@@ -288,12 +288,16 @@ class GenerationToolEvent {
   final ParsedToolCall call;
   final ToolExecutionResult? result;
 
-  const GenerationToolEvent.call(this.call)
+  /// [ToolDefinition.writesTo] of the called tool.
+  final String? writesTo;
+
+  const GenerationToolEvent.call(this.call, {this.writesTo})
       : type = GenerationToolEventType.call,
         result = null;
 
   const GenerationToolEvent.result(this.call, this.result)
-      : type = GenerationToolEventType.result;
+      : type = GenerationToolEventType.result,
+        writesTo = null;
 }
 
 abstract class RollingSummaryRepository {
@@ -1911,7 +1915,8 @@ class GenerationPipeline {
       final roundResults = <ToolExecutionResult>[];
       for (final call in calls) {
         options.cancellationToken?.throwIfCancelled();
-        await options.onToolEvent?.call(GenerationToolEvent.call(call));
+        await options.onToolEvent?.call(GenerationToolEvent.call(call,
+            writesTo: _toolService?.getTool(call.name)?.writesTo));
         final budgetBlocked = _consumeSearchBudget(
           call,
           searchCallsUsed: searchCallsUsed,
@@ -1985,7 +1990,8 @@ class GenerationPipeline {
       var searchUsed = 0;
       for (final call in calls) {
         options.cancellationToken?.throwIfCancelled();
-        await options.onToolEvent?.call(GenerationToolEvent.call(call));
+        await options.onToolEvent?.call(GenerationToolEvent.call(call,
+            writesTo: _toolService?.getTool(call.name)?.writesTo));
         final budgetBlocked = _consumeSearchBudget(
           call,
           searchCallsUsed: searchUsed,
@@ -2128,7 +2134,8 @@ class GenerationPipeline {
       final roundResults = <ToolExecutionResult>[];
       for (final call in calls) {
         options.cancellationToken?.throwIfCancelled();
-        await options.onToolEvent?.call(GenerationToolEvent.call(call));
+        await options.onToolEvent?.call(GenerationToolEvent.call(call,
+            writesTo: _toolService?.getTool(call.name)?.writesTo));
         final budgetBlocked = _consumeSearchBudget(
           call,
           searchCallsUsed: searchCallsUsed,

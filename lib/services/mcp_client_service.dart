@@ -57,6 +57,28 @@ class McpToolDescriptor {
     this.readOnly = false,
   });
 
+  static const _readWords = {
+    'get', 'list', 'search', 'query', 'fetch', 'read', 'find', 'retrieve', //
+    'view', 'describe', 'count', 'resolve',
+  };
+  static const _writeWords = {
+    'create', 'update', 'add', 'write', 'append', 'insert', 'save', 'edit', //
+    'delete', 'remove', 'move', 'send', 'post', 'put', 'patch', 'set',
+    'upload', 'archive', 'merge', 'close', 'assign', 'publish', 'rename',
+    'complete', 'reply', 'duplicate', 'upsert',
+  };
+
+  /// Whether this tool changes something, as far as its name tells. Most
+  /// servers give no [readOnly] hint, and a wrong guess only costs a notice.
+  bool get writes {
+    if (readOnly) return false;
+    final words = toolName
+        .replaceAllMapped(RegExp('([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}')
+        .toLowerCase()
+        .split(RegExp('[^a-z]+'));
+    return !words.any(_readWords.contains) && words.any(_writeWords.contains);
+  }
+
   static String sanitizeSlug(String raw) {
     final clean = raw
         .toLowerCase()
@@ -1129,6 +1151,7 @@ class McpToolRegistry {
             requiresNetwork: true,
             requiresConfirmation:
                 !(server.readsWithoutAsking && descriptor.readOnly),
+            writesTo: descriptor.writes ? server.name : null,
             riskLevel: ToolRiskLevel.medium,
             networkScope: 'mcp-tool-call',
             networkHost: server.isLocalProgram ? null : host,

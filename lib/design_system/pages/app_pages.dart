@@ -167,6 +167,12 @@ const appPages = <AppPageInfo>[
     summary: 'See and delete what the app remembers.',
   ),
   AppPageInfo(
+    title: 'Transcript',
+    route: '/media/transcript/:id',
+    group: 'Knowledge',
+    summary: 'A recording as text with times, notes and playback.',
+  ),
+  AppPageInfo(
     title: 'Audio transcription',
     route: '/settings/audio-transcription',
     group: 'Knowledge',

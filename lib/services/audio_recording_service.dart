@@ -63,6 +63,7 @@ class AudioRecordingService {
   StreamSubscription<PlayerState>? _playerSubscription;
   Timer? _timer;
   DateTime? _runningSince;
+  String? _loadedPath;
   Duration _accumulated = Duration.zero;
 
   Future<bool> hasPermission({bool request = false}) =>
@@ -192,7 +193,7 @@ class AudioRecordingService {
     final source = File(current);
     final sanitized = name
         .trim()
-        .replaceAll(RegExp(r'[^a-zA-Z0-9._ -]+'), '')
+        .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1f]+'), '')
         .replaceAll(RegExp(r'\s+'), '-');
     if (sanitized.isEmpty) throw ArgumentError('Enter a valid recording name.');
     final extension = path.extension(source.path).isEmpty
@@ -217,14 +218,31 @@ class AudioRecordingService {
       state.value = state.value.copyWith(isPlaying: false);
       return;
     }
-    if (_player.audioSource == null) {
+    await _play(filePath);
+  }
+
+  /// Where the player is in [playingPath].
+  Stream<Duration> get position => _player.positionStream;
+  String? get playingPath => _loadedPath;
+
+  /// Plays another recording than the one in [state], from [at] on.
+  Future<void> playFrom(String filePath, Duration at) =>
+      _play(filePath, at: at);
+
+  Future<void> pausePlayback() => _player.pause();
+
+  Future<void> _play(String filePath, {Duration? at}) async {
+    if (_loadedPath != filePath || _player.audioSource == null) {
       await _player.setFilePath(filePath);
+      _loadedPath = filePath;
     }
+    if (at != null) await _player.seek(at);
     _playerSubscription ??= _player.playerStateStream.listen((playerState) {
       final playing = playerState.playing &&
           playerState.processingState != ProcessingState.completed;
       state.value = state.value.copyWith(isPlaying: playing);
       if (playerState.processingState == ProcessingState.completed) {
+        _player.pause();
         _player.seek(Duration.zero);
       }
     });

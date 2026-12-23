@@ -1,30 +1,93 @@
-import '../../../../core/design_system/pocket_design_system.dart';
-import '../../../../design_system/design_system.dart';
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as path;
 import 'package:go_router/go_router.dart';
+import 'package:path/path.dart' as path;
 
 import '../../../../core/constants/app_constants.dart';
-import '../../../../core/domain/background_task.dart';
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/widgets/model_prerequisite_dialog.dart';
+import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/audio_recording_service.dart';
-import '../../../../services/audio_transcription_service.dart';
+import '../../../../services/device_model_fit_service.dart';
+import '../../../model_browser/presentation/widgets/abi_support_guard.dart';
+import '../../domain/speech_models.dart';
+import '../../domain/transcript.dart';
+import '../widgets/ask_text.dart';
 
+/// Languages in their own name, so a speaker finds theirs in every language of
+/// the app.
 const _languages = <String, String>{
-  'auto': 'Auto Detect',
   'en': 'English',
-  'es': 'Spanish',
-  'zh': 'Chinese',
-  'ja': 'Japanese',
-  'ko': 'Korean',
-  'hi': 'Hindi',
-  'de': 'German',
-  'fr': 'French',
+  'es': 'Español',
+  'zh': '中文',
+  'ja': '日本語',
+  'ko': '한국어',
+  'hi': 'हिन्दी',
+  'de': 'Deutsch',
+  'fr': 'Français',
 };
+
+/// Makes sure [model] is on the phone, offering to download it.
+Future<bool> ensureSpeechModel(
+  BuildContext context,
+  WidgetRef ref,
+  SpeechModel model,
+) async {
+  final installed =
+      await ref.read(modelStorageServiceProvider).installedSpeechModelIds();
+  if (installed.contains(model.id)) return true;
+  if (!context.mounted ||
+      !await guardAbiSupport(context, ref, LocalModelRuntimeKind.liteRtLm) ||
+      !context.mounted) {
+    return false;
+  }
+  final l10n = AppLocalizations.of(context);
+  final result = await showModelPrerequisiteDialog(
+    context: context,
+    modelId: model.id,
+    title: l10n.transcriptModelSetup,
+    explanation: l10n.transcriptModelWhy(model.name),
+  );
+  if (result == ModelPrerequisiteResult.chooseAnother && context.mounted) {
+    await context.push('/settings/model-catalog?query=Speech');
+  }
+  return result == ModelPrerequisiteResult.installed;
+}
+
+/// Asks for one of the models that understand [language].
+Future<SpeechModel?> pickSpeechModelFor(
+  BuildContext context,
+  WidgetRef ref,
+  String language, {
+  String? selected,
+}) async {
+  final installed =
+      await ref.read(modelStorageServiceProvider).installedSpeechModelIds();
+  if (!context.mounted) return null;
+  final id = await PocketGlassPickerSheet.show<String>(
+    context: context,
+    title: AppLocalizations.of(context).transcriptModel,
+    selectedValue: selected,
+    items: [
+      for (final model in speechModels)
+        if (model.understands(language) &&
+            (model.isOffered || installed.contains(model.id)))
+          PocketPickerItem(
+            value: model.id,
+            title: model.name,
+            trailingMeta:
+                installed.contains(model.id) ? null : '${model.sizeMb} MB',
+            icon: Icons.graphic_eq_rounded,
+          ),
+    ],
+  );
+  return speechModelById(id);
+}
 
 class AudioTranscriptionScreen extends ConsumerStatefulWidget {
   const AudioTranscriptionScreen({super.key});
@@ -36,245 +99,244 @@ class AudioTranscriptionScreen extends ConsumerStatefulWidget {
 
 class _AudioTranscriptionScreenState
     extends ConsumerState<AudioTranscriptionScreen> {
-  AudioTranscriptionResult? _currentResult;
-  bool _isProcessing = false;
-  bool? _modelInstalled;
+  Set<String> _installed = const {};
   String? _error;
+  String? _chosenModel;
   late String _language;
 
   @override
   void initState() {
     super.initState();
-    final saved = ref.read(storageServiceProvider).getSetting(
-          AppConstants.audioLanguageKey,
-          defaultValue: 'auto',
-        );
+    final storage = ref.read(storageServiceProvider);
+    final saved = storage.getSetting(AppConstants.audioLanguageKey);
     _language = _languages.containsKey(saved) ? saved as String : 'auto';
-    Future.microtask(_refreshModelStatus);
+    _chosenModel = storage.getSetting(AppConstants.speechModelKey) as String?;
+    unawaited(_refreshModels());
   }
 
-  Future<void> _refreshModelStatus() async {
+  Future<void> _refreshModels() async {
     final installed =
-        await ref.read(audioTranscriptionServiceProvider).isModelInstalled();
-    if (mounted) setState(() => _modelInstalled = installed);
+        await ref.read(modelStorageServiceProvider).installedSpeechModelIds();
+    if (mounted) setState(() => _installed = installed);
+  }
+
+  /// The user's choice when it fits the language, else what is installed, else
+  /// what to download.
+  SpeechModel get _model {
+    final chosen = speechModelById(_chosenModel);
+    if (chosen != null &&
+        chosen.understands(_language) &&
+        (chosen.isOffered || _installed.contains(chosen.id))) {
+      return chosen;
+    }
+    return pickSpeechModel(installed: _installed, language: _language) ??
+        suggestedSpeechModel(_language);
   }
 
   Future<void> _pickAudio() async {
-    final picked = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const ['wav', 'mp3', 'm4a', 'aac', 'flac'],
-    );
-    final selected = picked?.files.single;
-    if (selected?.path == null) return;
+    final picked = await FilePicker.platform.pickFiles(type: FileType.audio);
+    final selected = picked?.files.single.path;
+    if (selected == null) return;
     try {
-      await ref.read(audioRecordingServiceProvider).useFile(selected!.path!);
+      await ref.read(audioRecordingServiceProvider).useFile(selected);
       if (mounted) setState(() => _error = null);
-    } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = AppLocalizations.of(context).transcriptProblemBroken,
+        );
+      }
     }
+  }
+
+  Future<void> _pickLanguage() async {
+    final picked = await PocketGlassPickerSheet.show<String>(
+      context: context,
+      title: AppLocalizations.of(context).transcriptLanguage,
+      selectedValue: _language,
+      items: [
+        PocketPickerItem(
+          value: 'auto',
+          title: AppLocalizations.of(context).transcriptLanguageAuto,
+          icon: Icons.language_rounded,
+        ),
+        for (final MapEntry(:key, :value) in _languages.entries)
+          PocketPickerItem(
+            value: key,
+            title: value,
+            icon: Icons.language_rounded,
+          ),
+      ],
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _language = picked);
+    await ref
+        .read(storageServiceProvider)
+        .saveSetting(AppConstants.audioLanguageKey, picked);
+  }
+
+  Future<void> _pickModel() async {
+    final picked = await pickSpeechModelFor(
+      context,
+      ref,
+      _language,
+      selected: _model.id,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _chosenModel = picked.id);
+    await ref
+        .read(storageServiceProvider)
+        .saveSetting(AppConstants.speechModelKey, picked.id);
   }
 
   Future<void> _transcribe(String filePath) async {
-    if (_modelInstalled != true) {
-      await _setupSpeechModel(resumeFilePath: filePath);
+    final service = ref.read(audioTranscriptionServiceProvider);
+    final model = _model;
+    final ready = await ensureSpeechModel(context, ref, model);
+    await _refreshModels();
+    if (!ready || !mounted) return;
+    if (service.isBusy) {
+      setState(() => _error = AppLocalizations.of(context).transcriptBusy);
       return;
     }
-    setState(() {
-      _isProcessing = true;
-      _error = null;
-    });
-    try {
-      final result =
-          await ref.read(audioTranscriptionServiceProvider).transcribeAudioFile(
-                filePath: filePath,
-                fileName: path.basename(filePath),
-                language: _language,
-              );
-      if (mounted) setState(() => _currentResult = result);
-    } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
-    } finally {
-      if (mounted) setState(() => _isProcessing = false);
-    }
-  }
-
-  Future<void> _setupSpeechModel({String? resumeFilePath}) async {
-    final result = await showModelPrerequisiteDialog(
-      context: context,
-      modelId: CactusWhisperTranscriber.modelId,
-      title: 'Set up local transcription',
-      explanation:
-          'Blorple needs Whisper Tiny to transcribe this audio on device. After the verified download, transcription resumes automatically.',
+    await ref.read(audioRecordingServiceProvider).stopPlayback();
+    final transcript = await service.create(
+      filePath: filePath,
+      name: path.basenameWithoutExtension(filePath),
+      language: _language,
+      model: model,
     );
+    if (service.isBusy) return;
+    unawaited(service.run(transcript.id));
     if (!mounted) return;
-    if (result == ModelPrerequisiteResult.installed) {
-      setState(() {
-        _modelInstalled = true;
-        _error = null;
-      });
-      if (resumeFilePath != null) await _transcribe(resumeFilePath);
-    } else if (result == ModelPrerequisiteResult.chooseAnother) {
-      await context.push('/settings/model-catalog?query=Speech');
-      await _refreshModelStatus();
-    }
+    setState(() => _error = null);
+    await context.push('/media/transcript/${transcript.id}');
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final recording = ref.watch(audioRecordingServiceProvider);
-    final taskService = ref.watch(backgroundTaskServiceProvider);
+    final service = ref.watch(audioTranscriptionServiceProvider);
+    final storage = ref.watch(storageServiceProvider);
     final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
+    final model = _model;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: LiquidGlassDetachedAppBar(
-        title: 'Audio Workspace',
-        actions: [
-          if (_currentResult != null)
-            AppIconButton(
-              tooltip: 'Copy transcript',
-              icon: AppIcons.copyRounded,
-              size: 19,
-              onPressed: () async {
-                await Clipboard.setData(
-                  ClipboardData(text: _currentResult!.exportToMarkdown()),
-                );
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Transcript copied')),
-                );
-              },
-            ),
-        ],
-      ),
-      body: ValueListenableBuilder<AudioRecordingState>(
-        valueListenable: recording.state,
-        builder: (context, recordingState, _) => ListView(
-          padding: EdgeInsets.fromLTRB(0, topInset + 8, 0, 32),
-          children: [
-            _SpeechModelCard(
-              installed: _modelInstalled,
-              onRefresh: _refreshModelStatus,
-              onSetup: _setupSpeechModel,
-            ),
-            const M3SectionHeader(title: 'Audio source', icon: Icons.mic),
-            _SourceCard(
-              state: recordingState,
-              recording: recording,
-              onUpload: _pickAudio,
-              onTranscribe: _transcribe,
-              isProcessing: _isProcessing,
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: PocketGlassSelectRow(
-                label: 'Transcription language',
-                value: _languages[_language] ?? _language,
-                onTap: _isProcessing
-                    ? null
-                    : () async {
-                        final picked =
-                            await PocketGlassPickerSheet.show<String>(
-                          context: context,
-                          title: 'Transcription language',
-                          selectedValue: _language,
-                          items: _languages.entries
-                              .map(
-                                (entry) => PocketPickerItem<String>(
-                                  value: entry.key,
-                                  title: entry.value,
-                                  icon: Icons.language_rounded,
-                                ),
-                              )
-                              .toList(growable: false),
-                        );
-                        if (picked == null || picked == _language || !mounted) {
-                          return;
-                        }
-                        setState(() => _language = picked);
-                        await ref.read(storageServiceProvider).saveSetting(
-                              AppConstants.audioLanguageKey,
-                              picked,
-                            );
-                      },
-              ),
-            ),
-            if (_error != null) _AudioErrorCard(message: _error!),
-            if (_currentResult != null)
-              _TranscriptCard(result: _currentResult!),
-            ValueListenableBuilder<List<BackgroundTask>>(
-              valueListenable: taskService.tasks,
-              builder: (context, tasks, _) {
-                final transcriptionTasks = tasks
-                    .where(
-                      (task) => task.type == BackgroundTaskType.transcription,
+      appBar: LiquidGlassDetachedAppBar(title: l10n.audioWorkspace),
+      body: ListenableBuilder(
+        listenable:
+            Listenable.merge([storage.transcriptsListenable, service.live]),
+        builder: (context, _) {
+          final transcripts = storage.getTranscripts();
+          return EdgeFade(
+            top: topInset,
+            child: ListView.builder(
+              padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 32),
+              itemCount: transcripts.length + 1,
+              itemBuilder: (context, index) => index > 0
+                  ? _TranscriptTile(
+                      transcript: service.find(transcripts[index - 1].id) ??
+                          transcripts[index - 1],
                     )
-                    .toList(growable: false);
-                if (transcriptionTasks.isEmpty) return const SizedBox.shrink();
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const M3SectionHeader(
-                      title: 'Transcription jobs',
-                      icon: Icons.history,
-                    ),
-                    ...transcriptionTasks.take(10).map(
-                          (task) => _TranscriptionTaskCard(task: task),
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ValueListenableBuilder(
+                          valueListenable: recording.state,
+                          builder: (context, state, _) => _SourceCard(
+                            state: state,
+                            recording: recording,
+                            onUpload: _pickAudio,
+                            onTranscribe: _transcribe,
+                            onMoved: service.audioMoved,
+                          ),
                         ),
-                  ],
-                );
-              },
+                        const SizedBox(height: 16),
+                        PocketGlassSelectRow(
+                          label: l10n.transcriptLanguage,
+                          value: _languages[_language] ??
+                              l10n.transcriptLanguageAuto,
+                          onTap: _pickLanguage,
+                        ),
+                        const SizedBox(height: 12),
+                        PocketGlassSelectRow(
+                          label: l10n.transcriptModel,
+                          value: model.name,
+                          metaBadge: _installed.contains(model.id)
+                              ? null
+                              : '${model.sizeMb} MB',
+                          onTap: _pickModel,
+                        ),
+                        if (_error case final error?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 16),
+                            child: AppBanner(
+                              kind: AppBannerKind.error,
+                              message: error,
+                            ),
+                          ),
+                        if (transcripts.isNotEmpty)
+                          M3SectionHeader(title: l10n.transcripts),
+                      ],
+                    ),
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
 }
 
-class _SpeechModelCard extends StatelessWidget {
-  final bool? installed;
-  final VoidCallback onRefresh;
-  final Future<void> Function() onSetup;
+class _TranscriptTile extends StatelessWidget {
+  const _TranscriptTile({required this.transcript});
 
-  const _SpeechModelCard({
-    required this.installed,
-    required this.onRefresh,
-    required this.onSetup,
-  });
+  final Transcript transcript;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final running = transcript.state == TranscriptState.running;
+    final date = MaterialLocalizations.of(context)
+        .formatMediumDate(transcript.createdAt.toLocal());
+    final length = transcriptTime(transcript.durationMs);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      padding: const EdgeInsets.only(bottom: 10),
       child: GlassPanel(
         radius: 22,
+        shadow: false,
         child: Material(
           type: MaterialType.transparency,
           child: ListTile(
-            leading: const LiquidGlassIconBadge(
-              icon: Icons.record_voice_over,
-              tone: GlassIconTone.neutral,
-              size: 40,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
             ),
-            title: const Text('Whisper Tiny speech model'),
+            title: Text(
+              transcript.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             subtitle: Text(
-              installed == null
-                  ? 'Checking local model…'
-                  : installed!
-                      ? 'Installed'
-                      : 'Not installed',
-            ),
-            trailing: installed == false
-                ? AppIconButton(
-                    onPressed: onSetup,
-                    icon: AppIcons.downloadOutlined,
-                    tooltip: 'Download required model',
+              [
+                date,
+                if (running && transcript.durationMs == 0)
+                  l10n.transcriptReading
+                else if (running)
+                  l10n.transcriptProgress(
+                    transcriptTime(transcript.doneMs),
+                    length,
                   )
-                : AppIconButton(
-                    onPressed: onRefresh,
-                    icon: AppIcons.refresh,
-                    tooltip: 'Refresh model status',
-                  ),
+                else if (transcript.durationMs > 0)
+                  length,
+              ].join(' · '),
+            ),
+            trailing: transcript.state == TranscriptState.failed
+                ? Icon(
+                    Icons.error_outline,
+                    color: Theme.of(context).colorScheme.error,
+                  )
+                : null,
+            onTap: () => context.push('/media/transcript/${transcript.id}'),
           ),
         ),
       ),
@@ -287,24 +349,25 @@ class _SourceCard extends StatelessWidget {
   final AudioRecordingService recording;
   final VoidCallback onUpload;
   final Future<void> Function(String path) onTranscribe;
-  final bool isProcessing;
+  final Future<void> Function(String from, String to) onMoved;
 
   const _SourceCard({
     required this.state,
     required this.recording,
     required this.onUpload,
     required this.onTranscribe,
-    required this.isProcessing,
+    required this.onMoved,
   });
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final active = state.phase == AudioRecordingPhase.recording ||
         state.phase == AudioRecordingPhase.paused;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.zero,
       child: GlassPanel(
         radius: 22,
         child: Material(
@@ -322,13 +385,13 @@ class _SourceCard extends StatelessWidget {
                       PocketActionButton(
                         onPressed: recording.start,
                         icon: Icons.mic,
-                        label: 'Record',
+                        label: l10n.audioRecord,
                       ),
                       PocketActionButton(
                         onPressed: onUpload,
                         icon: Icons.audio_file,
                         variant: PocketButtonVariant.secondary,
-                        label: 'Upload',
+                        label: l10n.audioUpload,
                       ),
                     ],
                   ),
@@ -359,19 +422,19 @@ class _SourceCard extends StatelessWidget {
                             ? AppIcons.playArrowRounded
                             : const AppIconSpec(Icons.pause),
                         tooltip: state.phase == AudioRecordingPhase.paused
-                            ? 'Resume'
-                            : 'Pause',
+                            ? l10n.audioResume
+                            : l10n.audioPause,
                       ),
                       AppIconButton(
                         onPressed: recording.stop,
                         icon: AppIcons.stop,
-                        tooltip: 'Stop and save',
+                        tooltip: l10n.audioStopSave,
                       ),
                       AppIconButton(
                         onPressed: recording.cancel,
                         icon: AppIcons.close,
                         color: colors.error,
-                        tooltip: 'Cancel and delete',
+                        tooltip: l10n.audioDiscard,
                       ),
                     ],
                   ),
@@ -392,32 +455,40 @@ class _SourceCard extends StatelessWidget {
                         icon: state.isPlaying ? Icons.pause : Icons.play_arrow,
                         variant: PocketButtonVariant.secondary,
                         height: 40,
-                        label: state.isPlaying ? 'Pause' : 'Play',
+                        label:
+                            state.isPlaying ? l10n.audioPause : l10n.audioPlay,
                       ),
                       PocketActionButton(
                         onPressed: () => _rename(context),
                         icon: Icons.edit,
                         variant: PocketButtonVariant.secondary,
                         height: 40,
-                        label: 'Rename',
+                        label: l10n.audioRename,
+                      ),
+                      PocketActionButton(
+                        onPressed: () async {
+                          await recording.stopPlayback();
+                          await recording.start();
+                        },
+                        icon: Icons.mic,
+                        variant: PocketButtonVariant.secondary,
+                        height: 40,
+                        label: l10n.audioRecord,
                       ),
                       PocketActionButton(
                         onPressed: onUpload,
                         icon: Icons.swap_horiz,
                         variant: PocketButtonVariant.secondary,
                         height: 40,
-                        label: 'Replace',
+                        label: l10n.audioReplace,
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   PocketActionButton(
-                    onPressed: isProcessing
-                        ? null
-                        : () => onTranscribe(state.filePath!),
+                    onPressed: () => onTranscribe(state.filePath!),
                     icon: Icons.subtitles,
-                    loading: isProcessing,
-                    label: isProcessing ? 'Transcribing…' : 'Transcribe',
+                    label: l10n.transcribe,
                   ),
                 ],
               ],
@@ -429,35 +500,24 @@ class _SourceCard extends StatelessWidget {
   }
 
   Future<void> _rename(BuildContext context) async {
-    final controller = TextEditingController(
-      text: path.basenameWithoutExtension(state.filePath!),
+    final from = state.filePath!;
+    final name = await askText(
+      context,
+      title: AppLocalizations.of(context).audioRename,
+      initial: path.basenameWithoutExtension(from),
     );
+    if (name == null) return;
     try {
-      final name = await showGlassDialog<String>(
-        context: context,
-        builder: (dialogContext) => GlassDialog.alert(
-          title: const Text('Rename recording'),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            decoration: const InputDecoration(labelText: 'Recording name'),
+      await onMoved(from, await recording.rename(name));
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is StateError ? error.message : '$error',
           ),
-          actions: [
-            PocketActionButton(
-              label: 'Cancel',
-              variant: PocketButtonVariant.secondary,
-              onPressed: () => Navigator.pop(dialogContext),
-            ),
-            PocketActionButton(
-              label: 'Save',
-              onPressed: () => Navigator.pop(dialogContext, controller.text),
-            ),
-          ],
         ),
       );
-      if (name != null) await recording.rename(name);
-    } finally {
-      controller.dispose();
     }
   }
 
@@ -465,88 +525,5 @@ class _SourceCard extends StatelessWidget {
     final minutes = duration.inMinutes.toString().padLeft(2, '0');
     final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
     return '$minutes:$seconds';
-  }
-}
-
-class _TranscriptCard extends StatelessWidget {
-  final AudioTranscriptionResult result;
-  const _TranscriptCard({required this.result});
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-        child: GlassPanel(
-          radius: 22,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  result.fileName,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Whole-text result · ${_languages[result.language] ?? result.language} · no fabricated timestamps',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 16),
-                SelectableText(result.text),
-              ],
-            ),
-          ),
-        ),
-      );
-}
-
-class _TranscriptionTaskCard extends StatelessWidget {
-  final BackgroundTask task;
-  const _TranscriptionTaskCard({required this.task});
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        child: GlassPanel(
-          radius: 20,
-          child: Material(
-            type: MaterialType.transparency,
-            child: ListTile(
-              leading: LiquidGlassIconBadge(
-                icon: task.state == BackgroundTaskState.completed
-                    ? Icons.check_circle_outline
-                    : task.state == BackgroundTaskState.failed
-                        ? Icons.error_outline
-                        : Icons.graphic_eq,
-                tone: task.state == BackgroundTaskState.failed
-                    ? GlassIconTone.destructive
-                    : GlassIconTone.neutral,
-                size: 38,
-              ),
-              title: Text(task.title, overflow: TextOverflow.ellipsis),
-              subtitle: Text(
-                task.failure == null
-                    ? task.phase
-                    : '${task.failure!.message} ${task.failure!.action}',
-              ),
-            ),
-          ),
-        ),
-      );
-}
-
-class _AudioErrorCard extends StatelessWidget {
-  final String message;
-  const _AudioErrorCard({required this.message});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: AppBanner(
-        kind: AppBannerKind.error,
-        message: message,
-      ),
-    );
   }
 }

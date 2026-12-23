@@ -30,6 +30,8 @@ class AppConstants {
   static const String lorebooksBoxName = 'lorebooks_v1';
   static const String ragConnectionsBoxName = 'rag_connections_v1';
   static const String lorebookSyncPrefixKey = 'lorebook_v1_';
+  static const String transcriptsBoxName = 'transcripts_v1';
+  static const String transcriptSyncPrefixKey = 'transcript_v1_';
 
   // Keys
   static const String isFirstLaunchKey = 'is_first_launch';
@@ -105,6 +107,7 @@ class AppConstants {
   static const String ragRerankingEnabledKey = 'rag_reranking_enabled_v1';
   static const String ragConnectionsEnabledKey = 'rag_connections_enabled_v1';
   static const String ragSourceFilterKey = 'rag_source_filter_v1';
+  static const String speechModelKey = 'speech_model_id';
   static const String audioLanguageKey = 'audio_language_v1';
 
   // New Appearance Keys

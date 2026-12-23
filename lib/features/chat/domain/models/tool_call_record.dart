@@ -37,6 +37,9 @@ class ToolCallRecord {
   final String? diffNewText;
   final List<Map<String, dynamic>>? permissionOptions;
 
+  /// The service this call was meant to change something in.
+  final String? writesTo;
+
   const ToolCallRecord({
     required this.id,
     required this.toolName,
@@ -60,7 +63,26 @@ class ToolCallRecord {
     this.diffOldText,
     this.diffNewText,
     this.permissionOptions,
+    this.writesTo,
   });
+
+  /// Services where a change was tried in one reply and none went through.
+  /// A small model can fill in a call wrongly and then answer as if it had
+  /// worked, so the app says it. A call the person declined is not listed.
+  static Set<String> unsavedIn(List<ToolCallRecord> calls) {
+    final failed = <String>{};
+    final saved = <String>{};
+    for (final call in calls) {
+      final service = call.writesTo;
+      if (service == null) continue;
+      if (call.status == ToolCallStatus.success) saved.add(service);
+      if (call.status == ToolCallStatus.failed ||
+          call.status == ToolCallStatus.blocked) {
+        failed.add(service);
+      }
+    }
+    return failed.difference(saved);
+  }
 
   bool get isDone =>
       status == ToolCallStatus.success ||
@@ -162,6 +184,7 @@ class ToolCallRecord {
       permissionOptions: clearPermissionOptions
           ? null
           : (permissionOptions ?? this.permissionOptions),
+      writesTo: writesTo,
     );
   }
 
@@ -189,6 +212,7 @@ class ToolCallRecord {
         if (diffNewText != null) 'diffNewText': diffNewText,
         if (permissionOptions != null && permissionOptions!.isNotEmpty)
           'permissionOptions': permissionOptions,
+        if (writesTo != null) 'writesTo': writesTo,
       };
 
   String encode() => jsonEncode(toJson());
@@ -213,6 +237,7 @@ class ToolCallRecord {
         id: id,
         toolName: toolName,
         connectorId: map['connectorId'] as String?,
+        writesTo: map['writesTo'] as String?,
         packageName: map['packageName'] as String?,
         appName: map['appName'] as String?,
         humanSummary: humanSummary,

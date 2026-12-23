@@ -23,9 +23,9 @@ class LocalModelHelpScreen extends StatelessWidget {
           _buildInfoCard(
             context: context,
             icon: Icons.memory_rounded,
-            title: 'What is GGUF & Cactus?',
+            title: 'What is GGUF?',
             description:
-                'GGUF is the file format used by llama.cpp and Ollama. The on-device runtime in this build (Cactus) does not read GGUF: it loads its own bundle format (a config.txt plus *.weights files), which the Model Store downloads for you, including Whisper for speech. GGUF files from Hugging Face are meant for Ollama or any OpenAI-compatible server that Blorple connects to.',
+                'GGUF is the file format used by llama.cpp and Ollama. Blorple runs GGUF files on the phone: get one from the Model Store or Hugging Face, or import a file you already have. It also runs LiteRT-LM files (.litertlm).',
           ),
           const SizedBox(height: 20),
 

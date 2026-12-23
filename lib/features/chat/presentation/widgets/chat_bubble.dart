@@ -21,6 +21,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../core/utils/image_decoder.dart';
 import '../../../../core/utils/markdown_handlers.dart';
 import '../../../../core/utils/url_validator.dart';
+import '../../../../services/tool_calling_service.dart' show ToolDefinition;
 import '../../../../services/remote_usage.dart';
 import '../../domain/models/chat_message.dart';
 import '../../domain/models/reply_fallback.dart';
@@ -1129,6 +1130,18 @@ class _ChatBubbleState extends ConsumerState<ChatBubble> {
                           ),
                         ),
                       ),
+                    if (!widget.isStreaming)
+                      for (final service in ToolCallRecord.unsavedIn(toolCalls))
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: ReplyNoticePill(
+                            service == ToolDefinition.folderService
+                                ? AppLocalizations.of(context)
+                                    .replyNothingSavedFolder
+                                : AppLocalizations.of(context)
+                                    .replyNothingSaved(service),
+                          ),
+                        ),
                     if (citedDoc == null &&
                         (citations.isNotEmpty ||
                             message.hasNoRetrievedSources ||

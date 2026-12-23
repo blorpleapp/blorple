@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import '../services/error_log_service.dart';
 import '../services/inference_service_factory.dart';
 import '../services/inference_service.dart';
@@ -77,9 +79,16 @@ final audioRecordingServiceProvider = Provider<AudioRecordingService>((ref) {
 final audioTranscriptionServiceProvider = Provider<AudioTranscriptionService>((
   ref,
 ) {
-  return AudioTranscriptionService(
-    tasks: ref.watch(backgroundTaskServiceProvider),
+  final service = AudioTranscriptionService(
+    storage: ref.read(storageServiceProvider),
+    tasks: ref.read(backgroundTaskServiceProvider),
+    models: ref.read(modelStorageServiceProvider),
+    makeRoom: (bytes) =>
+        ref.read(inferenceServiceFactoryProvider).makeRoomForSpeech(bytes),
+    documentsDirectory: getApplicationDocumentsDirectory,
   );
+  unawaited(service.restore());
+  return service;
 });
 
 final modelStorageServiceProvider = Provider<ModelStorageService>((ref) {

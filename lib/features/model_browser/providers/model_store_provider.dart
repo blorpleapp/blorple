@@ -8,6 +8,7 @@ import '../../../services/gguf_starter_catalog.dart';
 import '../../../services/llama_cpp_inference_service.dart';
 import '../../../services/model_bundle_validator.dart';
 import '../../../services/model_storage_service.dart';
+import '../../media/domain/speech_models.dart';
 import '../../rag/domain/rag_models.dart';
 import '../domain/model_store_model.dart';
 
@@ -18,8 +19,13 @@ final modelStoreCatalogProvider =
     FutureProvider<List<ModelStoreModel>>((ref) async {
   final preset = ref.watch(performancePresetProvider);
   final ggufEmbeddings = ggufEmbeddingStoreModels();
+  final speech = speechModels.map((model) => model.toStoreModel()).nonNulls;
   if (preset.isLite) {
-    return [...ggufStarterStoreModels(liteOnly: true), ...ggufEmbeddings];
+    return [
+      ...ggufStarterStoreModels(liteOnly: true),
+      ...ggufEmbeddings,
+      ...speech.where((model) => model.liteEligible),
+    ];
   }
   var remote = const <ModelStoreModel>[];
   try {
@@ -29,7 +35,12 @@ final modelStoreCatalogProvider =
   } catch (_) {
     // The curated list below still works without the remote catalog.
   }
-  return [...ggufStarterStoreModels(), ...ggufEmbeddings, ...remote];
+  return [
+    ...ggufStarterStoreModels(),
+    ...ggufEmbeddings,
+    ...speech,
+    ...remote,
+  ];
 });
 
 final installedStoreModelIdsProvider = FutureProvider<Set<String>>((ref) async {
@@ -64,5 +75,6 @@ final installedStoreModelIdsProvider = FutureProvider<Set<String>>((ref) async {
       // Skip unreadable entries rather than breaking installed model detection.
     }
   }
-  return ids;
+  return ids
+    ..addAll(await ModelStorageService.instance.installedSpeechModelIds());
 });

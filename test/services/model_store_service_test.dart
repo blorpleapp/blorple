@@ -8,8 +8,7 @@ import 'package:pocketllm_lite/services/model_store_service.dart';
 import 'package:pocketllm_lite/services/network_gateway.dart';
 
 void main() {
-  test('keeps the on-device catalog usable when speech discovery fails',
-      () async {
+  test('asks for the on-device catalog only', () async {
     final client = MockClient((request) async {
       if (request.url.path.contains('/get-models')) {
         return http.Response(
@@ -25,7 +24,7 @@ void main() {
           200,
         );
       }
-      return http.Response('unavailable', 503);
+      fail('Speech models come from the table in the app: ${request.url}');
     });
     final service = ModelStoreService(
       network: NetworkGateway(client: client),
