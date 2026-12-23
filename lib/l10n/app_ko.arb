@@ -636,8 +636,6 @@
   "storageDeletedMessage": "{name} 삭제됨",
   "abiUnsupportedTitle": "온디바이스 모델 사용 불가",
   "abiUnsupportedBody": "이 기기({abi})에는 온디바이스 모델 런타임이 없습니다. 대신 Ollama 또는 OpenAI 호환 서버 같은 원격 공급자를 사용하세요.",
-  "abiCactusUnsupportedTitle": "Cactus 런타임 사용 불가",
-  "abiCactusUnsupportedBody": "이 기기({abi})에는 Cactus 런타임이 포함되어 있지 않습니다. 대신 GGUF 모델을 다운로드하거나 원격 공급자를 사용하세요.",
   "abiOpenProvidersAction": "공급자 열기",
   "ollamaTreatAsVisionTitle": "비전 모델로 취급",
   "ollamaVisionSetByYou": "직접 설정함",
@@ -1323,5 +1321,8 @@
   "settingsAbout": "Blorple 정보",
   "settingsLicenses": "오픈소스 라이선스",
   "chatMenuContext": "컨텍스트",
-  "settingsBadgeOffline": "오프라인"
+  "settingsBadgeOffline": "오프라인",
+  "modelRetiredTitle": "이 모델은 더 이상 실행되지 않습니다",
+  "modelRetiredBody": "이전 형식을 사용합니다. 삭제하고 최신 모델을 다운로드하세요.",
+  "modelRetiredFormat": "이전 형식"
 }

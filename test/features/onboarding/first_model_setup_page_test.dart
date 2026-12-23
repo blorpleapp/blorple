@@ -8,26 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/core/constants/app_constants.dart';
 import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/design_system/design_system.dart';
-import 'package:pocketllm_lite/features/model_browser/domain/model_store_model.dart';
 import 'package:pocketllm_lite/features/onboarding/widgets/first_model_setup_page.dart';
 import 'package:pocketllm_lite/l10n/app_localizations.dart';
 import 'package:pocketllm_lite/providers/model_manager_provider.dart';
 import 'package:pocketllm_lite/services/device_spec_service.dart';
 import 'package:pocketllm_lite/services/model_download_service.dart';
-import 'package:pocketllm_lite/services/model_store_service.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
-
-/// The page lists a catalog that ships inside the app, so it must never need
-/// the remote Cactus catalog. This store fails the test if it is contacted.
-class _ForbiddenStore extends ModelStoreService {
-  int calls = 0;
-
-  @override
-  Future<List<ModelStoreModel>> fetchCatalog() async {
-    calls++;
-    throw StateError('catalog offline');
-  }
-}
 
 class _FakeDownloads extends ModelDownloadService {
   final Completer<void> release = Completer<void>();
@@ -106,7 +92,6 @@ const _profile = DeviceHardwareProfile(
 
 Future<void> _pump(
   WidgetTester tester, {
-  required ModelStoreService store,
   required ModelDownloadService downloads,
   required _MemoryStorage storage,
   required void Function(String route) onFinishTo,
@@ -116,7 +101,6 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        modelStoreServiceProvider.overrideWithValue(store),
         modelDownloadServiceProvider.overrideWithValue(downloads),
         storageServiceProvider.overrideWithValue(storage),
         deviceHardwareProfileProvider.overrideWith((ref) async => _profile),
@@ -143,10 +127,8 @@ Future<void> _pump(
 void main() {
   testWidgets('lists device-aware options only after the user asks',
       (tester) async {
-    final store = _ForbiddenStore();
     await _pump(
       tester,
-      store: store,
       downloads: _FakeDownloads(),
       storage: _MemoryStorage(),
       onFinishTo: (_) {},
@@ -162,15 +144,11 @@ void main() {
     expect(find.text('Qwen3 0.6B'), findsOneWidget);
     expect(find.textContaining('This device: 8.0 GB RAM'), findsOneWidget);
     expect(find.textContaining('not yet load-tested'), findsWidgets);
-    expect(store.calls, 0,
-        reason: 'the built-in list must not depend on the remote catalog');
   });
 
-  testWidgets('works while the remote catalog is down', (tester) async {
-    final store = _ForbiddenStore();
+  testWidgets('offers a download and a way to decide later', (tester) async {
     await _pump(
       tester,
-      store: store,
       downloads: _FakeDownloads(),
       storage: _MemoryStorage(),
       onFinishTo: (_) {},
@@ -190,7 +168,6 @@ void main() {
     final manager = _NoopModelManager();
     await _pump(
       tester,
-      store: _ForbiddenStore(),
       downloads: downloads,
       storage: storage,
       onFinishTo: (_) {},
@@ -235,7 +212,6 @@ void main() {
     final storage = _MemoryStorage();
     await _pump(
       tester,
-      store: _ForbiddenStore(),
       downloads: downloads,
       storage: storage,
       onFinishTo: (_) {},
@@ -260,7 +236,6 @@ void main() {
     final routes = <String>[];
     await _pump(
       tester,
-      store: _ForbiddenStore(),
       downloads: _FakeDownloads(),
       storage: _MemoryStorage(),
       onFinishTo: routes.add,
@@ -279,7 +254,6 @@ void main() {
       (tester) async {
     await _pump(
       tester,
-      store: _ForbiddenStore(),
       downloads: _FakeDownloads(),
       storage: _MemoryStorage(),
       onFinishTo: (_) {},

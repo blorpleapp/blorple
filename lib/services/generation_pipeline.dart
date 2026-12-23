@@ -14,7 +14,6 @@ import 'hybrid_retrieval_service.dart';
 import 'inference_service.dart';
 import 'inference_service_factory.dart';
 import 'llama_cpp_inference_service.dart';
-import 'local_inference_service.dart';
 import 'local_memory_service.dart';
 import 'local_runtime_router.dart';
 import 'network_policy_service.dart';
@@ -711,26 +710,12 @@ class GenerationPipeline {
     }
     if (service is LocalRuntimeRouter) {
       final runtime = await service.runtimeFor(modelId);
-      if (runtime == LocalRuntime.cactus) {
-        return (
-          contextLength: cap(service.cactus.contextSize),
-          usesNativeToolSchemas: false,
-          llamaService: null,
-        );
-      }
       final nativeTools = runtime == LocalRuntime.liteRtLm ||
           !service.llama.disablesNativeToolsFor(modelId);
       return (
         contextLength: cap(service.llama.contextSize),
         usesNativeToolSchemas: nativeTools,
         llamaService: service.llama,
-      );
-    }
-    if (service is LocalInferenceService) {
-      return (
-        contextLength: cap(service.contextSize),
-        usesNativeToolSchemas: false,
-        llamaService: null,
       );
     }
     if (service is OpenAiCompatibleInferenceService) {

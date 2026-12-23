@@ -30,7 +30,6 @@ import 'services/update_service.dart';
 
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 
-import 'package:cactus/cactus.dart' as cactus;
 import 'services/network_policy_service.dart';
 import 'services/local_memory_service.dart';
 import 'services/app_secret_service.dart';
@@ -68,8 +67,6 @@ void main() async {
       await rootBundle.loadString('third_party/inkfolk/LICENSE'),
     );
   });
-
-  cactus.CactusConfig.isTelemetryEnabled = false;
 
   // A background automation check may be using the boxes; wait for it.
   await AutomationIsolateBridge.claimForApp();

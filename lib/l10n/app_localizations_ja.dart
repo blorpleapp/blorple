@@ -2121,14 +2121,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get abiCactusUnsupportedTitle => 'Cactus実行環境は利用できません';
-
-  @override
-  String abiCactusUnsupportedBody(String abi) {
-    return 'この端末（$abi）にはCactus実行環境が含まれていません。GGUFモデルをダウンロードするか、リモートプロバイダーをご利用ください。';
-  }
-
-  @override
   String get abiOpenProvidersAction => 'プロバイダーを開く';
 
   @override
@@ -4456,4 +4448,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsBadgeOffline => 'オフライン';
+
+  @override
+  String get modelRetiredTitle => 'このモデルは動作しなくなりました';
+
+  @override
+  String get modelRetiredBody => '古い形式です。削除して、現在のモデルをダウンロードしてください。';
+
+  @override
+  String get modelRetiredFormat => '古い形式';
 }

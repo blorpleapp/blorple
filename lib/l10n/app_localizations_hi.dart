@@ -2161,14 +2161,6 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get abiCactusUnsupportedTitle => 'Cactus रनटाइम उपलब्ध नहीं';
-
-  @override
-  String abiCactusUnsupportedBody(String abi) {
-    return 'इस डिवाइस ($abi) में Cactus रनटाइम शामिल नहीं है। इसके बजाय GGUF मॉडल डाउनलोड करें या रिमोट प्रोवाइडर का उपयोग करें।';
-  }
-
-  @override
   String get abiOpenProvidersAction => 'प्रोवाइडर खोलें';
 
   @override
@@ -4570,4 +4562,14 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsBadgeOffline => 'ऑफ़लाइन';
+
+  @override
+  String get modelRetiredTitle => 'यह मॉडल अब नहीं चलता';
+
+  @override
+  String get modelRetiredBody =>
+      'यह पुराने फ़ॉर्मैट में है। इसे हटाएँ और नया मॉडल डाउनलोड करें।';
+
+  @override
+  String get modelRetiredFormat => 'पुराना फ़ॉर्मैट';
 }

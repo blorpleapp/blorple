@@ -368,7 +368,7 @@ class InsufficientMemoryError extends InferenceException {
 }
 
 /// The model on disk is a format this runtime cannot load (for example a
-/// GGUF file given to the Cactus runtime). Carries user-facing guidance.
+/// bundle of the old engine). Carries user-facing guidance.
 class ModelFormatUnsupportedError extends InferenceException {
   const ModelFormatUnsupportedError(super.message, [super.cause]);
 }

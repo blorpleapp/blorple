@@ -21,15 +21,14 @@ void main() {
     return file;
   }
 
-  test('a Cactus bundle (config.txt + weights) is runnable', () async {
+  test('a bundle of the old engine is recognised', () async {
     await write('config.txt', 'precision=INT8\n'.codeUnits);
     await write('layer_0_attn_q.weights', [1, 2, 3]);
     await write('layer_0_attn_q.scale', [1]);
     await write('tokenizer.json', '{}'.codeUnits);
 
     final result = await validator.inspect(root);
-    expect(result.format, LocalModelFormat.cactusBundle);
-    expect(result.isRunnable, isTrue);
+    expect(result.format, LocalModelFormat.retiredBundle);
     expect(result.weightFileCount, 1);
   });
 
@@ -40,7 +39,6 @@ void main() {
 
     final result = await validator.inspect(root);
     expect(result.format, LocalModelFormat.empty);
-    expect(result.isRunnable, isFalse);
   });
 
   test('junk beside real files is ignored, not mistaken for weights', () async {
@@ -48,20 +46,17 @@ void main() {
     await write('._layer_0.weights', [0, 5, 22]);
 
     final result = await validator.inspect(root);
-    expect(result.isRunnable, isFalse,
+    expect(result.format, LocalModelFormat.unrecognized,
         reason: 'only an AppleDouble file exists, so no weights are present');
     expect(result.problem, contains('.weights'));
   });
 
-  test('a GGUF folder is identified and explained, not called corrupt',
-      () async {
+  test('a GGUF folder is identified, not called corrupt', () async {
     await write('model.Q4_K_M.gguf', [0x47, 0x47, 0x55, 0x46, 3, 0, 0, 0]);
 
     final result = await validator.inspect(root);
     expect(result.format, LocalModelFormat.gguf);
-    expect(result.isRunnable, isFalse);
-    expect(result.problem, contains('llama.cpp'));
-    expect(result.problem, contains('Cactus-format'));
+    expect(result.problem, isNull);
   });
 
   test('an incomplete download (empty config or weights) is not runnable',
@@ -69,21 +64,21 @@ void main() {
     await write('config.txt', const []);
     await write('layer_0.weights', [1]);
     var result = await validator.inspect(root);
-    expect(result.isRunnable, isFalse);
+    expect(result.format, isNot(LocalModelFormat.retiredBundle));
     expect(result.problem, contains('config.txt is empty'));
 
     await write('config.txt', 'a=1\n'.codeUnits);
     await write('layer_1.weights', const []);
     result = await validator.inspect(root);
-    expect(result.isRunnable, isFalse);
+    expect(result.format, isNot(LocalModelFormat.retiredBundle));
     expect(result.problem, contains('layer_1.weights is empty'));
   });
 
   test('weights without config.txt are not a bundle', () async {
     await write('layer_0.weights', [1, 2]);
     final result = await validator.inspect(root);
-    expect(result.isRunnable, isFalse);
-    expect(result.problem, contains('config.txt is missing'));
+    expect(result.format, isNot(LocalModelFormat.retiredBundle));
+    expect(result.problem, contains('No model file'));
   });
 
   test('a missing directory reports empty', () async {

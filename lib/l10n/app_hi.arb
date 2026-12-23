@@ -636,8 +636,6 @@
   "storageDeletedMessage": "{name} हटाया गया",
   "abiUnsupportedTitle": "ऑन-डिवाइस मॉडल उपलब्ध नहीं",
   "abiUnsupportedBody": "इस फ़ोन ({abi}) में ऑन-डिवाइस मॉडल रनटाइम नहीं है। इसके बजाय Ollama या OpenAI-संगत सर्वर जैसे रिमोट प्रोवाइडर का उपयोग करें।",
-  "abiCactusUnsupportedTitle": "Cactus रनटाइम उपलब्ध नहीं",
-  "abiCactusUnsupportedBody": "इस डिवाइस ({abi}) में Cactus रनटाइम शामिल नहीं है। इसके बजाय GGUF मॉडल डाउनलोड करें या रिमोट प्रोवाइडर का उपयोग करें।",
   "abiOpenProvidersAction": "प्रोवाइडर खोलें",
   "ollamaTreatAsVisionTitle": "विज़न मॉडल मानें",
   "ollamaVisionSetByYou": "आपके द्वारा सेट",
@@ -1323,5 +1321,8 @@
   "settingsAbout": "Blorple के बारे में",
   "settingsLicenses": "ओपन-सोर्स लाइसेंस",
   "chatMenuContext": "कॉन्टेक्स्ट",
-  "settingsBadgeOffline": "ऑफ़लाइन"
+  "settingsBadgeOffline": "ऑफ़लाइन",
+  "modelRetiredTitle": "यह मॉडल अब नहीं चलता",
+  "modelRetiredBody": "यह पुराने फ़ॉर्मैट में है। इसे हटाएँ और नया मॉडल डाउनलोड करें।",
+  "modelRetiredFormat": "पुराना फ़ॉर्मैट"
 }

@@ -8,7 +8,6 @@ import 'package:pocketllm_lite/services/context_compactor.dart';
 import 'package:pocketllm_lite/services/generation_pipeline.dart';
 import 'package:pocketllm_lite/services/inference_service.dart';
 import 'package:pocketllm_lite/services/llama_cpp_inference_service.dart';
-import 'package:pocketllm_lite/services/local_inference_service.dart';
 import 'package:pocketllm_lite/services/local_runtime_router.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
 import 'package:pocketllm_lite/services/tool_calling_service.dart';
@@ -755,7 +754,6 @@ void main() {
 
     final router = LocalRuntimeRouter(
       llama: LlamaCppInferenceService(modelsDirectory: () async => tempDir),
-      cactus: LocalInferenceService(),
     );
     final storage = _Storage();
     final allowed = ToolPermissionStore(storage).allowedToolsForTurn(

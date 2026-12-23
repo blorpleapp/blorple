@@ -28,34 +28,17 @@ Greek and Korean text, small tables, a 200-page document and a third-party
 file. Every page gave the same text. `test/services/pdf_ingestion_test.dart`
 keeps the page order, non-Latin, damaged-file and password cases.
 
-## 2. `cactus` (on-device inference)
+## 2. `cactus` (removed)
 
-| Question | Finding |
-| --- | --- |
-| Package | `cactus` 1.3.0 on pub.dev, verified publisher cactuscompute.com, Android API 24+, license listed as "unknown" ([page](https://pub.dev/packages/cactus)) |
-| Maintenance | The Flutter repository was archived upstream in July 2026 (see `KNOWN_LIMITATIONS.md`); the last release is about nine months old |
-| Telemetry | Enabled by default upstream; Blorple disables it and blocks the unmanaged download paths |
-| Isolation | Already behind `InferenceService` adapters, so a second backend can be added without rewriting the chat pipeline |
+Blorple ran models through `cactus` 1.3.0 until version 1.0.68. The package was
+archived upstream in July 2026 and switched telemetry on by default. Everything
+it did now runs on `llamadart` (llama.cpp and LiteRT-LM): chat, document search
+and speech. The package is no longer a dependency, and its catalog server is no
+longer contacted.
 
-Strategy (no premature rewrite):
-
-1. Keep Cactus as the shipped local backend. Do not extend its integration.
-2. Run a time-boxed spike for **`llamadart`**, the most active llama.cpp
-   binding found in a 2026-10-15 search ([docs](https://pub.dev/documentation/llamadart/latest/)):
-   prebuilt native runtimes resolved at build, streaming chat, embeddings,
-   tool-call parsing. Package license and Android ABI coverage were **not
-   verified** and are spike entry criteria.
-3. Spike exit criteria, all measured on a physical device with the same GGUF:
-   load success, tokens per second, first-token latency, peak RAM, cancellation
-   latency, and that no telemetry or undeclared network request occurs under
-   Strict Offline.
-4. Ship a second adapter behind a setting only if it wins on those measures.
-   Existing user models must keep loading through Cactus until a migration is
-   proven.
-
-Other candidates seen but not preferred: `llama_cpp_dart` (needs a compiled
-llama.cpp per target) and `fllama` (version 0.0.1; pub.dev and GitHub licenses
-disagree, so it must not be used without clarification).
+Models in the old format (`config.txt` plus `.weights`) do not run any more.
+Blorple lists them as "Old format" so you can delete them and get the space
+back. Documents indexed with an old embedding model ask to be indexed again.
 
 ## 3. Web Edition npm advisories (re-assessed individually)
 
@@ -89,7 +72,7 @@ them. Findings open one issue labelled `area: qa`. To accept a finding, add it
 to `osv-scanner.toml` with a reason and an end date.
 
 It does not see Android libraries that Gradle adds, or the native engines that
-packages download (llama.cpp, Cactus, PDFium). Check those by hand when their
+packages download (llama.cpp, LiteRT-LM, PDFium). Check those by hand when their
 package is updated.
 
 ## 5. Service logos

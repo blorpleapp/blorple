@@ -156,7 +156,7 @@ class LocalModelHelpScreen extends StatelessWidget {
               children: [
                 _buildTableCell('Feature', theme,
                     isHeader: true, color: colorScheme.onPrimaryContainer),
-                _buildTableCell('Standalone (Cactus AI)', theme,
+                _buildTableCell('On this phone', theme,
                     isHeader: true, color: colorScheme.onPrimaryContainer),
                 _buildTableCell('Ollama Connection', theme,
                     isHeader: true, color: colorScheme.onPrimaryContainer),
@@ -167,7 +167,7 @@ class LocalModelHelpScreen extends StatelessWidget {
               children: [
                 _buildTableCell('Setup', theme),
                 _buildTableCell(
-                    'Download a model from the Model Store, or import a GGUF file. GGUF runs through the built-in llama.cpp engine; Cactus bundles use the Cactus runtime.',
+                    'Download a model from the Model Store, or import a GGUF file. It runs through the built-in llama.cpp engine.',
                     theme),
                 _buildTableCell(
                     'Requires a reachable Ollama host. Official support covers macOS, Windows, and Linux; Android/Termux is experimental.',

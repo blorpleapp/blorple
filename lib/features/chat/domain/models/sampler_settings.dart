@@ -17,7 +17,6 @@ enum SamplerSettingKey {
 enum SamplerBackend {
   llamaCpp,
   liteRtLm,
-  cactus,
   ollama,
   openAiCompatible,
   chatGptPlan,
@@ -45,12 +44,6 @@ Set<SamplerSettingKey> supportedSamplerSettings(SamplerBackend backend) {
         SamplerSettingKey.topK,
         SamplerSettingKey.topP,
         SamplerSettingKey.seed,
-      },
-    SamplerBackend.cactus => const {
-        SamplerSettingKey.temperature,
-        SamplerSettingKey.topK,
-        SamplerSettingKey.topP,
-        SamplerSettingKey.maxTokens,
       },
     SamplerBackend.ollama => const {
         SamplerSettingKey.temperature,

@@ -636,8 +636,6 @@
   "storageDeletedMessage": "{name}を削除しました",
   "abiUnsupportedTitle": "端末内モデルは利用できません",
   "abiUnsupportedBody": "この端末（{abi}）にはローカルモデル実行環境がありません。代わりにOllamaやOpenAI互換サーバーなどのリモートプロバイダーをご利用ください。",
-  "abiCactusUnsupportedTitle": "Cactus実行環境は利用できません",
-  "abiCactusUnsupportedBody": "この端末（{abi}）にはCactus実行環境が含まれていません。GGUFモデルをダウンロードするか、リモートプロバイダーをご利用ください。",
   "abiOpenProvidersAction": "プロバイダーを開く",
   "ollamaTreatAsVisionTitle": "ビジョンモデルとして扱う",
   "ollamaVisionSetByYou": "手動設定",
@@ -1323,5 +1321,8 @@
   "settingsAbout": "Blorple について",
   "settingsLicenses": "オープンソースライセンス",
   "chatMenuContext": "コンテキスト",
-  "settingsBadgeOffline": "オフライン"
+  "settingsBadgeOffline": "オフライン",
+  "modelRetiredTitle": "このモデルは動作しなくなりました",
+  "modelRetiredBody": "古い形式です。削除して、現在のモデルをダウンロードしてください。",
+  "modelRetiredFormat": "古い形式"
 }

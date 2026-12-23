@@ -221,12 +221,8 @@ class _TranscriptScreenState extends ConsumerState<TranscriptScreen> {
       return;
     }
     final model = speechModelById(transcript.modelId);
-    if (model == null ||
-        !model.isOffered &&
-            transcript.problem == TranscriptProblem.noModel.name) {
-      return _again();
-    }
-    if (model.isOffered && !await ensureSpeechModel(context, ref, model)) {
+    if (model == null) return _again();
+    if (!await ensureSpeechModel(context, ref, model)) {
       return;
     }
     if (!_service.isBusy) unawaited(_service.run(widget.id));

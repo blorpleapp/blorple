@@ -262,8 +262,9 @@ class RAGService {
         _storage.getSetting(AppConstants.ragRetrievalModeKey) as String?,
       );
 
-  String? get embeddingModelId =>
-      _storage.getSetting(AppConstants.ragEmbeddingModelKey) as String?;
+  String? get embeddingModelId => activeEmbeddingModelId(
+        _storage.getSetting(AppConstants.ragEmbeddingModelKey) as String?,
+      );
 
   RagSearchOptions get searchOptions => RagSearchOptions(
         queryRewriteEnabled: _storage.getSetting(

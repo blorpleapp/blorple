@@ -13,7 +13,6 @@ import '../../../../core/widgets/model_prerequisite_dialog.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../services/audio_recording_service.dart';
-import '../../../../services/device_model_fit_service.dart';
 import '../../../model_browser/presentation/widgets/abi_support_guard.dart';
 import '../../domain/speech_models.dart';
 import '../../domain/transcript.dart';
@@ -42,7 +41,7 @@ Future<bool> ensureSpeechModel(
       await ref.read(modelStorageServiceProvider).installedSpeechModelIds();
   if (installed.contains(model.id)) return true;
   if (!context.mounted ||
-      !await guardAbiSupport(context, ref, LocalModelRuntimeKind.liteRtLm) ||
+      !await guardAbiSupport(context, ref) ||
       !context.mounted) {
     return false;
   }
@@ -75,8 +74,7 @@ Future<SpeechModel?> pickSpeechModelFor(
     selectedValue: selected,
     items: [
       for (final model in speechModels)
-        if (model.understands(language) &&
-            (model.isOffered || installed.contains(model.id)))
+        if (model.understands(language))
           PocketPickerItem(
             value: model.id,
             title: model.name,
@@ -124,9 +122,7 @@ class _AudioTranscriptionScreenState
   /// what to download.
   SpeechModel get _model {
     final chosen = speechModelById(_chosenModel);
-    if (chosen != null &&
-        chosen.understands(_language) &&
-        (chosen.isOffered || _installed.contains(chosen.id))) {
+    if (chosen != null && chosen.understands(_language)) {
       return chosen;
     }
     return pickSpeechModel(installed: _installed, language: _language) ??

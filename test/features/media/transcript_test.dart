@@ -63,16 +63,15 @@ void main() {
 
   group('speech models', () {
     test('every offered file is pinned and checked', () {
-      for (final model in speechModels.where((model) => model.isOffered)) {
+      for (final model in speechModels) {
         for (final file in model.files) {
           expect(file.url, contains('/resolve/${file.commit}/'));
           expect(file.commit, hasLength(40));
           expect(file.sha256, hasLength(64));
           expect(file.sizeBytes, greaterThan(0));
         }
-        expect(model.toStoreModel()!.isSpeech, isTrue);
+        expect(model.toStoreModel().isSpeech, isTrue);
       }
-      expect(speechModelById('whisper-tiny')!.toStoreModel(), isNull);
     });
 
     test('an English model is never used for another language', () {
@@ -89,15 +88,15 @@ void main() {
       expect(suggestedSpeechModel('auto').id, 'whisper-tiny-en');
     });
 
-    test('the chosen model wins, the old one comes last', () {
-      const all = {'whisper-tiny-en', 'qwen3-asr-0.6b', 'whisper-tiny'};
+    test('the chosen model wins', () {
+      const all = {'whisper-tiny-en', 'qwen3-asr-0.6b'};
       String? pick(String language, [String? chosen, Set<String> on = all]) =>
           pickSpeechModel(installed: on, language: language, chosen: chosen)
               ?.id;
       expect(pick('en'), 'whisper-tiny-en');
       expect(pick('en', 'qwen3-asr-0.6b'), 'qwen3-asr-0.6b');
       expect(pick('ja'), 'qwen3-asr-0.6b');
-      expect(pick('ja', null, {'whisper-tiny'}), 'whisper-tiny');
+      expect(pick('ja', null, {'whisper-tiny-en'}), isNull);
       expect(pick('ja', null, {}), isNull);
     });
   });

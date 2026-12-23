@@ -67,7 +67,7 @@ String stripModelCardFrontmatter(String raw) {
 }
 
 /// Unified Model Store for every on-device model type (GGUF, LiteRT-LM,
-/// Cactus, Image Studio SD, Speech/Neural TTS, Translator packs, Embeddings)
+/// Image Studio SD, Speech/Neural TTS, Translator packs, Embeddings)
 /// with search, format filters, direct local import, load/offload, and
 /// confirmation-protected delete.
 class ModelStoreScreen extends ConsumerStatefulWidget {
@@ -186,8 +186,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
   }
 
   Future<void> _importLocalFileDirectly() async {
-    if (!await guardAbiSupport(context, ref, LocalModelRuntimeKind.gguf) ||
-        !mounted) {
+    if (!await guardAbiSupport(context, ref) || !mounted) {
       return;
     }
     try {
@@ -627,7 +626,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                 ),
               ),
 
-              if (!abiSupport.supportsAnyLocalRuntime)
+              if (!abiSupport.supportsLocalModels)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                   child: UnsupportedAbiBanner(
@@ -694,7 +693,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
   }
 
   /// Unified Installed view showing EVERY downloaded model across all
-  /// categories (Chat/GGUF/LiteRT-LM/Cactus, Image Studio SD, Neural TTS,
+  /// categories (Chat/GGUF/LiteRT-LM, Image Studio SD, Neural TTS,
   /// Offline Translator packs) with Load, Offload, Use, and Delete confirmation.
   Widget _buildInstalledUnifiedBody({
     required BuildContext context,
@@ -706,7 +705,9 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
     final query = _search.text.trim().toLowerCase();
     final managerState = ref.watch(modelManagerProvider);
     final localModels = managerState.models.values
-        .where((m) => m.status == DownloadStatus.downloaded)
+        .where((m) =>
+            m.status == DownloadStatus.downloaded ||
+            m.status == DownloadStatus.retired)
         .where((m) =>
             query.isEmpty ||
             m.name.toLowerCase().contains(query) ||
@@ -968,9 +969,11 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
   ) {
     final isLoaded = managerState.activeLoadedId == local.id;
     final lowerPath = local.localPath?.toLowerCase() ?? '';
-    final format = lowerPath.endsWith('.litertlm')
-        ? 'LiteRT-LM'
-        : (lowerPath.endsWith('.gguf') ? 'GGUF' : 'Cactus');
+    final retired = local.status == DownloadStatus.retired;
+    final l10n = AppLocalizations.of(context);
+    final format = retired
+        ? l10n.modelRetiredFormat
+        : (lowerPath.endsWith('.litertlm') ? 'LiteRT-LM' : 'GGUF');
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -1023,40 +1026,43 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: LiquidGlassPrimaryButton(
-                      height: 40,
-                      secondary: true,
-                      label: isLoaded ? 'Offload' : 'Load',
-                      icon: isLoaded ? LucideIcons.powerOff : LucideIcons.zap,
-                      onPressed: () async {
-                        final notifier =
-                            ref.read(modelManagerProvider.notifier);
-                        if (isLoaded) {
-                          notifier.unloadActiveModel();
-                        } else {
-                          await notifier.loadModelToRAM(local.id);
-                        }
-                      },
+              if (retired)
+                Text(l10n.modelRetiredBody, style: theme.textTheme.bodyMedium)
+              else
+                Row(
+                  children: [
+                    Expanded(
+                      child: LiquidGlassPrimaryButton(
+                        height: 40,
+                        secondary: true,
+                        label: isLoaded ? 'Offload' : 'Load',
+                        icon: isLoaded ? LucideIcons.powerOff : LucideIcons.zap,
+                        onPressed: () async {
+                          final notifier =
+                              ref.read(modelManagerProvider.notifier);
+                          if (isLoaded) {
+                            notifier.unloadActiveModel();
+                          } else {
+                            await notifier.loadModelToRAM(local.id);
+                          }
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: LiquidGlassPrimaryButton(
-                      height: 40,
-                      label: 'Use in Chat',
-                      icon: LucideIcons.messageSquare,
-                      onPressed: () {
-                        ref.invalidate(unifiedModelsProvider);
-                        ref.read(chatProvider.notifier).setModel(local.id);
-                        context.go('/chat');
-                      },
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: LiquidGlassPrimaryButton(
+                        height: 40,
+                        label: 'Use in Chat',
+                        icon: LucideIcons.messageSquare,
+                        onPressed: () {
+                          ref.invalidate(unifiedModelsProvider);
+                          ref.read(chatProvider.notifier).setModel(local.id);
+                          context.go('/chat');
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
             ],
           ),
         ),
@@ -1633,7 +1639,6 @@ class _ModelProductDetailPageState
   double? _downloadProgress;
   String? _downloadLabel;
   CancelToken? _cancelToken;
-  String? _managedTaskId;
   int _selectedHfFileIndex = 0;
   Map<String, String> _installedImagePaths = const {};
   Map<String, LocalNeuralTtsModel> _installedTtsByFilename = const {};
@@ -1734,18 +1739,10 @@ class _ModelProductDetailPageState
     );
   }
 
-  Future<bool> _guardAbiSupport(LocalModelRuntimeKind runtime) =>
-      guardAbiSupport(context, ref, runtime);
-
-  static LocalModelRuntimeKind _runtimeOf(ModelStoreModel model) =>
-      switch (model.format) {
-        'GGUF' => LocalModelRuntimeKind.gguf,
-        'LiteRT-LM' => LocalModelRuntimeKind.liteRtLm,
-        _ => LocalModelRuntimeKind.cactus,
-      };
+  Future<bool> _guardAbiSupport() => guardAbiSupport(context, ref);
 
   Future<void> _downloadCatalogModel(ModelStoreModel model) async {
-    if (!await _guardAbiSupport(_runtimeOf(model)) || !mounted) return;
+    if (!await _guardAbiSupport() || !mounted) return;
     final sizeBytes = model.sizeBytes != null
         ? model.sizeBytes! + (model.companionSizeBytes ?? 0)
         : model.sizeMb * 1024 * 1024;
@@ -1763,7 +1760,6 @@ class _ModelProductDetailPageState
       _downloadProgress = null;
       _downloadLabel = 'Starting download…';
       _cancelToken = cancelToken;
-      _managedTaskId = null;
     });
     try {
       final downloads = ref.read(modelDownloadServiceProvider);
@@ -1792,27 +1788,6 @@ class _ModelProductDetailPageState
           speech,
           cancelToken: cancelToken,
           onProgress: report,
-        );
-      } else {
-        await downloads.downloadManagedBundle(
-          modelId: model.id,
-          modelName: model.name,
-          url: model.downloadUrl,
-          archiveFilename: model.archiveFilename,
-          catalogSizeMb: model.sizeMb,
-          onTaskCreated: (taskId) {
-            if (mounted) setState(() => _managedTaskId = taskId);
-          },
-          onProgress: (p, phase) {
-            if (!mounted) return;
-            final mbDone =
-                (p.downloadedBytes / (1024 * 1024)).toStringAsFixed(0);
-            setState(() {
-              _downloadProgress = p.progress.clamp(0.0, 1.0);
-              _downloadLabel =
-                  '$phase · ${(p.progress * 100).round()}% ($mbDone MB)';
-            });
-          },
         );
       }
       widget.onInstalledChanged();
@@ -1845,7 +1820,6 @@ class _ModelProductDetailPageState
           _downloadProgress = null;
           _downloadLabel = null;
           _cancelToken = null;
-          _managedTaskId = null;
         });
       }
     }
@@ -1854,10 +1828,7 @@ class _ModelProductDetailPageState
   Future<void> _downloadHfFile(HFModel repo, HFModelFile file) async {
     final isAuxTts = repo.isSpeechOrTts;
     if (!isAuxTts) {
-      final runtime = file.filename.toLowerCase().endsWith('.litertlm')
-          ? LocalModelRuntimeKind.liteRtLm
-          : LocalModelRuntimeKind.gguf;
-      if (!await _guardAbiSupport(runtime) || !mounted) return;
+      if (!await _guardAbiSupport() || !mounted) return;
       final allowed = await _guardDeviceFit(
         modelName: '${repo.name} (${file.type})',
         modelId: repo.id,
@@ -2001,10 +1972,6 @@ class _ModelProductDetailPageState
   void _cancelCurrentDownload() {
     HapticFeedback.selectionClick();
     _cancelToken?.cancel('User cancelled model download');
-    final id = _managedTaskId;
-    if (id != null) {
-      ref.read(modelDownloadServiceProvider).cancelManagedDownload(id);
-    }
   }
 
   Widget _buildInstalledActionBar({
@@ -2214,8 +2181,7 @@ class _ModelProductDetailPageState
     final profile = ref.watch(deviceHardwareProfileProvider).asData?.value;
     final fitService = const DeviceModelFitService();
     final abiSupport = fitService.abiRuntimeSupport(profile);
-    final requiredRuntime = _runtimeOf(model);
-    final abiSupported = abiSupport.supportsRuntime(requiredRuntime);
+    final abiSupported = abiSupport.supportsLocalModels;
     final sizeBytes = model.sizeBytes != null && model.sizeBytes! > 0
         ? model.sizeBytes! + (model.companionSizeBytes ?? 0)
         : (model.sizeMb > 0 ? model.sizeMb * 1024 * 1024 : null);
@@ -2238,7 +2204,6 @@ class _ModelProductDetailPageState
               if (!abiSupported) ...[
                 UnsupportedAbiBanner(
                   support: abiSupport,
-                  cactusOnly: requiredRuntime == LocalModelRuntimeKind.cactus,
                   onOpenProviders: _openProviders,
                 ),
                 const SizedBox(height: 16),
@@ -2446,7 +2411,7 @@ class _ModelProductDetailPageState
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
             children: [
-              if (!abiSupport.supportsLlamaCpp) ...[
+              if (!abiSupport.supportsLocalModels) ...[
                 UnsupportedAbiBanner(
                   support: abiSupport,
                   onOpenProviders: _openProviders,
@@ -2666,7 +2631,7 @@ class _ModelProductDetailPageState
                               displayName:
                                   selectedFile.filename.split('/').last,
                             ))
-                  : !abiSupport.supportsLlamaCpp && !model.isSpeechOrTts
+                  : !abiSupport.supportsLocalModels && !model.isSpeechOrTts
                       ? LiquidGlassPrimaryButton(
                           label: l10n.abiOpenProvidersAction,
                           icon: LucideIcons.cpu,

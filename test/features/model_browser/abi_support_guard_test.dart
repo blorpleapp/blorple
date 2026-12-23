@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/features/model_browser/presentation/widgets/abi_support_guard.dart';
 import 'package:pocketllm_lite/l10n/app_localizations.dart';
-import 'package:pocketllm_lite/services/device_model_fit_service.dart';
 import 'package:pocketllm_lite/services/device_spec_service.dart';
 
 class _FakeDeviceSpecService implements DeviceSpecService {
@@ -49,7 +48,6 @@ Future<bool?> _tapImport(WidgetTester tester, String abi) async {
                 allowed = await guardAbiSupport(
                   context,
                   ref,
-                  LocalModelRuntimeKind.gguf,
                 );
               },
               child: const Text('Import'),
