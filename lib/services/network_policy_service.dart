@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/build_config.dart';
 import '../core/constants/app_constants.dart';
 import '../models/network_audit_log.dart';
 import 'storage_service.dart';
@@ -205,6 +206,7 @@ class NetworkPolicyService {
   }
 
   bool get isGithubSkillsEnabled {
+    if (BuildConfig.isPlayBuild) return false;
     if (_storageService == null) return true;
     final val = _storageService!.getSetting(
       AppConstants.githubSkillsEnabledKey,

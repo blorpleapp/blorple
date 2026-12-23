@@ -127,6 +127,8 @@ class BotanicalMatrixSplash extends StatefulWidget {
     this.showWordmark = true,
     this.subtleAmbient = false,
     this.transparentBackground = false,
+    this.finishSeconds,
+    this.onFinished,
   });
 
   /// Duration of the opening stem-and-blossom bloom animation in seconds.
@@ -146,6 +148,11 @@ class BotanicalMatrixSplash extends StatefulWidget {
   /// empty-chat greeting).
   final bool transparentBackground;
 
+  /// Animation time after which [onFinished] is called, once. It is not called
+  /// with reduced motion, where nothing plays.
+  final double? finishSeconds;
+  final VoidCallback? onFinished;
+
   @override
   State<BotanicalMatrixSplash> createState() => _BotanicalMatrixSplashState();
 }
@@ -155,12 +162,27 @@ class _BotanicalMatrixSplashState extends State<BotanicalMatrixSplash>
   late final Ticker _ticker;
   final ValueNotifier<double> _seconds = ValueNotifier(0);
   bool _reduceMotion = false;
+  bool _finished = false;
+  Duration _lastTick = Duration.zero;
+
+  /// The most one frame may advance the bloom. While the app is still starting
+  /// a frame can take a second; following the clock would skip that part of the
+  /// bloom, so it waits instead.
+  static const Duration _maxStep = Duration(milliseconds: 50);
 
   @override
   void initState() {
     super.initState();
     _ticker = createTicker((elapsed) {
-      _seconds.value = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+      final delta = elapsed - _lastTick;
+      _lastTick = elapsed;
+      final step = delta > _maxStep ? _maxStep : delta;
+      _seconds.value += step.inMicroseconds / Duration.microsecondsPerSecond;
+      final finish = widget.finishSeconds;
+      if (!_finished && finish != null && _seconds.value >= finish) {
+        _finished = true;
+        widget.onFinished?.call();
+      }
     });
   }
 
@@ -172,6 +194,7 @@ class _BotanicalMatrixSplashState extends State<BotanicalMatrixSplash>
       _ticker.stop();
       _seconds.value = widget.bloomSeconds + 2.0;
     } else if (!_ticker.isActive) {
+      _lastTick = Duration.zero;
       _ticker.start();
     }
   }

@@ -1,3 +1,4 @@
+import '../../../../core/build_config.dart';
 import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
@@ -127,7 +128,8 @@ class SkillDetailsScreen extends ConsumerWidget {
                           height: 1.4,
                         ),
                       ),
-                      if (skill.githubUrl != null &&
+                      if (!BuildConfig.isPlayBuild &&
+                          skill.githubUrl != null &&
                           skill.githubUrl!.isNotEmpty) ...[
                         const SizedBox(height: 16),
                         Text(
