@@ -469,6 +469,23 @@ class OpenAiServerService {
     }
   }
 
+  /// The chat reply that is running or queued last.
+  Future<void> _lastChat = Future.value();
+
+  /// Runs [reply] after the replies before it. An on-device model answers one
+  /// request at a time, and clients such as opencode send two at once.
+  Future<T> _inTurn<T>(Future<T> Function() reply) async {
+    final before = _lastChat;
+    final done = Completer<void>();
+    _lastChat = done.future;
+    try {
+      await before;
+      return await reply();
+    } finally {
+      done.complete();
+    }
+  }
+
   Future<int> _chat(HttpRequest request) async {
     final body = await _body(request);
     final model = body['model'] as String?;
@@ -516,36 +533,43 @@ class OpenAiServerService {
       request.response.headers.contentType =
           ContentType('text', 'event-stream', charset: 'utf-8');
       request.response.headers.set('Cache-Control', 'no-cache');
+      // A comment line: the client sees an answer while it waits its turn.
+      request.response.write(': ok\n\n');
+      await request.response.flush();
+      final streamOptions = body['stream_options'];
       var failed = false;
       InferenceMetrics? metrics;
       try {
-        final source = _withIdleTimeout(
-          _pipeline.stream(
-            generation,
-            options: GenerationOptions(
-              cancellationToken: cancellation,
-              onMetrics: (value) => metrics = value,
+        await _inTurn(() async {
+          cancellation.throwIfCancelled();
+          final source = _withIdleTimeout(
+            _pipeline.stream(
+              generation,
+              options: GenerationOptions(
+                cancellationToken: cancellation,
+                onMetrics: (value) => metrics = value,
+              ),
             ),
-          ),
-          _config.requestTimeout,
-          onTimeout: cancellation.cancel,
-        );
-        await for (final token in source) {
-          request.response.write('data: ${jsonEncode({
-                'id': id,
-                'object': 'chat.completion.chunk',
-                'created': created,
-                'model': model,
-                'choices': [
-                  {
-                    'index': 0,
-                    'delta': {'content': token.text},
-                    'finish_reason': null
-                  }
-                ],
-              })}\n\n');
-          await request.response.flush();
-        }
+            _config.requestTimeout,
+            onTimeout: cancellation.cancel,
+          );
+          await for (final token in source) {
+            request.response.write('data: ${jsonEncode({
+                  'id': id,
+                  'object': 'chat.completion.chunk',
+                  'created': created,
+                  'model': model,
+                  'choices': [
+                    {
+                      'index': 0,
+                      'delta': {'content': token.text},
+                      'finish_reason': null
+                    }
+                  ],
+                })}\n\n');
+            await request.response.flush();
+          }
+        });
       } catch (error) {
         failed = true;
         // Headers are already sent, so report the failure in-band and still
@@ -575,16 +599,38 @@ class OpenAiServerService {
                 }
               ],
             })}\n\n');
+        final counted = metrics;
+        if (counted != null &&
+            streamOptions is Map &&
+            streamOptions['include_usage'] == true) {
+          request.response.write('data: ${jsonEncode({
+                'id': id,
+                'object': 'chat.completion.chunk',
+                'created': created,
+                'model': model,
+                'choices': const [],
+                'usage': _usage(counted),
+              })}\n\n');
+        }
       }
       request.response.write('data: [DONE]\n\n');
       await request.response.close();
       return failed ? HttpStatus.internalServerError : HttpStatus.ok;
     }
     final GenerationResult result;
+    final cancellation = GenerationCancellationToken();
     try {
-      result =
-          await _pipeline.complete(generation).timeout(_config.requestTimeout);
+      result = await _inTurn(
+        () => _pipeline
+            .complete(
+              generation,
+              options: GenerationOptions(cancellationToken: cancellation),
+            )
+            .timeout(_config.requestTimeout),
+      );
     } on TimeoutException {
+      // The next request needs the model.
+      cancellation.cancel();
       throw const _HttpFailure(
         HttpStatus.gatewayTimeout,
         'Generation timed out.',
@@ -603,14 +649,16 @@ class OpenAiServerService {
           'finish_reason': _finishReason(metrics, maxTokens),
         }
       ],
-      'usage': {
-        'prompt_tokens': metrics.promptTokens,
-        'completion_tokens': metrics.completionTokens,
-        'total_tokens': metrics.promptTokens + metrics.completionTokens,
-      },
+      'usage': _usage(metrics),
     });
     return HttpStatus.ok;
   }
+
+  static Map<String, int> _usage(InferenceMetrics metrics) => {
+        'prompt_tokens': metrics.promptTokens,
+        'completion_tokens': metrics.completionTokens,
+        'total_tokens': metrics.promptTokens + metrics.completionTokens,
+      };
 
   /// "length" only when the runtime measured, not estimated, that the reply
   /// used all the tokens it was allowed.

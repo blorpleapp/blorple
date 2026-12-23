@@ -75,6 +75,7 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- **The local API server answers two requests sent at once.** Apps such as opencode do this, and the second one failed with "already generating". It now waits its turn. Streamed replies also report token counts when the app asks for them.
 - **Document questions take one search on a phone model.** With Knowledge Base on, the model no longer searches a second time, looks through connected folders, or reads the phone's details because the question says "Android version".
 - **Connectors stay out of questions that are not about them.** "Which Android version…" made an on-device model ask for a Notion tool, because both contain the word "version".
 - **No means no.** After you cancel a tool, the model goes on without it instead of asking for it again. A tool that keeps failing is also stopped after the second try.

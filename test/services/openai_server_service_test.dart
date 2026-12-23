@@ -44,6 +44,20 @@ class _BlockingInference extends _ServerInference {
   }
 }
 
+/// Refuses a second reply while one is running, like the on-device runtime.
+class _OneAtATimeInference extends _ServerInference {
+  var _busy = false;
+
+  @override
+  Stream<ChatToken> chatStream(ChatRequest request) async* {
+    if (_busy) throw StateError('already generating');
+    _busy = true;
+    await Future<void>.delayed(const Duration(milliseconds: 80));
+    yield ChatToken(text: 're: ${request.messages.last.content}');
+    _busy = false;
+  }
+}
+
 class _FailingInference extends _ServerInference {
   @override
   Stream<ChatToken> chatStream(ChatRequest request) async* {
@@ -171,6 +185,48 @@ void main() {
       response.body.indexOf('"finish_reason":"stop"'),
       lessThan(response.body.indexOf('data: [DONE]')),
     );
+  });
+
+  test('two chats sent at once are answered one after the other', () async {
+    await server.stopServer();
+    final inference = _OneAtATimeInference();
+    server = OpenAiServerService(
+      isStrictOffline: () => strictOffline,
+      pipeline: GenerationPipeline(resolveInference: (_) async => inference),
+      listModels: () async => const [],
+      embed: inference.generateEmbeddings,
+    );
+    await server.startServer(
+      const OpenAiServerConfig(enabled: true, port: 0, apiKey: key),
+    );
+    final url = Uri.parse(
+      'http://127.0.0.1:${server.boundPort}/v1/chat/completions',
+    );
+    Future<String> ask(String text, {required bool stream}) async =>
+        (await http.post(
+          url,
+          headers: {
+            'Authorization': 'Bearer $key',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({
+            'model': 'local-test',
+            'stream': stream,
+            if (stream) 'stream_options': {'include_usage': true},
+            'messages': [
+              {'role': 'user', 'content': text},
+            ],
+          }),
+        ))
+            .body;
+    final replies = await Future.wait([
+      ask('title', stream: true),
+      ask('chat', stream: false),
+    ]);
+    expect(replies.first, contains('re: title'));
+    expect(replies.first, contains('"total_tokens":5'));
+    expect(replies.last, contains('re: chat'));
+    expect(replies.join(), isNot(contains('already generating')));
   });
 
   test('rejects malformed roles and concurrent generation beyond the limit',
