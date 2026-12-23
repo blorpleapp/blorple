@@ -22,7 +22,7 @@ chooses an action, and nothing is kept unless they choose to save it.
   ingestion path as the Document Manager. Links are not saved.
 
 Summarize and Ask go to the model the user has already configured (on-device
-Cactus bundle, Ollama, or a remote provider). If no model is ready the user is
+model, Ollama, or a remote provider). If no model is ready the user is
 told so and sent to model setup; nothing is invented.
 
 ## Safety rules

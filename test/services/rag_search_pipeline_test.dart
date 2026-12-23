@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:pocketllm_lite/core/domain/background_task.dart';
+import 'package:pocketllm_lite/core/constants/app_constants.dart';
 import 'package:pocketllm_lite/features/rag/domain/document.dart';
 import 'package:pocketllm_lite/features/rag/domain/rag_models.dart';
 import 'package:pocketllm_lite/services/background_task_service.dart';
@@ -41,10 +42,11 @@ class _FakeBatchInferenceService
   bool failBatch = false;
   Future<void> Function(int callIndex)? onSingleCall;
 
-  List<double> _vec(String text) => [
+  List<double> _vec(String text, String modelId) => [
         text.length.toDouble() + 1,
         text.toLowerCase().contains('refund') ? 1.0 : 0.1,
         text.toLowerCase().contains('memory') ? 1.0 : 0.1,
+        ...List.filled(embeddingModelById(modelId)!.dimension! - 3, 0.0),
       ];
 
   @override
@@ -56,14 +58,14 @@ class _FakeBatchInferenceService
     if (failBatch) {
       throw const InferenceError('Batch endpoint unsupported');
     }
-    return [for (final t in texts) _vec(t)];
+    return [for (final t in texts) _vec(t, modelId)];
   }
 
   @override
   Future<List<double>> generateEmbeddings(String text, String modelId) async {
     singleCalls++;
     await onSingleCall?.call(singleCalls);
-    return _vec(text);
+    return _vec(text, modelId);
   }
 
   @override
@@ -545,6 +547,31 @@ void main() {
       tasks.snapshot.first.state,
       equals(BackgroundTaskState.cancelled),
     );
+  });
+
+  test('a stored choice of a removed embedding model falls back to the default',
+      () async {
+    await storage.saveSetting(
+      AppConstants.ragEmbeddingModelKey,
+      'nomic2-embed-300m',
+    );
+    final rag = RAGService(
+      DocumentIngestionService(),
+      EmbeddingService.custom(
+        resolveService: (_) async => _FakeBatchInferenceService(),
+        isModelInstalled: (_) async => false,
+      ),
+      vectorStore,
+      storage,
+      tasks,
+    );
+    expect(rag.embeddingModelId, defaultEmbeddingModelId);
+
+    await rag.configure(mode: RagRetrievalMode.hybrid);
+
+    final setup = await rag.getSetupStatus();
+    expect(setup.embeddingModelId, defaultEmbeddingModelId);
+    expect(setup.embeddingModelInstalled, isFalse);
   });
 
   test('legacy documents keep loading and re-indexing is idempotent', () async {

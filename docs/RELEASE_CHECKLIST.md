@@ -25,8 +25,7 @@ assistant cannot supply. Status reflects 2026-10-15 (pass 2).
       `latestBridgeVersion` agree, and the release carries the Linux binaries
       plus `windows-amd64`, `darwin-arm64` and `darwin-amd64` for
       `share-models` ([guide](PAIRED_COMPUTER.md))
-- [ ] Release notes state signing status, ABI coverage and "Cactus ships
-      arm64-v8a only" honestly
+- [ ] Release notes state signing status and ABI coverage honestly
 - [ ] Screenshots in README and release match the shipped UI
 
 ## C. Signing and artifacts (Blocked on maintainer)

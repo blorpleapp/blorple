@@ -21,33 +21,18 @@ enum ModelFitDecision {
   block,
 }
 
-/// On-device model runtime families packaged in Android APKs.
-enum LocalModelRuntimeKind { gguf, liteRtLm, cactus }
-
 /// Native on-device runtime availability for a device's CPU ABI.
 ///
-/// - `arm64-v8a` / `arm64` / `aarch64`: both llama.cpp and Cactus are present.
-/// - Android `x86_64` / `android_x64`: llama.cpp (GGUF) is present; Cactus is missing.
+/// - 64-bit `arm64-v8a` and `x86_64`: the engine is there.
 /// - 32-bit `armeabi-v7a` / `armeabi` / `x86`: no native model runtime is present.
 class DeviceAbiRuntimeSupport {
   final String primaryAbi;
-  final bool supportsLlamaCpp;
-  final bool supportsCactus;
+  final bool supportsLocalModels;
 
   const DeviceAbiRuntimeSupport({
     required this.primaryAbi,
-    required this.supportsLlamaCpp,
-    required this.supportsCactus,
+    required this.supportsLocalModels,
   });
-
-  bool get supportsAnyLocalRuntime => supportsLlamaCpp || supportsCactus;
-
-  bool supportsRuntime(LocalModelRuntimeKind runtime) => switch (runtime) {
-        LocalModelRuntimeKind.gguf ||
-        LocalModelRuntimeKind.liteRtLm =>
-          supportsLlamaCpp,
-        LocalModelRuntimeKind.cactus => supportsCactus,
-      };
 
   factory DeviceAbiRuntimeSupport.fromCpuArchitecture(String cpuArchitecture) {
     final tokens = cpuArchitecture
@@ -59,19 +44,14 @@ class DeviceAbiRuntimeSupport {
 
     bool hasToken(bool Function(String token) test) => tokens.any(test);
 
-    if (hasToken((t) => t.contains('arm64') || t.contains('aarch64'))) {
+    if (hasToken((t) =>
+        t.contains('arm64') ||
+        t.contains('aarch64') ||
+        t == 'x86_64' ||
+        t == 'android_x64')) {
       return DeviceAbiRuntimeSupport(
         primaryAbi: primary,
-        supportsLlamaCpp: true,
-        supportsCactus: true,
-      );
-    }
-
-    if (hasToken((t) => t == 'x86_64' || t == 'android_x64')) {
-      return DeviceAbiRuntimeSupport(
-        primaryAbi: primary,
-        supportsLlamaCpp: true,
-        supportsCactus: false,
+        supportsLocalModels: true,
       );
     }
 
@@ -86,15 +66,13 @@ class DeviceAbiRuntimeSupport {
     )) {
       return DeviceAbiRuntimeSupport(
         primaryAbi: primary,
-        supportsLlamaCpp: false,
-        supportsCactus: false,
+        supportsLocalModels: false,
       );
     }
 
     return DeviceAbiRuntimeSupport(
       primaryAbi: primary,
-      supportsLlamaCpp: true,
-      supportsCactus: true,
+      supportsLocalModels: true,
     );
   }
 }
@@ -375,8 +353,7 @@ class DeviceModelFitService {
     if (profile == null) {
       return const DeviceAbiRuntimeSupport(
         primaryAbi: 'unknown',
-        supportsLlamaCpp: true,
-        supportsCactus: true,
+        supportsLocalModels: true,
       );
     }
     return DeviceAbiRuntimeSupport.fromCpuArchitecture(profile.cpuArchitecture);

@@ -34,6 +34,9 @@ class ModelFileVerificationResult {
 enum ModelVerifiedState { verified, hashAvailable, noHashKnown, mismatch }
 
 class StoredModelItem {
+  /// [format] of a model that this app no longer runs.
+  static const retiredFormat = 'retired';
+
   final String id;
   final String name;
   final String localPath;
@@ -127,7 +130,7 @@ class ModelStorageService {
   static final ModelStorageService instance = ModelStorageService();
 
   /// Gets the safest, non-cache system directory for multi-gigabyte models.
-  /// Unifies storage under applicationDocuments/models where Cactus looks.
+  /// Unifies storage under applicationDocuments/models.
   Future<Directory> getModelDirectory() async {
     final appDir = await _directoryProvider();
     final modelDir = Directory(p.join(appDir.path, 'models'));
@@ -145,13 +148,24 @@ class ModelStorageService {
 
   Future<Directory> speechModelFolder(SpeechModel model) async => Directory(
         p.join(
-          (model.isOffered
-                  ? await getSpeechModelDirectory()
-                  : await getModelDirectory())
-              .path,
+          (await getSpeechModelDirectory()).path,
           model.id,
         ),
       );
+
+  /// Whether [modelId] is a folder in the format of the engine that Blorple
+  /// no longer ships.
+  Future<bool> isRetiredModel(String modelId) async {
+    try {
+      final root = await getModelDirectory();
+      final folder = Directory(p.join(root.path, modelId));
+      if (!p.isWithin(root.path, folder.path)) return false;
+      final inspection = await const ModelBundleValidator().inspect(folder);
+      return inspection.format == LocalModelFormat.retiredBundle;
+    } on Object {
+      return false; // No readable model folder.
+    }
+  }
 
   /// Only a model with all of its files counts.
   Future<Set<String>> installedSpeechModelIds() async => {
@@ -161,9 +175,6 @@ class ModelStorageService {
 
   Future<bool> _hasSpeechModel(SpeechModel model) async {
     final folder = await speechModelFolder(model);
-    if (!model.isOffered) {
-      return (await const ModelBundleValidator().inspect(folder)).isRunnable;
-    }
     for (final expected in model.files) {
       final file = File(p.join(folder.path, expected.name));
       if (!await file.exists() || await file.length() != expected.sizeBytes) {
@@ -419,19 +430,6 @@ class ModelStorageService {
     return match?.group(0)?.toUpperCase();
   }
 
-  static Future<String?> _parseCactusQuantization(Directory directory) async {
-    final config = File(p.join(directory.path, 'config.txt'));
-    if (!await config.exists()) return null;
-    try {
-      final content = await config.readAsString();
-      final match =
-          RegExp(r'precision\s*=\s*([A-Za-z0-9_]+)').firstMatch(content);
-      return match?.group(1)?.toUpperCase();
-    } catch (_) {
-      return null;
-    }
-  }
-
   /// Inspects installed models, leftover partial downloads (excluding active
   /// and paused/resumable downloads), and free disk space.
   Future<StorageOverview> inspectStorage({
@@ -462,26 +460,15 @@ class ModelStorageService {
             );
             final id = entryName;
             final manifest = manifests[id];
-            if (inspection.isRunnable) {
-              final quant = manifest?.quantization ??
-                  await _parseCactusQuantization(entity);
-              final trustedHash =
-                  isValidSha256Hex(manifest?.sha256) ? manifest!.sha256 : null;
-              final state = sessionVerificationOverrides[id] ??
-                  (trustedHash != null
-                      ? ModelVerifiedState.hashAvailable
-                      : ModelVerifiedState.noHashKnown);
+            if (inspection.format == LocalModelFormat.retiredBundle) {
               models.add(
                 StoredModelItem(
                   id: id,
                   name: manifest?.displayName ?? id,
                   localPath: p.join(entity.path, 'config.txt'),
                   sizeBytes: inspection.totalBytes,
-                  format: 'Cactus',
-                  quantization: quant,
-                  trustedSha256: trustedHash,
-                  verifiedState: state,
-                  isLoaded: activeLoadedModelId == id,
+                  format: StoredModelItem.retiredFormat,
+                  verifiedState: ModelVerifiedState.noHashKnown,
                 ),
               );
             } else if (inspection.format == LocalModelFormat.gguf ||
@@ -579,7 +566,7 @@ class ModelStorageService {
 
     final installedSpeech = await installedSpeechModelIds();
     for (final model in speechModels) {
-      if (!model.isOffered || !installedSpeech.contains(model.id)) continue;
+      if (!installedSpeech.contains(model.id)) continue;
       final folder = (await speechModelFolder(model)).path;
       models.add(
         StoredModelItem(

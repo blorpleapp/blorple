@@ -4,6 +4,9 @@ enum DownloadStatus {
   notDownloaded,
   downloading,
   downloaded,
+
+  /// On disk, in a format this app no longer runs.
+  retired,
 }
 
 class LocalModel {

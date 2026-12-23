@@ -62,7 +62,6 @@ class _ReplySettingsSheetState extends ConsumerState<_ReplySettingsSheet> {
       detected = switch (runtime) {
         LocalRuntime.llamaCpp => SamplerBackend.llamaCpp,
         LocalRuntime.liteRtLm => SamplerBackend.liteRtLm,
-        LocalRuntime.cactus => SamplerBackend.cactus,
         null => SamplerBackend.ollama,
       };
     }

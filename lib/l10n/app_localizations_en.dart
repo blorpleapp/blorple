@@ -2158,14 +2158,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get abiCactusUnsupportedTitle => 'Cactus runtime unavailable';
-
-  @override
-  String abiCactusUnsupportedBody(String abi) {
-    return 'This device ($abi) does not include the Cactus runtime. Download a GGUF model or use a remote provider instead.';
-  }
-
-  @override
   String get abiOpenProvidersAction => 'Open Providers';
 
   @override
@@ -2671,4 +2663,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replyNothingSavedFolder => 'Nothing was saved in the folder.';
+
+  @override
+  String get modelRetiredTitle => 'This model no longer runs';
+
+  @override
+  String get modelRetiredBody =>
+      'It uses an old format. Delete it and download a current model.';
+
+  @override
+  String get modelRetiredFormat => 'Old format';
 }

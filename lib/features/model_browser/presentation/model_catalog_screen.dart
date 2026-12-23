@@ -3,6 +3,7 @@ import '../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:pocketllm_lite/l10n/app_localizations.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
 import 'dart:async';
@@ -11,7 +12,6 @@ import '../../../models/local_model.dart';
 import '../../../models/model_manifest.dart';
 import '../../../providers/model_manager_provider.dart';
 import '../../../core/providers.dart';
-import '../../../services/device_model_fit_service.dart';
 import '../../../services/inference_service.dart';
 import '../../../services/model_storage_service.dart';
 import '../../../services/model_recommendation_engine.dart';
@@ -32,8 +32,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen> {
 
   /// Picker and scoped URI importer for custom offline GGUFs
   Future<void> _handleCustomImport() async {
-    if (!await guardAbiSupport(context, ref, LocalModelRuntimeKind.gguf) ||
-        !mounted) {
+    if (!await guardAbiSupport(context, ref) || !mounted) {
       return;
     }
     try {
@@ -491,48 +490,50 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppIconButton(
-          onPressed: () {
-            HapticFeedback.lightImpact();
-            _showTestModelDialog(context, model);
-          },
-          icon: AppIcons.offlineBoltOutlined,
-          color: colorScheme.onSurface,
-          tooltip: 'Test model speed & completion',
-        ),
-        const SizedBox(width: 4),
-        if (isLoaded)
+        if (model.status != DownloadStatus.retired) ...[
           AppIconButton(
             onPressed: () {
-              HapticFeedback.selectionClick();
-              ref.read(modelManagerProvider.notifier).unloadActiveModel();
+              HapticFeedback.lightImpact();
+              _showTestModelDialog(context, model);
             },
-            icon: AppIcons.powerSettingsNewRounded,
+            icon: AppIcons.offlineBoltOutlined,
             color: colorScheme.onSurface,
-            tooltip: 'Unload from memory',
-          )
-        else
-          AppIconButton(
-            onPressed: () async {
-              HapticFeedback.selectionClick();
-              final success = await ref
-                  .read(modelManagerProvider.notifier)
-                  .loadModelToRAM(model.id);
-              if (!context.mounted) return;
-              if (success) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content:
-                        Text('"${model.name}" loaded in RAM successfully!'),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
-              }
-            },
-            icon: AppIcons.powerRounded,
-            color: colorScheme.onSurface,
-            tooltip: 'Load into memory',
+            tooltip: 'Test model speed & completion',
           ),
+          const SizedBox(width: 4),
+          if (isLoaded)
+            AppIconButton(
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                ref.read(modelManagerProvider.notifier).unloadActiveModel();
+              },
+              icon: AppIcons.powerSettingsNewRounded,
+              color: colorScheme.onSurface,
+              tooltip: 'Unload from memory',
+            )
+          else
+            AppIconButton(
+              onPressed: () async {
+                HapticFeedback.selectionClick();
+                final success = await ref
+                    .read(modelManagerProvider.notifier)
+                    .loadModelToRAM(model.id);
+                if (!context.mounted) return;
+                if (success) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content:
+                          Text('"${model.name}" loaded in RAM successfully!'),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                }
+              },
+              icon: AppIcons.powerRounded,
+              color: colorScheme.onSurface,
+              tooltip: 'Load into memory',
+            ),
+        ],
         const SizedBox(width: 4),
         AppIconButton(
           onPressed: () {
@@ -604,7 +605,7 @@ class _ModelCatalogScreenState extends ConsumerState<ModelCatalogScreen> {
             void startTest() {
               setDialogState(() {
                 isTesting = true;
-                generatedText = 'Preparing cactus inference...';
+                generatedText = 'Loading the model…';
                 tps = 0.0;
                 ttftMs = 0;
                 speedEstimated = true;
@@ -958,23 +959,27 @@ class _ModelDetailsSheetContent extends ConsumerWidget {
                 const SizedBox(height: 24),
 
                 // Description
-                Text(
-                  'About Model',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
+                if (model.status == DownloadStatus.retired ||
+                    model.description != null) ...[
+                  Text(
+                    'About Model',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  model.description ??
-                      'This GGUF file is registered in Blorple but cannot be loaded by the on-device runtime in this build, which only runs Cactus bundles from the Model Store. Serve it with Ollama or an OpenAI-compatible server to use it.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    height: 1.5,
+                  const SizedBox(height: 8),
+                  Text(
+                    model.status == DownloadStatus.retired
+                        ? AppLocalizations.of(context).modelRetiredBody
+                        : model.description!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      height: 1.5,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 24),
+                  const SizedBox(height: 24),
+                ],
 
                 // Capabilities
                 if (model.capabilities != null &&
@@ -1090,7 +1095,10 @@ class _ModelDetailsSheetContent extends ConsumerWidget {
           ),
         );
       case DownloadStatus.downloaded:
-        final statusLabel = model.manifest?.status.label ?? 'Installed';
+      case DownloadStatus.retired:
+        final statusLabel = model.status == DownloadStatus.retired
+            ? AppLocalizations.of(context).modelRetiredFormat
+            : model.manifest?.status.label ?? 'Installed';
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(

@@ -2101,14 +2101,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get abiCactusUnsupportedTitle => 'Cactus 运行时不可用';
-
-  @override
-  String abiCactusUnsupportedBody(String abi) {
-    return '此设备（$abi）不包含 Cactus 运行时。请改用 GGUF 模型或远程提供商。';
-  }
-
-  @override
   String get abiOpenProvidersAction => '打开提供商';
 
   @override
@@ -2590,4 +2582,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get replyNothingSavedFolder => '没有任何内容保存到该文件夹。';
+
+  @override
+  String get modelRetiredTitle => '此模型已无法运行';
+
+  @override
+  String get modelRetiredBody => '它使用旧格式。请将其删除并下载新的模型。';
+
+  @override
+  String get modelRetiredFormat => '旧格式';
 }

@@ -55,7 +55,6 @@ class _ModelPrerequisiteDialogState
   String? _error;
   bool _loading = true;
   bool _downloading = false;
-  String? _taskId;
   CancelToken? _cancelToken;
 
   @override
@@ -80,13 +79,6 @@ class _ModelPrerequisiteDialogState
       model ??= embeddingModelById(widget.modelId)?.toStoreModel() ??
           speechModelById(widget.modelId)?.toStoreModel();
       if (model == null) {
-        final sourceError =
-            ref.read(modelStoreServiceProvider).lastOnDeviceCatalogError;
-        if (sourceError != null) {
-          throw StateError(
-            'The required catalog source is unavailable: $sourceError',
-          );
-        }
         throw StateError(
           'The required model is not available for download.',
         );
@@ -138,22 +130,6 @@ class _ModelPrerequisiteDialogState
             });
           },
         );
-      } else {
-        await downloads.downloadManagedBundle(
-          modelId: model.id,
-          modelName: model.name,
-          url: model.downloadUrl,
-          archiveFilename: model.archiveFilename,
-          catalogSizeMb: model.sizeMb,
-          onProgress: (progress, phase) {
-            if (!mounted) return;
-            setState(() {
-              _progress = progress;
-              _phase = phase;
-            });
-          },
-          onTaskCreated: (taskId) => _taskId = taskId,
-        );
       }
       ref.invalidate(installedStoreModelIdsProvider);
       await ref.read(modelManagerProvider.notifier).scanLocalModels();
@@ -170,12 +146,8 @@ class _ModelPrerequisiteDialogState
     }
   }
 
-  Future<void> _cancelDownload() async {
-    _cancelToken?.cancel('User cancelled model download');
-    final taskId = _taskId;
-    if (taskId == null) return;
-    await ref.read(modelDownloadServiceProvider).cancelManagedDownload(taskId);
-  }
+  void _cancelDownload() =>
+      _cancelToken?.cancel('User cancelled model download');
 
   @override
   Widget build(BuildContext context) {

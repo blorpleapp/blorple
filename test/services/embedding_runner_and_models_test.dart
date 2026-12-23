@@ -257,13 +257,11 @@ class _RecordingBatchInference
 
 void main() {
   group('EmbeddingModelOption table & prefixes', () {
-    test('lists three pinned llama.cpp models first and legacy Cactus last',
-        () {
+    test('lists three pinned llama.cpp models', () {
       expect(defaultEmbeddingModelId, 'bge-small-en-v1.5-q8_0');
-      expect(supportedEmbeddingModels, hasLength(5));
+      expect(supportedEmbeddingModels, hasLength(3));
 
-      final gguf = supportedEmbeddingModels.take(3).toList();
-      final legacy = supportedEmbeddingModels.skip(3).toList();
+      const gguf = supportedEmbeddingModels;
 
       expect(
         gguf.map((m) => m.id).toList(),
@@ -274,15 +272,7 @@ void main() {
         ],
       );
       expect(
-        gguf.every((m) =>
-            m.runtime == EmbeddingModelRuntime.llamaCpp &&
-            m.offeredForNewDownloads),
-        isTrue,
-      );
-      expect(
-        legacy.every((m) =>
-            m.runtime == EmbeddingModelRuntime.cactus &&
-            !m.offeredForNewDownloads),
+        gguf.every((m) => m.offeredForNewDownloads),
         isTrue,
       );
 
@@ -332,7 +322,7 @@ void main() {
     });
 
     test(
-        'applies exact query and document prefixes per model and none for Cactus or remote',
+        'applies exact query and document prefixes per model and none for unknown or remote',
         () {
       expect(
         applyEmbeddingPrefix(
@@ -385,7 +375,7 @@ void main() {
         'title: none | text: mars rovers',
       );
 
-      // Legacy Cactus and remote models receive no prefix.
+      // Models that are gone and remote models receive no prefix.
       for (final modelId in const [
         'qwen3-0.6-embed',
         'nomic2-embed-300m',

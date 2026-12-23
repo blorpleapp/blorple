@@ -147,45 +147,31 @@ void main() {
   });
 
   group('DeviceAbiRuntimeSupport', () {
-    test('arm64-v8a supports both llama.cpp and Cactus', () {
+    test('arm64-v8a runs local models', () {
       final support = DeviceAbiRuntimeSupport.fromCpuArchitecture(
         'arm64-v8a, armeabi-v7a, armeabi',
       );
-      expect(support.supportsAnyLocalRuntime, isTrue);
-      expect(support.supportsLlamaCpp, isTrue);
-      expect(support.supportsCactus, isTrue);
-      expect(support.supportsRuntime(LocalModelRuntimeKind.gguf), isTrue);
-      expect(support.supportsRuntime(LocalModelRuntimeKind.cactus), isTrue);
+      expect(support.supportsLocalModels, isTrue);
     });
 
-    test('32-bit armeabi-v7a lacks both local runtimes', () {
+    test('32-bit armeabi-v7a does not', () {
       final support = DeviceAbiRuntimeSupport.fromCpuArchitecture(
         'armeabi-v7a, armeabi',
       );
-      expect(support.supportsAnyLocalRuntime, isFalse);
-      expect(support.supportsLlamaCpp, isFalse);
-      expect(support.supportsCactus, isFalse);
-      expect(support.supportsRuntime(LocalModelRuntimeKind.gguf), isFalse);
-      expect(support.supportsRuntime(LocalModelRuntimeKind.cactus), isFalse);
+      expect(support.supportsLocalModels, isFalse);
     });
 
-    test('x86_64 emulator supports llama.cpp GGUF but lacks Cactus', () {
+    test('x86_64 emulator runs local models', () {
       final support =
           DeviceAbiRuntimeSupport.fromCpuArchitecture('x86_64, x86');
-      expect(support.supportsAnyLocalRuntime, isTrue);
-      expect(support.supportsLlamaCpp, isTrue);
-      expect(support.supportsCactus, isFalse);
-      expect(support.supportsRuntime(LocalModelRuntimeKind.gguf), isTrue);
-      expect(support.supportsRuntime(LocalModelRuntimeKind.cactus), isFalse);
+      expect(support.supportsLocalModels, isTrue);
     });
 
     test('desktop host ABIs remain supported with no regression', () {
       final win = DeviceAbiRuntimeSupport.fromCpuArchitecture('windows_x64');
       final linux = DeviceAbiRuntimeSupport.fromCpuArchitecture('linux_x64');
-      expect(win.supportsLlamaCpp, isTrue);
-      expect(win.supportsCactus, isTrue);
-      expect(linux.supportsLlamaCpp, isTrue);
-      expect(linux.supportsCactus, isTrue);
+      expect(win.supportsLocalModels, isTrue);
+      expect(linux.supportsLocalModels, isTrue);
     });
   });
 }

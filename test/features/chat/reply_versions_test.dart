@@ -155,8 +155,10 @@ class _SlowCancellableInference implements InferenceService {
 /// The boxes were last used inside the test's fake clock, so they have to be
 /// closed while it still runs.
 Future<void> _closeStorage(WidgetTester tester, Directory dir) async {
-  final closed = Hive.close();
-  for (var i = 0; i < 20; i++) {
+  var done = false;
+  final closed = Hive.close().whenComplete(() => done = true);
+  // A busy computer needs longer, so this waits for the result, not a time.
+  for (var i = 0; i < 2000 && !done; i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 5)),
     );

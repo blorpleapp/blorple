@@ -2,46 +2,35 @@ import 'inference_service.dart';
 import 'llama_cpp_inference_service.dart';
 import '../features/rag/domain/rag_models.dart';
 import 'llama_embedding_runner.dart';
-import 'local_inference_service.dart';
+import 'model_storage_service.dart';
 
 /// Which on-device runtime serves a model.
-enum LocalRuntime { llamaCpp, liteRtLm, cactus }
+enum LocalRuntime { llamaCpp, liteRtLm }
 
 /// One local `InferenceService` over all on-device runtimes.
 ///
 /// GGUF models run through llama.cpp and `.litertlm` bundles run through
 /// LiteRT-LM (with Android GPU/NPU delegates) via `llamadart`'s unified
-/// `NativeAutoBackend`. Cactus-format bundles keep using the Cactus runtime.
+/// `NativeAutoBackend`.
 /// GGUF embedding models run through a dedicated [LlamaEmbeddingRunner] so a
 /// search never unloads the active chat model.
 class LocalRuntimeRouter
     implements InferenceService, BackgroundPreemptible, BatchEmbeddingSupport {
   final LlamaCppInferenceService llama;
-  final LocalInferenceService cactus;
   final LlamaEmbeddingRunner? embeddingRunner;
+  final ModelStorageService _storage;
 
   LocalRuntimeRouter({
     required this.llama,
-    required this.cactus,
     this.embeddingRunner,
-  });
+    ModelStorageService? storage,
+  }) : _storage = storage ?? ModelStorageService.instance;
 
   @override
-  Future<bool> isAvailable() async =>
-      await llama.isAvailable() || await cactus.isAvailable();
+  Future<bool> isAvailable() => llama.isAvailable();
 
   @override
-  Future<List<LLMModel>> listModels() async {
-    final ggufModels = await llama.listModels();
-    final cactusModels = await cactus.listModels();
-    final ggufIds = ggufModels.map((model) => model.id).toSet();
-    return [
-      ...ggufModels,
-      // A folder is either one format or the other; the ID filter is only a
-      // guard against a name clash between a loose file and a bundle folder.
-      ...cactusModels.where((model) => !ggufIds.contains(model.id)),
-    ];
-  }
+  Future<List<LLMModel>> listModels() => llama.listModels();
 
   /// Which runtime owns [modelId], or null when neither has it installed.
   Future<LocalRuntime?> runtimeFor(String modelId) async {
@@ -57,83 +46,47 @@ class LocalRuntimeRouter
         (model) => model.id == modelId || model.id.toLowerCase() == lower)) {
       return LocalRuntime.llamaCpp;
     }
-    final bundles = await cactus.listModels();
-    if (bundles.any(
-        (model) => model.id == modelId || model.id.toLowerCase() == lower)) {
-      return LocalRuntime.cactus;
-    }
     return null;
   }
 
-  LocalRuntime? _lastUsed;
+  @override
+  Future<void> cancelBackgroundGeneration() =>
+      llama.cancelBackgroundGeneration();
 
   @override
-  Future<void> cancelBackgroundGeneration() async {
-    await llama.cancelBackgroundGeneration();
-    await cactus.cancelBackgroundGeneration();
-  }
+  void addBackgroundPreemptListener(void Function() listener) =>
+      llama.addBackgroundPreemptListener(listener);
 
   @override
-  void addBackgroundPreemptListener(void Function() listener) {
-    llama.addBackgroundPreemptListener(listener);
-    cactus.addBackgroundPreemptListener(listener);
-  }
-
-  @override
-  void removeBackgroundPreemptListener(void Function() listener) {
-    llama.removeBackgroundPreemptListener(listener);
-    cactus.removeBackgroundPreemptListener(listener);
-  }
+  void removeBackgroundPreemptListener(void Function() listener) =>
+      llama.removeBackgroundPreemptListener(listener);
 
   Future<InferenceService> _serviceFor(
     String modelId, {
     bool isBackground = false,
   }) async {
-    if (!isBackground) {
-      await cancelBackgroundGeneration();
+    if (!isBackground) await cancelBackgroundGeneration();
+    if (await runtimeFor(modelId) != null) return llama;
+    if (isBackground) {
+      throw const InferenceCancelledError(
+        'Model unavailable for background generation.',
+      );
     }
-    final runtime = await runtimeFor(modelId);
-    if (!isBackground) {
-      _lastUsed = runtime;
-    }
-    switch (runtime) {
-      case LocalRuntime.llamaCpp:
-      case LocalRuntime.liteRtLm:
-        if (isBackground) {
-          if (cactus.hasLoadedModel) {
-            throw const InferenceCancelledError(
-              'Runtime switched before background generation started.',
-            );
-          }
-          return llama;
-        }
-        if (cactus.hasLoadedModel) await cactus.unloadAll();
-        return llama;
-      case LocalRuntime.cactus:
-        if (isBackground) {
-          if (llama.hasLoadedModel || llama.isGenerating) {
-            throw const InferenceCancelledError(
-              'Runtime switched before background generation started.',
-            );
-          }
-          return cactus;
-        }
-        if (llama.isGenerating) {
-          throw LlamaCppInferenceService.alreadyGeneratingError;
-        }
-        if (llama.hasLoadedModel) await llama.unloadAll();
-        return cactus;
-      case null:
-        if (isBackground) {
-          throw const InferenceCancelledError(
-            'Model unavailable for background generation.',
-          );
-        }
-        throw const InferenceError(
-          'This model is not installed on the device. Download it from the '
-          'Model Store first.',
-        );
-    }
+    await throwIfRetired(modelId);
+    throw const InferenceError(
+      'This model is not installed on the device. Download it from the '
+      'Model Store first.',
+    );
+  }
+
+  /// Says it plainly when [modelId] is a folder in the format of the engine
+  /// that Blorple no longer ships.
+  Future<void> throwIfRetired(String modelId) async {
+    if (!await _storage.isRetiredModel(modelId)) return;
+    throw const ModelFormatUnsupportedError(
+      'This model uses an old format that Blorple no longer runs. Delete it '
+      'in the Model Store and download a current model.',
+    );
   }
 
   @override
@@ -146,7 +99,6 @@ class LocalRuntimeRouter
   Future<void> unloadModel(String modelId) async {
     await cancelBackgroundGeneration();
     await llama.unloadModel(modelId);
-    await cactus.unloadModel(modelId);
   }
 
   @override
@@ -161,7 +113,7 @@ class LocalRuntimeRouter
   /// A chat model asked for embeddings stays in the chat engine: loading it a
   /// second time would double its memory.
   Future<LlamaEmbeddingRunner?> _embeddingRunnerFor(String modelId) async {
-    if (embeddingModelById(modelId)?.isGguf != true) return null;
+    if (embeddingModelById(modelId) == null) return null;
     return await runtimeFor(modelId) == LocalRuntime.llamaCpp
         ? embeddingRunner
         : null;
@@ -196,9 +148,5 @@ class LocalRuntimeRouter
   }
 
   @override
-  Future<InferenceMetrics> getMetrics() async {
-    return _lastUsed == LocalRuntime.cactus
-        ? cactus.getMetrics()
-        : llama.getMetrics();
-  }
+  Future<InferenceMetrics> getMetrics() => llama.getMetrics();
 }

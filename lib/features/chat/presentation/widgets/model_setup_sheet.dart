@@ -415,7 +415,7 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
     final preset = ref.watch(performancePresetProvider);
     final profile = ref.watch(deviceHardwareProfileProvider).asData?.value;
     final abiSupport = const DeviceModelFitService().abiRuntimeSupport(profile);
-    if (!abiSupport.supportsLlamaCpp) {
+    if (!abiSupport.supportsLocalModels) {
       return Column(
         key: const ValueKey('setup_starter_unsupported_abi'),
         crossAxisAlignment: CrossAxisAlignment.stretch,

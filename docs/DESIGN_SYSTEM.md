@@ -79,7 +79,7 @@ Kept in `lib/design_system/pages/app_pages.dart`. `test/design_system/design_sys
 | Share to Blorple | `/share` | Chat | Review shared text or files, then summarize, ask or save. |
 | Model browser | `/model-browser` | Models | Hugging Face GGUF search. |
 | Model detail | `/model-detail` | Models | One model: files, license, download. |
-| Model Store | `/settings/model-catalog` | Models | Starter library, Cactus catalog, installed models. |
+| Model Store | `/settings/model-catalog` | Models | Starter library, search, installed models. |
 | Local models | `/settings/local-models` | Models | Installed files, import, load and unload. |
 | Model help | `/settings/model-help` | Models | Which runtime to use for which model. |
 | Model comparison | `/settings/model-comparison` | Models | Same prompt to two models side by side. |

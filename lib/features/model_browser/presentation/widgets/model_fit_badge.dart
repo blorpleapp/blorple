@@ -85,35 +85,26 @@ class ModelFitBadge extends StatelessWidget {
 }
 
 /// Clear pre-download notice shown only on ABIs where the required on-device
-/// runtime is missing (`armeabi-v7a` / `x86` with no runtime, or `x86_64`
-/// without Cactus). Renders nothing on phones that work today.
+/// runtime is missing (32-bit processors). Renders nothing on phones that work today.
 class UnsupportedAbiBanner extends StatelessWidget {
   const UnsupportedAbiBanner({
     super.key,
     required this.support,
     required this.onOpenProviders,
-    this.cactusOnly = false,
   });
 
   final DeviceAbiRuntimeSupport support;
   final VoidCallback onOpenProviders;
-  final bool cactusOnly;
 
   @override
   Widget build(BuildContext context) {
-    final blocked =
-        cactusOnly ? !support.supportsCactus : !support.supportsAnyLocalRuntime;
-    if (!blocked) return const SizedBox.shrink();
+    if (support.supportsLocalModels) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
-    final title = cactusOnly && support.supportsLlamaCpp
-        ? l10n.abiCactusUnsupportedTitle
-        : l10n.abiUnsupportedTitle;
-    final body = cactusOnly && support.supportsLlamaCpp
-        ? l10n.abiCactusUnsupportedBody(support.primaryAbi)
-        : l10n.abiUnsupportedBody(support.primaryAbi);
+    final title = l10n.abiUnsupportedTitle;
+    final body = l10n.abiUnsupportedBody(support.primaryAbi);
 
     return GlassPanel(
       radius: 22,

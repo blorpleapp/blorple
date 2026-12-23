@@ -82,7 +82,7 @@ class ModelDetailScreen extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 24),
-                      if (!abiSupport.supportsLlamaCpp) ...[
+                      if (!abiSupport.supportsLocalModels) ...[
                         UnsupportedAbiBanner(
                           support: abiSupport,
                           onOpenProviders: () => Navigator.of(context).push(
@@ -93,38 +93,6 @@ class ModelDetailScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 16),
                       ],
-                      Card.filled(
-                        color: theme.colorScheme.tertiaryContainer,
-                        margin: EdgeInsets.zero,
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              AppIcon(
-                                AppIcons.infoOutlineRounded,
-                                color: theme.colorScheme.onTertiaryContainer,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  'GGUF files cannot run on the on-device '
-                                  'runtime in this build; it loads Cactus '
-                                  'bundles from the Model Store. Use a GGUF '
-                                  'through Ollama or any OpenAI-compatible '
-                                  'server: copy the command below and run it '
-                                  'on the computer that hosts your models.',
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color:
-                                        theme.colorScheme.onTertiaryContainer,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
                       Text(
                         'Available Files (GGUF)',
                         style: theme.textTheme.titleLarge,
@@ -305,7 +273,7 @@ class ModelDetailScreen extends ConsumerWidget {
           ),
         ),
         trailing: TextButton.icon(
-          onPressed: (model.license == null || !abiSupport.supportsLlamaCpp)
+          onPressed: (model.license == null || !abiSupport.supportsLocalModels)
               ? null
               : () async {
                   final service = ref.read(modelDownloadServiceProvider);
@@ -334,8 +302,8 @@ class ModelDetailScreen extends ConsumerWidget {
                     fileSizeBytes: file.sizeBytes,
                     license: model.license,
                     licenseUrl: model.licenseUrl,
-                    backendCompatibility: const ['Cactus folder runtime'],
-                    minimumBackendVersion: '1.3.0',
+                    backendCompatibility: const ['llama.cpp (GGUF)'],
+                    minimumBackendVersion: '0.21.0',
                     sha256: file.sha256,
                     status: ModelSupportStatus.installedUntested,
                     lastVerified: DateTime.now().toUtc(),
@@ -345,9 +313,9 @@ class ModelDetailScreen extends ConsumerWidget {
                       .addCustomImport(path, file.filename, manifest: manifest);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                            'File stored. It cannot run on-device in this build; use it through Ollama.'),
+                      SnackBar(
+                        content:
+                            Text('${file.filename.split('/').last} installed.'),
                       ),
                     );
                   }

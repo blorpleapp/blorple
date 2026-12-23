@@ -2779,10 +2779,6 @@ class ChatNotifier extends Notifier<ChatState> {
       final pathLower = (localModel?.localPath ?? '').toLowerCase();
       if (pathLower.endsWith('.litertlm')) return 'litertlm';
       if (pathLower.endsWith('.gguf')) return 'llama.cpp';
-      final compat = localModel?.manifest?.backendCompatibility ?? const [];
-      if (compat.any((b) => b.toLowerCase().contains('cactus'))) {
-        return 'cactus';
-      }
       return 'local';
     }
     if (RemoteProviderConfig.decodeSelection(selectedModel) != null) {

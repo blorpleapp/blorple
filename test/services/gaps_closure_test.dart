@@ -10,9 +10,9 @@ import 'package:pocketllm_lite/services/generation_pipeline.dart';
 import 'package:pocketllm_lite/services/inference_service.dart';
 import 'package:pocketllm_lite/services/llama_cpp_inference_service.dart';
 import 'package:pocketllm_lite/services/load_recovery_guard.dart';
-import 'package:pocketllm_lite/services/local_inference_service.dart';
 import 'package:pocketllm_lite/services/local_ocr_service.dart';
 import 'package:pocketllm_lite/services/local_runtime_router.dart';
+import 'package:pocketllm_lite/services/model_storage_service.dart';
 import 'package:pocketllm_lite/services/network_gateway.dart';
 import 'package:pocketllm_lite/services/network_policy_service.dart';
 import 'package:pocketllm_lite/services/offline_translator_service.dart';
@@ -137,7 +137,6 @@ void main() {
       );
       final router = LocalRuntimeRouter(
         llama: llama,
-        cactus: LocalInferenceService(),
       );
 
       expect(await router.runtimeFor('gemma-4-e2b-it'), LocalRuntime.liteRtLm);
@@ -150,6 +149,36 @@ void main() {
       expect(gemma4.supportsAudio, isTrue);
       expect(qwen.supportsAudio, isFalse);
     });
+  });
+
+  test('a model of the old engine is listed as retired and refuses to run',
+      () async {
+    final root = Directory.systemTemp.createTempSync('blorple_retired_');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final storage = ModelStorageService(directoryProvider: () async => root);
+    final models = await storage.getModelDirectory();
+    File(p.join(models.path, 'gemma3-270m', 'config.txt'))
+      ..createSync(recursive: true)
+      ..writeAsStringSync('precision=INT8');
+    File(p.join(models.path, 'gemma3-270m', 'layer.weights'))
+        .writeAsBytesSync([1, 2, 3]);
+
+    final router = LocalRuntimeRouter(
+      llama: LlamaCppInferenceService(modelsDirectory: () async => models),
+      storage: storage,
+    );
+    expect(await router.listModels(), isEmpty);
+    await expectLater(
+      router.throwIfRetired('gemma3-270m'),
+      throwsA(isA<ModelFormatUnsupportedError>()),
+    );
+    await router.throwIfRetired('gone');
+    await router.throwIfRetired('../outside');
+
+    final stored = (await storage.inspectStorage()).models.single;
+    expect(stored.format, StoredModelItem.retiredFormat);
+    await storage.deleteRegisteredModel(stored.localPath);
+    expect(Directory(p.join(models.path, 'gemma3-270m')).existsSync(), isFalse);
   });
 
   group('Gap 2: Crash-learned context limit & load recovery', () {

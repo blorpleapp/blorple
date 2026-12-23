@@ -55,8 +55,8 @@ class RagDocumentsState {
         .length;
   }
 
-  /// Embedding models to show in the picker: GGUF models first, plus legacy
-  /// Cactus models only when already installed or currently selected.
+  /// Embedding models to show in the picker: the offered ones, plus any other
+  /// that is installed or selected.
   List<EmbeddingModelOption> get availableEmbeddingModels => [
         for (final model in supportedEmbeddingModels)
           if (model.offeredForNewDownloads ||
