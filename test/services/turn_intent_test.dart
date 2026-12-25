@@ -191,4 +191,38 @@ void main() {
     expect(needs('Is the invoice overdue?'), isTrue);
     expect(needs('What time is it?'), isTrue);
   });
+
+  test('a plain request to open or play in an app asks for that tool', () {
+    for (final text in [
+      'can you open YouTube and play Katy Perry',
+      'Open Spotify',
+      'play lofi beats on YouTube Music',
+      'please launch Google Maps app',
+    ]) {
+      expect(classifier.classify(text).forcedTool, 'open_app', reason: text);
+    }
+    for (final text in [
+      'open the window in my story',
+      'How do I open YouTube on a TV?',
+      'open an issue about the crash',
+      'write a play about two sisters in Berlin and their mother who left',
+    ]) {
+      expect(classifier.classify(text).forcedTool, isNot('open_app'),
+          reason: text);
+    }
+  });
+
+  test('tells opening an app from doing something in it', () {
+    for (final text in ['open Google Maps', 'Can you launch Spotify?']) {
+      expect(TurnIntentClassifier.onlyOpensAnApp(text), isTrue, reason: text);
+    }
+    for (final text in [
+      'open YouTube and play Katy Perry',
+      'play Katy Perry on YouTube',
+      'open Maps to find a bakery',
+      'What is an app?',
+    ]) {
+      expect(TurnIntentClassifier.onlyOpensAnApp(text), isFalse, reason: text);
+    }
+  });
 }

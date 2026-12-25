@@ -17,6 +17,9 @@ We use a specific versioning pattern:
 
 ## [Unreleased]
 
+### Added
+- **Open an app from chat.** Ask Blorple to open an app or look something up in it ("open YouTube and play Katy Perry"). It asks first, then opens the app on the results. Apps that take no searches from other apps just open. Turn it on when the chat offers it, or in Settings.
+
 ## [1.0.69]
 
 ### Added

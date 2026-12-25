@@ -13,6 +13,7 @@ import 'embedding_service.dart';
 import 'hybrid_retrieval_service.dart';
 import 'inference_service.dart';
 import 'inference_service_factory.dart';
+import 'intent_action_service.dart';
 import 'llama_cpp_inference_service.dart';
 import 'local_memory_service.dart';
 import 'local_runtime_router.dart';
@@ -28,6 +29,7 @@ import 'token_counter.dart';
 import 'tool_calling_service.dart';
 import 'tool_permission_store.dart';
 import 'tool_selector.dart';
+import 'turn_intent.dart';
 import 'word_overlap.dart';
 
 class GenerationCancelledError implements Exception {
@@ -144,6 +146,24 @@ class AgentLoopLimitError implements Exception {
   String toString() => 'Agent stopped after reaching $limit tool rounds.';
 }
 
+/// "Open Google Maps" names nothing to look for, but a small model fills the
+/// field anyway ("nearby restaurants").
+List<ParsedToolCall> _withoutInventedSearch(
+  List<ParsedToolCall> calls,
+  String question,
+) =>
+    [
+      for (final call in calls)
+        call.name == IntentToolCatalog.openApp &&
+                TurnIntentClassifier.onlyOpensAnApp(question)
+            ? ParsedToolCall(
+                id: call.id,
+                name: call.name,
+                arguments: {...call.arguments, 'search': ''},
+              )
+            : call,
+    ];
+
 /// Spots a model that keeps making the same tool call and getting the same
 /// answer. Small models do this until the round limit, and every extra round is
 /// a full generation that heats the phone.
@@ -152,7 +172,7 @@ class _ToolRepeatGuard {
       'The tool has finished. Tell me what it found, in plain words, and answer '
       'my request. Do not call a tool.';
 
-  _ToolRepeatGuard(List<ToolExecutionResult> earlier)
+  _ToolRepeatGuard(List<ToolExecutionResult> earlier, {this.oneTool = false})
       : _results = [...earlier],
         refused = {
           for (final result in earlier)
@@ -168,7 +188,15 @@ class _ToolRepeatGuard {
     ToolSelector.findToolsName,
   };
 
+  /// The turn is for one tool only, so the reply ends once it has opened an
+  /// app. Offered nothing, a small model still writes the same call again.
+  final bool oneTool;
+
   final List<ToolExecutionResult> _results;
+
+  /// Set once another app is in front: opening a second one would only cover
+  /// what the person asked for.
+  bool _appOpened = false;
   String? _lastCalls;
   String? _lastRound;
   bool _nudged = false;
@@ -187,7 +215,9 @@ class _ToolRepeatGuard {
       ? const []
       : [
           for (final schema in schemas)
-            if (!refused.contains(schema.name)) schema,
+            if (!refused.contains(schema.name) &&
+                !(_appOpened && schema.name == IntentToolCatalog.openApp))
+              schema,
         ];
 
   /// True when the model repeats a call it was already told not to repeat.
@@ -217,12 +247,16 @@ class _ToolRepeatGuard {
           if (r.success && !_sameEachTime.contains(r.call.name)) r.output,
         ],
     ]);
+    _appOpened |= results.any(
+      (r) => r.success && r.call.name == IntentToolCatalog.openApp,
+    );
     final repeated = roundKey == _lastRound;
     final declined = {
       for (final result in results)
         if (result.declined) result.call.name,
     };
-    _nudged = repeated || declined.any(refused.contains);
+    _nudged =
+        repeated || (_appOpened && oneTool) || declined.any(refused.contains);
     refused.addAll(declined);
     _lastCalls = callKey;
     _lastRound = roundKey;
@@ -1336,6 +1370,7 @@ class GenerationPipeline {
         enableThinking: request.enableThinking,
         thinkingBudgetTokens: request.thinkingBudgetTokens,
         requireToolCall: toolsEnabled && request.requireToolCall,
+        responseFormat: request.responseFormat,
       ),
       memories,
       rollingSummary: compaction.rollingSummary,
@@ -1372,6 +1407,7 @@ class GenerationPipeline {
           service,
           prepared.request,
           options,
+          question: request.messages.last.content,
           toolSelection: prepared.toolSelection,
           onRoundUsage: (usage) {
             accumulatedRemoteUsage =
@@ -1435,6 +1471,7 @@ class GenerationPipeline {
               service,
               prepared.request,
               options,
+              question: request.messages.last.content,
               toolSelection: prepared.toolSelection,
             )
           : _AgentOutput(
@@ -1805,6 +1842,7 @@ class GenerationPipeline {
     InferenceService service,
     ChatRequest initialRequest,
     GenerationOptions options, {
+    required String question,
     ToolSelectionResult? toolSelection,
     void Function(RemoteUsage? usage)? onRoundUsage,
   }) async* {
@@ -1833,7 +1871,10 @@ class GenerationPipeline {
     );
     searchCallsUsed += preflight.searchCallsUsed;
     final routedBySidecar = preflight.results.isNotEmpty;
-    final repeatGuard = _ToolRepeatGuard(preflight.results);
+    final repeatGuard = _ToolRepeatGuard(
+      preflight.results,
+      oneTool: initialRequest.requireToolCall,
+    );
     final budget = _ReplyBudgetMeter(options.replyBudget);
     for (var round = 0; round <= options.maxToolRounds; round++) {
       options.cancellationToken?.throwIfCancelled();
@@ -1930,7 +1971,10 @@ class GenerationPipeline {
       if (onRoundUsage != null) {
         onRoundUsage((await service.getMetrics()).remoteUsage);
       }
-      final calls = toolService.parseToolCalls(response);
+      final calls = _withoutInventedSearch(
+        toolService.parseToolCalls(response),
+        question,
+      );
       if (calls.isEmpty) {
         if (_looksLikeTruncatedToolCall(response)) {
           final partialProse = _proseBeforeTruncatedToolCall(response);
@@ -2098,6 +2142,7 @@ class GenerationPipeline {
     InferenceService service,
     ChatRequest initialRequest,
     GenerationOptions options, {
+    required String question,
     ToolSelectionResult? toolSelection,
   }) async {
     final toolService = _toolService;
@@ -2127,7 +2172,10 @@ class GenerationPipeline {
     results.addAll(preflight.results);
     searchCallsUsed += preflight.searchCallsUsed;
     final routedBySidecar = preflight.results.isNotEmpty;
-    final repeatGuard = _ToolRepeatGuard(preflight.results);
+    final repeatGuard = _ToolRepeatGuard(
+      preflight.results,
+      oneTool: initialRequest.requireToolCall,
+    );
     final budget = _ReplyBudgetMeter(options.replyBudget);
     for (var round = 0; round <= options.maxToolRounds; round++) {
       options.cancellationToken?.throwIfCancelled();
@@ -2156,7 +2204,10 @@ class GenerationPipeline {
         )),
         options,
       );
-      final calls = toolService.parseToolCalls(response);
+      final calls = _withoutInventedSearch(
+        toolService.parseToolCalls(response),
+        question,
+      );
       if (calls.isEmpty) {
         if (_looksLikeTruncatedToolCall(response)) {
           throw ContextExhaustedError(

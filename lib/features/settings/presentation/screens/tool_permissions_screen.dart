@@ -559,6 +559,8 @@ class _ToolEntryTile extends StatelessWidget {
         return LucideIcons.mapPin;
       case 'dial_number':
         return LucideIcons.phone;
+      case 'open_app':
+        return LucideIcons.appWindow;
       case 'web_search':
         return LucideIcons.search;
       case 'fetch_url':

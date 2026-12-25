@@ -445,6 +445,60 @@ class ToolCallingService {
         ),
       ),
     );
+    registerTool(
+      ToolDefinition(
+        name: IntentToolCatalog.openApp,
+        description: 'Open an app on this phone. "search" is what the user '
+            'wants to find, hear or watch there, "" when nothing. '
+            'Input: {"app": "YouTube", "search": "lofi mix"}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'app': {'type': 'string', 'minLength': 1, 'maxLength': 60},
+            'search': {'type': 'string', 'maxLength': 200},
+          },
+          // Both, or a small model drops what to search for.
+          'required': ['app', 'search'],
+        },
+        requiresConfirmation: true,
+        isExternalHandoff: true,
+        riskLevel: ToolRiskLevel.medium,
+        deviceScope: 'android-intent:open-app',
+        dataSent: 'The search text is handed to that app.',
+        handler: _openApp,
+      ),
+    );
+  }
+
+  Future<String> _openApp(Map<String, dynamic> args) async {
+    final name = (args['app'] as String).trim();
+    var search = (args['search'] as String).trim();
+    // "Open Spotify" is not a search for Spotify.
+    if (search.toLowerCase() == name.toLowerCase()) search = '';
+    final apps = await _intents.apps();
+    final package = findApp(name, apps);
+    if (package == null) {
+      // The names of the user's apps are not given to the model.
+      throw StateError(
+        apps.values.any((label) => appNameIsNear(label, name))
+            ? 'More than one app matches "$name". Ask for the full name.'
+            : '"$name" is not installed on this phone.',
+      );
+    }
+    final outcome = await _intents.openApp(package, search: search);
+    if (outcome == AppOpened.none) {
+      throw StateError('"$name" could not be opened.');
+    }
+    return jsonEncode({
+      'app': name,
+      'result': switch (outcome) {
+        AppOpened.searched =>
+          'opened on the results for "$search"; the user picks one',
+        _ when search.isNotEmpty =>
+          'opened, but it takes no searches from other apps; the user types it',
+        _ => 'opened',
+      },
+    });
   }
 
   void _registerDefaultTools() {
@@ -1502,6 +1556,9 @@ class ToolCallingService {
       if (mins != null) {
         normalized['seconds'] = (mins * 60).round();
       }
+    }
+    if (tool.name == IntentToolCatalog.openApp) {
+      normalized.putIfAbsent('search', () => '');
     }
     if (tool.name == 'create_calendar_event' &&
         !normalized.containsKey('start')) {

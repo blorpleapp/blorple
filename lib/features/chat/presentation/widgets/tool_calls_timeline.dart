@@ -892,6 +892,8 @@ class _ToolStepIconState extends State<_ToolStepIcon> {
         return LucideIcons.mapPin;
       case 'dial_number':
         return LucideIcons.phone;
+      case 'open_app':
+        return LucideIcons.appWindow;
       case 'web_search':
       case 'wikipedia_search':
       case 'arxiv_search':

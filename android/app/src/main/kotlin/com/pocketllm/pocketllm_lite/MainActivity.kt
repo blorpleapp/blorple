@@ -339,6 +339,26 @@ class MainActivity : FlutterFragmentActivity() {
         // finish. None of them places a call, sets anything silently or sends
         // anything. Dart asks the user to confirm before it calls these.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, intentsChannel).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "apps" -> {
+                    // Labels and icons of many apps take a while to load.
+                    kotlin.concurrent.thread {
+                        val apps = AppLauncher.apps(applicationContext)
+                        runOnUiThread { result.success(apps) }
+                    }
+                    return@setMethodCallHandler
+                }
+                "openApp" -> {
+                    result.success(
+                        AppLauncher.open(
+                            this,
+                            call.argument<String>("package").orEmpty(),
+                            call.argument<String>("search").orEmpty(),
+                        ),
+                    )
+                    return@setMethodCallHandler
+                }
+            }
             val intent: Intent? = when (call.method) {
                 "setTimer" -> Intent(android.provider.AlarmClock.ACTION_SET_TIMER)
                     .putExtra(android.provider.AlarmClock.EXTRA_LENGTH, call.argument<Int>("seconds") ?: 0)
@@ -505,6 +525,7 @@ class MainActivity : FlutterFragmentActivity() {
                 result.error("OCR_INPUT_ERROR", error.localizedMessage, null)
             }
         }
+
         connectorHandler = LocalAppConnectorHandler(this).also { handler ->
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, connectorsChannel)
                 .setMethodCallHandler(handler)

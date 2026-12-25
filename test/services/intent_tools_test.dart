@@ -35,6 +35,23 @@ class _FakeIntents implements IntentActionService {
     calls.add('dial:$number');
     return handled;
   }
+
+  @override
+  Future<Map<String, String>> apps() async => const {
+        'yt': 'YouTube',
+        'ytm': 'YouTube Music',
+        'm1': 'Mail One',
+        'm2': 'Mail Two',
+      };
+
+  @override
+  Future<AppOpened> openApp(
+    String package, {
+    String search = '',
+  }) async {
+    calls.add('open:$package:$search');
+    return search.isEmpty ? AppOpened.opened : AppOpened.searched;
+  }
 }
 
 class _MemoryStorage extends StorageService {
@@ -121,6 +138,48 @@ void main() {
     );
     expect(result.success, isFalse);
     expect(result.error, contains('No app'));
+  });
+
+  group('open_app', () {
+    test('finds the app a name means', () {
+      const apps = {
+        'g': 'Google',
+        'm': 'Maps',
+        'y': 'YouTube',
+        'q': 'YouTube Music'
+      };
+      expect(findApp('google_maps', apps), 'm');
+      expect(findApp('you tube', apps), 'y');
+      expect(findApp('Chess', apps), isNull);
+      expect(findApp('', apps), isNull);
+    });
+
+    Future<ToolExecutionResult> open(Map<String, dynamic> args) =>
+        tools.execute(_call('open_app', args), confirm: (_, __) async => true);
+
+    test('opens the named app on the search', () async {
+      final result = await open(
+        {'app': 'youtube', 'search': 'Katy Perry'},
+      );
+      expect(result.success, isTrue);
+      expect(intents.calls, ['open:yt:Katy Perry']);
+    });
+
+    test('just opens the app when there is nothing to search for', () async {
+      expect((await open({'app': 'YouTube'})).success, isTrue);
+      expect((await open({'app': 'YouTube', 'search': 'youtube'})).success,
+          isTrue);
+      expect(intents.calls, ['open:yt:', 'open:yt:']);
+    });
+
+    test('never gives the model the names of installed apps', () async {
+      final unclear = await open({'app': 'mail'});
+      expect(unclear.success, isFalse);
+      expect('${unclear.error}', isNot(contains('Mail One')));
+      final missing = await open({'app': 'Chess'});
+      expect('${missing.error}', contains('not installed'));
+      expect(intents.calls, isEmpty);
+    });
   });
 
   test('the tool schemas expose the new tools to llama.cpp', () {
