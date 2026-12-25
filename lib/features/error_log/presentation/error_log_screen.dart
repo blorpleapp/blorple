@@ -62,21 +62,22 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
           ),
         ],
       ),
-      body: listenable == null
-          ? const _ErrorLogList()
-          : ValueListenableBuilder(
-              valueListenable: listenable,
-              builder: (context, _, __) => _ErrorLogList(
-                severityFilter: _severityFilter,
-                categoryFilter: _categoryFilter,
-                onSeverityChanged: (value) {
-                  setState(() => _severityFilter = value);
-                },
-                onCategoryChanged: (value) {
-                  setState(() => _categoryFilter = value);
-                },
-              ),
-            ),
+      body: AppBarFade(
+          child: listenable == null
+              ? const _ErrorLogList()
+              : ValueListenableBuilder(
+                  valueListenable: listenable,
+                  builder: (context, _, __) => _ErrorLogList(
+                    severityFilter: _severityFilter,
+                    categoryFilter: _categoryFilter,
+                    onSeverityChanged: (value) {
+                      setState(() => _severityFilter = value);
+                    },
+                    onCategoryChanged: (value) {
+                      setState(() => _categoryFilter = value);
+                    },
+                  ),
+                )),
     );
   }
 

@@ -2,10 +2,13 @@ import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/providers.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/generation_pipeline.dart';
 import '../../../../services/inference_service.dart';
+import '../providers/chat_provider.dart';
 import '../providers/models_provider.dart';
 
 class ComparisonResult {
@@ -33,18 +36,23 @@ class ModelComparisonScreen extends ConsumerStatefulWidget {
 }
 
 class _ModelComparisonScreenState extends ConsumerState<ModelComparisonScreen> {
-  final _promptController = TextEditingController(
-    text: 'Explain quantum computing in simple terms for a 10 year old.',
-  );
+  final _promptController = TextEditingController();
+  GenerationCancellationToken? _cancellation;
   String? _modelA;
   String? _modelB;
   bool _isComparing = false;
   ComparisonResult? _resultA;
   ComparisonResult? _resultB;
-  String? _selectedWinner;
+
+  @override
+  void initState() {
+    super.initState();
+    _promptController.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
+    _cancellation?.cancel();
     _promptController.dispose();
     super.dispose();
   }
@@ -61,17 +69,19 @@ class _ModelComparisonScreenState extends ConsumerState<ModelComparisonScreen> {
               temperature: 0.2,
               topP: 0.9,
               maxTokens: 256,
+              enableThinking: false,
             ),
-            options: const GenerationOptions(
+            options: GenerationOptions(
               enableMemory: false,
               enableTools: false,
               contextLength: 2048,
+              cancellationToken: _cancellation,
             ),
           );
       stopwatch.stop();
       return ComparisonResult(
         modelId: modelId,
-        responseText: result.text,
+        responseText: parseThinking(result.text).mainContent.trim(),
         elapsed: stopwatch.elapsed,
         metrics: result.metrics,
       );
@@ -97,18 +107,19 @@ class _ModelComparisonScreenState extends ConsumerState<ModelComparisonScreen> {
         modelA == modelB) {
       return;
     }
+    _cancellation = GenerationCancellationToken();
     setState(() {
       _isComparing = true;
       _resultA = null;
       _resultB = null;
-      _selectedWinner = null;
     });
 
     final first = await _runOne(modelA, prompt);
+    if (!mounted) return;
+    setState(() => _resultA = first);
     final second = await _runOne(modelB, prompt);
     if (!mounted) return;
     setState(() {
-      _resultA = first;
       _resultB = second;
       _isComparing = false;
     });
@@ -116,29 +127,31 @@ class _ModelComparisonScreenState extends ConsumerState<ModelComparisonScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final modelsAsync = ref.watch(unifiedModelsProvider);
     final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const LiquidGlassDetachedAppBar(title: 'A/B Model Comparison'),
-      body: modelsAsync.when(
+      appBar: LiquidGlassDetachedAppBar(title: l10n.compareModelsTitle),
+      body: AppBarFade(
+          child: modelsAsync.when(
         loading: () => Padding(
           padding: EdgeInsets.only(top: topInset),
           child: const Center(child: CircularProgressIndicator()),
         ),
         error: (error, _) => Padding(
           padding: EdgeInsets.only(top: topInset),
-          child: Center(child: Text('Could not load models: $error')),
+          child: Center(
+              child: Text(l10n.settingsBenchmarkLoadModelsError('$error'))),
         ),
         data: (models) {
           if (models.length < 2) {
             return Padding(
               padding: EdgeInsets.only(top: topInset),
-              child: const M3EmptyState(
+              child: M3EmptyState(
                 icon: Icons.compare_arrows_rounded,
-                title: 'Two models are required',
+                title: l10n.compareModelsNeedTwo,
               ),
             );
           }
@@ -162,37 +175,34 @@ class _ModelComparisonScreenState extends ConsumerState<ModelComparisonScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Comparison prompt',
-                          style: theme.textTheme.titleMedium),
-                      const SizedBox(height: 8),
-                      TextField(
+                      PocketMinimalField(
+                        label: l10n.compareModelsPrompt,
                         controller: _promptController,
                         minLines: 2,
                         maxLines: 5,
-                        decoration: const InputDecoration(
-                          hintText: 'Enter the same prompt for both models',
-                        ),
                       ),
                       const SizedBox(height: 16),
-                      _modelPicker('Model A', _modelA!, models, (value) {
+                      _modelPicker(l10n.compareModelsFirst, _modelA!, models,
+                          (value) {
                         setState(() => _modelA = value);
                       }),
                       const SizedBox(height: 12),
-                      _modelPicker('Model B', _modelB!, models, (value) {
+                      _modelPicker(l10n.compareModelsSecond, _modelB!, models,
+                          (value) {
                         setState(() => _modelB = value);
                       }),
                       const SizedBox(height: 16),
                       SizedBox(
                         width: double.infinity,
                         child: PocketActionButton(
-                          label: _isComparing
-                              ? 'Running real inference…'
-                              : 'Compare models',
+                          label: l10n.compareModelsRun,
                           icon: AppIcons.compareArrowsRounded.material,
                           loading: _isComparing,
                           height: 48,
                           variant: PocketButtonVariant.primary,
-                          onPressed: _isComparing || _modelA == _modelB
+                          onPressed: _isComparing ||
+                                  _modelA == _modelB ||
+                                  _promptController.text.trim().isEmpty
                               ? null
                               : _runComparison,
                         ),
@@ -201,18 +211,15 @@ class _ModelComparisonScreenState extends ConsumerState<ModelComparisonScreen> {
                   ),
                 ),
               ),
-              if (_resultA != null && _resultB != null) ...[
-                const SizedBox(height: 16),
-                Text('Measured results', style: theme.textTheme.titleMedium),
-                const SizedBox(height: 8),
-                _resultCard(_resultA!, theme, 'A'),
-                const SizedBox(height: 8),
-                _resultCard(_resultB!, theme, 'B'),
+              // The first reply shows while the second model is running.
+              for (final result in [_resultA, _resultB].nonNulls) ...[
+                const SizedBox(height: 12),
+                _resultCard(result, models),
               ],
             ],
           );
         },
-      ),
+      )),
     );
   }
 
@@ -260,65 +267,61 @@ class _ModelComparisonScreenState extends ConsumerState<ModelComparisonScreen> {
     );
   }
 
-  Widget _resultCard(ComparisonResult result, ThemeData theme, String label) {
-    final colors = theme.colorScheme;
-    final selected = _selectedWinner == result.modelId;
+  Widget _resultCard(ComparisonResult result, List<UnifiedModel> models) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
     final metrics = result.metrics;
-    final tokenLabel = metrics.completionTokens <= 0
-        ? 'Output tokens: unavailable'
-        : 'Output tokens: ${metrics.completionTokens}${metrics.tokenCountsEstimated ? ' (estimated)' : ''}';
+    final name =
+        models.where((model) => model.id == result.modelId).firstOrNull?.name ??
+            result.modelId;
+    final facts = [
+      l10n.compareModelsSeconds(
+        (result.elapsed.inMilliseconds / 1000).toStringAsFixed(1),
+      ),
+      if (metrics.tokensPerSecond > 0)
+        l10n.compareModelsSpeed(metrics.tokensPerSecond.toStringAsFixed(1)),
+      if (metrics.completionTokens > 0)
+        l10n.compareModelsTokens(metrics.completionTokens),
+    ];
     return GlassPanel(
       radius: 24,
-      density: selected ? GlassDensity.thick : GlassDensity.regular,
+      density: GlassDensity.regular,
       shadow: false,
-      child: Container(
-        color: selected ? colors.onSurface.withValues(alpha: 0.06) : null,
+      child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                AppInfoChip(label: 'Model $label'),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    result.modelId,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
+            Text(name, style: theme.textTheme.titleMedium),
+            if (result.error == null) ...[
+              const SizedBox(height: 4),
+              Text(
+                facts.join(' · '),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
-                if (selected) const AppIcon(AppIcons.emojiEventsRounded),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text('Total latency: ${result.elapsed.inMilliseconds} ms'),
-            Text(
-              metrics.tokensPerSecond > 0
-                  ? 'Output rate: ${metrics.tokensPerSecond.toStringAsFixed(1)} tokens/sec${metrics.tokenCountsEstimated ? ' (estimated tokens)' : ''}'
-                  : 'Output rate: unavailable',
-            ),
-            Text(tokenLabel),
+              ),
+            ],
             const SizedBox(height: 12),
             SelectableText(
-              result.error == null
-                  ? (result.responseText.isEmpty
-                      ? 'The model returned no text.'
-                      : result.responseText)
-                  : 'Inference failed: ${result.error}',
-              maxLines: 12,
+              result.error != null
+                  ? l10n.compareModelsFailed('${result.error}')
+                  : result.responseText.isEmpty
+                      ? l10n.compareModelsNoText
+                      : result.responseText,
             ),
-            const SizedBox(height: 12),
-            PocketActionButton(
-              label: selected ? 'Preferred result' : 'Prefer this result',
-              height: 40,
-              variant: selected
-                  ? PocketButtonVariant.primary
-                  : PocketButtonVariant.secondary,
-              onPressed: result.error == null
-                  ? () => setState(() => _selectedWinner = result.modelId)
-                  : null,
-            ),
+            if (result.error == null) ...[
+              const SizedBox(height: 12),
+              PocketActionButton(
+                label: l10n.compareModelsUse,
+                height: 48,
+                variant: PocketButtonVariant.secondary,
+                onPressed: () {
+                  ref.read(chatProvider.notifier).setModel(result.modelId);
+                  context.go('/chat');
+                },
+              ),
+            ],
           ],
         ),
       ),

@@ -538,7 +538,8 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
             ),
         ],
       ),
-      body: SingleChildScrollView(
+      body: AppBarFade(
+          child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           16.0,
           LiquidGlassDetachedAppBar.bodyInset(context) + 16.0,
@@ -1096,7 +1097,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                   ),
           ],
         ),
-      ),
+      )),
     );
   }
 

@@ -316,6 +316,63 @@ void main() {
       }
     });
 
+    test(
+        'a persona greeting opens the chat and is saved with the first message',
+        () async {
+      final storage = _RecordingStorage()..recordWrites = true;
+      final inference = _CalculatorToolInference();
+      final pipeline = GenerationPipeline(
+        resolveInference: (_) async => inference,
+        toolService: ToolCallingService(),
+        summaryRepository: StorageRollingSummaryRepository(storage),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          storageServiceProvider.overrideWithValue(storage),
+          generationPipelineProvider.overrideWithValue(pipeline),
+          modelManagerProvider.overrideWith(_FakeModelManagerNotifier.new),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final notifier = container.read(chatProvider.notifier);
+      final ada = ChatPersona(
+        id: 'ada',
+        name: 'Ada',
+        systemPrompt: 'You are Ada.',
+        greeting: 'Evening. Which berth?',
+      );
+      List<String> texts() => [
+            for (final m in container.read(chatProvider).messages) m.content,
+          ];
+
+      notifier.newChat();
+      notifier.setPersona(ada);
+      expect(texts(), ['Evening. Which berth?']);
+      expect(container.read(chatProvider).isUnsent, isTrue);
+      expect(notifier.setTemporaryMode(true), isTrue);
+      expect(notifier.setTemporaryMode(false), isTrue);
+      notifier.toggleRag();
+      notifier.toggleRag();
+      await Future<void>.delayed(Duration.zero);
+      expect(storage.sessions, isEmpty);
+
+      notifier.setPersona(
+        ChatPersona(id: 'plain', name: 'Plain', systemPrompt: 'Help.'),
+      );
+      expect(texts(), isEmpty);
+
+      notifier.setPersona(ada);
+      await notifier.sendMessage('Calculate 6 * 7');
+      expect(texts().take(2), ['Evening. Which berth?', 'Calculate 6 * 7']);
+      final saved = storage.sessions.values.single;
+      expect(saved.title, 'Calculate 6 * 7');
+      expect(saved.messages.first.content, 'Evening. Which berth?');
+
+      notifier.setPersona(ada);
+      expect(texts().where((t) => t.startsWith('Evening')), hasLength(1));
+    });
+
     test('tools still work inside temporary chat without writing chat state',
         () async {
       final storage = _RecordingStorage()..recordWrites = true;

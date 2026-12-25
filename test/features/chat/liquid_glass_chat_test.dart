@@ -383,6 +383,7 @@ void main() {
       ),
     );
     final controller = LiquidGlassSidebarController()..open();
+    var replays = 0;
     final filterController = PocketSidebarFilterController();
     addTearDown(() {
       filterController.dispose();
@@ -406,6 +407,7 @@ void main() {
             sidebarBody: PocketGlassSidebarBody(
               controller: controller,
               filterController: filterController,
+              onReplayTour: () => replays++,
             ),
             body: const Scaffold(body: SizedBox.expand()),
           ),
@@ -418,6 +420,14 @@ void main() {
     expect(find.text('More (Theme, Updates, Tour)'), findsNothing);
     expect(find.byIcon(LucideIcons.messageSquare), findsNothing);
     expect(find.byIcon(LucideIcons.settings), findsNothing);
+
+    // The release tour can be shown again, and the sidebar makes room for it.
+    await tester.tap(find.text("What's New Tour"));
+    await tester.pumpAndSettle();
+    expect(replays, 1);
+    expect(controller.isOpen, isFalse);
+    controller.open();
+    await tester.pumpAndSettle();
 
     // No Pinned section until at least one chat is pinned; unpinned uses outlined pin.
     expect(find.text('PINNED'), findsNothing);

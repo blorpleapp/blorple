@@ -105,6 +105,9 @@ class ToolExecutionResult {
   final int? durationMs;
   final bool blockedByPolicy;
 
+  /// The person said no when asked.
+  final bool declined;
+
   const ToolExecutionResult({
     required this.call,
     required this.success,
@@ -112,6 +115,7 @@ class ToolExecutionResult {
     this.error,
     this.durationMs,
     this.blockedByPolicy = false,
+    this.declined = false,
   });
 
   String get modelContent => jsonEncode({
@@ -462,7 +466,11 @@ class ToolCallingService {
         },
         handler: (args) async {
           final expr = args['expression'] as String? ?? '';
-          final result = _evaluateBasicExpression(expr);
+          final value = _evaluateBasicExpression(expr);
+          // 408, not 408.0. Above 2^53 a double is no longer exact.
+          final whole =
+              value == value.roundToDouble() && value.abs() <= 9007199254740992;
+          final result = whole ? value.toInt() : value;
           return 'Calculation result for "$expr": $result';
         },
       ),
@@ -1642,6 +1650,7 @@ class ToolCallingService {
         return ToolExecutionResult(
           call: normalizedCall,
           success: false,
+          declined: true,
           error: 'Tool execution was not confirmed by the user.',
           durationMs: stopwatch.elapsedMilliseconds,
         );

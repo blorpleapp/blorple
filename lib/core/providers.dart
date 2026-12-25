@@ -367,6 +367,7 @@ final Provider<ToolCallingService> toolCallingServiceProvider =
             ? null
             : project.documentIds.toSet(),
         chatModelId: chat.selectedModel,
+        currentChatId: chat.currentSessionId,
       );
       if (retrieved.isEmpty) {
         return 'No matching excerpts found in local Knowledge Base.';

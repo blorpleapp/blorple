@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'bm25_scorer.dart';
 import 'untrusted_context.dart';
 
 class PromptLayer {
@@ -29,6 +32,37 @@ class PromptComposition {
 class PromptComposer {
   const PromptComposer();
 
+  static const String memoryExtractionSystemPrompt =
+      'List what the message says about the user: who they are, their life, '
+      'people, projects, goals, likes, and how they want replies. Copy their '
+      'words and add nothing. A task, a question or thanks gives []. '
+      'Reply with a JSON array only.\n'
+      'Types: personalFact, preference, project, people, goal, writingStyle, '
+      'reusableInstruction.';
+
+  /// Sent as earlier turns. Small models follow these better than rules.
+  static const List<(String, String)> memoryExtractionExamples = [
+    (
+      'I work as a nurse and I like tea.',
+      '[{"key":"job","type":"personalFact","fact":"I work as a nurse"},'
+          '{"key":"drink","type":"preference","fact":"I like tea"}]'
+    ),
+    ('Write a story about a dragon', '[]'),
+    (
+      'Hello! My brother Jonas is moving to Lisbon.',
+      '[{"key":"brother","type":"people",'
+          '"fact":"My brother Jonas is moving to Lisbon"}]'
+    ),
+    ('Thank you, great', '[]'),
+    ('Write an email about the meeting on Friday.', '[]'),
+    (
+      'Never use emojis. I want to run a marathon.',
+      '[{"key":"emojis","type":"reusableInstruction",'
+          '"fact":"Never use emojis"},{"key":"marathon","type":"goal",'
+          '"fact":"I want to run a marathon"}]'
+    ),
+  ];
+
   static const String queryRewriteSystemPrompt =
       'Rewrite the user question into a concise search query for local '
       'document retrieval. Include key domain terms and close synonyms that '
@@ -50,6 +84,33 @@ class PromptComposer {
 
   static String buildHydePrompt(String query) => 'Question:\n${query.trim()}';
 
+  /// The part of [text] that shares the most words with [query]. The start of
+  /// a passage often says nothing about the answer further down.
+  static String _bestExcerpt(String text, String query, int maxChars) {
+    if (text.length <= maxChars) return text;
+    final wanted = Bm25Scorer.tokenize(query).toSet();
+    final starts = [
+      0,
+      for (final end in RegExp(r'[.!?]\s+|[。！？]').allMatches(text)) end.end,
+    ];
+    var best = '';
+    var bestScore = -1;
+    for (final start in starts) {
+      if (start >= text.length) break;
+      final end = math.min(start + maxChars, text.length);
+      final part = text.substring(start, end);
+      final score =
+          Bm25Scorer.tokenize(part).toSet().intersection(wanted).length;
+      if (score > bestScore) {
+        bestScore = score;
+        best =
+            '${start > 0 ? '...' : ''}$part${end < text.length ? '...' : ''}';
+      }
+      if (end == text.length) break;
+    }
+    return best;
+  }
+
   static String buildListwiseRerankPrompt({
     required String query,
     required List<String> passages,
@@ -61,10 +122,9 @@ class PromptComposer {
       ..writeln('Candidate passages:');
     for (var i = 0; i < passages.length; i++) {
       final cleaned = passages[i].replaceAll(RegExp(r'\s+'), ' ').trim();
-      final clipped = cleaned.length > maxPassageChars
-          ? '${cleaned.substring(0, maxPassageChars)}...'
-          : cleaned;
-      buffer.writeln('[${i + 1}] $clipped');
+      buffer.writeln(
+        '[${i + 1}] ${_bestExcerpt(cleaned, query, maxPassageChars)}',
+      );
     }
     buffer.writeln();
     buffer.write(

@@ -1,9 +1,10 @@
 # Known Limitations
 
-Applies to Blorple v1.0.68.
+Applies to Blorple v1.0.69.
 
 - **Speed on a real phone is now measured for one phone**: Pixel 10 (Tensor G5, 12 GB), five models, see `docs/DEVICE_COMPATIBILITY.md`. No other phone has been measured. Llama 3.2 3B, Qwen3 4B, Phi-4 mini and Gemma 3 4B have no numbers. Two single replies ran far slower than the rest and were not explained.
 - **Downloads** use an Android background worker. In an emulator test one kept going while the app was in the background, and after the app was killed the partial file survived and resumed on the next launch. That the resumed download then finished and installed was **not** confirmed, and none of this has been run on the Pixel.
+- **Long replies in the background**: on Android 14 and newer, Android protects a reply for about three minutes after you leave the app. A longer reply keeps running, but Android may then close the app if it needs the memory. While Blorple is on screen there is no limit.
 - **The following are implemented and unit tested but have not been run on a physical phone**: the thermal guard, reply keep-alive service, scanned-PDF OCR, voice mode with barge-in, launcher shortcuts, Quick Settings tile, home-screen widget, Android intent tools, vision input with SmolVLM, skill packs, and the Play build without the self-updater.
 - **Long chats**: when a chat is longer than the model's context window, older turns are summarised or left out of what the model sees (the newest message and the system prompt are always kept). The chat still shows every message. You can change the window size from the context sheet, within what the model and the phone allow.
 - **Source chips** show the passages given to the model, not proof that the model used them.

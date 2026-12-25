@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'tool_selector.dart';
+
 /// A folder on the phone that the user picked for the assistant.
 class ConnectedFolder {
   const ConnectedFolder({
@@ -29,6 +31,24 @@ class FolderConnectorService {
 
   /// Marks all folders as switched off in one chat.
   static const chatId = 'phone_folders';
+
+  /// Whether [message] asks for something in [folders]: it names one of them,
+  /// or a file, note or document. On-device models are only offered the folder
+  /// tools then, because a small model calls whatever it is given.
+  ///
+  /// With [documentsSearched], "my document" was answered from the Knowledge
+  /// Base already, so the message has to name a folder.
+  static bool isAskedFor(
+    String message,
+    Iterable<ConnectedFolder> folders, {
+    bool documentsSearched = false,
+  }) =>
+      ToolSelector.isAskedFor(
+        message,
+        name:
+            '${documentsSearched ? '' : 'file note document markdown pdf txt '}'
+            'folder vault ${folders.map((folder) => folder.name).join(' ')}',
+      );
 
   static const _pageLength = 12000;
 

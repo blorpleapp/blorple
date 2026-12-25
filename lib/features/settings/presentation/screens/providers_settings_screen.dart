@@ -572,7 +572,11 @@ class _ProvidersSettingsScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.settingsProvidersLocalApiStartFailed('$error')),
+          content: Text(
+            l10n.settingsProvidersLocalApiStartFailed(
+              error is StateError ? error.message : '$error',
+            ),
+          ),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
@@ -781,7 +785,8 @@ class _ProvidersSettingsScreenState
           ),
         ],
       ),
-      body: ListView(
+      body: AppBarFade(
+          child: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
           LiquidGlassDetachedAppBar.bodyInset(context) + 12,
@@ -1067,7 +1072,7 @@ class _ProvidersSettingsScreenState
           _SectionHeading(title: l10n.settingsProvidersLocalApiSection),
           _buildLocalApiCard(context, localApiServer, toggleStyle),
         ],
-      ),
+      )),
     );
   }
 

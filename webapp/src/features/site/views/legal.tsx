@@ -259,7 +259,8 @@ export function PrivacyPage() {
                     </th>
                     <td>
                       Model catalog downloads, optional web search, skill
-                      imports, update checks (on by default, can be turned off), and user-configured
+                      imports, update checks (on by default, can be turned off; not in
+                      the Google Play version), and user-configured
                       Ollama/OpenAI endpoints.
                     </td>
                     <td>
@@ -472,7 +473,10 @@ export function PrivacyPage() {
                   </tr>
                   <tr>
                     <th scope="row">Skills &amp; update checks</th>
-                    <td>GitHub (update check on by default; skills opt-in)</td>
+                    <td>
+                      GitHub (update check on by default; skills opt-in). Neither is
+                      in the Google Play version.
+                    </td>
                     <td>
                       Skill URL you provide or release manifest check against{' '}
                       <code>blorpleapp/blorple</code>.

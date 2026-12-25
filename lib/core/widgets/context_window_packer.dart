@@ -99,7 +99,8 @@ List<ContextBlockItem> buildLiveContextBlocks({
   for (var i = 0; i < messages.length; i++) {
     final m = messages[i];
     if (i == lastUserIdx) continue;
-    historyTokens += est(m.content) + est(m.thinkingContent ?? '');
+    // Thinking is not sent again, so it takes no room.
+    historyTokens += est(m.content);
     if (m.attachments != null) {
       for (final a in m.attachments!) {
         chunkTokens += est(a.content);

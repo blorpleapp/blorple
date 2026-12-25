@@ -1943,6 +1943,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ragOcrConfidenceUnavailable => 'ページごとの OCR 信頼度は報告されませんでした。';
 
   @override
+  String ragPagesWithoutTextCount(int count) {
+    return 'テキストなし $count ページ';
+  }
+
+  @override
+  String get personaGreeting => '最初のあいさつ';
+
+  @override
+  String get characterCardTooLarge => 'このカードは 8 MB を超えています。';
+
+  @override
+  String get characterCardNotInPicture =>
+      'この画像にはキャラクターが含まれていません。スクリーンショットや圧縮したコピーではなく、元の PNG を使ってください。';
+
+  @override
+  String get characterCardNotACard => 'このファイルはキャラクターカードではありません。';
+
+  @override
+  String get characterCardNoName => 'このカードにはキャラクター名がありません。';
+
+  @override
+  String ragPagesWithoutText(String pages) {
+    return 'テキストのないページ: $pages';
+  }
+
+  @override
   String get ragIndexingCancelled => 'ドキュメントのインデックス作成をキャンセルしました。';
 
   @override
@@ -2176,6 +2202,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get ragConnectionsWaiting => '次の返信のあとに始まります';
+
+  @override
   String get ragConnectionsNeedModel => 'この端末にあるチャットモデルが必要です';
 
   @override
@@ -2215,10 +2244,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get voiceSampleSentence => 'Blorpleはこのように返信を読み上げます。';
 
   @override
-  String get providerInputPriceLabel => '入力100万トークンあたりの価格（USD・任意）';
+  String get providerInputPriceLabel => '入力 100万トークンの価格 (USD)';
 
   @override
-  String get providerOutputPriceLabel => '出力100万トークンあたりの価格（USD・任意）';
+  String get providerOutputPriceLabel => '出力 100万トークンの価格 (USD)';
 
   @override
   String get providerPriceInvalidError => '0以上の有効な価格を入力してください。';
@@ -2879,9 +2908,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsEnhancerPromptNote =>
       'このプロンプトは最適な結果になるよう調整されています。一定の品質を保つため編集は無効になっています。';
-
-  @override
-  String get settingsKnowledgeSearchTitle => '知識と検索';
 
   @override
   String get settingsKnowledgeBase => '知識ベース';
@@ -4448,6 +4474,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSystemTitle => 'システム、ベンチマーク、更新';
 
   @override
+  String get settingsSystemPlayTitle => 'システムとベンチマーク';
+
+  @override
   String get settingsBuyCoffee => 'コーヒーをおごる';
 
   @override
@@ -4485,4 +4514,96 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get modelRetiredFormat => '古い形式';
+
+  @override
+  String get memoriesTitle => 'メモリ';
+
+  @override
+  String get memoriesAuto => 'チャットの内容を覚える';
+
+  @override
+  String get memoriesAdd => 'メモリを追加';
+
+  @override
+  String get memoriesEmpty => 'メモリはまだありません';
+
+  @override
+  String get memoriesFact => '覚える内容';
+
+  @override
+  String get memoriesCategory => 'カテゴリ';
+
+  @override
+  String get memoriesAll => 'すべて';
+
+  @override
+  String get memoriesTypeFact => '個人情報';
+
+  @override
+  String get memoriesTypePreference => '好み';
+
+  @override
+  String get memoriesTypeProject => 'プロジェクト';
+
+  @override
+  String get memoriesTypePerson => '人物';
+
+  @override
+  String get memoriesTypeGoal => '目標';
+
+  @override
+  String get memoriesTypeStyle => '文体';
+
+  @override
+  String get memoriesTypeInstruction => '指示';
+
+  @override
+  String get memoriesDelete => '削除';
+
+  @override
+  String get compareModelsTitle => 'モデルを比較';
+
+  @override
+  String get compareModelsNeedTwo => '比較するにはモデルがもう1つ必要です';
+
+  @override
+  String get compareModelsPrompt => '両方への質問';
+
+  @override
+  String get compareModelsFirst => '1つ目のモデル';
+
+  @override
+  String get compareModelsSecond => '2つ目のモデル';
+
+  @override
+  String get compareModelsRun => '比較';
+
+  @override
+  String get compareModelsUse => 'チャットで使う';
+
+  @override
+  String get compareModelsNoText => '返信なし';
+
+  @override
+  String compareModelsSeconds(String seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String compareModelsSpeed(String speed) {
+    return '$speed トークン/秒';
+  }
+
+  @override
+  String compareModelsTokens(int count) {
+    return '$count トークン';
+  }
+
+  @override
+  String compareModelsFailed(String error) {
+    return '失敗しました: $error';
+  }
+
+  @override
+  String get whatsNewTour => '新機能ツアー';
 }

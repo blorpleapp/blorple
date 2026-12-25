@@ -28,6 +28,13 @@ void main() {
   for (final route in accessibilityRoutes) {
     testWidgets('$route: everything fits, is big enough and has a name',
         (tester) async {
+      // Icons in a row under a reply only get the full width for a screen
+      // reader (TapTarget.inRow).
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(accessibleNavigation: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
       await harness.check(tester, route, AppTheme.lightTheme, [
         androidTapTargetGuideline,
         labeledTapTargetGuideline,

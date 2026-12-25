@@ -54,7 +54,8 @@ class _PersonaManagementScreenState
           ),
         ],
       ),
-      body: ValueListenableBuilder(
+      body: AppBarFade(
+          child: ValueListenableBuilder(
         valueListenable: storage.personaBoxListenable,
         builder: (context, box, child) {
           final personas = storage.getPersonas();
@@ -244,7 +245,7 @@ class _PersonaManagementScreenState
             },
           );
         },
-      ),
+      )),
     );
   }
 
@@ -262,10 +263,17 @@ class _PersonaManagementScreenState
 
     final parsed = const CharacterCardParser().parseBytes(bytes);
     if (parsed == null) {
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text(
-            'Could not read a valid Character Card V1/V2 from this file.',
+          content: Text(
+            switch (const CharacterCardParser().problemWith(bytes)) {
+              CharacterCardProblem.tooLarge => l10n.characterCardTooLarge,
+              CharacterCardProblem.noCardInPicture =>
+                l10n.characterCardNotInPicture,
+              CharacterCardProblem.notACard => l10n.characterCardNotACard,
+              CharacterCardProblem.noName => l10n.characterCardNoName,
+            },
           ),
           backgroundColor: Theme.of(context).colorScheme.error,
           behavior: SnackBarBehavior.floating,
@@ -395,6 +403,9 @@ class _PersonaManagementScreenState
     final promptController = TextEditingController(
       text: persona?.systemPrompt ?? '',
     );
+    final greetingController = TextEditingController(
+      text: persona?.greeting ?? '',
+    );
     double temp = persona?.temperature ?? 0.7;
     const avatars = AvatarIdentityService();
     final storage = ref.read(storageServiceProvider);
@@ -512,6 +523,20 @@ class _PersonaManagementScreenState
                       labelText: 'System Instructions (Prompt)',
                       hintText:
                           'Describe how this persona should behave and answer...',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  TextField(
+                    controller: greetingController,
+                    textCapitalization: TextCapitalization.sentences,
+                    maxLines: 3,
+                    minLines: 1,
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context).personaGreeting,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
@@ -651,6 +676,7 @@ class _PersonaManagementScreenState
                           return;
                         }
 
+                        final greeting = greetingController.text.trim();
                         final updated = ChatPersona(
                           id: persona?.id ?? const Uuid().v4(),
                           name: nameController.text.trim(),
@@ -662,6 +688,7 @@ class _PersonaManagementScreenState
                           lorebookIds: List<String>.unmodifiable(
                             linkedLorebookIds,
                           ),
+                          greeting: greeting.isEmpty ? null : greeting,
                         );
 
                         HapticFeedback.heavyImpact();

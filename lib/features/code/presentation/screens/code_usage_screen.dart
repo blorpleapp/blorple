@@ -124,7 +124,6 @@ class _CodeUsageScreenState extends ConsumerState<CodeUsageScreen> {
     }
 
     return EdgeFade(
-      top: 12,
       bottom: 24,
       child: RefreshIndicator(
         onRefresh: () => _refresh(force: true),

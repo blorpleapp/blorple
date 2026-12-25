@@ -36,6 +36,9 @@ class MessageCitation {
         sourceType = sourceTypeNotice,
         memoryType = null;
 
+  /// The [memoryType] of what an earlier chat was about.
+  static const String chatSummaryType = 'Chat summary';
+
   final String filename;
   final String excerpt;
   final String? documentId;
@@ -48,12 +51,14 @@ class MessageCitation {
   final String? memoryType;
 
   bool get isMemory => sourceType == sourceTypeMemory;
+  bool get isChatSummary => isMemory && memoryType == chatSummaryType;
   bool get isNotice => sourceType == sourceTypeNotice;
 
   /// Short label for a chip, e.g. `report.pdf, p. 3`,
   /// `guide.md · Setup > Android`, `sales.csv, rows 1-20`, or
   /// `Memory · Preference`.
   String get label {
+    if (isChatSummary) return 'Earlier chat · $filename';
     if (isMemory) {
       if (memoryType != null && memoryType!.isNotEmpty) {
         return 'Memory · $memoryType';
@@ -74,6 +79,7 @@ class MessageCitation {
 
   /// Detail subtitle shown in the citation bottom sheet.
   String? get locationDetail {
+    if (isChatSummary) return 'Earlier chat';
     if (isMemory) {
       return memoryType != null && memoryType!.isNotEmpty
           ? 'Saved memory · $memoryType'

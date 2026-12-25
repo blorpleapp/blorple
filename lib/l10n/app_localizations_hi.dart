@@ -1978,6 +1978,32 @@ class AppLocalizationsHi extends AppLocalizations {
       'प्रति-पृष्ठ OCR विश्वास स्तर उपलब्ध नहीं था।';
 
   @override
+  String ragPagesWithoutTextCount(int count) {
+    return '$count बिना टेक्स्ट';
+  }
+
+  @override
+  String get personaGreeting => 'अभिवादन';
+
+  @override
+  String get characterCardTooLarge => 'यह कार्ड 8 MB से बड़ा है।';
+
+  @override
+  String get characterCardNotInPicture =>
+      'इस चित्र में कोई पात्र नहीं है। स्क्रीनशॉट या छोटी की गई प्रति नहीं, मूल PNG चुनें।';
+
+  @override
+  String get characterCardNotACard => 'यह फ़ाइल कैरेक्टर कार्ड नहीं है।';
+
+  @override
+  String get characterCardNoName => 'इस कार्ड में पात्र का नाम नहीं है।';
+
+  @override
+  String ragPagesWithoutText(String pages) {
+    return 'बिना टेक्स्ट वाले पृष्ठ: $pages';
+  }
+
+  @override
   String get ragIndexingCancelled => 'दस्तावेज़ इंडेक्सिंग रद्द की गई।';
 
   @override
@@ -2217,6 +2243,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String ragConnectionsFull(int count) {
     return '$count कनेक्शन (सीमा पूरी)';
   }
+
+  @override
+  String get ragConnectionsWaiting => 'अगले जवाब के बाद शुरू होगा';
 
   @override
   String get ragConnectionsNeedModel => 'इस डिवाइस पर मौजूद चैट मॉडल चाहिए';
@@ -2945,9 +2974,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get settingsEnhancerPromptNote =>
       'यह प्रॉम्प्ट सर्वोत्तम परिणामों के लिए अनुकूलित है। लगातार गुणवत्ता बनाए रखने के लिए संपादन अक्षम है।';
-
-  @override
-  String get settingsKnowledgeSearchTitle => 'ज्ञान और खोज';
 
   @override
   String get settingsKnowledgeBase => 'ज्ञान आधार';
@@ -4562,6 +4588,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsSystemTitle => 'सिस्टम, बेंचमार्क और अपडेट';
 
   @override
+  String get settingsSystemPlayTitle => 'सिस्टम और बेंचमार्क';
+
+  @override
   String get settingsBuyCoffee => 'मुझे एक कॉफ़ी पिलाएँ';
 
   @override
@@ -4600,4 +4629,96 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get modelRetiredFormat => 'पुराना फ़ॉर्मैट';
+
+  @override
+  String get memoriesTitle => 'स्मृतियाँ';
+
+  @override
+  String get memoriesAuto => 'चैट से तथ्य याद रखें';
+
+  @override
+  String get memoriesAdd => 'स्मृति जोड़ें';
+
+  @override
+  String get memoriesEmpty => 'अभी कोई स्मृति नहीं';
+
+  @override
+  String get memoriesFact => 'क्या याद रखना है';
+
+  @override
+  String get memoriesCategory => 'श्रेणी';
+
+  @override
+  String get memoriesAll => 'सभी';
+
+  @override
+  String get memoriesTypeFact => 'निजी तथ्य';
+
+  @override
+  String get memoriesTypePreference => 'पसंद';
+
+  @override
+  String get memoriesTypeProject => 'प्रोजेक्ट';
+
+  @override
+  String get memoriesTypePerson => 'व्यक्ति';
+
+  @override
+  String get memoriesTypeGoal => 'लक्ष्य';
+
+  @override
+  String get memoriesTypeStyle => 'लेखन शैली';
+
+  @override
+  String get memoriesTypeInstruction => 'निर्देश';
+
+  @override
+  String get memoriesDelete => 'हटाएँ';
+
+  @override
+  String get compareModelsTitle => 'मॉडलों की तुलना करें';
+
+  @override
+  String get compareModelsNeedTwo => 'तुलना के लिए दूसरा मॉडल जोड़ें';
+
+  @override
+  String get compareModelsPrompt => 'दोनों के लिए सवाल';
+
+  @override
+  String get compareModelsFirst => 'पहला मॉडल';
+
+  @override
+  String get compareModelsSecond => 'दूसरा मॉडल';
+
+  @override
+  String get compareModelsRun => 'तुलना करें';
+
+  @override
+  String get compareModelsUse => 'चैट में इस्तेमाल करें';
+
+  @override
+  String get compareModelsNoText => 'कोई जवाब नहीं';
+
+  @override
+  String compareModelsSeconds(String seconds) {
+    return '$seconds से.';
+  }
+
+  @override
+  String compareModelsSpeed(String speed) {
+    return '$speed टोकन/से.';
+  }
+
+  @override
+  String compareModelsTokens(int count) {
+    return '$count टोकन';
+  }
+
+  @override
+  String compareModelsFailed(String error) {
+    return 'काम नहीं किया: $error';
+  }
+
+  @override
+  String get whatsNewTour => 'नई सुविधाओं का टूर';
 }

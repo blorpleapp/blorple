@@ -18,7 +18,7 @@ To cover a new widget, add it to `_surfaces` in `test/accessibility/accessibilit
 
 ## Built in
 
-- `TapTarget` gives a control that looks smaller a touch area of 48 x 48 dp without changing its look. The app bar, switches, segmented controls, buttons, sliders and the actions under a reply use it.
+- `TapTarget` gives a control that looks smaller a touch area of 48 x 48 dp without changing its look. The app bar, switches, segmented controls, buttons and sliders use it. The actions under a reply sit closer together, at 32 x 48 dp, and get the full 48 x 48 dp when a screen reader is on.
 - Sliders and number steppers are one control for a screen reader: it reads the value, and a swipe up or down changes it.
 - The guided tour hides the screen behind it from a screen reader, so only the current step is read.
 - The thermal notice and other banners are announced as live regions (`AppBanner(liveRegion: true)`).

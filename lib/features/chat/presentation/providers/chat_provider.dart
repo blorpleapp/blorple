@@ -228,6 +228,12 @@ class ChatState {
   /// When true, this chat lives only in memory and writes nothing to storage.
   final bool isTemporary;
 
+  /// True until the person has sent something. The chat may already show the
+  /// greeting of its persona.
+  bool get isUnsent =>
+      currentSessionId == null &&
+      messages.every((message) => message.role == 'assistant');
+
   ChatState({
     required this.messages,
     required this.isGenerating,
@@ -580,6 +586,22 @@ class ChatNotifier extends Notifier<ChatState> {
     if (persona.modelId != null) {
       setModel(persona.modelId!);
     }
+    if (state.isUnsent) {
+      state = state.copyWith(messages: _greetingOf(persona));
+    }
+  }
+
+  List<ChatMessage> _greetingOf(ChatPersona? persona) {
+    final greeting = persona?.greeting?.trim() ?? '';
+    return [
+      if (greeting.isNotEmpty)
+        ChatMessage(
+          role: 'assistant',
+          content: greeting,
+          timestamp: DateTime.now(),
+          avatarSeed: persona!.avatarSeed,
+        ),
+    ];
   }
 
   /// The PixelOrb seed of the persona answering now, so a reply keeps the look
@@ -791,6 +813,31 @@ class ChatNotifier extends Notifier<ChatState> {
     } catch (_) {}
   }
 
+  /// The steps of a reply that ended early, or null without any. A finished
+  /// step stays as it was, since what it did is done. One still open is shown
+  /// as cancelled.
+  static List<String>? _stoppedToolCalls(
+    List<ToolCallRecord> calls,
+  ) {
+    if (calls.isEmpty) return null;
+    return [
+      for (final call in calls)
+        (call.status == ToolCallStatus.running ||
+                    call.status == ToolCallStatus.awaitingConfirmation
+                ? call.copyWith(
+                    status: ToolCallStatus.cancelled,
+                    humanSummary: ToolCallRecord.buildHumanSummary(
+                      call.toolName,
+                      call.arguments,
+                      status: ToolCallStatus.cancelled,
+                      appName: call.appName,
+                    ),
+                  )
+                : call)
+            .encode(),
+    ];
+  }
+
   /// Stops the reply being written before another chat opens. What it wrote
   /// so far stays in its own chat, and nothing it does later reaches the
   /// chat opened next.
@@ -825,26 +872,7 @@ class ChatNotifier extends Notifier<ChatState> {
             timestamp: DateTime.now(),
             thinkingContent: thinking.isEmpty ? null : thinking,
             avatarSeed: activeAvatarSeed,
-            toolCalls: left.activeToolCalls.isEmpty
-                ? null
-                : [
-                    for (final call in left.activeToolCalls)
-                      (call.status == ToolCallStatus.running ||
-                                  call.status ==
-                                      ToolCallStatus.awaitingConfirmation
-                              ? call.copyWith(
-                                  status: ToolCallStatus.cancelled,
-                                  humanSummary:
-                                      ToolCallRecord.buildHumanSummary(
-                                    call.toolName,
-                                    call.arguments,
-                                    status: ToolCallStatus.cancelled,
-                                    appName: call.appName,
-                                  ),
-                                )
-                              : call)
-                          .encode(),
-                  ],
+            toolCalls: _stoppedToolCalls(left.activeToolCalls),
           );
           final savedMessage = regen == null
               ? partial
@@ -923,7 +951,7 @@ class ChatNotifier extends Notifier<ChatState> {
     }
 
     state = ChatState(
-      messages: [],
+      messages: _greetingOf(projectPersona),
       isGenerating: false,
       currentProjectId: project?.id,
       selectedModel: modelToUse,
@@ -948,7 +976,7 @@ class ChatNotifier extends Notifier<ChatState> {
   /// Toggles temporary mode on an empty chat (before the first message).
   /// Returns true when the mode changed or already matched [temporary].
   bool setTemporaryMode(bool temporary) {
-    if (state.messages.isNotEmpty || state.isGenerating) return false;
+    if (!state.isUnsent || state.isGenerating) return false;
     if (state.isTemporary == temporary) return true;
     state = state.copyWith(
       isTemporary: temporary,
@@ -1124,7 +1152,7 @@ class ChatNotifier extends Notifier<ChatState> {
         messageIndex == null ||
         checkpoint.compactedMessageCount == 0 ||
         messageIndex < checkpoint.compactedMessageCount) {
-      await storage.deleteSetting(key);
+      await storage.deleteRollingSummary(sessionId);
     }
   }
 
@@ -1535,6 +1563,54 @@ class ChatNotifier extends Notifier<ChatState> {
 
     final buffer = StringBuffer();
     ({String modelId, ReplyFallback note})? retryOn;
+
+    // A reply that ended early keeps the words written and the steps run: a
+    // note that was saved stays saved, so the chat has to show it. [note]
+    // says why it ended. With nothing to keep, a regenerated reply goes back
+    // to the version it had, and [notice] says why on screen.
+    void keepUnfinished({
+      String? note,
+      String? notice,
+      ModelFitAssessment? fitAlert,
+      String fallbackText = '',
+    }) {
+      // Not the throttled streaming state: that can miss the last words.
+      final written = parseThinking(
+        buffer.isEmpty ? fallbackText : buffer.toString(),
+      );
+      final text = written.mainContent.trim();
+      final toolCalls = _stoppedToolCalls(state.activeToolCalls);
+      final regenerating = replacingMessage != null && originalMessages != null;
+      if (text.isEmpty && toolCalls == null && (note == null || regenerating)) {
+        emit(state.copyWith(
+          messages: restoredMessages(state.messages),
+          replyNotice: notice ?? state.replyNotice,
+          modelFitAlert: fitAlert ?? state.modelFitAlert,
+        ));
+        return;
+      }
+      emit(state.copyWith(
+        messages: [
+          ...state.messages,
+          wrapAssistantMessage(
+            ChatMessage(
+              role: 'assistant',
+              content: [
+                if (text.isNotEmpty) text,
+                if (note != null) note,
+              ].join('\n\n'),
+              timestamp: DateTime.now(),
+              thinkingContent:
+                  written.thinking.isEmpty ? null : written.thinking,
+              avatarSeed: activeAvatarSeed,
+              toolCalls: toolCalls,
+            ),
+          ),
+        ],
+        modelFitAlert: fitAlert ?? state.modelFitAlert,
+      ));
+    }
+
     RemoteUsage? replyRemoteUsage;
     var diagnosticOutcome = ChatDiagnosticOutcome.completed;
     Object? diagnosticError;
@@ -1588,6 +1664,8 @@ class ChatNotifier extends Notifier<ChatState> {
       final messages = <ChatRequestMessage>[];
       for (int i = 0; i < baseMessages.length; i++) {
         final m = baseMessages[i];
+        // A reply stopped after its steps, before a word of text.
+        if (m.role == 'assistant' && m.content.isEmpty) continue;
         messages.add(
           ChatRequestMessage(
             role: m.role,
@@ -1653,6 +1731,7 @@ class ChatNotifier extends Notifier<ChatState> {
                         ? null
                         : activeProject.documentIds.toSet(),
                 chatModelId: selectedModel,
+                currentChatId: conversationId,
               );
           ragAttempted = true;
           documentContext = retrieved.promptContext;
@@ -1710,7 +1789,8 @@ class ChatNotifier extends Notifier<ChatState> {
 
       final request = ChatRequest(
         modelId: selectedModel,
-        messages: messages,
+        messages:
+            replyCitations.isEmpty ? messages : withoutEarlierAsks(messages),
         systemPrompt: resolvedSystemPrompt,
         temperature:
             resolvedSampler.temperature ?? SamplerSettings.defaultTemperature,
@@ -1742,7 +1822,12 @@ class ChatNotifier extends Notifier<ChatState> {
       }
 
       String? runtimeContext;
-      if (permissionStore.isRuntimeContextEnabled && !intent.chitChat) {
+      final documentsAnswer = isLocalModel &&
+          replyCitations.isNotEmpty &&
+          !TurnIntentClassifier.dependsOnToday(lastUserText);
+      if (permissionStore.isRuntimeContextEnabled &&
+          !intent.chitChat &&
+          !documentsAnswer) {
         try {
           final snap = await ref.read(deviceTelemetryServiceProvider).collect();
           runtimeContext = snap.formatRuntimeContext(
@@ -1777,17 +1862,20 @@ class ChatNotifier extends Notifier<ChatState> {
         strictOffline: strictOffline,
         dynamicNetworkToolIds: mcpToolIds,
       );
-      var hasFolder = false;
+      var folders = const <ConnectedFolder>[];
       if (permittedTools.any(FolderConnectorService.toolIds.contains) &&
           !state.offConnectors.contains(FolderConnectorService.chatId)) {
         try {
-          final folders = await ref.read(folderConnectorServiceProvider).list();
-          hasFolder = folders.any((folder) => folder.available);
+          folders = [
+            for (final folder
+                in await ref.read(folderConnectorServiceProvider).list())
+              if (folder.available) folder,
+          ];
         } catch (_) {
           // The reply goes on without the folder tools.
         }
       }
-      if (!hasFolder) {
+      if (folders.isEmpty) {
         permittedTools.removeAll(FolderConnectorService.toolIds);
       }
       // Say so when what the message needs is switched off here. A question
@@ -1799,6 +1887,8 @@ class ChatNotifier extends Notifier<ChatState> {
           !intent.tools.any(permittedTools.contains)) {
         for (final id in intent.tools) {
           if (!ToolCatalog.byId.containsKey(id)) continue;
+          // The documents were searched for this message, tool or not.
+          if (ragAttempted && id == 'local_rag_search') continue;
           final isWeb = ToolPermissionStore.webSearchToolIds.contains(id);
           final off = isWeb
               ? !state.useWebSearch && !strictOffline
@@ -1827,8 +1917,9 @@ class ChatNotifier extends Notifier<ChatState> {
       // SKILL.md skills exist, expose `load_skill` for progressive disclosure.
       // Connected MCP server tools are also available on non-chitchat turns
       // (always gated by ToolPermissionStore & Strict Offline).
-      // On-device models are offered connectors and skills only when a recent
-      // message asks for them: a small model calls whatever it is given.
+      // On-device models are offered connectors, folders and skills only when
+      // a recent message asks for them: a small model calls whatever it is
+      // given.
       final recentAsks = request.messages
           .where((message) => message.role == 'user')
           .map((message) => message.content)
@@ -1863,9 +1954,30 @@ class ChatNotifier extends Notifier<ChatState> {
               ...ToolSelector.forOnDevice(recentAsks, mcpTools),
             }
           : {for (final tool in mcpTools) tool.id};
+      final askedFolders = !isLocalModel ||
+          FolderConnectorService.isAskedFor(
+            recentAsks.join('\n'),
+            folders,
+            documentsSearched: replyCitations.isNotEmpty,
+          );
+      // The Knowledge Base was searched for this message already. A second
+      // search costs an on-device model a whole extra round.
+      // The same goes for a message that names a folder: a small model picks
+      // the wrong one of two searches.
+      final namesFolder = isLocalModel &&
+          permittedTools.contains('folder_search') &&
+          folders.isNotEmpty &&
+          FolderConnectorService.isAskedFor(
+            recentAsks.take(1).join(),
+            folders,
+            documentsSearched: true,
+          );
+      final wanted = isLocalModel && (ragAttempted || namesFolder)
+          ? intent.tools.difference(const {'local_rag_search'})
+          : intent.tools;
       final allowedTools = <String>{
         for (final id in permittedTools)
-          if (intent.tools.contains(id) ||
+          if (wanted.contains(id) ||
               (effectiveUseWebSearch &&
                   intent.wantsWeb &&
                   ToolPermissionStore.webSearchToolIds.contains(id)) ||
@@ -1874,7 +1986,8 @@ class ChatNotifier extends Notifier<ChatState> {
                   !intent.chitChat &&
                   effectiveUseTools) ||
               ((askedMcpTools.contains(id) ||
-                      FolderConnectorService.toolIds.contains(id)) &&
+                      (askedFolders &&
+                          FolderConnectorService.toolIds.contains(id))) &&
                   !intent.chitChat &&
                   effectiveUseTools))
             id,
@@ -2241,7 +2354,10 @@ class ChatNotifier extends Notifier<ChatState> {
         }
       }
 
-      if (!live()) throw const GenerationCancelledError();
+      // A stopped engine may also just end its stream.
+      if (!live() || cancellation.isCancelled) {
+        throw const GenerationCancelledError();
+      }
       final finalRaw = buffer.toString();
       final finalResult = parseThinking(finalRaw);
       final finalThinking = finalResult.thinking;
@@ -2354,99 +2470,26 @@ class ChatNotifier extends Notifier<ChatState> {
       diagnosticOutcome = live() && _thermalStopped
           ? ChatDiagnosticOutcome.thermalStop
           : ChatDiagnosticOutcome.cancelled;
-      // User cancellation does not create a message. A stop caused by heat
-      // does, so the person knows why the reply ended. When regenerating,
-      // restore the previous active version if nothing was written.
+      // Only a stop caused by heat says why: the person pressed Stop.
       if (live() && _thermalStopped) {
-        if (replacingMessage != null &&
-            originalMessages != null &&
-            buffer.toString().trim().isEmpty) {
-          emit(state.copyWith(
-            messages: originalMessages,
-            replyNotice: thermalStopMessage,
-          ));
-        } else {
-          emit(state.copyWith(messages: [
-            ...state.messages,
-            wrapAssistantMessage(
-              ChatMessage(
-                role: 'assistant',
-                content: '🌡️ $thermalStopMessage',
-                timestamp: DateTime.now(),
-              ),
-            ),
-          ]));
-        }
-      } else if (live() &&
-          replacingMessage != null &&
-          originalMessages != null) {
-        emit(state.copyWith(messages: originalMessages));
+        keepUnfinished(
+          note: '🌡️ $thermalStopMessage',
+          notice: thermalStopMessage,
+        );
+      } else {
+        keepUnfinished();
       }
     } on ReplyBudgetExceededError catch (e) {
       if (speechStreamStarted) ttsNotifier?.finishStream(replySpeechId);
       diagnosticOutcome = ChatDiagnosticOutcome.budgetStop;
-      // Not the throttled streaming state: that can miss the last words.
-      final partial = parseThinking(buffer.toString());
-      final text = partial.mainContent.trim();
-      if (replacingMessage != null &&
-          originalMessages != null &&
-          text.isEmpty) {
-        emit(state.copyWith(
-          messages: originalMessages,
-          replyNotice: e.message,
-        ));
-      } else {
-        emit(state.copyWith(messages: [
-          ...state.messages,
-          wrapAssistantMessage(
-            ChatMessage(
-              role: 'assistant',
-              content:
-                  [if (text.isNotEmpty) text, '⏱️ ${e.message}'].join('\n\n'),
-              timestamp: DateTime.now(),
-              thinkingContent:
-                  partial.thinking.isNotEmpty ? partial.thinking : null,
-              avatarSeed: activeAvatarSeed,
-              toolCalls: state.activeToolCalls.isEmpty
-                  ? null
-                  : [for (final r in state.activeToolCalls) r.encode()],
-            ),
-          ),
-        ]));
-      }
+      keepUnfinished(note: '⏱️ ${e.message}', notice: e.message);
     } on ContextExhaustedError catch (e) {
       if (speechStreamStarted) ttsNotifier?.finishStream(replySpeechId);
       diagnosticOutcome = ChatDiagnosticOutcome.error;
       diagnosticError = e;
-      // Preserve any partial reply that already streamed (PocketPal pattern)
-      // and surface the actionable Raise Context banner.
-      final streamedPartial = state.streamingContent.trim().isNotEmpty
-          ? state.streamingContent
-          : parseThinking(e.partialOutput).mainContent;
-      final streamedThinking = state.streamingThinkingContent.trim();
-      final List<ChatMessage> nextMessages;
-      if (streamedPartial.isNotEmpty) {
-        nextMessages = [
-          ...state.messages,
-          wrapAssistantMessage(
-            ChatMessage(
-              role: 'assistant',
-              content: streamedPartial,
-              timestamp: DateTime.now(),
-              thinkingContent:
-                  streamedThinking.isNotEmpty ? streamedThinking : null,
-              avatarSeed: activeAvatarSeed,
-              toolCalls: state.activeToolCalls.isEmpty
-                  ? null
-                  : [for (final r in state.activeToolCalls) r.encode()],
-            ),
-          ),
-        ];
-      } else {
-        nextMessages = restoredMessages(state.messages);
-      }
+      // Keep what was written and show the banner to raise the context.
+      keepUnfinished(fallbackText: e.partialOutput);
       emit(state.copyWith(
-        messages: nextMessages,
         contextFullPrompt: true,
         contextFullReason: e.message,
       ));
@@ -2454,8 +2497,8 @@ class ChatNotifier extends Notifier<ChatState> {
       if (speechStreamStarted) unawaited(ttsNotifier?.stop());
       diagnosticOutcome = ChatDiagnosticOutcome.error;
       diagnosticError = e;
+      keepUnfinished();
       emit(state.copyWith(
-        messages: restoredMessages(state.messages),
         contextFullPrompt: true,
         contextFullReason: e.message,
       ));
@@ -2466,31 +2509,10 @@ class ChatNotifier extends Notifier<ChatState> {
       retryOn = await _fallbackFor(e, selectedModel, baseMessages);
       if (!live() || cancellation.isCancelled) {
         retryOn = null;
+        keepUnfinished();
       } else if (retryOn == null) {
-        // Not the throttled streaming state: that can miss the last words.
-        final partial = parseThinking(buffer.toString());
-        final text = partial.mainContent.trim();
-        if (replacingMessage != null && originalMessages != null) {
-          emit(state.copyWith(
-            messages: originalMessages,
-            replyNotice: friendlyInferenceError(e),
-          ));
-        } else {
-          emit(state.copyWith(messages: [
-            ...state.messages,
-            ChatMessage(
-              role: 'assistant',
-              content: [
-                if (text.isNotEmpty) text,
-                '⚠️ ${friendlyInferenceError(e)}',
-              ].join('\n\n'),
-              timestamp: DateTime.now(),
-              thinkingContent:
-                  partial.thinking.isNotEmpty ? partial.thinking : null,
-              avatarSeed: activeAvatarSeed,
-            ),
-          ]));
-        }
+        final reason = friendlyInferenceError(e);
+        keepUnfinished(note: '⚠️ $reason', notice: reason);
       }
     } catch (e) {
       if (speechStreamStarted) unawaited(ttsNotifier?.stop());
@@ -2525,23 +2547,12 @@ class ChatNotifier extends Notifier<ChatState> {
           // Best-effort hardware recommendation popup.
         }
       }
-      if (replacingMessage != null && originalMessages != null) {
-        emit(state.copyWith(
-          messages: originalMessages,
-          modelFitAlert: fitAlert,
-          replyNotice: fitAlert == null ? friendlyInferenceError(e) : null,
-        ));
-      } else {
-        final errorMessage = ChatMessage(
-          role: 'assistant',
-          content: '⚠️ ${friendlyInferenceError(e)}',
-          timestamp: DateTime.now(),
-        );
-        emit(state.copyWith(
-          messages: [...state.messages, errorMessage],
-          modelFitAlert: fitAlert,
-        ));
-      }
+      final reason = friendlyInferenceError(e);
+      keepUnfinished(
+        note: '⚠️ $reason',
+        notice: fitAlert == null ? reason : null,
+        fitAlert: fitAlert,
+      );
     } finally {
       replyDone.complete();
       unawaited(replyLease?.release());
@@ -2561,6 +2572,14 @@ class ChatNotifier extends Notifier<ChatState> {
         );
         _activeCancellation = null;
         _activeRegenContext = null;
+        if (isLocalModel &&
+            ref.read(storageServiceProvider).getSetting(
+                      AppConstants.ragConnectionsEnabledKey,
+                      defaultValue: false,
+                    ) ==
+                true) {
+          ref.read(ragServiceProvider).resumeConnectionsAfterReply();
+        }
         if (replyStore != null) {
           unawaited(replyStore.clear());
         }
@@ -2979,7 +2998,7 @@ class ChatNotifier extends Notifier<ChatState> {
   /// Saves [snapshot], or the open chat when left out.
   Future<void> _saveSession([ChatState? snapshot]) async {
     final chat = snapshot ?? state;
-    if (chat.isTemporary || chat.messages.isEmpty) return;
+    if (chat.isTemporary || chat.isUnsent) return;
 
     final storage = ref.read(storageServiceProvider);
     final id = chat.currentSessionId ?? const Uuid().v4();

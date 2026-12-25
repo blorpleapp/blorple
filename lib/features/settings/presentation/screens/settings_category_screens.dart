@@ -42,7 +42,8 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
         title: l10n.settingsPromptsTemplatesTitle,
         onBack: () => Navigator.pop(context),
       ),
-      body: ListView(
+      body: AppBarFade(
+          child: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
           LiquidGlassDetachedAppBar.bodyInset(context) + 12,
@@ -224,7 +225,7 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -311,62 +312,6 @@ class PromptsTemplatesSettingsScreen extends ConsumerWidget {
 typedef ModelsInferenceSettingsScreen = ProvidersSettingsScreen;
 
 // ==========================================
-// 3. KNOWLEDGE & SEARCH SETTINGS SCREEN
-// ==========================================
-class KnowledgeSearchSettingsScreen extends ConsumerStatefulWidget {
-  const KnowledgeSearchSettingsScreen({super.key});
-
-  @override
-  ConsumerState<KnowledgeSearchSettingsScreen> createState() =>
-      _KnowledgeSearchSettingsScreenState();
-}
-
-class _KnowledgeSearchSettingsScreenState
-    extends ConsumerState<KnowledgeSearchSettingsScreen> {
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: LiquidGlassDetachedAppBar(
-        title: l10n.settingsKnowledgeSearchTitle,
-        onBack: () => Navigator.pop(context),
-      ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          LiquidGlassDetachedAppBar.bodyInset(context) + 12,
-          16,
-          32,
-        ),
-        children: [
-          _GlassSettingsGroup(
-            children: [
-              _GlassSettingsTile(
-                title: l10n.settingsKnowledgeBase,
-                icon: AppIcons.libraryBooks,
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  context.push('/document-manager');
-                },
-              ),
-              _GlassSettingsTile(
-                title: l10n.settingsWebSearchProviders,
-                icon: AppIcons.searchRounded,
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  context.push('/settings/tool-permissions');
-                },
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ==========================================
 // 4. CHATS & DATA MANAGEMENT SCREEN
 // ==========================================
 class ChatsDataSettingsScreen extends ConsumerStatefulWidget {
@@ -392,7 +337,8 @@ class _ChatsDataSettingsScreenState
         title: l10n.settingsChatsDataTitle,
         onBack: () => Navigator.pop(context),
       ),
-      body: ListView(
+      body: AppBarFade(
+          child: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
           LiquidGlassDetachedAppBar.bodyInset(context) + 12,
@@ -490,7 +436,7 @@ class _ChatsDataSettingsScreenState
             ],
           ),
         ],
-      ),
+      )),
     );
   }
 }
@@ -593,10 +539,13 @@ class _SystemToolsSettingsScreenState
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: l10n.settingsSystemUpdatesTitle,
+        title: BuildConfig.updaterAvailable
+            ? l10n.settingsSystemUpdatesTitle
+            : l10n.settingsSystemPlayTitle,
         onBack: () => Navigator.pop(context),
       ),
-      body: ListView(
+      body: AppBarFade(
+          child: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
           LiquidGlassDetachedAppBar.bodyInset(context) + 12,
@@ -612,6 +561,14 @@ class _SystemToolsSettingsScreenState
                 onTap: () {
                   HapticFeedback.lightImpact();
                   context.push('/settings/benchmark');
+                },
+              ),
+              _GlassSettingsTile(
+                title: l10n.compareModelsTitle,
+                icon: AppIcons.compareArrowsRounded,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  context.push('/settings/model-comparison');
                 },
               ),
               _GlassSettingsTile(
@@ -661,15 +618,17 @@ class _SystemToolsSettingsScreenState
             padding: const EdgeInsets.only(left: 6, bottom: 10),
             child: Row(
               children: [
-                Text(
-                  l10n.settingsUpdatesSection,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colors.onSurface,
+                if (BuildConfig.updaterAvailable) ...[
+                  Text(
+                    l10n.settingsUpdatesSection,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colors.onSurface,
+                    ),
                   ),
-                ),
-                if (_version.isNotEmpty) ...[
                   const SizedBox(width: 8),
+                ],
+                if (_version.isNotEmpty) ...[
                   Text(
                     _version,
                     style: theme.textTheme.labelMedium?.copyWith(
@@ -680,18 +639,19 @@ class _SystemToolsSettingsScreenState
               ],
             ),
           ),
-          _GlassSettingsGroup(
-            children: [
-              LiquidGlassToggleListTile(
-                title: Text(l10n.settingsAutoCheckUpdates),
-                value: _autoUpdateEnabled,
-                onChanged: _toggleAutoUpdate,
-                secondary: AppIcon(
-                  AppIcons.update,
-                  color: colors.onSurface,
+          // Google Play updates the app there, so nothing here points to GitHub.
+          if (BuildConfig.updaterAvailable)
+            _GlassSettingsGroup(
+              children: [
+                LiquidGlassToggleListTile(
+                  title: Text(l10n.settingsAutoCheckUpdates),
+                  value: _autoUpdateEnabled,
+                  onChanged: _toggleAutoUpdate,
+                  secondary: AppIcon(
+                    AppIcons.update,
+                    color: colors.onSurface,
+                  ),
                 ),
-              ),
-              if (BuildConfig.updaterAvailable)
                 ListTile(
                   title: Text(l10n.settingsCheckUpdatesNow),
                   leading: _isCheckingForUpdates
@@ -707,28 +667,28 @@ class _SystemToolsSettingsScreenState
                   onTap:
                       _isCheckingForUpdates ? null : _checkForUpdatesManually,
                 ),
-              _GlassSettingsTile(
-                title: l10n.settingsViewReleasesGithub,
-                icon: AppIcons.openInNew,
-                onTap: () async {
-                  HapticFeedback.lightImpact();
-                  final url = Uri.parse(_updateService.getReleasesPageUrl());
-                  try {
-                    await ref
-                        .read(externalNavigationServiceProvider)
-                        .openHttpUrl(url, trigger: 'settings_releases_page');
-                  } catch (error) {
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(error.toString())),
-                    );
-                  }
-                },
-              ),
-            ],
-          ),
+                _GlassSettingsTile(
+                  title: l10n.settingsViewReleasesGithub,
+                  icon: AppIcons.openInNew,
+                  onTap: () async {
+                    HapticFeedback.lightImpact();
+                    final url = Uri.parse(_updateService.getReleasesPageUrl());
+                    try {
+                      await ref
+                          .read(externalNavigationServiceProvider)
+                          .openHttpUrl(url, trigger: 'settings_releases_page');
+                    } catch (error) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(error.toString())),
+                      );
+                    }
+                  },
+                ),
+              ],
+            ),
         ],
-      ),
+      )),
     );
   }
 }

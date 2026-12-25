@@ -7,6 +7,8 @@
 /// request calls for it.
 library;
 
+import 'inference_service.dart';
+
 class TurnIntent {
   const TurnIntent({
     required this.chitChat,
@@ -65,6 +67,9 @@ class TurnIntentClassifier {
       r'```|\b(def|class|function|import|SELECT|const|var|let)\b|[{};]\s*$',
       multiLine: true);
 
+  static final RegExp _thisDevice =
+      RegExp(r'\b(my|this) (phone|device|battery)\b', caseSensitive: false);
+
   static final Map<String, RegExp> _toolPatterns = {
     'calculator': RegExp(
       r'\d\s*[-+*/x×÷^%]\s*\d|\b(calculate|calculation|compute|sum of|square root|sqrt|percent(age)? of|how much is|what is \d)\b',
@@ -78,8 +83,13 @@ class TurnIntentClassifier {
       r'\b(battery|temperature|thermal|ram|memory usage|storage|network|wi-?fi|signal)\b',
       caseSensitive: false,
     ),
-    'notes': RegExp(r'\b(notes?|jot|write (this|it) down|save (this|that))\b',
-        caseSensitive: false),
+    // This tool only writes a note, so a question about notes must not offer it.
+    'notes': RegExp(
+      r'\b(jot|write (this|it|that) down|save (this|that)|note (this|that|it|down)|'
+      r'(make|create|write|start|take|new)\s+(\w+\s+){0,3}notes?|'
+      r'(add|save|put|keep)\b[^.?!\n]{0,80}\bnotes?)\b|^\s*note\s*:',
+      caseSensitive: false,
+    ),
     'reminders': RegExp(r'\b(remind|reminder|notify me|alert me)\b',
         caseSensitive: false),
     'clipboard': RegExp(r'\b(copy|clipboard)\b', caseSensitive: false),
@@ -182,10 +192,25 @@ class TurnIntentClassifier {
     caseSensitive: false,
   );
 
+  static final RegExp _automationWord =
+      RegExp(r'\bautomat', caseSensitive: false);
+
+  static final RegExp _aboutToday = RegExp(
+    r'\b(now|today|tonight|tomorrow|yesterday|current(ly)?|date|days?|weeks?|'
+    r'months?|years?|ago|until|left|next|upcoming|overdue|due|old|time is it)\b',
+    caseSensitive: false,
+  );
+
   static final RegExp _nonLatin = RegExp(r'[^\x00-\x7FÀ-ɏ]');
 
   /// Classifies [message]. When it is a short "yes, do it" reply,
   /// [previousUserMessage] supplies the request it confirms.
+  /// Whether answering [message] can depend on today's date or the time. A
+  /// small model that is given the clock answers "When does it run?" with it,
+  /// even when the document has the answer.
+  static bool dependsOnToday(String message) =>
+      _aboutToday.hasMatch(message) || _nonLatin.hasMatch(message);
+
   TurnIntent classify(String message, {String? previousUserMessage}) {
     final text = message.trim();
     var source = text;
@@ -221,6 +246,16 @@ class TurnIntentClassifier {
       for (final entry in _toolPatterns.entries)
         if (entry.value.hasMatch(source)) entry.key,
     };
+    // "According to my document, which Android version…" asks the document, not
+    // the phone.
+    if (tools.contains('local_rag_search') && !_thisDevice.hasMatch(source)) {
+      tools.removeAll(const {'system_info', 'device_telemetry'});
+    }
+    // "When does the pump run every morning?" asks something. It does not ask
+    // for an automation.
+    if (_howQuestion.hasMatch(source) && !_automationWord.hasMatch(source)) {
+      tools.remove('create_automation');
+    }
     final wantsWeb = _web.hasMatch(source) ||
         (source.contains('?') && source.split(RegExp(r'\s+')).length >= 4);
     String? forcedTool;
@@ -250,4 +285,26 @@ class TurnIntentClassifier {
       wantsWeb: wantsWeb,
     );
   }
+}
+
+/// [messages] without earlier turns that asked the same as the last one.
+///
+/// Someone who asks again with their documents switched on wants the documents
+/// read. A small model copies its earlier answer instead, and the copy then
+/// carries a source.
+List<ChatRequestMessage> withoutEarlierAsks(List<ChatRequestMessage> messages) {
+  String key(ChatRequestMessage message) =>
+      message.content.trim().toLowerCase();
+  final last = messages.lastIndexWhere((message) => message.role == 'user');
+  if (last < 0) return messages;
+  final asked = key(messages[last]);
+  final kept = <ChatRequestMessage>[];
+  var dropping = false;
+  for (final (index, message) in messages.indexed) {
+    if (message.role == 'user') {
+      dropping = index != last && key(message) == asked;
+    }
+    if (!dropping) kept.add(message);
+  }
+  return kept;
 }

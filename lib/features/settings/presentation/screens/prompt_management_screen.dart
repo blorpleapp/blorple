@@ -48,7 +48,8 @@ class PromptManagementScreen extends ConsumerWidget {
             ),
           ],
         ),
-        body: ValueListenableBuilder<Box<SystemPrompt>>(
+        body: AppBarFade(
+            child: ValueListenableBuilder<Box<SystemPrompt>>(
           valueListenable: storage.promptBoxListenable,
           builder: (context, box, _) {
             final prompts = box.values.toList();
@@ -167,7 +168,7 @@ class PromptManagementScreen extends ConsumerWidget {
               },
             );
           },
-        ),
+        )),
       ),
     );
   }

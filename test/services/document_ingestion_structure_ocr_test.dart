@@ -33,6 +33,12 @@ class _FakePdfPageRenderPlatform implements PdfPageRenderPlatform {
   }
 }
 
+class _RefusedOcrPlatform implements OcrPlatform {
+  @override
+  Future<Map<String, dynamic>> recognize(String imagePath) async =>
+      throw const OcrError('Text recognition is not allowed.');
+}
+
 class _PerPageOcrPlatform implements OcrPlatform {
   final Map<int, Map<String, dynamic>> responsesByPage;
   _PerPageOcrPlatform(this.responsesByPage);
@@ -256,6 +262,7 @@ The valve is under the sink. Close it in winter.
     expect(doc.ocrPageConfidences.containsKey(4), isFalse); // never fabricated
     expect(doc.ocrNeedsReviewPages, equals([3]));
     expect(doc.hasPagesNeedingReview, isTrue);
+    expect(doc.pagesWithoutText, isEmpty);
 
     final page1Chunk = chunks.firstWhere((c) => c.metadata['page'] == 1);
     final page2Chunk = chunks.firstWhere((c) => c.metadata['page'] == 2);
@@ -273,5 +280,33 @@ The valve is under the sink. Close it in winter.
 
     expect(page4Chunk.ocrConfidence, isNull);
     expect(page4Chunk.needsReview, isFalse);
+  });
+
+  test('a scan that could not be read is listed as a page without text',
+      () async {
+    final pdfFile = File('${tempDir.path}/refused.pdf');
+    await pdfFile.writeAsBytes(const [0x25, 0x50, 0x44, 0x46]);
+    final service = DocumentIngestionService(
+      pdfBackend: const _MixedPdfTextBackend([
+        'Page one has selectable typed text.',
+        '',
+      ]),
+      scannedPdfReader: ScannedPdfReader(
+        renderer: _FakePdfPageRenderPlatform(tempDir, 2),
+        ocr: _RefusedOcrPlatform(),
+        isSupported: () => true,
+      ),
+    );
+
+    final result = await service.ingestFile(pdfFile);
+    final doc = result['document'] as IngestedDocument;
+
+    expect(doc.totalChunks, 1);
+    expect(doc.metadata['ocr'], isNull);
+    expect(doc.pagesWithoutText, [2]);
+    expect(
+      IngestedDocument.fromJson(doc.toJson()).pagesWithoutText,
+      [2],
+    );
   });
 }

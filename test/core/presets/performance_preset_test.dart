@@ -135,6 +135,7 @@ class _CabinDocuments extends Fake implements RAGService {
     String? chatModelId,
     RagSearchOptions? optionsOverride,
     RagSourceFilter? sourceFilterOverride,
+    String? currentChatId,
   }) async =>
       RetrievedDocumentContext([
         DocumentSearchResult(
@@ -148,6 +149,21 @@ class _CabinDocuments extends Fake implements RAGService {
           0.9,
         ),
       ]);
+}
+
+class _NoMatchingDocuments extends Fake implements RAGService {
+  @override
+  Future<RetrievedDocumentContext> retrieveContext(
+    String query, {
+    int topK = 3,
+    String? projectId,
+    Set<String>? filterDocIds,
+    String? chatModelId,
+    RagSearchOptions? optionsOverride,
+    RagSourceFilter? sourceFilterOverride,
+    String? currentChatId,
+  }) async =>
+      const RetrievedDocumentContext([]);
 }
 
 class _RecordingLocalService implements InferenceService {
@@ -814,6 +830,51 @@ void main() {
 
       await chat.sendMessage('Set a timer for 5 minutes');
       expect(container.read(chatProvider).offToolId, 'set_timer');
+    });
+
+    test('documents that are on are never reported as off', () async {
+      const modelId = 'qwen3-0.6b-q4_k_m';
+      final recorder = _RecordingLocalService();
+      final container = ProviderContainer(
+        overrides: [
+          storageServiceProvider.overrideWithValue(_MemoryStorage()),
+          ragServiceProvider.overrideWithValue(_NoMatchingDocuments()),
+          deviceSpecServiceProvider.overrideWithValue(
+            _StaticDeviceSpecService(_profile(thermalState: 'none')),
+          ),
+          inferenceServiceFactoryProvider.overrideWithValue(
+            _TestInferenceFactory(
+              recordingLocal: recorder,
+              testLlama: LlamaCppInferenceService(),
+            ),
+          ),
+          modelManagerProvider.overrideWith(
+            () => _SeededModelManager({
+              modelId: LocalModel(
+                id: modelId,
+                name: 'Qwen3 0.6B',
+                downloadUrl: '',
+                fileSizeInBytes: 396705472,
+                localPath: '/models/$modelId/model.gguf',
+                status: DownloadStatus.downloaded,
+              ),
+            }),
+          ),
+          generationPipelineProvider.overrideWithValue(
+            GenerationPipeline(resolveInference: (_) async => recorder),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final chat = container.read(chatProvider.notifier)..setModel(modelId);
+      if (container.read(chatProvider).useTools) chat.toggleTools();
+
+      await chat.sendMessage('What does page 2 of my document say?');
+      expect(container.read(chatProvider).offToolId, 'local_rag_search');
+
+      chat.toggleRag();
+      await chat.sendMessage('What does page 2 of my document say?');
+      expect(container.read(chatProvider).offToolId, isNull);
     });
   });
 

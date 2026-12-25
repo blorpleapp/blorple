@@ -185,40 +185,46 @@ class _CodeHomeScreenState extends ConsumerState<CodeHomeScreen> {
           style: baseStyle,
         );
       }
-      return GestureDetector(
-        key: _titleKey,
-        behavior: HitTestBehavior.opaque,
-        // Only plays with the animation.
-        excludeFromSemantics: true,
-        onTap: () {
-          _puppyController.handleTitleTapped(enableHaptics: _hapticsEnabled());
-        },
-        child: AnimatedBuilder(
-          animation: _puppyController,
-          builder: (context, _) {
-            return Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < letters.length; i++)
-                  Builder(
-                    builder: (context) {
-                      final dy = _puppyController.titleY[i].x;
-                      final rotDeg = _puppyController.titleRot[i].x;
-                      final sy = (1.0 - dy * 0.032).clamp(0.78, 1.18);
-                      final sx = (1.0 + dy * 0.022).clamp(0.90, 1.14);
-                      return Transform(
-                        alignment: Alignment.bottomCenter,
-                        transform: Matrix4.identity()
-                          ..translateByDouble(0.0, dy, 0.0, 1.0)
-                          ..rotateZ(rotDeg * math.pi / 180.0)
-                          ..scaleByDouble(sx, sy, 1.0, 1.0),
-                        child: Text(letters[i], style: baseStyle),
-                      );
-                    },
-                  ),
-              ],
-            );
+      // Read as one word, not letter by letter.
+      return Semantics(
+        label: 'Code',
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: _titleKey,
+          behavior: HitTestBehavior.opaque,
+          // Only plays with the animation.
+          excludeFromSemantics: true,
+          onTap: () {
+            _puppyController.handleTitleTapped(
+                enableHaptics: _hapticsEnabled());
           },
+          child: AnimatedBuilder(
+            animation: _puppyController,
+            builder: (context, _) {
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < letters.length; i++)
+                    Builder(
+                      builder: (context) {
+                        final dy = _puppyController.titleY[i].x;
+                        final rotDeg = _puppyController.titleRot[i].x;
+                        final sy = (1.0 - dy * 0.032).clamp(0.78, 1.18);
+                        final sx = (1.0 + dy * 0.022).clamp(0.90, 1.14);
+                        return Transform(
+                          alignment: Alignment.bottomCenter,
+                          transform: Matrix4.identity()
+                            ..translateByDouble(0.0, dy, 0.0, 1.0)
+                            ..rotateZ(rotDeg * math.pi / 180.0)
+                            ..scaleByDouble(sx, sy, 1.0, 1.0),
+                          child: Text(letters[i], style: baseStyle),
+                        );
+                      },
+                    ),
+                ],
+              );
+            },
+          ),
         ),
       );
     }
@@ -519,7 +525,8 @@ class _CodeHomeScreenState extends ConsumerState<CodeHomeScreen> {
                   radius: 28,
                   density: GlassDensity.thin,
                   shadow: false,
-                  child: ListView(
+                  child: ScrollFade(
+                      child: ListView(
                     padding: const EdgeInsets.fromLTRB(18, 16, 18, 96),
                     children: [
                       // Devices section
@@ -674,53 +681,59 @@ class _CodeHomeScreenState extends ConsumerState<CodeHomeScreen> {
                                     ),
                                   )
                                 else
-                                  AnimatedBuilder(
-                                    key: _emptyPromptKey,
-                                    animation: _puppyController,
-                                    builder: (context, _) {
-                                      const words = [
-                                        'No',
-                                        'code',
-                                        'sessions',
-                                        'yet',
-                                      ];
-                                      final wordStyle =
-                                          theme.textTheme.titleSmall?.copyWith(
-                                        color: colors.onSurfaceVariant,
-                                        fontWeight: FontWeight.w600,
-                                      );
-                                      return Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          for (var i = 0;
-                                              i < words.length;
-                                              i++) ...[
-                                            if (i > 0) const SizedBox(width: 4),
-                                            Transform(
-                                              alignment: Alignment.center,
-                                              transform: Matrix4.identity()
-                                                ..translateByDouble(
-                                                  0.0,
-                                                  _puppyController
-                                                      .emptyWordY[i].x,
-                                                  0.0,
-                                                  1.0,
-                                                )
-                                                ..rotateZ(
-                                                  _puppyController
-                                                          .emptyWordRot[i].x *
-                                                      math.pi /
-                                                      180.0,
+                                  Semantics(
+                                    label: 'No code sessions yet',
+                                    excludeSemantics: true,
+                                    child: AnimatedBuilder(
+                                      key: _emptyPromptKey,
+                                      animation: _puppyController,
+                                      builder: (context, _) {
+                                        const words = [
+                                          'No',
+                                          'code',
+                                          'sessions',
+                                          'yet',
+                                        ];
+                                        final wordStyle = theme
+                                            .textTheme.titleSmall
+                                            ?.copyWith(
+                                          color: colors.onSurfaceVariant,
+                                          fontWeight: FontWeight.w600,
+                                        );
+                                        return Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            for (var i = 0;
+                                                i < words.length;
+                                                i++) ...[
+                                              if (i > 0)
+                                                const SizedBox(width: 4),
+                                              Transform(
+                                                alignment: Alignment.center,
+                                                transform: Matrix4.identity()
+                                                  ..translateByDouble(
+                                                    0.0,
+                                                    _puppyController
+                                                        .emptyWordY[i].x,
+                                                    0.0,
+                                                    1.0,
+                                                  )
+                                                  ..rotateZ(
+                                                    _puppyController
+                                                            .emptyWordRot[i].x *
+                                                        math.pi /
+                                                        180.0,
+                                                  ),
+                                                child: Text(
+                                                  words[i],
+                                                  style: wordStyle,
                                                 ),
-                                              child: Text(
-                                                words[i],
-                                                style: wordStyle,
                                               ),
-                                            ),
+                                            ],
                                           ],
-                                        ],
-                                      );
-                                    },
+                                        );
+                                      },
+                                    ),
                                   ),
                               ],
                             ),
@@ -750,7 +763,7 @@ class _CodeHomeScreenState extends ConsumerState<CodeHomeScreen> {
                           const SizedBox(height: 8),
                         ],
                     ],
-                  ),
+                  )),
                 ),
               ),
             ),

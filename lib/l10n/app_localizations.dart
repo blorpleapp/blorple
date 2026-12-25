@@ -3600,6 +3600,48 @@ abstract class AppLocalizations {
   /// **'Per-page OCR confidence was not reported.'**
   String get ragOcrConfidenceUnavailable;
 
+  /// No description provided for @ragPagesWithoutTextCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} without text'**
+  String ragPagesWithoutTextCount(int count);
+
+  /// No description provided for @personaGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Greeting'**
+  String get personaGreeting;
+
+  /// No description provided for @characterCardTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This card is larger than 8 MB.'**
+  String get characterCardTooLarge;
+
+  /// No description provided for @characterCardNotInPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture has no character in it. Use the original PNG, not a screenshot or a compressed copy.'**
+  String get characterCardNotInPicture;
+
+  /// No description provided for @characterCardNotACard.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a character card.'**
+  String get characterCardNotACard;
+
+  /// No description provided for @characterCardNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'This card has no character name.'**
+  String get characterCardNoName;
+
+  /// No description provided for @ragPagesWithoutText.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages without text: {pages}'**
+  String ragPagesWithoutText(String pages);
+
   /// No description provided for @ragIndexingCancelled.
   ///
   /// In en, this message translates to:
@@ -3996,6 +4038,12 @@ abstract class AppLocalizations {
   /// **'{count} connections (limit reached)'**
   String ragConnectionsFull(int count);
 
+  /// No description provided for @ragConnectionsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts after the next reply'**
+  String get ragConnectionsWaiting;
+
   /// No description provided for @ragConnectionsNeedModel.
   ///
   /// In en, this message translates to:
@@ -4077,13 +4125,13 @@ abstract class AppLocalizations {
   /// No description provided for @providerInputPriceLabel.
   ///
   /// In en, this message translates to:
-  /// **'Input price per 1M tokens (USD, optional)'**
+  /// **'Input price per 1M tokens (USD)'**
   String get providerInputPriceLabel;
 
   /// No description provided for @providerOutputPriceLabel.
   ///
   /// In en, this message translates to:
-  /// **'Output price per 1M tokens (USD, optional)'**
+  /// **'Output price per 1M tokens (USD)'**
   String get providerOutputPriceLabel;
 
   /// No description provided for @providerPriceInvalidError.
@@ -5261,12 +5309,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This prompt is optimized for best results. Editing is disabled to ensure consistent enhancement quality.'**
   String get settingsEnhancerPromptNote;
-
-  /// No description provided for @settingsKnowledgeSearchTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Knowledge & Search'**
-  String get settingsKnowledgeSearchTitle;
 
   /// No description provided for @settingsKnowledgeBase.
   ///
@@ -8034,6 +8076,12 @@ abstract class AppLocalizations {
   /// **'System, Benchmark & Updates'**
   String get settingsSystemTitle;
 
+  /// No description provided for @settingsSystemPlayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'System & Benchmark'**
+  String get settingsSystemPlayTitle;
+
   /// No description provided for @settingsBuyCoffee.
   ///
   /// In en, this message translates to:
@@ -8111,6 +8159,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Old format'**
   String get modelRetiredFormat;
+
+  /// No description provided for @memoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memories'**
+  String get memoriesTitle;
+
+  /// No description provided for @memoriesAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember facts from chats'**
+  String get memoriesAuto;
+
+  /// No description provided for @memoriesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add memory'**
+  String get memoriesAdd;
+
+  /// No description provided for @memoriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No memories yet'**
+  String get memoriesEmpty;
+
+  /// No description provided for @memoriesFact.
+  ///
+  /// In en, this message translates to:
+  /// **'What to remember'**
+  String get memoriesFact;
+
+  /// No description provided for @memoriesCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get memoriesCategory;
+
+  /// No description provided for @memoriesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get memoriesAll;
+
+  /// No description provided for @memoriesTypeFact.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal fact'**
+  String get memoriesTypeFact;
+
+  /// No description provided for @memoriesTypePreference.
+  ///
+  /// In en, this message translates to:
+  /// **'Preference'**
+  String get memoriesTypePreference;
+
+  /// No description provided for @memoriesTypeProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get memoriesTypeProject;
+
+  /// No description provided for @memoriesTypePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get memoriesTypePerson;
+
+  /// No description provided for @memoriesTypeGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get memoriesTypeGoal;
+
+  /// No description provided for @memoriesTypeStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing style'**
+  String get memoriesTypeStyle;
+
+  /// No description provided for @memoriesTypeInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Instruction'**
+  String get memoriesTypeInstruction;
+
+  /// No description provided for @memoriesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get memoriesDelete;
+
+  /// No description provided for @compareModelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare models'**
+  String get compareModelsTitle;
+
+  /// No description provided for @compareModelsNeedTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a second model to compare'**
+  String get compareModelsNeedTwo;
+
+  /// No description provided for @compareModelsPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Question for both'**
+  String get compareModelsPrompt;
+
+  /// No description provided for @compareModelsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First model'**
+  String get compareModelsFirst;
+
+  /// No description provided for @compareModelsSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'Second model'**
+  String get compareModelsSecond;
+
+  /// No description provided for @compareModelsRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get compareModelsRun;
+
+  /// No description provided for @compareModelsUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use in chat'**
+  String get compareModelsUse;
+
+  /// No description provided for @compareModelsNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No reply'**
+  String get compareModelsNoText;
+
+  /// No description provided for @compareModelsSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String compareModelsSeconds(String seconds);
+
+  /// No description provided for @compareModelsSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed} tokens/s'**
+  String compareModelsSpeed(String speed);
+
+  /// No description provided for @compareModelsTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tokens'**
+  String compareModelsTokens(int count);
+
+  /// No description provided for @compareModelsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not work: {error}'**
+  String compareModelsFailed(String error);
+
+  /// No description provided for @whatsNewTour.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s New Tour'**
+  String get whatsNewTour;
 }
 
 class _AppLocalizationsDelegate

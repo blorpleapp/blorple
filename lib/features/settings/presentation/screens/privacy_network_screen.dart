@@ -75,7 +75,8 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
         title: l10n.settingsPrivacyTitle,
         onBack: () => Navigator.pop(context),
       ),
-      body: ListView(
+      body: AppBarFade(
+          child: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
           LiquidGlassDetachedAppBar.bodyInset(context) + 12,
@@ -241,24 +242,25 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
                               setState(() {});
                             },
                     ),
-                    LiquidGlassToggleListTile(
-                      style: toggleStyle,
-                      secondary: AppIcon(
-                        AppIcons.extensionRounded,
-                        color: colors.onSurface,
+                    if (!BuildConfig.isPlayBuild)
+                      LiquidGlassToggleListTile(
+                        style: toggleStyle,
+                        secondary: AppIcon(
+                          AppIcons.extensionRounded,
+                          color: colors.onSurface,
+                        ),
+                        title: Text(l10n.settingsPrivacyGithubSkills),
+                        value: githubSkillsEnabled,
+                        onChanged: strictOffline
+                            ? null
+                            : (val) async {
+                                await storage.saveSetting(
+                                  AppConstants.githubSkillsEnabledKey,
+                                  val,
+                                );
+                                setState(() {});
+                              },
                       ),
-                      title: Text(l10n.settingsPrivacyGithubSkills),
-                      value: githubSkillsEnabled,
-                      onChanged: strictOffline
-                          ? null
-                          : (val) async {
-                              await storage.saveSetting(
-                                AppConstants.githubSkillsEnabledKey,
-                                val,
-                              );
-                              setState(() {});
-                            },
-                    ),
                     LiquidGlassToggleListTile(
                       style: toggleStyle,
                       secondary: AppIcon(
@@ -367,7 +369,7 @@ class _PrivacyNetworkScreenState extends ConsumerState<PrivacyNetworkScreen> {
             },
           ),
         ],
-      ),
+      )),
     );
   }
 }

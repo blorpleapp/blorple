@@ -515,7 +515,8 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
 
                   // Optimization: Use CustomScrollView with Slivers to lazily build list items.
                   // This prevents constructing all list tiles at once for large histories.
-                  return CustomScrollView(
+                  return ScrollFade(
+                      child: CustomScrollView(
                     slivers: [
                       const SliverPadding(padding: EdgeInsets.only(top: 8)),
                       if (!isFiltering && pinnedSessions.isNotEmpty) ...[
@@ -573,7 +574,7 @@ class _ChatHistoryScreenState extends ConsumerState<ChatHistoryScreen> {
                       ),
                       const SliverPadding(padding: EdgeInsets.only(bottom: 8)),
                     ],
-                  );
+                  ));
                 },
               ),
             ),

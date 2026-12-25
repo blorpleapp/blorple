@@ -732,6 +732,10 @@ class ReleaseTourController extends ChangeNotifier {
     await startTour(normalized, force: true);
   }
 
+  /// Whether [version] has a guided tour that can be shown again.
+  bool hasTour(String version) =>
+      _releases[version.split('+').first.trim()]?.steps.isNotEmpty ?? false;
+
   /// Launches a specific release tour (used for auto-launch or manual "What's New" replay).
   Future<void> startTour(String version, {bool force = false}) async {
     final normalized = version.split('+').first.trim();
@@ -1136,7 +1140,7 @@ class _ReleaseTourOverlayState extends State<ReleaseTourOverlay> {
                                               borderRadius:
                                                   BorderRadius.circular(999),
                                               color: i == ctrl.stepIndex
-                                                  ? const Color(0xFF818CF8)
+                                                  ? strongFg
                                                   : mutedFg.withValues(
                                                       alpha: 0.30,
                                                     ),
@@ -1241,14 +1245,14 @@ class _SpotlightMaskPainter extends CustomPainter {
     final haloPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 6.0
-      ..color = const Color(0x38818CF8)
+      ..color = const Color(0x38FFFFFF)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8.0);
     canvas.drawRRect(holeRRect, haloPaint);
 
     final ringPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.7
-      ..color = const Color(0xEB818CF8);
+      ..color = const Color(0xEBFFFFFF);
     canvas.drawRRect(holeRRect, ringPaint);
   }
 

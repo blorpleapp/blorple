@@ -1942,6 +1942,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ragOcrConfidenceUnavailable => '페이지별 OCR 신뢰도가 보고되지 않았습니다.';
 
   @override
+  String ragPagesWithoutTextCount(int count) {
+    return '텍스트 없음 $count페이지';
+  }
+
+  @override
+  String get personaGreeting => '첫 인사';
+
+  @override
+  String get characterCardTooLarge => '이 카드는 8MB보다 큽니다.';
+
+  @override
+  String get characterCardNotInPicture =>
+      '이 이미지에는 캐릭터가 없습니다. 스크린샷이나 압축된 사본이 아닌 원본 PNG를 사용하세요.';
+
+  @override
+  String get characterCardNotACard => '이 파일은 캐릭터 카드가 아닙니다.';
+
+  @override
+  String get characterCardNoName => '이 카드에 캐릭터 이름이 없습니다.';
+
+  @override
+  String ragPagesWithoutText(String pages) {
+    return '텍스트가 없는 페이지: $pages';
+  }
+
+  @override
   String get ragIndexingCancelled => '문서 인덱싱이 취소되었습니다.';
 
   @override
@@ -2174,6 +2200,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String ragConnectionsFull(int count) {
     return '연결 $count개(한도 도달)';
   }
+
+  @override
+  String get ragConnectionsWaiting => '다음 답변 후에 시작됩니다';
 
   @override
   String get ragConnectionsNeedModel => '이 기기에 있는 채팅 모델이 필요합니다';
@@ -2879,9 +2908,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get settingsEnhancerPromptNote =>
       '이 프롬프트는 최상의 결과를 위해 최적화되어 있습니다. 일관된 개선 품질을 유지하기 위해 편집이 비활성화되어 있습니다.';
-
-  @override
-  String get settingsKnowledgeSearchTitle => '지식 및 검색';
 
   @override
   String get settingsKnowledgeBase => '지식 베이스';
@@ -4448,6 +4474,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSystemTitle => '시스템, 벤치마크 및 업데이트';
 
   @override
+  String get settingsSystemPlayTitle => '시스템 및 벤치마크';
+
+  @override
   String get settingsBuyCoffee => '커피 한 잔 사주기';
 
   @override
@@ -4485,4 +4514,96 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get modelRetiredFormat => '이전 형식';
+
+  @override
+  String get memoriesTitle => '메모리';
+
+  @override
+  String get memoriesAuto => '채팅 내용 기억하기';
+
+  @override
+  String get memoriesAdd => '메모리 추가';
+
+  @override
+  String get memoriesEmpty => '아직 메모리가 없습니다';
+
+  @override
+  String get memoriesFact => '기억할 내용';
+
+  @override
+  String get memoriesCategory => '카테고리';
+
+  @override
+  String get memoriesAll => '전체';
+
+  @override
+  String get memoriesTypeFact => '개인 정보';
+
+  @override
+  String get memoriesTypePreference => '선호';
+
+  @override
+  String get memoriesTypeProject => '프로젝트';
+
+  @override
+  String get memoriesTypePerson => '사람';
+
+  @override
+  String get memoriesTypeGoal => '목표';
+
+  @override
+  String get memoriesTypeStyle => '글쓰기 스타일';
+
+  @override
+  String get memoriesTypeInstruction => '지시';
+
+  @override
+  String get memoriesDelete => '삭제';
+
+  @override
+  String get compareModelsTitle => '모델 비교';
+
+  @override
+  String get compareModelsNeedTwo => '비교하려면 모델을 하나 더 추가하세요';
+
+  @override
+  String get compareModelsPrompt => '두 모델에 할 질문';
+
+  @override
+  String get compareModelsFirst => '첫 번째 모델';
+
+  @override
+  String get compareModelsSecond => '두 번째 모델';
+
+  @override
+  String get compareModelsRun => '비교';
+
+  @override
+  String get compareModelsUse => '채팅에서 사용';
+
+  @override
+  String get compareModelsNoText => '답변 없음';
+
+  @override
+  String compareModelsSeconds(String seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String compareModelsSpeed(String speed) {
+    return '$speed 토큰/초';
+  }
+
+  @override
+  String compareModelsTokens(int count) {
+    return '$count 토큰';
+  }
+
+  @override
+  String compareModelsFailed(String error) {
+    return '작동하지 않음: $error';
+  }
+
+  @override
+  String get whatsNewTour => '새 기능 둘러보기';
 }

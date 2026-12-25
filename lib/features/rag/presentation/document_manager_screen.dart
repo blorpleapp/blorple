@@ -38,7 +38,11 @@ class DocumentManagerScreen extends ConsumerWidget {
           bottom: 24,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.only(top: topInset, bottom: 96),
+            padding: EdgeInsets.only(
+              top: topInset,
+              // The last row scrolls clear of the Add document button.
+              bottom: 96 + MediaQuery.paddingOf(context).bottom,
+            ),
             children: [
               _SetupCard(
                 setup: setup,
@@ -54,6 +58,7 @@ class DocumentManagerScreen extends ConsumerWidget {
                 connectionsCount: state.connectionsCount,
                 connectionsFull: state.connectionsFull,
                 connectionsNeedModel: state.connectionsNeedModel,
+                connectionsWaiting: state.connectionsWaiting,
                 isLoading: state.isLoading,
               ),
               if (state.error != null) _ErrorCard(message: state.error!),
@@ -414,6 +419,7 @@ class _SearchOptionsCard extends ConsumerWidget {
   final int connectionsCount;
   final bool connectionsFull;
   final bool connectionsNeedModel;
+  final bool connectionsWaiting;
   final bool isLoading;
 
   const _SearchOptionsCard({
@@ -423,6 +429,7 @@ class _SearchOptionsCard extends ConsumerWidget {
     required this.connectionsCount,
     required this.connectionsFull,
     required this.connectionsNeedModel,
+    required this.connectionsWaiting,
     required this.isLoading,
   });
 
@@ -558,7 +565,9 @@ class _SearchOptionsCard extends ConsumerWidget {
                           ? l10n.ragConnectionsFull(connectionsCount)
                           : connectionsNeedModel
                               ? l10n.ragConnectionsNeedModel
-                              : l10n.ragConnectionsCount(connectionsCount),
+                              : connectionsWaiting
+                                  ? l10n.ragConnectionsWaiting
+                                  : l10n.ragConnectionsCount(connectionsCount),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -730,6 +739,7 @@ class _DocumentCard extends ConsumerWidget {
       document.metadata['retrievalMode'] as String?,
     );
     final needsReview = document.hasPagesNeedingReview;
+    final withoutText = document.pagesWithoutText.length;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: GlassPanel(
@@ -744,7 +754,8 @@ class _DocumentCard extends ConsumerWidget {
             title: Text(document.title, overflow: TextOverflow.ellipsis),
             subtitle: Text(
               '${pageCount ?? 1} page${pageCount == 1 ? '' : 's'} · '
-              '${document.totalChunks} chunks · ${mode.label}',
+              '${document.totalChunks} chunks · ${mode.label}'
+              '${withoutText == 0 ? '' : ' · ${l10n.ragPagesWithoutTextCount(withoutText)}'}',
             ),
             trailing: needsReview
                 ? Container(
@@ -795,15 +806,22 @@ class _DocumentCard extends ConsumerWidget {
               Text(document.title, style: theme.textTheme.headlineSmall),
               const SizedBox(height: 12),
               Text('File: ${document.filename}'),
-              Text('Size: ${document.sizeBytes} bytes'),
+              Text('Size: ${(document.sizeBytes / 1024).ceil()} KB'),
               Text('Pages: ${document.metadata['pageCount'] ?? 1}'),
+              if (document.pagesWithoutText.isNotEmpty)
+                Text(
+                  l10n.ragPagesWithoutText(
+                    document.pagesWithoutText.join(', '),
+                  ),
+                ),
               Text('Chunks: ${document.totalChunks}'),
               Text('Mode: ${document.metadata['retrievalMode'] ?? 'legacy'}'),
               if (document.metadata['embeddingModelId'] != null)
                 Text(
                   'Embedding model: ${document.metadata['embeddingModelId']}',
                 ),
-              Text('Indexed: ${document.ingestedAt.toLocal()}'),
+              Text(
+                  'Indexed: ${MaterialLocalizations.of(context).formatMediumDate(document.ingestedAt.toLocal())}'),
               if (usedOcr) ...[
                 const SizedBox(height: 14),
                 Text(

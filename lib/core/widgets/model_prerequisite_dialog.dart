@@ -187,7 +187,6 @@ class _ModelPrerequisiteDialogState
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text('Required model ID: ${model.id}'),
                       Text('Download size: about ${model.sizeMb} MB'),
                       Text('Source: ${model.source}'),
                       Text(
@@ -220,15 +219,6 @@ class _ModelPrerequisiteDialogState
                   _error!,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.error,
-                  ),
-                ),
-              ],
-              if (!_downloading) ...[
-                const SizedBox(height: 12),
-                Text(
-                  'You can choose Not now and install a compatible model later from Model Store.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],

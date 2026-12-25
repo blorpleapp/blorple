@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pocketllm_lite/core/theme/app_theme.dart';
 import 'package:pocketllm_lite/features/splash/splash_screen.dart';
 import 'package:pocketllm_lite/features/splash/widgets/botanical_matrix_splash.dart';
 
@@ -42,6 +43,36 @@ void main() {
         },
       );
     }
+
+    testWidgets('a stalled frame pauses the bloom instead of skipping it',
+        (tester) async {
+      var finished = 0;
+      await tester.pumpWidget(
+        _host(
+          BotanicalMatrixSplash(
+            finishSeconds: 1,
+            onFinished: () => finished++,
+          ),
+        ),
+      );
+      double seconds() => (tester
+              .widgetList<CustomPaint>(find.byType(CustomPaint))
+              .map((w) => w.painter)
+              .whereType<BotanicalMatrixPainter>()
+              .single)
+          .seconds
+          .value;
+
+      await tester.pump(const Duration(seconds: 3));
+      expect(seconds(), lessThan(0.1));
+      expect(finished, 0);
+
+      for (var i = 0; i < 90; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(seconds(), closeTo(1.49, 0.05));
+      expect(finished, 1);
+    });
 
     testWidgets('fits short landscape screens without error', (tester) async {
       await tester.pumpWidget(
@@ -95,6 +126,15 @@ void main() {
       expect(a.shouldRepaint(b), isFalse);
       expect(a.shouldRepaint(c), isTrue);
     });
+  });
+
+  test('the navigation bar is see-through in both themes', () {
+    for (final brightness in Brightness.values) {
+      expect(
+        AppTheme.systemUiOverlayStyle(brightness).systemNavigationBarColor,
+        Colors.transparent,
+      );
+    }
   });
 
   group('SplashScreen', () {

@@ -124,7 +124,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           title: l10n.settings,
           onBack: _goBack,
         ),
-        body: SafeArea(
+        body: AppBarFade(
+            child: SafeArea(
           top: false,
           child: ListView(
             padding: EdgeInsets.fromLTRB(
@@ -316,6 +317,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onTap: () => _open('/document-manager'),
                   ),
                   _SettingsArrowTile(
+                    icon: LucideIcons.brain,
+                    title: l10n.memoriesTitle,
+                    onTap: () => _open('/settings/memory-inspector'),
+                  ),
+                  _SettingsArrowTile(
                     icon: LucideIcons.sparkles,
                     title: l10n.settingsPromptsTemplatesTitle,
                     onTap: () =>
@@ -368,7 +374,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   _SettingsArrowTile(
                     icon: LucideIcons.gauge,
-                    title: l10n.settingsSystemTitle,
+                    title: BuildConfig.updaterAvailable
+                        ? l10n.settingsSystemTitle
+                        : l10n.settingsSystemPlayTitle,
                     onTap: () => _openScreen(const SystemToolsSettingsScreen()),
                   ),
                   // Hidden for now; the page and its route still exist.
@@ -464,7 +472,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }

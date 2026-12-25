@@ -1610,6 +1610,9 @@ class CodeSessionsNotifier extends Notifier<CodeSessionsState> {
 
   Future<void> deleteSession(String sessionId) async {
     await _disposeCloudAgent(sessionId, killRemoteSession: true);
+    await ref
+        .read(storageServiceProvider)
+        .deleteRollingSummary('code_$sessionId');
     final next =
         state.sessions.where((s) => s.id != sessionId).toList(growable: false);
     state = state.copyWith(

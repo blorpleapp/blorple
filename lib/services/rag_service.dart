@@ -96,9 +96,11 @@ class RetrievedDocumentContext {
       final chunk = result.chunk;
       if (chunk.isMemory) {
         final typeLabel = chunk.metadata['memoryTypeLabel'] as String?;
-        final origin = typeLabel != null && typeLabel.isNotEmpty
-            ? '[Memory: $typeLabel]'
-            : '[Saved memory]';
+        final origin = chunk.isChatSummary
+            ? '[Earlier chat: ${chunk.metadata['subject']}]'
+            : typeLabel != null && typeLabel.isNotEmpty
+                ? '[Memory: $typeLabel]'
+                : '[Saved memory]';
         buffer.writeln('\n[Memory ${index + 1}] $origin\n${chunk.content}');
         continue;
       }
@@ -130,7 +132,7 @@ class RetrievedDocumentContext {
   List<MessageCitation> get citations => [
         for (final result in results)
           MessageCitation(
-            filename: result.chunk.isMemory
+            filename: result.chunk.isMemory && !result.chunk.isChatSummary
                 ? 'Saved memory'
                 : (result.chunk.metadata['filename'] as String? ?? 'document'),
             excerpt: result.chunk.content,
@@ -141,7 +143,9 @@ class RetrievedDocumentContext {
             headingPath: result.chunk.headingPath,
             rowRange: result.chunk.rowRange,
             sourceType: result.chunk.sourceType,
-            memoryType: result.chunk.metadata['memoryTypeLabel'] as String?,
+            memoryType: result.chunk.isChatSummary
+                ? MessageCitation.chatSummaryType
+                : result.chunk.metadata['memoryTypeLabel'] as String?,
           ),
       ];
 
@@ -191,6 +195,8 @@ class RAGService {
   final DocumentConnectionsExtractor? _connectionsExtractor;
   final String? Function()? _selectedChatModelId;
   final Future<bool> Function(String modelId)? _isOnDeviceModel;
+  final Future<void> Function(String modelId)? _loadChatModel;
+  final List<ChatSummary> Function()? _chatSummaries;
   static const defaultLlmStepTimeout = Duration(seconds: 15);
 
   final RagTextGenerator? _textGenerator;
@@ -202,6 +208,10 @@ class RAGService {
   final Map<String, IndexingCancellationToken> _activeTokens = {};
   String? _lastEmbedderError;
   bool _connectionsRunAgain = false;
+  bool _connectionsChecked = false;
+
+  /// True while documents still need reading but no chat model is in memory.
+  final ValueNotifier<bool> connectionsWaiting = ValueNotifier(false);
 
   RAGService(
     this._ingestionService,
@@ -213,14 +223,18 @@ class RAGService {
     DocumentConnectionsExtractor? connectionsExtractor,
     String? Function()? selectedChatModelId,
     Future<bool> Function(String modelId)? isOnDeviceModel,
+    Future<void> Function(String modelId)? loadChatModel,
     RagTextGenerator? textGenerator,
     LocalMemoryService? memoryService,
+    List<ChatSummary> Function()? chatSummaries,
     Duration llmStepTimeout = defaultLlmStepTimeout,
     int embeddingBatchSize = EmbeddingService.defaultBatchSize,
   })  : _connectionsStore = connectionsStore ?? _vectorStore.connectionsStore,
         _connectionsExtractor = connectionsExtractor,
         _selectedChatModelId = selectedChatModelId,
         _isOnDeviceModel = isOnDeviceModel,
+        _loadChatModel = loadChatModel,
+        _chatSummaries = chatSummaries,
         _textGenerator = textGenerator,
         _llmStepTimeout = llmStepTimeout,
         _embeddingBatchSize = embeddingBatchSize {
@@ -444,6 +458,12 @@ class RAGService {
     }());
   }
 
+  /// The model is in memory after a reply, so go on with what had to wait.
+  void resumeConnectionsAfterReply() {
+    if (_connectionsChecked && !connectionsWaiting.value) return;
+    scheduleConnectionsExtraction();
+  }
+
   Future<ConnectionsExtractionResult> extractConnectionsNow({
     String? chatModelId,
     IndexingCancellationToken? cancellationToken,
@@ -459,6 +479,8 @@ class RAGService {
     final modelId = chatModelId ?? _selectedChatModelId?.call();
     if (modelId == null ||
         (_isOnDeviceModel != null && !await _isOnDeviceModel(modelId))) {
+      _connectionsChecked = false;
+      connectionsWaiting.value = false;
       return const ConnectionsExtractionResult(
         processedChunks: 0,
         addedEdges: 0,
@@ -479,7 +501,7 @@ class RAGService {
         payload.add((document: doc, chunks: chunks));
       }
     }
-    return extractor.extractForDocuments(
+    final result = await extractor.extractForDocuments(
       documents: payload,
       chatModelId: modelId,
       cancellationToken: cancellationToken,
@@ -489,6 +511,9 @@ class RAGService {
       },
       onGraphChanged: onGraphChanged,
     );
+    _connectionsChecked = true;
+    connectionsWaiting.value = result.waitingForModel;
+    return result;
   }
 
   Future<void> syncMemoryEntry(UserMemoryEntry memory) async {
@@ -558,7 +583,9 @@ class RAGService {
       includeMemories: true,
     );
     for (final doc in indexedAll) {
-      if (doc.isMemory && !activeDocIds.contains(doc.id)) {
+      if (doc.isMemory &&
+          !doc.isChatSummary &&
+          !activeDocIds.contains(doc.id)) {
         await _vectorStore.deleteDocument(doc.id);
       }
     }
@@ -621,6 +648,67 @@ class RAGService {
         memory,
         embedding: vector,
         embeddingModelId: modelId,
+      );
+    }
+  }
+
+  /// Brings the indexed chat summaries in line with the stored ones. The open
+  /// chat is left out, because its own summary is in the prompt already.
+  Future<void> _syncChatSummaries(
+    RagSetupStatus setup, {
+    String? currentChatId,
+  }) async {
+    final summaries = _chatSummaries?.call();
+    if (summaries == null) return;
+    final indexed = {
+      for (final doc in await _vectorStore.getAllDocuments(
+        includeMemories: true,
+      ))
+        if (doc.isChatSummary) doc.id: doc,
+    };
+    final modelId = setup.mode.requiresEmbedding && setup.ready
+        ? setup.embeddingModelId
+        : null;
+    final changed = <ChatSummary>[];
+    for (final summary in summaries) {
+      if (summary.title == null ||
+          summary.chatId == currentChatId ||
+          summary.text.trim().isEmpty) {
+        continue;
+      }
+      final doc = indexed.remove(
+        VectorStoreService.chatSummaryDocId(summary.chatId),
+      );
+      if (doc == null ||
+          !doc.ingestedAt.isAtSameMomentAs(summary.updatedAt) ||
+          doc.metadata['subject'] != summary.title ||
+          (modelId != null && doc.embeddingModelId != modelId)) {
+        changed.add(summary);
+      }
+    }
+    for (final id in indexed.keys) {
+      await _vectorStore.deleteDocument(id);
+    }
+    if (changed.isEmpty) return;
+
+    List<List<double>>? vectors;
+    if (modelId != null) {
+      try {
+        vectors = await _embeddingService.generateEmbeddings(
+          [for (final summary in changed) summary.text],
+          modelId,
+          purpose: EmbeddingPurpose.document,
+          batchSize: _embeddingBatchSize,
+        );
+      } catch (_) {
+        // Keyword search still finds them.
+      }
+    }
+    for (var i = 0; i < changed.length; i++) {
+      await _vectorStore.upsertChatSummary(
+        changed[i],
+        embedding: vectors?[i],
+        embeddingModelId: vectors == null ? null : modelId,
       );
     }
   }
@@ -1126,6 +1214,7 @@ class RAGService {
     String? chatModelId,
     RagSearchOptions? optionsOverride,
     RagSourceFilter? sourceFilterOverride,
+    String? currentChatId,
   }) async {
     final baseOptions = optionsOverride ?? searchOptions;
     final effectiveFilter = sourceFilterOverride ?? baseOptions.sourceFilter;
@@ -1153,6 +1242,9 @@ class RAGService {
       if (hasLocalMemories && !(await _vectorStore.hasIndexedMemories())) {
         await syncAllMemories(_memoryService);
       }
+    }
+    if (effectiveFilter.includesMemories) {
+      await _syncChatSummaries(setup, currentChatId: currentChatId);
     }
 
     Set<String>? effectiveDocIds = filterDocIds;
@@ -1188,6 +1280,16 @@ class RAGService {
         canCallModel &&
         !asksForExactValue(query);
     final rerankActive = effectiveOptions.rerankingEnabled && canCallModel;
+
+    if (rewriteActive || hydeActive || rerankActive) {
+      // The steps below only use a model that is in memory already. The reply
+      // needs the same one right after, so load it now.
+      try {
+        await _loadChatModel?.call(chatModelId);
+      } catch (_) {
+        // The reply reports why the model did not load.
+      }
+    }
 
     void recordNotice(String? next) {
       if (next == null || next.trim().isEmpty) return;
@@ -1226,7 +1328,13 @@ class RAGService {
       }
 
       return RetrievedDocumentContext(
-        results,
+        await _withNamedPage(
+          query,
+          results,
+          topK: topK,
+          allowedDocumentIds: effectiveDocIds,
+          sourceFilter: effectiveFilter,
+        ),
         mode: resolvedMode,
         sourceFilter: effectiveFilter,
         connectionFacts: connectionFacts,
@@ -1334,13 +1442,36 @@ class RAGService {
         chatModelId: chatModelId,
       );
       if (reranked != null) {
-        finalResults = reranked;
+        // Small models rank unreliably, so their order is weighed against the
+        // search order instead of replacing it. They decide a draw.
+        final scores = reciprocalRankFusion([
+          for (final list in [mergedCandidates, reranked])
+            [for (final result in list) result.chunk.id],
+        ]);
+        final place = {
+          for (final (index, result) in reranked.indexed)
+            result.chunk.id: index,
+        };
+        finalResults = [...reranked]..sort((left, right) {
+            final byScore = scores[right.chunk.id]!.compareTo(
+              scores[left.chunk.id]!,
+            );
+            return byScore != 0
+                ? byScore
+                : place[left.chunk.id]!.compareTo(place[right.chunk.id]!);
+          });
         didRerank = true;
       }
     }
 
     return RetrievedDocumentContext(
-      finalResults.take(topK).toList(growable: false),
+      await _withNamedPage(
+        query,
+        finalResults.take(topK).toList(growable: false),
+        topK: topK,
+        allowedDocumentIds: effectiveDocIds,
+        sourceFilter: effectiveFilter,
+      ),
       mode: fellBackToKeyword ? RagRetrievalMode.keyword : effectiveMode,
       sourceFilter: effectiveFilter,
       rewrittenQuery: rewrittenQuery,
@@ -1349,6 +1480,70 @@ class RAGService {
       connectionFacts: connectionFacts,
       notice: retrievalNotice,
     );
+  }
+
+  /// The page a question names, in the app's languages: "page 2", "página 2",
+  /// "पृष्ठ 2", "第2页", "2ページ", "2페이지".
+  static int? namedPage(String question) {
+    final match = RegExp(
+      r'(?:\bpage|\bp[áa]gina|पृष्ठ|पेज)\s*(\d{1,4})(?!\d)|(\d{1,4})\s*(?:页|頁|ページ|페이지|쪽)',
+      caseSensitive: false,
+    ).firstMatch(question);
+    return int.tryParse(match?.group(1) ?? match?.group(2) ?? '');
+  }
+
+  /// Puts the page a question names first. A search compares words, so it
+  /// cannot find "page 2" by itself. With several documents, the page comes
+  /// from the ones the search found, or else from the newest that has it.
+  Future<List<DocumentSearchResult>> _withNamedPage(
+    String query,
+    List<DocumentSearchResult> results, {
+    required int topK,
+    required Set<String>? allowedDocumentIds,
+    required RagSourceFilter sourceFilter,
+  }) async {
+    final page = namedPage(query);
+    if (page == null || sourceFilter == RagSourceFilter.memories) {
+      return results;
+    }
+    final byDocument = <IngestedDocument, List<DocumentChunk>>{};
+    for (final document in await _vectorStore.getAllDocuments()) {
+      if (allowedDocumentIds != null &&
+          !allowedDocumentIds.contains(document.id)) {
+        continue;
+      }
+      final chunks = await _vectorStore.getChunksForDocument(document.id);
+      final onPage = [
+        for (final chunk in chunks)
+          if (!chunk.isMemory && chunk.metadata['page'] == page) chunk,
+      ];
+      if (onPage.isNotEmpty) byDocument[document] = onPage;
+    }
+    if (byDocument.isEmpty) return results;
+
+    final found = {for (final result in results) result.chunk.documentId};
+    var documents =
+        byDocument.keys.where((document) => found.contains(document.id));
+    if (documents.isEmpty) {
+      documents = [
+        byDocument.keys.reduce(
+          (a, b) => b.ingestedAt.isAfter(a.ingestedAt) ? b : a,
+        ),
+      ];
+    }
+    final scored = {for (final result in results) result.chunk.id: result};
+    final onPage = [
+      for (final document in documents) ...byDocument[document]!,
+    ];
+    return [
+      // On a long page, what the search found there comes first.
+      for (final chunk in onPage)
+        if (scored[chunk.id] case final result?) result,
+      for (final chunk in onPage)
+        if (!scored.containsKey(chunk.id)) DocumentSearchResult(chunk, 1),
+      for (final result in results)
+        if (!onPage.any((chunk) => chunk.id == result.chunk.id)) result,
+    ].take(topK).toList(growable: false);
   }
 
   Future<({List<DocumentSearchResult> results, List<ConnectionFact> facts})>
@@ -1908,6 +2103,7 @@ final ragServiceProvider = Provider<RAGService>((ref) {
   final tasks = ref.watch(backgroundTaskServiceProvider);
 
   final runBackgroundModelCall = ref.watch(backgroundModelCallProvider);
+  final inferenceFactory = ref.watch(inferenceServiceFactoryProvider);
 
   final connectionsExtractor = DocumentConnectionsExtractor(
     store: connectionsStore,
@@ -1926,6 +2122,11 @@ final ragServiceProvider = Provider<RAGService>((ref) {
       limit: const Duration(minutes: 2),
     ),
     isReplyInProgress: () => ref.read(chatProvider).isGenerating,
+    isModelReady: (modelId) {
+      final local = inferenceFactory.local();
+      return local is! LocalRuntimeRouter ||
+          local.llama.isLoadedAndCurrent(modelId);
+    },
     readThermalState: () async => (await ref
             .read(deviceSpecServiceProvider)
             .getHardwareProfile(refresh: true))
@@ -1942,7 +2143,15 @@ final ragServiceProvider = Provider<RAGService>((ref) {
     connectionsExtractor: connectionsExtractor,
     selectedChatModelId: () => ref.read(chatProvider).selectedModel,
     isOnDeviceModel: ref.watch(isOnDeviceModelProvider),
+    loadChatModel: (modelId) async {
+      final local = inferenceFactory.local();
+      if (local is LocalRuntimeRouter &&
+          await local.runtimeFor(modelId) != null) {
+        await local.loadModel(modelId);
+      }
+    },
     memoryService: LocalMemoryService(),
+    chatSummaries: ref.watch(storageServiceProvider).getChatSummaries,
     textGenerator: runBackgroundModelCall,
   );
   ref.onDispose(service.detachMemorySync);

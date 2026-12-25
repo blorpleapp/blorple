@@ -214,6 +214,20 @@ void main() {
       expect(offered(const []), isEmpty);
     });
 
+    test('an everyday word is not a request for a connector', () {
+      List<String> versions(String ask) => ToolSelector.forOnDevice(
+            [ask],
+            [
+              for (final tool in ['notion_view_version', 'notion_get_events'])
+                (id: tool, server: 'Notion', tool: tool, readOnly: false),
+            ],
+          );
+      expect(versions('Which Android version can use the GPU?'), isEmpty);
+      expect(versions('View the text of my document'), isEmpty);
+      expect(versions('Show the Notion version').first, 'notion_view_version');
+      expect(versions('Show my events'), ['notion_get_events']);
+    });
+
     test('schemas keep only what a call needs', () {
       final compact = ToolSelector.compactParameters({
         'type': 'object',
@@ -880,12 +894,12 @@ void main() {
         final (pipeline, backend) = build([repeated, repeated, 'All set.']);
         final result = await pipeline.complete(request, options: options);
         expect(result.text, 'All set.');
-        // The results stay, the model's own calls go, and the question is last.
-        final closing = backend.requests.last.messages;
-        expect(closing.map((m) => m.role), everyElement('user'));
-        expect(closing.first.content, startsWith('Tool result'));
-        expect(closing.first.content, isNot(contains('tool_call_id')));
-        expect(closing.last.content, 'general task');
+        // One message: the question, then the results. The model's calls go.
+        final closing = backend.requests.last.messages.single;
+        expect(closing.role, 'user');
+        expect(closing.content, startsWith('general task'));
+        expect(closing.content, contains('Tool result'));
+        expect(closing.content, isNot(contains('tool_call_id')));
       });
 
       test('is told to answer when a device reading moved in between',
@@ -917,7 +931,119 @@ void main() {
         final closing = backend.requests.last;
         expect(closing.tools, isEmpty);
         expect(closing.messages.first.content, contains('freeRam: 1'));
-        expect(closing.messages.last.content, 'general task');
+        expect(closing.messages.first.content, startsWith('general task'));
+      });
+
+      test('answers from the search that had a question', () async {
+        final policy = NetworkPolicyService.test();
+        final toolService = ToolCallingService(networkPolicy: policy);
+        toolService.registerTool(ToolDefinition(
+          name: 'find_notes',
+          description: 'Searches notes.',
+          parameters: const {
+            'type': 'object',
+            'properties': {
+              'query': {'type': 'string'},
+            },
+          },
+          handler: (args) async => jsonEncode({
+            if (args['query'] == 'tulip') 'excerpt': 'plant in October',
+            'path': 'garden.md',
+          }),
+        ));
+        const search = '{"tool":"find_notes","arguments":{"query":"tulip"}}';
+        const listing = '{"tool":"find_notes","arguments":{}}';
+        final backend =
+            _ScriptedInference([search, listing, listing, 'In October.']);
+        await GenerationPipeline(
+          resolveInference: (_) async => backend,
+          toolService: toolService,
+          networkPolicy: policy,
+        ).complete(
+          request,
+          options: const GenerationOptions(
+            enableMemory: false,
+            enableTools: true,
+            allowedTools: {'find_notes'},
+          ),
+        );
+        final results = backend.requests.last.messages.single.content
+            .split('Tool result')
+            .skip(1);
+        expect(results, hasLength(2));
+        expect(results.last, contains('plant in October'));
+      });
+
+      (GenerationPipeline, _ScriptedInference) connector(
+        List<String> replies,
+        Future<String> Function() run,
+      ) {
+        final policy = NetworkPolicyService.test();
+        final toolService = ToolCallingService(networkPolicy: policy);
+        toolService.registerTool(ToolDefinition(
+          name: 'view_page',
+          description: 'Opens a page.',
+          parameters: const {'type': 'object', 'properties': {}},
+          requiresConfirmation: true,
+          handler: (_) => run(),
+        ));
+        final backend = _ScriptedInference(replies);
+        return (
+          GenerationPipeline(
+            resolveInference: (_) async => backend,
+            toolService: toolService,
+            networkPolicy: policy,
+          ),
+          backend,
+        );
+      }
+
+      const view = '{"tool":"view_page","arguments":{}}';
+      const viewOther = '{"tool":"view_page","arguments":{"page":"2"}}';
+      GenerationOptions asking(Future<bool> Function() answer) =>
+          GenerationOptions(
+            enableMemory: false,
+            enableTools: true,
+            allowedTools: const {'view_page'},
+            confirmTool: (_, __) => answer(),
+          );
+
+      test('is told to answer when only the error text changes', () async {
+        var calls = 0;
+        final (pipeline, backend) = connector(
+          [view, view, 'Not found.'],
+          () async => throw StateError('request ${++calls}'),
+        );
+        final result = await pipeline.complete(
+          request,
+          options: asking(() async => true),
+        );
+        expect(result.text, 'Not found.');
+        expect(backend.requests.last.tools, isEmpty);
+      });
+
+      test('asks the person once, and a refusal holds', () async {
+        var asked = 0;
+        Future<bool> refuse() async {
+          asked++;
+          return false;
+        }
+
+        final (pipeline, backend) =
+            connector([view, 'Fine, without it.'], () async => 'page');
+        final result =
+            await pipeline.complete(request, options: asking(refuse));
+        expect(result.text, 'Fine, without it.');
+        expect(backend.requests.last.tools, isEmpty);
+        expect(asked, 1);
+
+        final (stubborn, second) = connector(
+          [view, viewOther, 'All right.'],
+          () async => 'page',
+        );
+        await stubborn.stream(request, options: asking(refuse)).drain<void>();
+        expect(second.requests, hasLength(3));
+        expect(asked, 2);
       });
     });
   });

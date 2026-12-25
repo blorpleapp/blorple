@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/build_config.dart';
 import '../core/constants/app_constants.dart';
 import '../models/network_audit_log.dart';
 import 'storage_service.dart';
@@ -44,6 +45,8 @@ class NetworkPolicyService {
   NetworkPolicyService.test();
   factory NetworkPolicyService() => _instance;
   NetworkPolicyService._internal();
+
+  static const ollamaCheckTrigger = 'Ollama connection check';
 
   StorageService? _storageService;
   final List<NetworkAuditEntry> _auditLog = [];
@@ -203,6 +206,7 @@ class NetworkPolicyService {
   }
 
   bool get isGithubSkillsEnabled {
+    if (BuildConfig.isPlayBuild) return false;
     if (_storageService == null) return true;
     final val = _storageService!.getSetting(
       AppConstants.githubSkillsEnabledKey,
@@ -346,6 +350,27 @@ class NetworkPolicyService {
     return const NetworkPolicyResult(allowed: true);
   }
 
+  /// One backup makes many requests to the same project, and a server is asked
+  /// every few seconds whether it is still there. Listing each would push
+  /// everything else out of the log, so a run is shown once.
+  bool _isRepeat(NetworkAuditEntry entry, List<NetworkAuditEntry> log) {
+    final repeats = entry.purpose == ConnectionPurpose.cloudBackup.name ||
+        entry.purpose == ConnectionPurpose.pairedHost.name &&
+            entry.trigger == 'remote_provider_model_list' ||
+        entry.trigger == ollamaCheckTrigger;
+    return repeats &&
+        log.take(5).any(
+              (item) =>
+                  item.purpose == entry.purpose &&
+                  item.domain == entry.domain &&
+                  item.trigger == entry.trigger &&
+                  item.infoSent == entry.infoSent &&
+                  item.allowed == entry.allowed &&
+                  entry.timestamp.difference(item.timestamp) <
+                      const Duration(minutes: 10),
+            );
+  }
+
   void _logAudit({
     required String domain,
     required String purpose,
@@ -364,30 +389,13 @@ class NetworkPolicyService {
       allowed: allowed,
       blockReason: blockReason,
     );
+    if (_isRepeat(entry, persist ? _auditLog : _loopbackLog)) return;
     if (!persist) {
       _loopbackLog.insert(0, entry);
       if (_loopbackLog.length > 50) {
         _loopbackLog.removeLast();
       }
       _auditLogController.add(_mergedLog());
-      return;
-    }
-    // One backup makes many requests to the same project. Listing each would
-    // push everything else out of the log, so a run is shown once. The same
-    // goes for asking a paired computer whether it is still there.
-    if ((purpose == ConnectionPurpose.cloudBackup.name ||
-            purpose == ConnectionPurpose.pairedHost.name &&
-                trigger == 'remote_provider_model_list') &&
-        _auditLog.take(5).any(
-              (item) =>
-                  item.purpose == purpose &&
-                  item.domain == domain &&
-                  item.trigger == trigger &&
-                  item.infoSent == infoSent &&
-                  item.allowed == allowed &&
-                  entry.timestamp.difference(item.timestamp) <
-                      const Duration(minutes: 10),
-            )) {
       return;
     }
     _auditLog.insert(0, entry);

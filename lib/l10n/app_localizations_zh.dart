@@ -1923,6 +1923,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ragOcrConfidenceUnavailable => '未报告每页 OCR 置信度。';
 
   @override
+  String ragPagesWithoutTextCount(int count) {
+    return '$count 页无文字';
+  }
+
+  @override
+  String get personaGreeting => '开场白';
+
+  @override
+  String get characterCardTooLarge => '此角色卡超过 8 MB。';
+
+  @override
+  String get characterCardNotInPicture => '此图片中没有角色数据。请使用原始 PNG，不要使用截图或压缩后的副本。';
+
+  @override
+  String get characterCardNotACard => '此文件不是角色卡。';
+
+  @override
+  String get characterCardNoName => '此角色卡没有角色名称。';
+
+  @override
+  String ragPagesWithoutText(String pages) {
+    return '无文字的页面：$pages';
+  }
+
+  @override
   String get ragIndexingCancelled => '已取消文档索引。';
 
   @override
@@ -2153,6 +2178,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String ragConnectionsFull(int count) {
     return '$count 条关联（已达上限）';
   }
+
+  @override
+  String get ragConnectionsWaiting => '将在下一次回复后开始';
 
   @override
   String get ragConnectionsNeedModel => '需要此设备上的聊天模型';
@@ -2852,9 +2880,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsEnhancerPromptNote => '此提示词已针对最佳效果进行优化。为确保稳定的优化质量，已禁用编辑。';
-
-  @override
-  String get settingsKnowledgeSearchTitle => '知识与搜索';
 
   @override
   String get settingsKnowledgeBase => '知识库';
@@ -4410,6 +4435,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsSystemTitle => '系统、基准测试与更新';
 
   @override
+  String get settingsSystemPlayTitle => '系统与基准测试';
+
+  @override
   String get settingsBuyCoffee => '请我喝杯咖啡';
 
   @override
@@ -4447,4 +4475,96 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get modelRetiredFormat => '旧格式';
+
+  @override
+  String get memoriesTitle => '记忆';
+
+  @override
+  String get memoriesAuto => '记住聊天中的信息';
+
+  @override
+  String get memoriesAdd => '添加记忆';
+
+  @override
+  String get memoriesEmpty => '还没有记忆';
+
+  @override
+  String get memoriesFact => '要记住的内容';
+
+  @override
+  String get memoriesCategory => '类别';
+
+  @override
+  String get memoriesAll => '全部';
+
+  @override
+  String get memoriesTypeFact => '个人信息';
+
+  @override
+  String get memoriesTypePreference => '偏好';
+
+  @override
+  String get memoriesTypeProject => '项目';
+
+  @override
+  String get memoriesTypePerson => '人物';
+
+  @override
+  String get memoriesTypeGoal => '目标';
+
+  @override
+  String get memoriesTypeStyle => '写作风格';
+
+  @override
+  String get memoriesTypeInstruction => '指令';
+
+  @override
+  String get memoriesDelete => '删除';
+
+  @override
+  String get compareModelsTitle => '比较模型';
+
+  @override
+  String get compareModelsNeedTwo => '请再添加一个模型以进行比较';
+
+  @override
+  String get compareModelsPrompt => '向两个模型提问';
+
+  @override
+  String get compareModelsFirst => '第一个模型';
+
+  @override
+  String get compareModelsSecond => '第二个模型';
+
+  @override
+  String get compareModelsRun => '比较';
+
+  @override
+  String get compareModelsUse => '在聊天中使用';
+
+  @override
+  String get compareModelsNoText => '没有回复';
+
+  @override
+  String compareModelsSeconds(String seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String compareModelsSpeed(String speed) {
+    return '$speed 个令牌/秒';
+  }
+
+  @override
+  String compareModelsTokens(int count) {
+    return '$count 个令牌';
+  }
+
+  @override
+  String compareModelsFailed(String error) {
+    return '未成功：$error';
+  }
+
+  @override
+  String get whatsNewTour => '新功能导览';
 }

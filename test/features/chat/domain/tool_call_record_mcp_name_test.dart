@@ -18,4 +18,15 @@ void main() {
     );
     expect(ToolCallRecord.readableToolName('calculator'), 'calculator');
   });
+
+  test('a skill call names the skill', () {
+    expect(
+      ToolCallRecord.buildHumanSummary(
+        'load_skill',
+        const {'skill_id': 'pythonexpert'},
+        status: ToolCallStatus.success,
+      ),
+      'Opened the skill pythonexpert',
+    );
+  });
 }

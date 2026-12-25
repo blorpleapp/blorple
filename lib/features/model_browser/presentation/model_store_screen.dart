@@ -28,11 +28,13 @@ import '../../../services/image_studio_service.dart';
 import '../../../services/model_download_service.dart';
 import '../../../services/model_storage_service.dart';
 import '../../../services/neural_tts_service.dart';
+import '../../../services/network_policy_service.dart';
 import '../../../services/offline_translator_service.dart';
 import '../../chat/presentation/providers/chat_provider.dart';
 import '../../chat/presentation/providers/models_provider.dart';
 import '../../media/domain/speech_models.dart';
 import '../../settings/presentation/screens/providers_settings_screen.dart';
+import '../../settings/presentation/widgets/model_settings_dialog.dart';
 import '../domain/hf_model.dart';
 import '../domain/model_store_model.dart';
 import '../domain/ollama_command.dart';
@@ -190,8 +192,23 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
       return;
     }
     try {
-      final result = await FilePicker.platform.pickFiles(type: FileType.any);
-      if (result == null || result.files.isEmpty || !mounted) return;
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.any,
+        // Android copies the file first, which takes a while for a big model.
+        onFileLoading: (status) {
+          if (status != FilePickerStatus.picking || !mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Importing…'),
+              duration: Duration(minutes: 10),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        },
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      if (result == null || result.files.isEmpty) return;
       final picked = result.files.first;
       final lower = picked.name.toLowerCase();
 
@@ -757,7 +774,8 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
       );
     }
 
-    return ListView(
+    return ScrollFade(
+        child: ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 36),
       children: [
@@ -957,6 +975,20 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
             ),
         ],
       ],
+    ));
+  }
+
+  Widget _modelSettingsButton(ColorScheme colors, String modelId) {
+    return AppIconButton(
+      tooltip:
+          AppLocalizations.of(context).settingsProvidersModelSettingsTooltip,
+      icon: AppIcons.settingsOutlined,
+      size: 18,
+      color: colors.onSurface,
+      onPressed: () => showGlassDialog<void>(
+        context: context,
+        builder: (_) => ModelSettingsDialog(modelName: modelId),
+      ),
     );
   }
 
@@ -1015,6 +1047,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                       ],
                     ),
                   ),
+                  if (!retired) _modelSettingsButton(colors, local.id),
                   AppIconButton(
                     tooltip: 'Delete model',
                     icon: AppIcons.deleteOutlineRounded,
@@ -1028,6 +1061,8 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
               const SizedBox(height: 10),
               if (retired)
                 Text(l10n.modelRetiredBody, style: theme.textTheme.bodyMedium)
+              else if (speechModelById(local.id) != null)
+                const _AudioWorkspaceButton(height: 40)
               else
                 Row(
                   children: [
@@ -1118,6 +1153,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                       ],
                     ),
                   ),
+                  _modelSettingsButton(colors, model.id),
                   AppIconButton(
                     tooltip: 'Delete model',
                     icon: AppIcons.deleteOutlineRounded,
@@ -1129,41 +1165,44 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
                 ],
               ),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: LiquidGlassPrimaryButton(
-                      height: 40,
-                      secondary: true,
-                      label: isLoaded ? 'Offload' : 'Load',
-                      icon: isLoaded ? LucideIcons.powerOff : LucideIcons.zap,
-                      onPressed: () async {
-                        final notifier =
-                            ref.read(modelManagerProvider.notifier);
-                        if (isLoaded) {
-                          notifier.unloadActiveModel();
-                        } else {
-                          await notifier.scanLocalModels();
-                          await notifier.loadModelToRAM(model.id);
-                        }
-                      },
+              if (speechModelById(model.id) != null)
+                const _AudioWorkspaceButton(height: 40)
+              else
+                Row(
+                  children: [
+                    Expanded(
+                      child: LiquidGlassPrimaryButton(
+                        height: 40,
+                        secondary: true,
+                        label: isLoaded ? 'Offload' : 'Load',
+                        icon: isLoaded ? LucideIcons.powerOff : LucideIcons.zap,
+                        onPressed: () async {
+                          final notifier =
+                              ref.read(modelManagerProvider.notifier);
+                          if (isLoaded) {
+                            notifier.unloadActiveModel();
+                          } else {
+                            await notifier.scanLocalModels();
+                            await notifier.loadModelToRAM(model.id);
+                          }
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: LiquidGlassPrimaryButton(
-                      height: 40,
-                      label: 'Use in Chat',
-                      icon: LucideIcons.messageSquare,
-                      onPressed: () {
-                        ref.invalidate(unifiedModelsProvider);
-                        ref.read(chatProvider.notifier).setModel(model.id);
-                        context.go('/chat');
-                      },
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: LiquidGlassPrimaryButton(
+                        height: 40,
+                        label: 'Use in Chat',
+                        icon: LucideIcons.messageSquare,
+                        onPressed: () {
+                          ref.invalidate(unifiedModelsProvider);
+                          ref.read(chatProvider.notifier).setModel(model.id);
+                          context.go('/chat');
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
             ],
           ),
         ),
@@ -1300,9 +1339,12 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
           M3EmptyState(
             icon: LucideIcons.packageSearch,
             title: 'No models found',
-            description: hfState.error != null
-                ? 'Could not reach Hugging Face Hub.'
-                : null,
+            description: NetworkPolicyService().isStrictOfflineMode
+                ? AppLocalizations.of(context)
+                    .settingsPrivacyStrictOfflineActive
+                : hfState.error != null
+                    ? 'Could not reach Hugging Face Hub.'
+                    : null,
           ),
         ],
       );
@@ -1339,7 +1381,8 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
       );
     }
 
-    return ListView(
+    return ScrollFade(
+        child: ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
@@ -1397,7 +1440,7 @@ class _ModelStoreScreenState extends ConsumerState<ModelStoreScreen> {
             ),
           ),
       ],
-    );
+    ));
   }
 }
 
@@ -1981,80 +2024,88 @@ class _ModelProductDetailPageState
   }) {
     final colors = Theme.of(context).colorScheme;
     final isLoaded = ref.watch(modelManagerProvider).activeLoadedId == modelId;
+    final isSpeech = speechModelById(modelId) != null;
     return Row(
       children: [
         Expanded(
-          child: LiquidGlassPrimaryButton(
-            label: 'Use in Chat',
-            icon: LucideIcons.messageSquare,
-            onPressed: () async {
-              final nav = Navigator.of(context);
-              final router = GoRouter.of(context);
-              final manager = ref.read(modelManagerProvider.notifier);
-              if (!ref.read(modelManagerProvider).models.containsKey(modelId)) {
-                await manager.scanLocalModels();
-              }
-              final loc = await ref
-                  .read(inferenceServiceFactoryProvider)
-                  .llamaCpp()
-                  .findLocation(modelId);
-              if (loc != null) {
-                final allowed = await _guardDeviceFit(
-                  modelName: displayName,
-                  modelId: loc.id,
-                  filePath: loc.file.path,
-                  sizeBytes: loc.totalBytes,
-                  forDownload: false,
-                );
-                if (!allowed) return;
-              }
-              ref.invalidate(unifiedModelsProvider);
-              ref.read(chatProvider.notifier).setModel(modelId);
-              if (!mounted) return;
-              nav.pop();
-              router.go('/chat');
-            },
-          ),
+          child: isSpeech
+              ? const _AudioWorkspaceButton()
+              : LiquidGlassPrimaryButton(
+                  label: 'Use in Chat',
+                  icon: LucideIcons.messageSquare,
+                  onPressed: () async {
+                    final nav = Navigator.of(context);
+                    final router = GoRouter.of(context);
+                    final manager = ref.read(modelManagerProvider.notifier);
+                    if (!ref
+                        .read(modelManagerProvider)
+                        .models
+                        .containsKey(modelId)) {
+                      await manager.scanLocalModels();
+                    }
+                    final loc = await ref
+                        .read(inferenceServiceFactoryProvider)
+                        .llamaCpp()
+                        .findLocation(modelId);
+                    if (loc != null) {
+                      final allowed = await _guardDeviceFit(
+                        modelName: displayName,
+                        modelId: loc.id,
+                        filePath: loc.file.path,
+                        sizeBytes: loc.totalBytes,
+                        forDownload: false,
+                      );
+                      if (!allowed) return;
+                    }
+                    ref.invalidate(unifiedModelsProvider);
+                    ref.read(chatProvider.notifier).setModel(modelId);
+                    if (!mounted) return;
+                    nav.pop();
+                    router.go('/chat');
+                  },
+                ),
         ),
-        const SizedBox(width: 10),
-        GlassPanel(
-          radius: 999,
-          shadow: false,
-          child: SizedBox(
-            width: 50,
-            height: 50,
-            child: AppIconButton(
-              icon: isLoaded
-                  ? AppIcons.powerSettingsNewRounded
-                  : AppIcons.boltRounded,
-              tooltip: isLoaded ? 'Offload' : 'Load',
-              size: 18,
-              color: colors.onSurface,
-              onPressed: () async {
-                final notifier = ref.read(modelManagerProvider.notifier);
-                if (isLoaded) {
-                  notifier.unloadActiveModel();
-                } else {
-                  final loc = await ref
-                      .read(inferenceServiceFactoryProvider)
-                      .llamaCpp()
-                      .findLocation(modelId);
-                  if (loc != null) {
-                    final allowed = await _guardDeviceFit(
-                      modelName: displayName,
-                      modelId: loc.id,
-                      filePath: loc.file.path,
-                      sizeBytes: loc.totalBytes,
-                      forDownload: false,
-                    );
-                    if (!allowed) return;
+        if (!isSpeech) ...[
+          const SizedBox(width: 10),
+          GlassPanel(
+            radius: 999,
+            shadow: false,
+            child: SizedBox(
+              width: 50,
+              height: 50,
+              child: AppIconButton(
+                icon: isLoaded
+                    ? AppIcons.powerSettingsNewRounded
+                    : AppIcons.boltRounded,
+                tooltip: isLoaded ? 'Offload' : 'Load',
+                size: 18,
+                color: colors.onSurface,
+                onPressed: () async {
+                  final notifier = ref.read(modelManagerProvider.notifier);
+                  if (isLoaded) {
+                    notifier.unloadActiveModel();
+                  } else {
+                    final loc = await ref
+                        .read(inferenceServiceFactoryProvider)
+                        .llamaCpp()
+                        .findLocation(modelId);
+                    if (loc != null) {
+                      final allowed = await _guardDeviceFit(
+                        modelName: displayName,
+                        modelId: loc.id,
+                        filePath: loc.file.path,
+                        sizeBytes: loc.totalBytes,
+                        forDownload: false,
+                      );
+                      if (!allowed) return;
+                    }
+                    await notifier.loadModelToRAM(modelId);
                   }
-                  await notifier.loadModelToRAM(modelId);
-                }
-              },
+                },
+              ),
             ),
           ),
-        ),
+        ],
         const SizedBox(width: 8),
         GlassPanel(
           radius: 999,
@@ -2198,7 +2249,8 @@ class _ModelProductDetailPageState
     return Column(
       children: [
         Expanded(
-          child: ListView(
+          child: ScrollFade(
+              child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
             children: [
               if (!abiSupported) ...[
@@ -2316,7 +2368,7 @@ class _ModelProductDetailPageState
                 ),
               ),
             ],
-          ),
+          )),
         ),
         Container(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
@@ -2408,7 +2460,8 @@ class _ModelProductDetailPageState
     return Column(
       children: [
         Expanded(
-          child: ListView(
+          child: ScrollFade(
+              child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
             children: [
               if (!abiSupport.supportsLocalModels) ...[
@@ -2554,7 +2607,7 @@ class _ModelProductDetailPageState
                 ),
               ],
             ],
-          ),
+          )),
         ),
         filesAsync.maybeWhen(
           data: (files) {
@@ -2807,6 +2860,21 @@ class _HfVariantTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A speech model writes down recordings; it cannot answer a chat.
+class _AudioWorkspaceButton extends StatelessWidget {
+  const _AudioWorkspaceButton({this.height = 50});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => LiquidGlassPrimaryButton(
+        height: height,
+        label: AppLocalizations.of(context).audioWorkspace,
+        icon: LucideIcons.audioLines,
+        onPressed: () => context.push('/settings/audio-transcription'),
+      );
 }
 
 class _ActiveDownloadBanner extends ConsumerWidget {

@@ -1976,6 +1976,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'Per-page OCR confidence was not reported.';
 
   @override
+  String ragPagesWithoutTextCount(int count) {
+    return '$count without text';
+  }
+
+  @override
+  String get personaGreeting => 'Greeting';
+
+  @override
+  String get characterCardTooLarge => 'This card is larger than 8 MB.';
+
+  @override
+  String get characterCardNotInPicture =>
+      'This picture has no character in it. Use the original PNG, not a screenshot or a compressed copy.';
+
+  @override
+  String get characterCardNotACard => 'This file is not a character card.';
+
+  @override
+  String get characterCardNoName => 'This card has no character name.';
+
+  @override
+  String ragPagesWithoutText(String pages) {
+    return 'Pages without text: $pages';
+  }
+
+  @override
   String get ragIndexingCancelled => 'Document indexing cancelled.';
 
   @override
@@ -2216,6 +2242,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get ragConnectionsWaiting => 'Starts after the next reply';
+
+  @override
   String get ragConnectionsNeedModel => 'Needs a chat model on this device';
 
   @override
@@ -2255,12 +2284,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceSampleSentence => 'This is how Blorple reads replies aloud.';
 
   @override
-  String get providerInputPriceLabel =>
-      'Input price per 1M tokens (USD, optional)';
+  String get providerInputPriceLabel => 'Input price per 1M tokens (USD)';
 
   @override
-  String get providerOutputPriceLabel =>
-      'Output price per 1M tokens (USD, optional)';
+  String get providerOutputPriceLabel => 'Output price per 1M tokens (USD)';
 
   @override
   String get providerPriceInvalidError => 'Enter a valid non-negative price.';
@@ -2943,9 +2970,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsEnhancerPromptNote =>
       'This prompt is optimized for best results. Editing is disabled to ensure consistent enhancement quality.';
-
-  @override
-  String get settingsKnowledgeSearchTitle => 'Knowledge & Search';
 
   @override
   String get settingsKnowledgeBase => 'Knowledge Base';
@@ -4561,6 +4585,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSystemTitle => 'System, Benchmark & Updates';
 
   @override
+  String get settingsSystemPlayTitle => 'System & Benchmark';
+
+  @override
   String get settingsBuyCoffee => 'Buy me a coffee';
 
   @override
@@ -4599,4 +4626,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get modelRetiredFormat => 'Old format';
+
+  @override
+  String get memoriesTitle => 'Memories';
+
+  @override
+  String get memoriesAuto => 'Remember facts from chats';
+
+  @override
+  String get memoriesAdd => 'Add memory';
+
+  @override
+  String get memoriesEmpty => 'No memories yet';
+
+  @override
+  String get memoriesFact => 'What to remember';
+
+  @override
+  String get memoriesCategory => 'Category';
+
+  @override
+  String get memoriesAll => 'All';
+
+  @override
+  String get memoriesTypeFact => 'Personal fact';
+
+  @override
+  String get memoriesTypePreference => 'Preference';
+
+  @override
+  String get memoriesTypeProject => 'Project';
+
+  @override
+  String get memoriesTypePerson => 'Person';
+
+  @override
+  String get memoriesTypeGoal => 'Goal';
+
+  @override
+  String get memoriesTypeStyle => 'Writing style';
+
+  @override
+  String get memoriesTypeInstruction => 'Instruction';
+
+  @override
+  String get memoriesDelete => 'Delete';
+
+  @override
+  String get compareModelsTitle => 'Compare models';
+
+  @override
+  String get compareModelsNeedTwo => 'Add a second model to compare';
+
+  @override
+  String get compareModelsPrompt => 'Question for both';
+
+  @override
+  String get compareModelsFirst => 'First model';
+
+  @override
+  String get compareModelsSecond => 'Second model';
+
+  @override
+  String get compareModelsRun => 'Compare';
+
+  @override
+  String get compareModelsUse => 'Use in chat';
+
+  @override
+  String get compareModelsNoText => 'No reply';
+
+  @override
+  String compareModelsSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String compareModelsSpeed(String speed) {
+    return '$speed tokens/s';
+  }
+
+  @override
+  String compareModelsTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String compareModelsFailed(String error) {
+    return 'Did not work: $error';
+  }
+
+  @override
+  String get whatsNewTour => 'What\'s New Tour';
 }

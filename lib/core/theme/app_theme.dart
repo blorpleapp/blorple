@@ -17,8 +17,8 @@ class AppTheme {
   // ── Neutral monochrome seed (zero purple/lavender tint on surfaces) ──
   static const Color _seedColor = Color(0xFF18181B);
 
-  /// Edge-to-edge system bar icon style that avoids deprecated Android 15
-  /// bar-color setters while keeping icons legible in both themes.
+  /// Edge-to-edge system bar style: the app shows through the navigation bar
+  /// and icons stay legible in both themes.
   static SystemUiOverlayStyle systemUiOverlayStyle(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     return SystemUiOverlayStyle(
@@ -26,6 +26,9 @@ class AppTheme {
       statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
       systemNavigationBarIconBrightness:
           isDark ? Brightness.light : Brightness.dark,
+      // MaterialApp first applies a style with a solid black navigation bar.
+      // Without a colour here it stays, as a black strip below Android 15.
+      systemNavigationBarColor: Colors.transparent,
       systemNavigationBarContrastEnforced: false,
     );
   }

@@ -1991,6 +1991,34 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se informó la confianza OCR por página.';
 
   @override
+  String ragPagesWithoutTextCount(int count) {
+    return '$count sin texto';
+  }
+
+  @override
+  String get personaGreeting => 'Saludo';
+
+  @override
+  String get characterCardTooLarge => 'Esta tarjeta ocupa más de 8 MB.';
+
+  @override
+  String get characterCardNotInPicture =>
+      'Esta imagen no contiene ningún personaje. Usa el PNG original, no una captura ni una copia comprimida.';
+
+  @override
+  String get characterCardNotACard =>
+      'Este archivo no es una tarjeta de personaje.';
+
+  @override
+  String get characterCardNoName =>
+      'Esta tarjeta no tiene nombre de personaje.';
+
+  @override
+  String ragPagesWithoutText(String pages) {
+    return 'Páginas sin texto: $pages';
+  }
+
+  @override
   String get ragIndexingCancelled => 'Indexación del documento cancelada.';
 
   @override
@@ -2233,6 +2261,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get ragConnectionsWaiting => 'Empieza tras la próxima respuesta';
+
+  @override
   String get ragConnectionsNeedModel =>
       'Requiere un modelo de chat en este dispositivo';
 
@@ -2274,12 +2305,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Así es como Blorple lee las respuestas en voz alta.';
 
   @override
-  String get providerInputPriceLabel =>
-      'Precio de entrada por 1M de tokens (USD, opcional)';
+  String get providerInputPriceLabel => 'Entrada, USD por 1M de tokens';
 
   @override
-  String get providerOutputPriceLabel =>
-      'Precio de salida por 1M de tokens (USD, opcional)';
+  String get providerOutputPriceLabel => 'Salida, USD por 1M de tokens';
 
   @override
   String get providerPriceInvalidError =>
@@ -2970,9 +2999,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsEnhancerPromptNote =>
       'Este prompt está optimizado para obtener mejores resultados. La edición está desactivada para mantener una calidad constante.';
-
-  @override
-  String get settingsKnowledgeSearchTitle => 'Conocimiento y búsqueda';
 
   @override
   String get settingsKnowledgeBase => 'Base de conocimiento';
@@ -4623,6 +4649,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSystemTitle => 'Sistema, benchmark y actualizaciones';
 
   @override
+  String get settingsSystemPlayTitle => 'Sistema y benchmark';
+
+  @override
   String get settingsBuyCoffee => 'Invítame a un café';
 
   @override
@@ -4661,4 +4690,96 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get modelRetiredFormat => 'Formato antiguo';
+
+  @override
+  String get memoriesTitle => 'Recuerdos';
+
+  @override
+  String get memoriesAuto => 'Recordar datos de los chats';
+
+  @override
+  String get memoriesAdd => 'Añadir recuerdo';
+
+  @override
+  String get memoriesEmpty => 'Aún no hay recuerdos';
+
+  @override
+  String get memoriesFact => 'Qué recordar';
+
+  @override
+  String get memoriesCategory => 'Categoría';
+
+  @override
+  String get memoriesAll => 'Todos';
+
+  @override
+  String get memoriesTypeFact => 'Dato personal';
+
+  @override
+  String get memoriesTypePreference => 'Preferencia';
+
+  @override
+  String get memoriesTypeProject => 'Proyecto';
+
+  @override
+  String get memoriesTypePerson => 'Persona';
+
+  @override
+  String get memoriesTypeGoal => 'Objetivo';
+
+  @override
+  String get memoriesTypeStyle => 'Estilo de escritura';
+
+  @override
+  String get memoriesTypeInstruction => 'Instrucción';
+
+  @override
+  String get memoriesDelete => 'Eliminar';
+
+  @override
+  String get compareModelsTitle => 'Comparar modelos';
+
+  @override
+  String get compareModelsNeedTwo => 'Añade un segundo modelo para comparar';
+
+  @override
+  String get compareModelsPrompt => 'Pregunta para ambos';
+
+  @override
+  String get compareModelsFirst => 'Primer modelo';
+
+  @override
+  String get compareModelsSecond => 'Segundo modelo';
+
+  @override
+  String get compareModelsRun => 'Comparar';
+
+  @override
+  String get compareModelsUse => 'Usar en el chat';
+
+  @override
+  String get compareModelsNoText => 'Sin respuesta';
+
+  @override
+  String compareModelsSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String compareModelsSpeed(String speed) {
+    return '$speed tokens/s';
+  }
+
+  @override
+  String compareModelsTokens(int count) {
+    return '$count tokens';
+  }
+
+  @override
+  String compareModelsFailed(String error) {
+    return 'No funcionó: $error';
+  }
+
+  @override
+  String get whatsNewTour => 'Recorrido de novedades';
 }

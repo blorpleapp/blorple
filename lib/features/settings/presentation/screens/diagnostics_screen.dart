@@ -169,15 +169,12 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
         ),
       ],
       body: hasEntries
-          ? EdgeFade(
-              top: 12,
-              child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                itemCount: _entries.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (context, index) =>
-                    _DiagnosticEntryCard(entry: _entries[index]),
-              ),
+          ? ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              itemCount: _entries.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (context, index) =>
+                  _DiagnosticEntryCard(entry: _entries[index]),
             )
           : M3EmptyState(
               icon: Icons.assignment_outlined,

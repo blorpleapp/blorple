@@ -17,6 +17,8 @@ We use a specific versioning pattern:
 
 ## [Unreleased]
 
+## [1.0.69]
+
 ### Added
 - **Compare CPU and GPU.** Settings > System, Benchmark & Updates > Inference Benchmark runs a model on each processor of your phone and shows its speed, the wait for the first word, memory use and whether it still answers correctly. The compatibility report carries the table.
 - **Settings in your language.** Every settings page and sheet is now translated into Spanish, Chinese, Japanese, Korean and Hindi.
@@ -43,11 +45,13 @@ We use a specific versioning pattern:
 - HTML in a reply previews in place, with a button for full screen.
 - **Report a bug** opens a form. Describe the problem, then open a prefilled GitHub issue or share it with the error log attached.
 - **Reply settings for one chat.** Set the temperature, length and other sampling values for a single chat from its menu. You only see the settings the model's engine can use.
-- **Chat template for GGUF models.** If a model answers with odd symbols or never stops, choose another template in its settings.
+- **Chat template for GGUF models.** If a model answers with odd symbols or never stops, choose another template in its settings: Model Store > Installed, then the settings button.
+- **Character greetings.** An imported character card now opens a new chat with its own first message, and you can edit that greeting. If a card cannot be imported, Blorple says why.
 - **Lorebooks.** Write facts about a world or a project once, and Blorple adds them when their keywords come up. You can import SillyTavern lorebooks and the ones inside character cards.
 - **Better questions for document search.** In Knowledge Base you can let the model reword your question, or write a sample answer to search with, before Blorple looks in your documents. Your own words are always searched too. Both are off by default because they make the reply start later.
 - **Reranking.** The model can sort the passages it found, so the best ones come first. Off by default. If it takes longer than 15 seconds, the normal order is kept.
 - **Memories in document search.** Choose whether Blorple searches your documents, your saved memories or both. A memory is labelled as a memory, not as a document.
+- **Earlier chats in search.** With memories included, Blorple also searches the summaries of your long chats and names the chat an answer came from.
 - **Clearer sources.** A source in a Markdown file names its heading, and one in a CSV file names its rows. Re-index older documents in Knowledge Base to get this.
 - **Scanned pages that are hard to read.** Knowledge Base marks a scanned document when a page was hard to read, and shows how sure the text recognition was for each page.
 - **Faster indexing you can cancel.** Documents are indexed in groups when the server supports it. You see the progress and can cancel, and nothing half-finished stays behind.
@@ -59,8 +63,10 @@ We use a specific versioning pattern:
 - **Connections between documents.** Turn on Connections in Knowledge Base and a chat model on your phone notes how things in your documents relate. Search then follows those links to passages that share no words with your question. It waits while a reply is written, stops when the phone is hot, and never uses a remote model.
 - **Voice replies.** Settings now has a Voice page to read replies aloud as they stream, pick a system or neural voice, adjust speed and listen to a sample. Speech stops automatically when you stop a reply, leave chat, start dictating or recording, or lose audio focus.
 - **Remote provider token counts and cost.** Replies from OpenAI-compatible servers now keep their reported token counts and cost, and Usage statistics shows monthly totals per provider. You can optionally enter per-million input and output prices on each provider to estimate spending when the server does not report a cost.
+- **Replay the tour.** What's New Tour in the sidebar shows this release's guided tour again.
 
 ### Changed
+- **The Google Play version leaves updates to Google Play.** It no longer shows the update switch in Settings. The links to GitHub are gone from it too: releases, source code, bug reports and skill installs. Bug reports can still be shared, and skills can still be written or imported from a file.
 - **Easier to tap and to hear.** Buttons, switches, sliders and the actions under a reply have a larger touch area, and every one has a name TalkBack can say. A swipe up or down changes a slider.
 - Save under a reply is now a star without a word, and the reply's speed and cost have their own line.
 - **The old Cactus engine is gone.** Chat, document search and transcription all run on llama.cpp and LiteRT-LM, and the app is about 49 MB smaller on arm64 phones. Models in the old format no longer run: they are marked "Old format" in Model Store and Storage, where you can delete them. Documents indexed with an old embedding model ask to be indexed again.
@@ -73,6 +79,40 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- **Ask about a page by its number.** "What does page 2 say?" now finds that page in your document, in all six app languages. Before, the search only looked for matching words and often found nothing.
+- The app no longer says Knowledge Base is off, right after searching it, when no document matched.
+- A small on-device model that calls the same tool twice now answers from the result more often, for example after a search in your notes.
+- Document details show the size in KB and a readable date.
+- Screen readers read the Code title and its empty page as whole words, not letter by letter.
+- **The opening flower blooms in full.** When the phone was busy starting the app, part of the bloom was skipped. It now waits and carries on.
+- **No black strip at the bottom on Android 14 and older.** The app now shows behind the navigation bar on the opening flower and every other screen.
+- A small on-device model no longer answers "When does it run?" with the current time when your document has the answer.
+- A question such as "When does the pump run every morning?" no longer opens the automation form.
+- A question that names your folder now searches that folder with small on-device models, and the search finds a note even when one word of the search is not in it.
+- Asking about your notes no longer makes a small on-device model offer to write a new note.
+- The Model Store says when Strict Offline is the reason a search finds nothing.
+- **A reply that takes longer than three minutes no longer ends in "Blorple isn't responding".** This happened on Android 14 and newer with slow phones or large models. Downloads that reach Android 15's daily limit for background work are handled too.
+- **Asking again with Knowledge Base on reads the documents.** A small model copied its earlier answer to the same question and put a source under it.
+- **Speech models no longer offer "Use in Chat".** An installed Whisper model opens Audio Workspace, and it is not listed in the chat's model picker.
+- The calculator answers 408, not 408.0.
+- Importing a large model file shows that it is working while Android copies the file.
+- With a hardware keyboard, Android no longer draws a coloured line around the whole app.
+- **The local API server answers two requests sent at once.** Apps such as opencode do this, and the second one failed with "already generating". It now waits its turn. Streamed replies also report token counts when the app asks for them.
+- **Document questions take one search on a phone model.** With Knowledge Base on, the model no longer searches a second time, looks through connected folders, or reads the phone's details because the question says "Android version".
+- **Connectors stay out of questions that are not about them.** "Which Android version…" made an on-device model ask for a Notion tool, because both contain the word "version".
+- **No means no.** After you cancel a tool, the model goes on without it instead of asking for it again. A tool that keeps failing is also stopped after the second try.
+- **No more frozen screen on the Pixel 10.** Running a model on its GPU could hang the graphics driver, so the phone had to be restarted. Models now stay on the CPU on phones with a PowerVR GPU.
+- **Code is easier to read.** The background animation no longer shows through a code block in a reply.
+- **Small models leave your folders alone.** With a folder connected, a model on the phone searched it even for "suggest three names for a cat". It is now offered your folders only when you ask for a file, a note or a folder by name, so other replies start sooner.
+- **Pages fade under the app bar.** On every page, text now fades out as it scrolls up behind the title, as it does in a chat.
+- **No empty space at the top of the Network Audit Log.** The app bar's height was counted twice there, and on the error log, prompts and transcript pages.
+- **The Network Audit Log keeps what matters.** The check whether Ollama is still running, every 10 seconds, pushed everything else out. A run of checks is now one entry.
+- **Stopping a reply keeps what it did.** The words written and the steps already run, such as a saved note, stay in the chat. The same goes for a reply that ends with an error, a hot phone or a lost connection.
+- **Small context windows keep the conversation.** With a 2K or 3K window the reply took all the room, so the model forgot your previous message and then said the window was full.
+- **The Context sheet counts what is sent.** It also counted the thinking of earlier replies, which is not sent again, and warned too early that messages do not fit.
+- **Deleting a chat deletes all of it.** The summary of a long chat stayed on the phone and went into exports. It now goes with the chat, and summaries left behind by earlier versions are removed at the next start.
+- **Remembered facts are your own.** "Remember facts from chats" saves only what you wrote, never something the model made up, and questions and requests no longer turn into facts. Small models now find the facts they used to miss.
+- On-device models get only the saved facts that fit your message, so an answer no longer mentions something unrelated.
 - **A chat keeps its Knowledge Base and tools switches.** They were lost when the app closed, and came along when you opened another chat.
 - **Clearer document sources.** A source shows the heading, page or rows it came from instead of a section number, and a question your documents answer no longer offers to turn on Maps.
 - **LiteRT-LM models can use the phone's GPU on Android 12 and newer.** The app had not asked Android for access to the GPU driver.
@@ -90,6 +130,7 @@ We use a specific versioning pattern:
 - A connected service whose actions have complex inputs, such as Notion, no longer stops on-device models from replying.
 - A small model that keeps repeating one tool call now gets a final reply without tools, instead of stopping at the round limit.
 - PDFs that mix typed and scanned pages now have their scanned pages read too. Those pages used to be left out.
+- Knowledge Base now says which PDF pages it found no text on, for example a scan you did not let Google ML Kit read. Those pages used to be missing without a word.
 - Asking about a book no longer makes an on-device model open a calendar event.
 - On-device models no longer mention your phone model or battery in answers that are not about the phone.
 - When an on-device model loads but fails while replying, the message says so. It used to say the model failed to start.
@@ -105,6 +146,9 @@ We use a specific versioning pattern:
 - Exporting a large error log no longer fails. The log is shared as a file.
 - A small model that repeats the same tool call is told to answer, and is stopped if it keeps going, instead of running up to six full replies and heating the phone.
 - When a model does not load, the error log records the file name, its size, the context and the runtime settings.
+- Two pages had no button that opened them. **Memories** is now in Settings, where you can add, change and delete what Blorple remembers. **Compare models** is in Settings > System, Benchmark & Updates and asks two models the same question.
+- Reranking in the Knowledge Base no longer pushes the right passage out with small models.
+- Usage Statistics shows plain model names, and long ones no longer run off the screen.
 - The import preview no longer labels every character card without a creator as V2.
 - Unexpected errors now appear as unknown in the error log instead of being mislabeled as storage errors.
 - Overheating advice no longer recommends a specific model that may already be in use.

@@ -19,116 +19,40 @@ class MemoryInspectorScreen extends ConsumerStatefulWidget {
 class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
   MemoryType? _selectedCategory;
 
-  void _showAddMemoryDialog() {
-    final controller = TextEditingController();
-    MemoryType category = MemoryType.personalFact;
-
-    showGlassDialog(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => GlassDialog.alert(
-          title: const Text('Add Memory Entry'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PocketGlassSelectRow(
-                label: 'Category',
-                value: category.displayName,
-                onTap: () async {
-                  final picked = await PocketGlassPickerSheet.show<MemoryType>(
-                    context: dialogContext,
-                    title: 'Category',
-                    selectedValue: category,
-                    items: MemoryType.values
-                        .map(
-                          (t) => PocketPickerItem<MemoryType>(
-                            value: t,
-                            title: t.displayName,
-                            icon: Icons.label_outline,
-                          ),
-                        )
-                        .toList(growable: false),
-                  );
-                  if (picked != null) {
-                    setDialogState(() => category = picked);
-                  }
-                },
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: controller,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Fact / Instruction',
-                  hintText:
-                      'e.g. Prefers Python code examples with typing hints',
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            PocketActionButton(
-              label: 'Cancel',
-              variant: PocketButtonVariant.secondary,
-              onPressed: () => Navigator.pop(dialogContext),
-            ),
-            PocketActionButton(
-              label: 'Save Memory',
-              onPressed: () async {
-                if (controller.text.trim().isNotEmpty) {
-                  final mem = UserMemoryEntry(
-                    id: 'mem_${DateTime.now().millisecondsSinceEpoch}',
-                    type: category,
-                    subject: 'user',
-                    fact: controller.text.trim(),
-                    confidence: 1.0,
-                    createdAt: DateTime.now(),
-                  );
-                  await LocalMemoryService().saveMemory(mem);
-                  if (mounted) setState(() {});
-                  if (!dialogContext.mounted) return;
-                  Navigator.pop(dialogContext);
-                }
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showEditMemoryDialog(UserMemoryEntry entry) {
+  /// Adds a memory, or edits and deletes [entry] when one is given.
+  void _showMemoryDialog([UserMemoryEntry? entry]) {
     final l10n = AppLocalizations.of(context);
-    final controller = TextEditingController(text: entry.fact);
-    MemoryType category = entry.type;
+    final service = LocalMemoryService();
+    final controller = TextEditingController(text: entry?.fact);
+    var category = entry?.type ?? MemoryType.personalFact;
 
     showGlassDialog(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => GlassDialog.alert(
-          title: Text(l10n.ragEditMemoryTitle),
+          title: Text(
+            entry == null ? l10n.memoriesAdd : l10n.ragEditMemoryTitle,
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               PocketGlassSelectRow(
-                label: 'Category',
-                value: category.displayName,
+                label: l10n.memoriesCategory,
+                value: _typeName(l10n, category),
                 onTap: () async {
                   final picked = await PocketGlassPickerSheet.show<MemoryType>(
                     context: dialogContext,
-                    title: 'Category',
+                    title: l10n.memoriesCategory,
                     selectedValue: category,
-                    items: MemoryType.values
-                        .map(
-                          (t) => PocketPickerItem<MemoryType>(
-                            value: t,
-                            title: t.displayName,
-                            icon: Icons.label_outline,
-                          ),
-                        )
-                        .toList(growable: false),
+                    items: [
+                      for (final type in MemoryType.values)
+                        PocketPickerItem<MemoryType>(
+                          value: type,
+                          title: _typeName(l10n, type),
+                          icon: Icons.label_outline,
+                        ),
+                    ],
                   );
                   if (picked != null) {
                     setDialogState(() => category = picked);
@@ -136,34 +60,49 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
                 },
               ),
               const SizedBox(height: 12),
-              TextField(
+              PocketMinimalField(
+                label: l10n.memoriesFact,
                 controller: controller,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Fact / Instruction',
-                ),
+                minLines: 2,
               ),
             ],
           ),
           actions: [
             PocketActionButton(
-              label: l10n.cancel,
+              label: entry == null ? l10n.cancel : l10n.memoriesDelete,
               variant: PocketButtonVariant.secondary,
-              onPressed: () => Navigator.pop(dialogContext),
+              onPressed: () async {
+                if (entry != null) await service.deleteMemory(entry.id);
+                if (mounted) setState(() {});
+                if (dialogContext.mounted) Navigator.pop(dialogContext);
+              },
             ),
             PocketActionButton(
               label: l10n.ragSaveChanges,
               onPressed: () async {
-                if (controller.text.trim().isNotEmpty) {
-                  await LocalMemoryService().editMemory(
+                final fact = controller.text.trim();
+                if (fact.isEmpty) return;
+                if (entry == null) {
+                  final now = DateTime.now();
+                  await service.saveMemory(
+                    UserMemoryEntry(
+                      id: 'mem_${now.millisecondsSinceEpoch}',
+                      type: category,
+                      subject: 'user',
+                      fact: fact,
+                      confidence: 1.0,
+                      createdAt: now,
+                    ),
+                  );
+                } else {
+                  await service.editMemory(
                     entry.id,
-                    fact: controller.text.trim(),
+                    fact: fact,
                     type: category,
                   );
-                  if (mounted) setState(() {});
-                  if (!dialogContext.mounted) return;
-                  Navigator.pop(dialogContext);
                 }
+                if (mounted) setState(() {});
+                if (dialogContext.mounted) Navigator.pop(dialogContext);
               },
             ),
           ],
@@ -172,10 +111,21 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
     );
   }
 
+  static String _typeName(AppLocalizations l10n, MemoryType type) =>
+      switch (type) {
+        MemoryType.personalFact => l10n.memoriesTypeFact,
+        MemoryType.preference => l10n.memoriesTypePreference,
+        MemoryType.project => l10n.memoriesTypeProject,
+        MemoryType.people => l10n.memoriesTypePerson,
+        MemoryType.goal => l10n.memoriesTypeGoal,
+        MemoryType.writingStyle => l10n.memoriesTypeStyle,
+        MemoryType.reusableInstruction => l10n.memoriesTypeInstruction,
+      };
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
     final toggleStyle = LiquidGlassToggleStyle.compact.copyWith(
       activeColor: colors.onSurface,
       thumbColor: colors.surface,
@@ -196,13 +146,13 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: LiquidGlassDetachedAppBar(
-        title: 'Local Memory Inspector',
+        title: l10n.memoriesTitle,
         actions: [
           AppIconButton(
             icon: AppIcons.addRounded,
-            tooltip: 'Add Memory Entry',
+            tooltip: l10n.memoriesAdd,
             size: 19,
-            onPressed: _showAddMemoryDialog,
+            onPressed: _showMemoryDialog,
           ),
         ],
       ),
@@ -210,10 +160,7 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
         padding: EdgeInsets.only(top: topInset),
         child: Column(
           children: [
-            const M3SectionHeader(
-              title: 'Memory controls',
-              icon: Icons.shield_outlined,
-            ),
+            const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: GlassPanel(
@@ -222,7 +169,7 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
                   type: MaterialType.transparency,
                   child: LiquidGlassToggleListTile(
                     style: toggleStyle,
-                    title: const Text('Automatic local extraction'),
+                    title: Text(l10n.memoriesAuto),
                     value: autoExtraction,
                     onChanged: (value) async {
                       await storage.saveSetting(
@@ -235,10 +182,7 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
                 ),
               ),
             ),
-            const M3SectionHeader(
-              title: 'Saved memories',
-              icon: Icons.memory_rounded,
-            ),
+            const SizedBox(height: 8),
             // Category filter pills
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -248,7 +192,7 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
                   Semantics(
                       selected: _selectedCategory == null,
                       child: PocketActionButton(
-                        label: 'All Categories',
+                        label: l10n.memoriesAll,
                         height: 36,
                         variant: _selectedCategory == null
                             ? PocketButtonVariant.primary
@@ -264,7 +208,7 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
                       child: Semantics(
                           selected: selected,
                           child: PocketActionButton(
-                            label: cat.displayName,
+                            label: _typeName(l10n, cat),
                             height: 36,
                             variant: selected
                                 ? PocketButtonVariant.primary
@@ -282,11 +226,12 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
             ),
             Expanded(
               child: memories.isEmpty
-                  ? const M3EmptyState(
-                      icon: Icons.memory_outlined,
-                      title: 'No saved memories',
+                  ? M3EmptyState(
+                      icon: AppIcons.psychologyOutlined.material,
+                      title: l10n.memoriesEmpty,
                     )
-                  : ListView.separated(
+                  : ScrollFade(
+                      child: ListView.separated(
                       padding: const EdgeInsets.all(16),
                       itemCount: memories.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
@@ -299,45 +244,26 @@ class _MemoryInspectorScreenState extends ConsumerState<MemoryInspectorScreen> {
                             child: ListTile(
                               title: Text(mem.fact),
                               subtitle: Text(
-                                '${mem.type.displayName} • Confidence: ${(mem.confidence * 100).toInt()}% • Created: ${mem.createdAt.day}/${mem.createdAt.month}/${mem.createdAt.year}',
+                                '${_typeName(l10n, mem.type)} · ${MaterialLocalizations.of(context).formatMediumDate(mem.createdAt)}',
                               ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  AppIconButton(
-                                    icon: AppIcons.editOutlined,
-                                    tooltip: AppLocalizations.of(context)
-                                        .ragEditMemoryTitle,
-                                    onPressed: () => _showEditMemoryDialog(mem),
-                                  ),
-                                  LiquidGlassToggle(
-                                    semanticLabel: mem.fact,
-                                    value: mem.enabled,
-                                    style: toggleStyle,
-                                    onChanged: (val) async {
-                                      await memoryService.toggleMemory(
-                                          mem.id, val);
-                                      if (!mounted) return;
-                                      setState(() {});
-                                    },
-                                  ),
-                                  AppIconButton(
-                                    icon: AppIcons.deleteOutlineRounded,
-                                    tooltip: 'Delete memory',
-                                    color: colors.error,
-                                    onPressed: () async {
-                                      await memoryService.deleteMemory(mem.id);
-                                      if (!mounted) return;
-                                      setState(() {});
-                                    },
-                                  ),
-                                ],
+                              onTap: () => _showMemoryDialog(mem),
+                              trailing: LiquidGlassToggle(
+                                semanticLabel: mem.fact,
+                                value: mem.enabled,
+                                style: toggleStyle,
+                                onChanged: (value) async {
+                                  await memoryService.toggleMemory(
+                                    mem.id,
+                                    value,
+                                  );
+                                  if (mounted) setState(() {});
+                                },
                               ),
                             ),
                           ),
                         );
                       },
-                    ),
+                    )),
             ),
           ],
         ),
