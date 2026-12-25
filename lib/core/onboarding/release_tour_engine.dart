@@ -120,6 +120,20 @@ class ReleaseTourRegistry {
     VoidCallback? onCloseSidebar,
   }) {
     return {
+      '1.0.70': ReleaseTourDefinition(
+        version: '1.0.70',
+        badgeLabel: "What's New · v1.0.70",
+        steps: [
+          ReleaseTourStep(
+            targetKey: composerKey,
+            title: 'Open your apps from chat',
+            description:
+                'Type "open YouTube and play Katy Perry". Blorple asks first, then opens the app on the results.',
+            tip: 'The first time, tap Turn on above the message box.',
+            spotlightRadius: 28,
+          ),
+        ],
+      ),
       '1.0.69': ReleaseTourDefinition(
         version: '1.0.69',
         badgeLabel: "What's New · v1.0.69",
