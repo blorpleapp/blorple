@@ -4727,19 +4727,78 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get phoneIntro =>
-      'Blorple को कोई काम दें और वह आपके लिए इस फ़ोन के ऐप इस्तेमाल करेगा: स्क्रीन के कंट्रोल पढ़ता है, टैप, स्क्रॉल और टाइप करता है। यह सिर्फ़ आपके शुरू किए काम के दौरान चलता है।';
+      'स्क्रीन पढ़ता है और आपके ऐप में टैप, स्क्रॉल और टाइप करता है, सिर्फ़ तब तक जब आपका शुरू किया काम चल रहा हो।';
 
   @override
   String get phoneIntroModel =>
-      'आपका चुना मॉडल उन ऐप की स्क्रीन का टेक्स्ट पाता है जिन्हें आप अनुमति देते हैं, और चालू करने पर तस्वीर भी। ऑनलाइन मॉडल का मतलब है कि यह जानकारी फ़ोन से बाहर जाती है।';
+      'आपके मॉडल को उन ऐप की स्क्रीन का टेक्स्ट मिलता है जिन्हें आप अनुमति देते हैं, और चालू करने पर तस्वीरें भी। ऑनलाइन मॉडल के साथ यह आपके फ़ोन से बाहर जाता है।';
 
   @override
   String get phoneIntroAsk =>
-      'नया ऐप इस्तेमाल करने से पहले, और भेजने, पोस्ट करने, कॉल करने या मिटाने से पहले Blorple पूछता है। रोकें बटन हमेशा स्क्रीन पर रहता है, और स्क्रीन छूने से काम रुक जाता है।';
+      'नया ऐप इस्तेमाल करने से पहले, और भेजने, पोस्ट करने, कॉल करने या मिटाने से पहले पूछता है।';
 
   @override
   String get phoneIntroNever =>
-      'यह सेटिंग, बैंकिंग, पेमेंट या पासवर्ड ऐप कभी नहीं खोलता, और न पासवर्ड टाइप करता है न भुगतान करता है। मॉडल से गलती हो सकती है, इसलिए नज़र रखें।';
+      'सेटिंग, बैंक, पेमेंट या पासवर्ड ऐप कभी नहीं खोलता। पासवर्ड कभी टाइप नहीं करता और भुगतान नहीं करता।';
+
+  @override
+  String get phoneHero => 'मैं क्या करूं?';
+
+  @override
+  String get phoneTapToTalk => 'बोलने के लिए टैप करें';
+
+  @override
+  String get phoneListening => 'सुन रहा है';
+
+  @override
+  String get phoneExamples => 'आज़माएं';
+
+  @override
+  String get phoneExampleMusic => 'YouTube पर सुकून देने वाला संगीत चलाओ';
+
+  @override
+  String get phoneExampleMaps => 'Maps में पास की बेकरी ढूंढो';
+
+  @override
+  String get phoneOptions => 'विकल्प';
+
+  @override
+  String get phoneSlow => 'धीमे चरण';
+
+  @override
+  String get phoneAloud => 'चरण बोलकर सुनाएं';
+
+  @override
+  String get phoneAnswer => 'जवाब दें';
+
+  @override
+  String get phoneIntroTitle => 'Blorple आपके लिए फ़ोन चला सकता है';
+
+  @override
+  String get phoneIntroStop =>
+      'कभी भी रोकें पर टैप करें या स्क्रीन छुएं। मॉडल गलती कर सकता है, इसलिए देखते रहें कि वह क्या करता है।';
+
+  @override
+  String get phoneSwitchTitle => 'बस एक स्विच बाकी है';
+
+  @override
+  String get phoneSwitchStep1 => 'नीचे दिए बटन से Android सेटिंग खोलें।';
+
+  @override
+  String phoneSwitchStep2(String name) {
+    return '$name चुनें और उसे चालू करें।';
+  }
+
+  @override
+  String get phoneSwitchStep3 => 'Blorple पर वापस आएं।';
+
+  @override
+  String get phoneGreyedHelp =>
+      'स्टोर के बाहर से आए ऐप के लिए Android यह स्विच रोक देता है। अगले पेज पर ऊपर तीन बिंदुओं पर टैप करें, फिर प्रतिबंधित सेटिंग की अनुमति दें चुनें।';
+
+  @override
+  String get phoneTurnOffConfirm =>
+      'इससे Android सेटिंग का स्विच भी बंद हो जाता है। फिर इस्तेमाल करने के लिए उसे वहीं चालू करना होगा।';
 
   @override
   String get phoneTurnOn => 'चालू करें';
@@ -4782,16 +4841,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get phoneAppAsk => 'पूछें';
 
   @override
-  String get phoneNoApps => 'अभी कोई ऐप नहीं';
-
-  @override
   String get phoneTask => 'काम';
 
   @override
   String get phoneTaskHint => '10 मिनट का टाइमर लगाओ';
-
-  @override
-  String get phoneSpeak => 'बोलें';
 
   @override
   String get phoneStart => 'शुरू करें';
@@ -4801,9 +4854,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get phoneStarting => 'शुरू हो रहा है';
-
-  @override
-  String get phoneTell => 'बताएं';
 
   @override
   String get phoneTellHint => 'नया निर्देश';
@@ -4818,20 +4868,20 @@ class AppLocalizationsHi extends AppLocalizations {
   String get phoneContinue => 'जारी रखें';
 
   @override
-  String get phoneOnce => 'एक बार';
+  String get phoneOnce => 'सिर्फ़ इस बार';
 
   @override
-  String get phoneAlways => 'हमेशा';
+  String get phoneAlways => 'हमेशा अनुमति दें';
 
   @override
   String get phoneAllow => 'अनुमति दें';
 
   @override
-  String get phoneNo => 'नहीं';
+  String get phoneNo => 'अनुमति न दें';
 
   @override
   String phoneAskApp(String app) {
-    return 'क्या इस काम के लिए Blorple को $app इस्तेमाल करने दें?';
+    return 'क्या Blorple को $app इस्तेमाल करने दें?';
   }
 
   @override

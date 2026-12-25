@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../services/generation_pipeline.dart';
 import '../../../services/inference_service.dart';
 import '../../../services/network_policy_service.dart';
+import '../../chat/presentation/providers/audio_provider.dart';
 import '../../chat/presentation/providers/chat_provider.dart';
 import '../../chat/presentation/providers/models_provider.dart';
 import '../../code/providers/code_providers.dart';
@@ -29,6 +30,8 @@ class PhoneControlState {
     this.agreed = false,
     this.modelId,
     this.sendImages = false,
+    this.slow = false,
+    this.readAloud = false,
     this.apps = const {},
     this.running = false,
     this.steps = const [],
@@ -42,6 +45,10 @@ class PhoneControlState {
   final String? modelId;
   final bool sendImages;
 
+  /// Shows each step longer.
+  final bool slow;
+  final bool readAloud;
+
   /// Apps the user decided about: package to allowed or not.
   final Map<String, bool> apps;
   final bool running;
@@ -52,6 +59,8 @@ class PhoneControlState {
     bool? agreed,
     String? modelId,
     bool? sendImages,
+    bool? slow,
+    bool? readAloud,
     Map<String, bool>? apps,
     bool? running,
     List<String>? steps,
@@ -61,6 +70,8 @@ class PhoneControlState {
         agreed: agreed ?? this.agreed,
         modelId: modelId ?? this.modelId,
         sendImages: sendImages ?? this.sendImages,
+        slow: slow ?? this.slow,
+        readAloud: readAloud ?? this.readAloud,
         apps: apps ?? this.apps,
         running: running ?? this.running,
         steps: steps ?? this.steps,
@@ -72,6 +83,8 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
   static const _agreedKey = 'phone_control_agreed';
   static const _modelKey = 'phone_control_model';
   static const _imagesKey = 'phone_control_images';
+  static const _slowKey = 'phone_control_slow';
+  static const _aloudKey = 'phone_control_aloud';
   static const _appsKey = 'phone_control_apps';
 
   PhoneAgent? _agent;
@@ -85,6 +98,8 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
       agreed: storage.getSetting(_agreedKey) == true,
       modelId: storage.getSetting(_modelKey) as String?,
       sendImages: storage.getSetting(_imagesKey) == true,
+      slow: storage.getSetting(_slowKey) == true,
+      readAloud: storage.getSetting(_aloudKey) == true,
       apps: apps is Map
           ? {
               for (final app in apps.entries)
@@ -111,6 +126,16 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
   Future<void> setSendImages(bool value) async {
     state = state.copyWith(sendImages: value);
     await _save(_imagesKey, value);
+  }
+
+  Future<void> setSlow(bool value) async {
+    state = state.copyWith(slow: value);
+    await _save(_slowKey, value);
+  }
+
+  Future<void> setReadAloud(bool value) async {
+    state = state.copyWith(readAloud: value);
+    await _save(_aloudKey, value);
   }
 
   /// Remembers a decision about an app; null asks again next time.
@@ -142,6 +167,8 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
       accessFor: (package) => state.apps[package],
       rememberAccess: setApp,
       sendImages: state.sendImages && model.supportsVision,
+      slow: state.slow,
+      readAloud: state.readAloud ? _speak : null,
       onStep: (line) => state = state.copyWith(steps: [...state.steps, line]),
     );
     state = state.copyWith(running: true, steps: const [], result: () => null);
@@ -150,6 +177,14 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
     state = state.copyWith(running: false, result: () => result);
     await close();
   }
+
+  var _spoken = 0;
+
+  void _speak(String text) => unawaited(
+        ref
+            .read(ttsProvider.notifier)
+            .speak(text, 'phone-control-${_spoken++}'),
+      );
 
   /// Every kind of model Blorple can use, asked for text only.
   (PhoneModel, Future<void> Function()) _modelFor(UnifiedModel model) {

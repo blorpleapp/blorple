@@ -137,6 +137,7 @@ class OllamaService {
     List<Map<String, dynamic>> messages, {
     Map<String, dynamic>? options,
     String? system,
+    Map<String, dynamic>? responseFormat,
     void Function(OllamaGenerationStats stats)? onComplete,
   }) async* {
     final url = Uri.parse('$_baseUrl/api/chat');
@@ -150,6 +151,14 @@ class OllamaService {
     };
 
     if (options != null) body["options"] = options;
+
+    // Ollama takes the bare schema where OpenAI wraps it.
+    final Object? format = switch (responseFormat) {
+      {'json_schema': {'schema': final Map<String, dynamic> schema}} => schema,
+      {'type': 'json_object'} => 'json',
+      _ => null,
+    };
+    if (format != null) body["format"] = format;
 
     // Handle system prompt by prepending it to messages if provided
     final List<Map<String, dynamic>> finalMessages = List.from(messages);

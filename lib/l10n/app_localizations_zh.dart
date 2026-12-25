@@ -4572,20 +4572,74 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phoneTitle => '手机控制';
 
   @override
-  String get phoneIntro =>
-      '给 Blorple 一个任务，它会替你使用这部手机上的应用：读取屏幕上的控件、点按、滚动和输入。它只在你启动的任务运行期间工作。';
+  String get phoneIntro => '读取屏幕，并在你的应用中点按、滚动和输入，只在你启动的任务运行期间进行。';
 
   @override
   String get phoneIntroModel =>
-      '你选择的模型会收到你允许的应用屏幕上的文字；如果你开启截图，还会收到图片。使用在线模型意味着这些内容会离开你的手机。';
+      '你的模型会收到你允许的应用屏幕上的文字；如果你开启截图，还会收到图片。使用在线模型时，这些内容会离开你的手机。';
 
   @override
-  String get phoneIntroAsk =>
-      '使用新应用之前，以及发送、发布、拨打或删除之前，Blorple 都会询问你。屏幕上始终有停止按钮，触摸屏幕会暂停任务。';
+  String get phoneIntroAsk => '使用新应用之前，以及发送、发布、拨打或删除之前，都会询问你。';
 
   @override
-  String get phoneIntroNever =>
-      '它绝不会打开设置、银行、支付或密码应用，也不会输入密码或付款。模型仍可能出错，请留意它的操作。';
+  String get phoneIntroNever => '绝不打开设置、银行、支付或密码应用，也绝不输入密码或付款。';
+
+  @override
+  String get phoneHero => '要我做什么？';
+
+  @override
+  String get phoneTapToTalk => '点按说话';
+
+  @override
+  String get phoneListening => '正在聆听';
+
+  @override
+  String get phoneExamples => '试一试';
+
+  @override
+  String get phoneExampleMusic => '在 YouTube 上播放轻松的音乐';
+
+  @override
+  String get phoneExampleMaps => '在地图中查找附近的面包店';
+
+  @override
+  String get phoneOptions => '选项';
+
+  @override
+  String get phoneSlow => '放慢步骤';
+
+  @override
+  String get phoneAloud => '朗读步骤';
+
+  @override
+  String get phoneAnswer => '回答';
+
+  @override
+  String get phoneIntroTitle => 'Blorple 可以替你操作手机';
+
+  @override
+  String get phoneIntroStop => '随时可以点按“停止”或触摸屏幕。模型可能会出错，请留意它的操作。';
+
+  @override
+  String get phoneSwitchTitle => '还差一个开关';
+
+  @override
+  String get phoneSwitchStep1 => '用下面的按钮打开 Android 设置。';
+
+  @override
+  String phoneSwitchStep2(String name) {
+    return '选择“$name”并打开开关。';
+  }
+
+  @override
+  String get phoneSwitchStep3 => '返回 Blorple。';
+
+  @override
+  String get phoneGreyedHelp =>
+      '对于非商店来源的应用，Android 会锁定此开关。在下一页点按顶部的三个点，然后点按“允许受限制的设置”。';
+
+  @override
+  String get phoneTurnOffConfirm => '这也会关闭 Android 设置中的开关。要再次使用手机控制，需要在那里重新打开。';
 
   @override
   String get phoneTurnOn => '开启';
@@ -4627,16 +4681,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phoneAppAsk => '询问';
 
   @override
-  String get phoneNoApps => '还没有应用';
-
-  @override
   String get phoneTask => '任务';
 
   @override
   String get phoneTaskHint => '设置一个 10 分钟的计时器';
-
-  @override
-  String get phoneSpeak => '说话';
 
   @override
   String get phoneStart => '开始';
@@ -4646,9 +4694,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get phoneStarting => '正在开始';
-
-  @override
-  String get phoneTell => '补充';
 
   @override
   String get phoneTellHint => '新的指示';
@@ -4663,20 +4708,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phoneContinue => '继续';
 
   @override
-  String get phoneOnce => '一次';
+  String get phoneOnce => '仅此一次';
 
   @override
-  String get phoneAlways => '始终';
+  String get phoneAlways => '始终允许';
 
   @override
   String get phoneAllow => '允许';
 
   @override
-  String get phoneNo => '不';
+  String get phoneNo => '不允许';
 
   @override
   String phoneAskApp(String app) {
-    return '允许 Blorple 在此任务中使用 $app 吗？';
+    return '允许 Blorple 使用 $app 吗？';
   }
 
   @override

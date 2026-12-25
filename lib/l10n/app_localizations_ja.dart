@@ -4611,20 +4611,76 @@ class AppLocalizationsJa extends AppLocalizations {
   String get phoneTitle => 'スマホ操作';
 
   @override
-  String get phoneIntro =>
-      'Blorple にタスクを伝えると、このスマートフォンのアプリを代わりに操作します。画面の項目を読み取り、タップ、スクロール、入力をします。あなたが始めたタスクの実行中だけ動きます。';
+  String get phoneIntro => '画面を読み取り、アプリでタップ、スクロール、入力をします。あなたが始めたタスクの実行中だけ動きます。';
 
   @override
   String get phoneIntroModel =>
-      '選んだモデルには、許可したアプリの画面の文字が送られ、オンにした場合は画像も送られます。オンラインのモデルでは、この内容がスマートフォンの外に出ます。';
+      'モデルには、許可したアプリの画面の文字が送られ、オンにした場合は画像も送られます。オンラインのモデルでは、この内容がスマートフォンの外に出ます。';
 
   @override
-  String get phoneIntroAsk =>
-      '新しいアプリを使う前と、送信、投稿、発信、削除の前に確認します。停止ボタンは常に表示され、画面に触れるとタスクが一時停止します。';
+  String get phoneIntroAsk => '新しいアプリを使う前と、送信、投稿、発信、削除の前に確認します。';
 
   @override
-  String get phoneIntroNever =>
-      '設定、銀行、決済、パスワードのアプリは開かず、パスワードの入力や支払いもしません。モデルは間違えることがあるため、動作を見守ってください。';
+  String get phoneIntroNever => '設定、銀行、決済、パスワードのアプリは開きません。パスワードの入力や支払いもしません。';
+
+  @override
+  String get phoneHero => '何をしましょうか？';
+
+  @override
+  String get phoneTapToTalk => 'タップして話す';
+
+  @override
+  String get phoneListening => '聞いています';
+
+  @override
+  String get phoneExamples => '試してみる';
+
+  @override
+  String get phoneExampleMusic => 'YouTube でリラックスできる音楽を流して';
+
+  @override
+  String get phoneExampleMaps => 'マップで近くのパン屋を探して';
+
+  @override
+  String get phoneOptions => 'オプション';
+
+  @override
+  String get phoneSlow => 'ゆっくり操作する';
+
+  @override
+  String get phoneAloud => '操作を読み上げる';
+
+  @override
+  String get phoneAnswer => '答える';
+
+  @override
+  String get phoneIntroTitle => 'Blorple がスマホを代わりに操作します';
+
+  @override
+  String get phoneIntroStop =>
+      'いつでも「停止」をタップするか、画面に触れてください。モデルは間違えることがあるため、動作を見守ってください。';
+
+  @override
+  String get phoneSwitchTitle => 'あと1つのスイッチです';
+
+  @override
+  String get phoneSwitchStep1 => '下のボタンで Android の設定を開きます。';
+
+  @override
+  String phoneSwitchStep2(String name) {
+    return '「$name」を選んでオンにします。';
+  }
+
+  @override
+  String get phoneSwitchStep3 => 'Blorple に戻ります。';
+
+  @override
+  String get phoneGreyedHelp =>
+      'ストア以外から入れたアプリでは、Android がこのスイッチを止めています。次のページで上部の3つの点をタップし、「制限付き設定を許可」を選んでください。';
+
+  @override
+  String get phoneTurnOffConfirm =>
+      'Android の設定のスイッチもオフになります。もう一度使うには、そこでオンにします。';
 
   @override
   String get phoneTurnOn => 'オンにする';
@@ -4666,16 +4722,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get phoneAppAsk => '確認する';
 
   @override
-  String get phoneNoApps => 'まだアプリはありません';
-
-  @override
   String get phoneTask => 'タスク';
 
   @override
   String get phoneTaskHint => '10分のタイマーをセットして';
-
-  @override
-  String get phoneSpeak => '話す';
 
   @override
   String get phoneStart => '開始';
@@ -4685,9 +4735,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get phoneStarting => '開始しています';
-
-  @override
-  String get phoneTell => '伝える';
 
   @override
   String get phoneTellHint => '新しい指示';
@@ -4702,7 +4749,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get phoneContinue => '続ける';
 
   @override
-  String get phoneOnce => '1回だけ';
+  String get phoneOnce => '今回だけ';
 
   @override
   String get phoneAlways => '常に許可';
@@ -4711,11 +4758,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get phoneAllow => '許可';
 
   @override
-  String get phoneNo => 'いいえ';
+  String get phoneNo => '許可しない';
 
   @override
   String phoneAskApp(String app) {
-    return 'このタスクで Blorple に $app の使用を許可しますか？';
+    return 'Blorple に $app の使用を許可しますか？';
   }
 
   @override

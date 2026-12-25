@@ -1,17 +1,27 @@
 package com.pocketllm.pocketllm_lite
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.RippleDrawable
 import android.text.InputFilter
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -22,6 +32,10 @@ import android.widget.TextView
 /**
  * The bar shown over other apps while a task runs: what is happening, Stop,
  * a way to add an instruction, and the questions only the user may answer.
+ *
+ * It is white on near-black whatever the app below looks like. Every state has
+ * its own sign and words, never only a colour, and text follows Android's font
+ * size.
  */
 @SuppressLint("ViewConstructor")
 class PhoneControlOverlay(
@@ -33,14 +47,22 @@ class PhoneControlOverlay(
 ) {
     private val windows = context.getSystemService(WindowManager::class.java)
     private val density = context.resources.displayMetrics.density
-    private val message = text(15f)
-    private val buttons = LinearLayout(context).apply { gravity = Gravity.END }
+    private val bigText = context.resources.configuration.fontScale > 1.25f
+    private val sign = StateSign(context)
+    private val message = text(16f)
+    private val detail = text(15f)
+    private val tell = SignButton(context)
+    private val stop = button(label("stop", "Stop"), filled = true) { onStop() }
+    private val answers = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val input = EditText(context)
     private val bar = Bar(context)
-    private var ring: View? = null
+    private var outline: View? = null
     private var answer: ((Int) -> Unit)? = null
     private var atTop = true
     private var shown = false
+
+    /** What Blorple is doing, shown again after a question is answered. */
+    private var step = label("starting", "Starting")
 
     private fun dp(value: Int) = (value * density).toInt()
 
@@ -55,6 +77,101 @@ class PhoneControlOverlay(
             // Refuse touches that passed through another app's window.
             if (event.flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED != 0) return true
             return super.dispatchTouchEvent(event)
+        }
+    }
+
+    private enum class State { WORKING, ASKING, DONE, FAILED }
+
+    /** A small sign for what is going on. It moves only while Blorple works. */
+    private class StateSign(context: Context) : View(context) {
+        private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+        private val letter = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(24, 24, 27)
+            textAlign = Paint.Align.CENTER
+            typeface = Typeface.DEFAULT_BOLD
+        }
+        private val tick = Path()
+        private var phase = 0f
+
+        // Follows Android's "Remove animations": it then stands still.
+        private val turn = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 1600
+            repeatCount = ValueAnimator.INFINITE
+            addUpdateListener {
+                phase = it.animatedValue as Float
+                invalidate()
+            }
+        }
+
+        var state = State.WORKING
+            set(value) {
+                field = value
+                val moves = value == State.WORKING && ValueAnimator.areAnimatorsEnabled()
+                if (moves && !turn.isStarted) turn.start()
+                if (!moves) turn.cancel()
+                invalidate()
+            }
+
+        init {
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+
+        override fun onDetachedFromWindow() {
+            turn.cancel()
+            super.onDetachedFromWindow()
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val c = width / 2f
+            val r = c * .8f
+            line.color = if (state == State.DONE) letter.color else Color.WHITE
+            if (state == State.WORKING) {
+                line.strokeWidth = c * .2f
+                line.alpha = 90
+                canvas.drawCircle(c, c, r, line)
+                line.alpha = 255
+                canvas.drawArc(c - r, c - r, c + r, c + r, phase * 360f - 90f, 100f, false, line)
+                return
+            }
+            canvas.drawCircle(c, c, r, fill)
+            if (state == State.DONE) {
+                line.strokeWidth = c * .2f
+                tick.rewind()
+                tick.moveTo(c - r * .42f, c + r * .02f)
+                tick.lineTo(c - r * .08f, c + r * .36f)
+                tick.lineTo(c + r * .46f, c - r * .32f)
+                canvas.drawPath(tick, line)
+                return
+            }
+            letter.textSize = r * 1.35f
+            val y = c - (letter.ascent() + letter.descent()) / 2
+            canvas.drawText(if (state == State.ASKING) "?" else "!", c, y, letter)
+        }
+    }
+
+    /** The keyboard sign that opens the field for a new instruction. */
+    private inner class SignButton(context: Context) : View(context) {
+        private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.STROKE
+            strokeWidth = dp(2).toFloat()
+            strokeCap = Paint.Cap.ROUND
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val x = width / 2f
+            val y = height / 2f
+            val w = dp(11).toFloat()
+            val h = dp(8).toFloat()
+            canvas.drawRoundRect(x - w, y - h, x + w, y + h, dp(3).toFloat(), dp(3).toFloat(), line)
+            for (i in -1..1) canvas.drawPoint(x + i * w * .55f, y - h * .35f, line)
+            canvas.drawLine(x - w * .45f, y + h * .4f, x + w * .45f, y + h * .4f, line)
         }
     }
 
@@ -74,31 +191,78 @@ class PhoneControlOverlay(
 
     init {
         bar.orientation = LinearLayout.VERTICAL
-        bar.setPadding(dp(18), dp(12), dp(10), dp(8))
+        bar.setPadding(dp(16), dp(10), dp(10), dp(10))
         bar.background = GradientDrawable().apply {
             setColor(Color.rgb(24, 24, 27))
-            cornerRadius = dp(24).toFloat()
+            // Keeps the edge visible over a black app.
+            setStroke(dp(1), Color.rgb(113, 113, 122))
+            cornerRadius = dp(28).toFloat()
         }
-        message.maxLines = 8
-        message.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        // One stop for a screen reader, which reads new steps and questions.
+        val words = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            addView(message)
+            addView(detail, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        }
+        detail.apply {
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(63, 63, 70))
+                cornerRadius = dp(14).toFloat()
+            }
+            visibility = View.GONE
+        }
+        tell.apply {
+            contentDescription = label("tell", "New instruction")
+            background = ripple(null)
+            role(this)
+            setOnClickListener { openInput() }
+        }
         input.apply {
             setTextColor(Color.WHITE)
             setHintTextColor(Color.LTGRAY)
-            hint = label("tellHint", "New instruction")
+            textSize = 16f
+            hint = label("tell", "New instruction")
             filters = arrayOf(InputFilter.LengthFilter(500))
             imeOptions = EditorInfo.IME_ACTION_SEND
             setSingleLine()
-            minHeight = dp(48)
+            minHeight = dp(52)
             visibility = View.GONE
             setOnEditorActionListener { _, action, _ ->
                 if (action == EditorInfo.IME_ACTION_SEND) submit()
                 true
             }
         }
-        val scroller = ScrollView(context).apply { addView(message) }
-        bar.addView(scroller, LinearLayout.LayoutParams(-1, -2))
+        val top = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+        top.addView(
+            sign,
+            LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(12) },
+        )
+        // A long question scrolls instead of pushing the buttons off the screen.
+        val scroller = object : ScrollView(context) {
+            override fun onMeasure(width: Int, height: Int) {
+                val most = resources.displayMetrics.heightPixels * 2 / 5
+                super.onMeasure(
+                    width,
+                    MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST),
+                )
+            }
+        }.apply { addView(words) }
+        top.addView(scroller, LinearLayout.LayoutParams(0, -2, 1f))
+        bar.addView(top, LinearLayout.LayoutParams(-1, -2))
+        if (bigText) {
+            // Large text needs the whole width; the buttons go below it.
+            val row = LinearLayout(context).apply { gravity = Gravity.END }
+            row.addView(tell, LinearLayout.LayoutParams(dp(52), dp(52)))
+            row.addView(stop)
+            bar.addView(row, LinearLayout.LayoutParams(-1, -2))
+        } else {
+            top.addView(tell, LinearLayout.LayoutParams(dp(48), dp(48)))
+            top.addView(stop)
+        }
         bar.addView(input, LinearLayout.LayoutParams(-1, -2))
-        bar.addView(buttons, LinearLayout.LayoutParams(-1, -2))
+        bar.addView(answers, LinearLayout.LayoutParams(-1, -2))
     }
 
     private fun text(size: Float) = TextView(context).apply {
@@ -106,79 +270,136 @@ class PhoneControlOverlay(
         textSize = size
     }
 
-    private fun button(title: String, filled: Boolean, onTap: () -> Unit) = text(14f).apply {
-        text = title
-        gravity = Gravity.CENTER
-        minHeight = dp(48)
-        minWidth = dp(64)
-        setPadding(dp(16), 0, dp(16), 0)
-        if (filled) {
-            setTextColor(Color.BLACK)
-            background = GradientDrawable().apply {
-                setColor(Color.WHITE)
-                cornerRadius = dp(24).toFloat()
-            }
+    private fun ripple(shape: GradientDrawable?): RippleDrawable {
+        val mask = GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadius = dp(26).toFloat()
         }
-        isClickable = true
-        isFocusable = true
-        accessibilityDelegate = object : View.AccessibilityDelegate() {
-            override fun onInitializeAccessibilityNodeInfo(
-                host: View,
-                info: android.view.accessibility.AccessibilityNodeInfo,
-            ) {
+        return RippleDrawable(ColorStateList.valueOf(Color.argb(90, 161, 161, 170)), shape, mask)
+    }
+
+    private fun role(view: View) {
+        view.isClickable = true
+        view.isFocusable = true
+        view.accessibilityDelegate = object : View.AccessibilityDelegate() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
                 info.className = "android.widget.Button"
             }
         }
+    }
+
+    private fun button(title: String, filled: Boolean, onTap: () -> Unit) = text(16f).apply {
+        text = title
+        gravity = Gravity.CENTER
+        typeface = Typeface.create(Typeface.DEFAULT, 500, false)
+        minHeight = dp(48)
+        minWidth = dp(64)
+        setPadding(dp(18), dp(8), dp(18), dp(8))
+        setTextColor(if (filled) Color.BLACK else Color.WHITE)
+        background = ripple(
+            GradientDrawable().apply {
+                setColor(if (filled) Color.WHITE else Color.rgb(63, 63, 70))
+                cornerRadius = dp(26).toFloat()
+            },
+        )
+        role(this)
         setOnClickListener { onTap() }
     }
 
     fun show() {
-        idleButtons()
-        message.text = label("starting", "Starting")
-        val side = dp(10)
-        params.width = context.resources.displayMetrics.widthPixels - side * 2
+        idle()
+        params.width = context.resources.displayMetrics.widthPixels - dp(10) * 2
+        bar.accessibilityPaneTitle = "Blorple"
         windows.addView(bar, params)
         shown = true
     }
 
-    private fun idleButtons() {
-        buttons.removeAllViews()
-        buttons.addView(button(label("tell", "Tell"), false) { openInput() })
-        buttons.addView(button(label("stop", "Stop"), true) { onStop() })
+    private fun idle() {
+        answers.removeAllViews()
+        detail.visibility = View.GONE
+        message.text = step
+        message.textSize = 16f
+        message.maxLines = 4
+        tell.visibility = View.VISIBLE
+        stop.visibility = View.VISIBLE
+        sign.state = State.WORKING
+    }
+
+    /** Large words, no field button, and room for full-width answers. */
+    private fun question(text: String) {
+        closeInput()
+        val parts = text.split("\n\n", limit = 2)
+        message.text = parts[0]
+        message.textSize = 19f
+        message.maxLines = Int.MAX_VALUE
+        detail.text = parts.getOrNull(1).orEmpty()
+        detail.visibility = if (parts.size > 1) View.VISIBLE else View.GONE
+        tell.visibility = View.GONE
+        sign.state = State.ASKING
+        answers.removeAllViews()
+        // A question is for the user, so the screen reader goes to it.
+        message.post {
+            message.performAccessibilityAction(
+                AccessibilityNodeInfo.AccessibilityAction.ACTION_ACCESSIBILITY_FOCUS.id,
+                null,
+            )
+        }
+    }
+
+    private fun addAnswer(title: String, filled: Boolean, onTap: () -> Unit) {
+        answers.addView(
+            button(title, filled, onTap).apply { minHeight = dp(52) },
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) },
+        )
     }
 
     fun status(text: String) {
-        if (answer == null) message.text = text
+        step = text
+        if (answer != null) return
+        // An instruction being typed keeps its buttons.
+        if (sign.state == State.WORKING) message.text = text else idle()
     }
 
-    fun ask(text: String, answers: List<String>, onAnswer: (Int) -> Unit) {
-        closeInput()
+    fun ask(text: String, choices: List<String>, onAnswer: (Int) -> Unit) {
         answer?.invoke(-1)
         answer = onAnswer
-        message.text = text
-        buttons.removeAllViews()
-        answers.forEachIndexed { index, title ->
-            buttons.addView(button(title, false) { reply(index) })
+        question(text)
+        choices.forEachIndexed { index, title ->
+            // No choice stands out, unless there is only one.
+            addAnswer(title, filled = choices.size == 1) { reply(index) }
         }
-        buttons.addView(button(label("stop", "Stop"), true) { onStop() })
-        bar.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)
+    }
+
+    fun askInWords(text: String) {
+        question(text)
+        addAnswer(label("answer", "Answer"), filled = true) { openInput() }
     }
 
     private fun reply(index: Int) {
         val waiting = answer ?: return
         answer = null
-        idleButtons()
+        idle()
         waiting(index)
     }
 
     private fun openInput() {
         input.visibility = View.VISIBLE
+        tell.visibility = View.GONE
+        stop.visibility = View.GONE
         focusable(true)
         input.requestFocus()
-        buttons.removeAllViews()
-        buttons.addView(button(label("cancel", "Cancel"), false) { closeInput() })
-        buttons.addView(button(label("send", "Send"), true) { submit() })
+        answers.removeAllViews()
+        val row = LinearLayout(context)
+        row.addView(
+            button(label("cancel", "Cancel"), false) { closeInput() },
+            LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) },
+        )
+        row.addView(
+            button(label("send", "Send"), true) { submit() },
+            LinearLayout.LayoutParams(0, -2, 1f),
+        )
+        answers.addView(row, LinearLayout.LayoutParams(-1, -2))
         input.post {
             context.getSystemService(InputMethodManager::class.java)
                 .showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
@@ -188,7 +409,10 @@ class PhoneControlOverlay(
     private fun submit() {
         val said = input.text.toString().trim()
         closeInput()
-        if (said.isNotEmpty()) onSaid(said)
+        if (said.isEmpty()) return
+        idle()
+        message.text = said
+        onSaid(said)
     }
 
     private fun closeInput() {
@@ -198,7 +422,13 @@ class PhoneControlOverlay(
         input.text.clear()
         input.visibility = View.GONE
         focusable(false)
-        idleButtons()
+        answers.removeAllViews()
+        stop.visibility = View.VISIBLE
+        if (sign.state == State.ASKING) {
+            addAnswer(label("answer", "Answer"), filled = true) { openInput() }
+        } else {
+            tell.visibility = View.VISIBLE
+        }
     }
 
     private fun focusable(on: Boolean) {
@@ -207,38 +437,44 @@ class PhoneControlOverlay(
         if (shown) windows.updateViewLayout(bar, params)
     }
 
-    /** Puts the bar in the half of the screen that [y] is not in. */
-    fun moveAwayFrom(y: Int) {
-        val top = y > context.resources.displayMetrics.heightPixels / 2
-        if (top == atTop || !shown) return
-        atTop = top
-        params.gravity = if (top) Gravity.TOP else Gravity.BOTTOM
-        windows.updateViewLayout(bar, params)
-    }
-
-    fun covers(x: Int, y: Int): Boolean {
+    fun covers(area: Rect): Boolean {
         if (!shown) return false
         val at = IntArray(2)
         bar.getLocationOnScreen(at)
-        return Rect(at[0], at[1], at[0] + bar.width, at[1] + bar.height).contains(x, y)
+        return Rect.intersects(area, Rect(at[0], at[1], at[0] + bar.width, at[1] + bar.height))
     }
 
-    /** Shows where the next touch goes. */
-    fun mark(x: Int, y: Int) {
+    /** Moves the bar to the other end of the screen when it covers [area]. */
+    fun makeRoomFor(area: Rect) {
+        if (!covers(area)) return
+        atTop = !atTop
+        params.gravity = if (atTop) Gravity.TOP else Gravity.BOTTOM
+        windows.updateViewLayout(bar, params)
+    }
+
+    /** Outlines the control Blorple is about to use, for [millis]. */
+    fun mark(control: Rect, millis: Long) {
         clearMark()
-        val size = dp(44)
+        val pad = dp(6)
+        // White inside black shows on a light, a dark and a busy screen.
+        val black = GradientDrawable().apply {
+            setStroke(dp(7), Color.BLACK)
+            cornerRadius = dp(16).toFloat()
+        }
+        val white = GradientDrawable().apply {
+            setStroke(dp(3), Color.WHITE)
+            cornerRadius = dp(14).toFloat()
+        }
         val view = View(context).apply {
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.argb(70, 24, 24, 27))
-                setStroke(dp(3), Color.WHITE)
-            }
+            background = LayerDrawable(
+                arrayOf(black, InsetDrawable(white, dp(2))),
+            )
         }
         windows.addView(
             view,
             WindowManager.LayoutParams(
-                size,
-                size,
+                control.width() + pad * 2,
+                control.height() + pad * 2,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                     WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
@@ -247,30 +483,36 @@ class PhoneControlOverlay(
                 PixelFormat.TRANSLUCENT,
             ).apply {
                 gravity = Gravity.TOP or Gravity.START
-                this.x = x - size / 2
-                this.y = y - size / 2
+                x = control.left - pad
+                y = control.top - pad
                 layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             },
         )
-        ring = view
-        view.postDelayed({ if (ring === view) clearMark() }, 600)
+        outline = view
+        view.postDelayed({ if (outline === view) clearMark() }, millis)
     }
 
     private fun clearMark() {
-        ring?.let { windows.removeView(it) }
-        ring = null
+        outline?.let { windows.removeView(it) }
+        outline = null
     }
 
     /** Leaves the result on screen until the user closes it. */
-    fun finish(text: String) {
+    fun finish(text: String, ok: Boolean) {
         answer?.invoke(-1)
         answer = null
-        closeInput()
-        message.text = text
-        buttons.removeAllViews()
-        buttons.addView(button(label("close", "Close"), true) { remove() })
-        bar.postDelayed({ remove() }, 20_000)
+        question(text)
+        sign.state = if (ok) State.DONE else State.FAILED
+        stop.visibility = View.GONE
+        addAnswer(label("close", "Close"), filled = true) { remove() }
+        // Android's "Time to take action" setting can make this longer.
+        val wait = context.getSystemService(AccessibilityManager::class.java)
+            .getRecommendedTimeoutMillis(
+                20_000,
+                AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS,
+            )
+        bar.postDelayed({ remove() }, wait.toLong())
     }
 
     fun remove() {

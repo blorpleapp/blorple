@@ -46,8 +46,11 @@ abstract interface class Phone {
   Future<void> begin({
     required Set<String> blocked,
     required Map<String, String> labels,
+    bool slow = false,
   });
-  Future<void> end([String? text]);
+
+  /// Ends the task and leaves [text] on the bar, marked as done or failed.
+  Future<void> end(String text, {required bool ok});
   Future<PhoneScreen> read({required bool image});
   Future<void> act(PhoneAction action, PhoneScreen screen);
   Future<AppOpened> open(
@@ -55,6 +58,9 @@ abstract interface class Phone {
     String search = '',
   });
   Future<void> say(String text);
+
+  /// Shows a question the user answers in words, which arrive as [PhoneSaid].
+  Future<void> askInWords(String text);
 
   /// Shows [text] with [answers] and returns the index tapped, or -1.
   Future<int> ask(String text, List<String> answers);
@@ -120,11 +126,17 @@ class PhoneChannel implements Phone {
   Future<void> begin({
     required Set<String> blocked,
     required Map<String, String> labels,
+    bool slow = false,
   }) =>
-      _call('begin', {'blocked': blocked.toList(), 'labels': labels});
+      _call('begin', {
+        'blocked': blocked.toList(),
+        'labels': labels,
+        'slow': slow,
+      });
 
   @override
-  Future<void> end([String? text]) => _call('end', {'text': text});
+  Future<void> end(String text, {required bool ok}) =>
+      _call('end', {'text': text, 'ok': ok});
 
   @override
   Future<PhoneScreen> read({required bool image}) async =>
@@ -154,6 +166,9 @@ class PhoneChannel implements Phone {
 
   @override
   Future<void> say(String text) => _call('say', {'text': text});
+
+  @override
+  Future<void> askInWords(String text) => _call('askInWords', {'text': text});
 
   @override
   Future<int> ask(String text, List<String> answers) async =>

@@ -8337,26 +8337,134 @@ abstract class AppLocalizations {
   /// No description provided for @phoneIntro.
   ///
   /// In en, this message translates to:
-  /// **'Give Blorple a task and it uses the apps on this phone for you: it reads the controls on the screen, taps, scrolls and types. It works only while a task you started is running.'**
+  /// **'Reads the screen, taps, scrolls and types in your apps, only while a task you started is running.'**
   String get phoneIntro;
 
   /// No description provided for @phoneIntroModel.
   ///
   /// In en, this message translates to:
-  /// **'The model you choose receives the text on the screen of the apps you allow, and a picture of it if you turn that on. An online model means this leaves your phone.'**
+  /// **'Your model gets the text on the screen of apps you allow, and pictures if you turn that on. With an online model, this leaves your phone.'**
   String get phoneIntroModel;
 
   /// No description provided for @phoneIntroAsk.
   ///
   /// In en, this message translates to:
-  /// **'Blorple asks before it uses a new app, and before it sends, posts, calls or deletes. Stop is always on screen, and touching the screen pauses the task.'**
+  /// **'Asks before it uses a new app, and before it sends, posts, calls or deletes.'**
   String get phoneIntroAsk;
 
   /// No description provided for @phoneIntroNever.
   ///
   /// In en, this message translates to:
-  /// **'It never opens Settings, banking, payment or password apps, and never types passwords or pays. A model can still make mistakes, so watch what it does.'**
+  /// **'Never opens Settings, bank, payment or password apps. Never types passwords or pays.'**
   String get phoneIntroNever;
+
+  /// No description provided for @phoneHero.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I do?'**
+  String get phoneHero;
+
+  /// No description provided for @phoneTapToTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to talk'**
+  String get phoneTapToTalk;
+
+  /// No description provided for @phoneListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get phoneListening;
+
+  /// No description provided for @phoneExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Try one'**
+  String get phoneExamples;
+
+  /// No description provided for @phoneExampleMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Play relaxing music on YouTube'**
+  String get phoneExampleMusic;
+
+  /// No description provided for @phoneExampleMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a bakery near me in Maps'**
+  String get phoneExampleMaps;
+
+  /// No description provided for @phoneOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get phoneOptions;
+
+  /// No description provided for @phoneSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slower steps'**
+  String get phoneSlow;
+
+  /// No description provided for @phoneAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read steps aloud'**
+  String get phoneAloud;
+
+  /// No description provided for @phoneAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get phoneAnswer;
+
+  /// No description provided for @phoneIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple can use your phone for you'**
+  String get phoneIntroTitle;
+
+  /// No description provided for @phoneIntroStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Stop or touch the screen at any time. A model can make mistakes, so watch what it does.'**
+  String get phoneIntroStop;
+
+  /// No description provided for @phoneSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One switch left'**
+  String get phoneSwitchTitle;
+
+  /// No description provided for @phoneSwitchStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Android settings with the button below.'**
+  String get phoneSwitchStep1;
+
+  /// No description provided for @phoneSwitchStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {name} and switch it on.'**
+  String phoneSwitchStep2(String name);
+
+  /// No description provided for @phoneSwitchStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back to Blorple.'**
+  String get phoneSwitchStep3;
+
+  /// No description provided for @phoneGreyedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Android holds this switch back for apps from outside a store. On the next page, tap the three dots at the top, then Allow restricted settings.'**
+  String get phoneGreyedHelp;
+
+  /// No description provided for @phoneTurnOffConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This also turns the switch in Android settings off. To use phone control again, you turn it on there.'**
+  String get phoneTurnOffConfirm;
 
   /// No description provided for @phoneTurnOn.
   ///
@@ -8436,12 +8544,6 @@ abstract class AppLocalizations {
   /// **'Ask'**
   String get phoneAppAsk;
 
-  /// No description provided for @phoneNoApps.
-  ///
-  /// In en, this message translates to:
-  /// **'No apps yet'**
-  String get phoneNoApps;
-
   /// No description provided for @phoneTask.
   ///
   /// In en, this message translates to:
@@ -8453,12 +8555,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set a 10 minute timer'**
   String get phoneTaskHint;
-
-  /// No description provided for @phoneSpeak.
-  ///
-  /// In en, this message translates to:
-  /// **'Speak'**
-  String get phoneSpeak;
 
   /// No description provided for @phoneStart.
   ///
@@ -8477,12 +8573,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Starting'**
   String get phoneStarting;
-
-  /// No description provided for @phoneTell.
-  ///
-  /// In en, this message translates to:
-  /// **'Tell'**
-  String get phoneTell;
 
   /// No description provided for @phoneTellHint.
   ///
@@ -8511,13 +8601,13 @@ abstract class AppLocalizations {
   /// No description provided for @phoneOnce.
   ///
   /// In en, this message translates to:
-  /// **'Once'**
+  /// **'Only this time'**
   String get phoneOnce;
 
   /// No description provided for @phoneAlways.
   ///
   /// In en, this message translates to:
-  /// **'Always'**
+  /// **'Always allow'**
   String get phoneAlways;
 
   /// No description provided for @phoneAllow.
@@ -8529,13 +8619,13 @@ abstract class AppLocalizations {
   /// No description provided for @phoneNo.
   ///
   /// In en, this message translates to:
-  /// **'No'**
+  /// **'Don\'t allow'**
   String get phoneNo;
 
   /// No description provided for @phoneAskApp.
   ///
   /// In en, this message translates to:
-  /// **'Let Blorple use {app} for this task?'**
+  /// **'Let Blorple use {app}?'**
   String phoneAskApp(String app);
 
   /// No description provided for @phoneAskTap.

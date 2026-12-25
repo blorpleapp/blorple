@@ -205,7 +205,7 @@ class InferenceServiceFactory {
     if (await ollamaService.isAvailable()) return ollamaService;
 
     throw const InferenceError(
-      'No inference backend is available. Download a local model or start Ollama.',
+      'No model is available. Download one in Models, or start Ollama.',
     );
   }
 }

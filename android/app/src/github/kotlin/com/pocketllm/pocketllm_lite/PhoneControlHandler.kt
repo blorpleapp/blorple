@@ -26,7 +26,7 @@ object PhoneControlHandler {
             created.setMethodCallHandler { call, result -> handle(app, call, result) }
         }
         // A new engine means the Dart task that drove a session is gone.
-        PhoneControlService.instance?.endSession(null)
+        PhoneControlService.instance?.endSession(null, ok = false)
     }
 
     /** Tells Dart about something that happened outside a method call. */
@@ -89,17 +89,21 @@ object PhoneControlHandler {
             "begin" -> service.beginSession(
                 blocked = call.argument<List<String>>("blocked").orEmpty().toSet(),
                 labels = call.argument<Map<String, String>>("labels").orEmpty(),
+                slow = call.argument<Boolean>("slow") == true,
             )
-            "end" -> service.endSession(call.argument("text"))
+            "end" -> service.endSession(
+                call.argument("text"),
+                ok = call.argument<Boolean>("ok") == true,
+            )
             "apps" -> service.installedApps()
             "read" -> service.readScreen(call.argument<Boolean>("image") == true)
             "act" -> service.act(call)
             "say" -> service.showStatus(call.argument<String>("text").orEmpty())
+            "askInWords" -> service.askInWords(call.argument<String>("text").orEmpty())
             "ask" -> service.ask(
                 call.argument<String>("text").orEmpty(),
                 call.argument<List<String>>("answers").orEmpty(),
             )
-            "showApp" -> service.showBlorple()
             else -> throw PhoneControlException("UNKNOWN", "Unknown call")
         }
 

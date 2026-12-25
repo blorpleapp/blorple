@@ -31,6 +31,7 @@ class PhoneControlScreen extends ConsumerStatefulWidget {
 class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
     with WidgetsBindingObserver {
   final _task = TextEditingController();
+  var _spoken = false;
 
   @override
   void initState() {
@@ -51,14 +52,15 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
     if (state == AppLifecycleState.resumed) ref.invalidate(phoneStatusProvider);
   }
 
-  void _start(UnifiedModel model) {
-    if (_task.text.trim().isEmpty) return;
+  void _start(String task) {
+    final model = ref.read(phoneModelProvider).picked;
+    if (task.trim().isEmpty || model == null) return;
+    _task.text = task;
     FocusScope.of(context).unfocus();
-    unawaited(ref.read(sttProvider.notifier).stopListening());
     HapticFeedback.selectionClick();
     unawaited(
       ref.read(phoneControlProvider.notifier).start(
-            _task.text,
+            task,
             model,
             Localizations.localeOf(context),
           ),
@@ -68,13 +70,26 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
   Future<void> _speak() async {
     final speech = ref.read(sttProvider.notifier);
     if (ref.read(sttProvider).isListening) return speech.stopListening();
+    HapticFeedback.selectionClick();
+    _task.clear();
+    _spoken = true;
     await speech.startListening((words) {
-      if (!mounted) return;
+      if (!mounted || !_spoken) return;
       _task.value = TextEditingValue(
         text: words,
         selection: TextSelection.collapsed(offset: words.length),
       );
     });
+  }
+
+  /// A spoken task starts by itself, so it needs one tap and no typing. The
+  /// last words can arrive just after listening ended.
+  Future<void> _afterSpeech() async {
+    if (!_spoken) return;
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    if (!mounted || !_spoken) return;
+    _spoken = false;
+    _start(_task.text);
   }
 
   Future<void> _pickModel(
@@ -128,6 +143,9 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
     final topInset = LiquidGlassDetachedAppBar.bodyInset(context);
     final status = ref.watch(phoneStatusProvider).asData?.value;
     final agreed = ref.watch(phoneControlProvider.select((s) => s.agreed));
+    ref.listen(sttProvider.select((s) => s.isListening), (was, listening) {
+      if (was == true && !listening) unawaited(_afterSpeech());
+    });
 
     return Scaffold(
       backgroundColor: colors.surface,
@@ -147,8 +165,10 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
                 const SizedBox.shrink()
               else if (!status.supported)
                 _paragraph(l10n.phoneNeedsAndroid11)
-              else if (!agreed || !status.enabled)
-                ..._setup(l10n, agreed)
+              else if (!agreed)
+                ..._introduction(l10n)
+              else if (!status.enabled)
+                ..._switchHelp(l10n)
               else
                 ..._ready(l10n),
             ],
@@ -163,52 +183,274 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
         child: Text(text, style: Theme.of(context).textTheme.bodyLarge),
       );
 
+  Widget _heading(String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 8, 4, 20),
+        child: Semantics(
+          header: true,
+          child: Text(
+            text,
+            style: Theme.of(context)
+                .textTheme
+                .headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+      );
+
+  Widget _point(Widget mark, String text) => MergeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 18),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              mark,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    text,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
   /// Says what is read and where it goes before anything can be turned on.
-  List<Widget> _setup(AppLocalizations l10n, bool agreed) {
-    final phone = ref.read(phoneChannelProvider);
+  List<Widget> _introduction(AppLocalizations l10n) {
+    Widget point(IconData icon, String text) =>
+        _point(LiquidGlassIconBadge(icon: icon), text);
     return [
-      _paragraph(l10n.phoneIntro),
-      _paragraph(l10n.phoneIntroModel),
-      _paragraph(l10n.phoneIntroAsk),
-      _paragraph(l10n.phoneIntroNever),
+      _heading(l10n.phoneIntroTitle),
+      point(LucideIcons.pointer, l10n.phoneIntro),
+      point(LucideIcons.eye, l10n.phoneIntroModel),
+      point(LucideIcons.messageCircleQuestionMark, l10n.phoneIntroAsk),
+      point(LucideIcons.shieldCheck, l10n.phoneIntroNever),
+      point(LucideIcons.hand, l10n.phoneIntroStop),
       const SizedBox(height: 8),
       LiquidGlassPrimaryButton(
-        height: 48,
-        label: agreed ? l10n.phoneOpenSettings : l10n.phoneTurnOn,
-        onPressed: () async {
-          await ref.read(phoneControlProvider.notifier).setAgreed(true);
-          await phone.openSettings();
-        },
+        height: 56,
+        label: l10n.phoneTurnOn,
+        onPressed: () =>
+            ref.read(phoneControlProvider.notifier).setAgreed(true),
       ),
       const SizedBox(height: 10),
-      if (agreed)
-        LiquidGlassPrimaryButton(
-          height: 48,
-          secondary: true,
-          label: l10n.phoneGreyedOut,
-          onPressed: phone.openAppInfo,
-        )
-      else
-        LiquidGlassPrimaryButton(
-          height: 48,
-          secondary: true,
-          label: l10n.phoneNotNow,
-          onPressed: () => context.canPop() ? context.pop() : null,
+      LiquidGlassPrimaryButton(
+        height: 56,
+        secondary: true,
+        label: l10n.phoneNotNow,
+        onPressed: () => context.canPop() ? context.pop() : null,
+      ),
+    ];
+  }
+
+  /// The switch is in Android's settings, where only the user can turn it on.
+  List<Widget> _switchHelp(AppLocalizations l10n) {
+    final colors = Theme.of(context).colorScheme;
+    final phone = ref.read(phoneChannelProvider);
+    Widget number(int value) => Container(
+          width: 34,
+          height: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: colors.onSurface.withValues(alpha: 0.07),
+          ),
+          child: Text(
+            '$value',
+            textScaler: TextScaler.noScaling,
+            style: Theme.of(context)
+                .textTheme
+                .titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        );
+    return [
+      _heading(l10n.phoneSwitchTitle),
+      _point(number(1), l10n.phoneSwitchStep1),
+      _point(number(2), l10n.phoneSwitchStep2(l10n.phoneTitle)),
+      _point(number(3), l10n.phoneSwitchStep3),
+      const SizedBox(height: 8),
+      LiquidGlassPrimaryButton(
+        height: 56,
+        label: l10n.phoneOpenSettings,
+        onPressed: phone.openSettings,
+      ),
+      const SizedBox(height: 10),
+      LiquidGlassPrimaryButton(
+        height: 56,
+        secondary: true,
+        label: l10n.phoneGreyedOut,
+        onPressed: () async {
+          if (await showAppConfirm(
+            context: context,
+            title: l10n.phoneGreyedOut,
+            message: l10n.phoneGreyedHelp,
+            confirmLabel: l10n.phoneContinue,
+            cancelLabel: l10n.cancel,
+          )) {
+            await phone.openAppInfo();
+          }
+        },
+      ),
+    ];
+  }
+
+  Future<void> _turnOff(AppLocalizations l10n) async {
+    if (!await showAppConfirm(
+      context: context,
+      title: l10n.phoneTurnOff,
+      message: l10n.phoneTurnOffConfirm,
+      confirmLabel: l10n.phoneTurnOff,
+      cancelLabel: l10n.cancel,
+    )) {
+      return;
+    }
+    await ref.read(phoneControlProvider.notifier).setAgreed(false);
+    await ref.read(phoneChannelProvider).turnOff();
+    if (mounted) ref.invalidate(phoneStatusProvider);
+  }
+
+  List<Widget> _ready(AppLocalizations l10n) {
+    final running = ref.watch(phoneControlProvider.select((s) => s.running));
+    return running
+        ? _working(l10n)
+        : [
+            ..._ask(l10n),
+            ..._options(l10n),
+          ];
+  }
+
+  Widget _orb(AgentOrbState state, {VoidCallback? onTap}) => Center(
+        // The button below says and does the same.
+        child: ExcludeSemantics(
+          child: GestureDetector(
+            onTap: onTap,
+            child: AgentOrb(state: state, size: 112, density: 2, dotSize: .8),
+          ),
+        ),
+      );
+
+  Widget _bigWords(String text, {bool live = false}) => Padding(
+        padding: const EdgeInsets.fromLTRB(8, 18, 8, 22),
+        child: Semantics(
+          header: !live,
+          liveRegion: live,
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: Theme.of(context)
+                .textTheme
+                .headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        ),
+      );
+
+  /// While a task runs there is one thing to do here: stop it.
+  List<Widget> _working(AppLocalizations l10n) {
+    final colors = Theme.of(context).colorScheme;
+    final steps = ref.watch(phoneControlProvider.select((s) => s.steps));
+    return [
+      const SizedBox(height: 28),
+      _orb(AgentOrbState.working),
+      _bigWords(steps.lastOrNull ?? l10n.phoneStarting, live: true),
+      LiquidGlassPrimaryButton(
+        height: 64,
+        icon: LucideIcons.square,
+        label: l10n.phoneStop,
+        onPressed: ref.read(phoneControlProvider.notifier).stop,
+      ),
+      const SizedBox(height: 22),
+      for (final step in steps.reversed.skip(1))
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          child: Text(
+            step,
+            textAlign: TextAlign.center,
+            style: Theme.of(context)
+                .textTheme
+                .bodyLarge
+                ?.copyWith(color: colors.onSurfaceVariant),
+          ),
         ),
     ];
   }
 
-  List<Widget> _ready(AppLocalizations l10n) {
+  Widget _result(PhoneTaskResult result) {
     final colors = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    final state = ref.watch(phoneControlProvider);
-    final notifier = ref.read(phoneControlProvider.notifier);
-    final (:all, :picked) = ref.watch(phoneModelProvider);
-    final listening = ref.watch(sttProvider.select((s) => s.isListening));
-    final names = ref.watch(_appNamesProvider).asData?.value ?? const {};
-    final result = state.result;
+    final (icon, color) = switch (result.end) {
+      PhoneTaskEnd.done => (LucideIcons.circleCheck, colors.onSurface),
+      PhoneTaskEnd.stopped => (LucideIcons.circleStop, colors.onSurface),
+      PhoneTaskEnd.failed => (LucideIcons.circleAlert, colors.error),
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: GlassPanel(
+        radius: 22,
+        shadow: false,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(icon, color: color),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Semantics(
+                  liveRegion: true,
+                  child: SelectableText(
+                    result.text,
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyLarge
+                        ?.copyWith(fontWeight: FontWeight.w600, color: color),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
+  List<Widget> _ask(AppLocalizations l10n) {
+    final picked = ref.watch(phoneModelProvider).picked;
+    final listening = ref.watch(sttProvider.select((s) => s.isListening));
+    final result = ref.watch(phoneControlProvider.select((s) => s.result));
+    if (picked == null) {
+      return [
+        const SizedBox(height: 28),
+        _orb(AgentOrbState.base),
+        _bigWords(l10n.phoneNoModel),
+        LiquidGlassPrimaryButton(
+          height: 64,
+          icon: LucideIcons.download,
+          label: l10n.setupFindTitle,
+          onPressed: () => context.push('/model-browser'),
+        ),
+      ];
+    }
     return [
+      if (result != null) _result(result) else const SizedBox(height: 12),
+      _orb(
+        listening ? AgentOrbState.searching : AgentOrbState.base,
+        onTap: _speak,
+      ),
+      _bigWords(
+        listening ? l10n.phoneListening : l10n.phoneHero,
+        live: listening,
+      ),
+      LiquidGlassPrimaryButton(
+        height: 64,
+        icon: listening ? LucideIcons.square : LucideIcons.mic,
+        label: listening ? l10n.phoneStop : l10n.phoneTapToTalk,
+        onPressed: _speak,
+      ),
+      const SizedBox(height: 14),
       GlassPanel(
         radius: 22,
         shadow: false,
@@ -223,73 +465,67 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
                 hintText: l10n.phoneTaskHint,
                 maxLines: 5,
               ),
-              const SizedBox(height: 14),
-              if (state.running)
-                LiquidGlassPrimaryButton(
-                  height: 48,
-                  icon: LucideIcons.square,
-                  label: l10n.phoneStop,
-                  onPressed: notifier.stop,
-                )
-              else
-                Row(
-                  children: [
-                    Expanded(
-                      child: LiquidGlassPrimaryButton(
-                        height: 48,
-                        secondary: true,
-                        icon: listening ? LucideIcons.square : LucideIcons.mic,
-                        label: listening ? l10n.phoneStop : l10n.phoneSpeak,
-                        onPressed: _speak,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: LiquidGlassPrimaryButton(
-                        height: 48,
-                        icon: LucideIcons.play,
-                        label: l10n.phoneStart,
-                        onPressed: picked == null ? null : () => _start(picked),
-                      ),
-                    ),
-                  ],
-                ),
+              ValueListenableBuilder(
+                valueListenable: _task,
+                builder: (context, value, _) =>
+                    value.text.trim().isEmpty || listening
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: LiquidGlassPrimaryButton(
+                              height: 56,
+                              icon: LucideIcons.play,
+                              label: l10n.phoneStart,
+                              onPressed: () => _start(value.text),
+                            ),
+                          ),
+              ),
             ],
           ),
         ),
       ),
-      if (state.steps.isNotEmpty || result != null)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 18, 8, 4),
-          child: Semantics(
-            liveRegion: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final step in state.steps)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(
-                      step,
-                      style: text.bodyMedium
-                          ?.copyWith(color: colors.onSurfaceVariant),
-                    ),
-                  ),
-                if (result != null)
-                  Text(
-                    result.text,
-                    style: text.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: result.end == PhoneTaskEnd.failed
-                          ? colors.error
-                          : colors.onSurface,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      const SizedBox(height: 14),
+      const SizedBox(height: 8),
+      AppSectionLabel(l10n.phoneExamples),
+      AppGroup(
+        margin: EdgeInsets.zero,
+        children: [
+          for (final (icon, task) in [
+            (AppIcons.timer, l10n.phoneTaskHint),
+            (AppIcons.playArrowRounded, l10n.phoneExampleMusic),
+            (AppIcons.searchRounded, l10n.phoneExampleMaps),
+          ])
+            AppListTile(icon: icon, title: task, onTap: () => _start(task)),
+        ],
+      ),
+    ];
+  }
+
+  Widget _toggle(String title, bool value, ValueChanged<bool> onChanged) {
+    final colors = Theme.of(context).colorScheme;
+    return LiquidGlassToggleListTile(
+      contentPadding: EdgeInsets.zero,
+      style: LiquidGlassToggleStyle.compact.copyWith(
+        activeColor: colors.onSurface,
+        thumbColor: colors.surface,
+        glyphOnColor: colors.surface,
+      ),
+      title: Text(title, style: Theme.of(context).textTheme.bodyLarge),
+      value: value,
+      onChanged: onChanged,
+    );
+  }
+
+  List<Widget> _options(AppLocalizations l10n) {
+    final colors = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final state = ref.watch(phoneControlProvider);
+    final notifier = ref.read(phoneControlProvider.notifier);
+    final (:all, :picked) = ref.watch(phoneModelProvider);
+    final names = ref.watch(_appNamesProvider).asData?.value ?? const {};
+
+    return [
+      const SizedBox(height: 8),
+      AppSectionLabel(l10n.phoneOptions),
       GlassPanel(
         radius: 22,
         shadow: false,
@@ -304,32 +540,27 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
                   label: l10n.phoneModel,
                   value: picked?.name ?? l10n.phoneNoModel,
                   metaBadge: picked?.providerLabel,
-                  onTap: state.running || all.isEmpty
-                      ? null
-                      : () => _pickModel(all, picked, l10n),
+                  onTap:
+                      all.isEmpty ? null : () => _pickModel(all, picked, l10n),
                 ),
-                if (picked?.supportsVision ?? false) ...[
-                  const SizedBox(height: 8),
-                  LiquidGlassToggleListTile(
-                    contentPadding: EdgeInsets.zero,
-                    style: LiquidGlassToggleStyle.compact.copyWith(
-                      activeColor: colors.onSurface,
-                      thumbColor: colors.surface,
-                      glyphOnColor: colors.surface,
-                    ),
-                    title: Text(l10n.phoneImages, style: text.bodyLarge),
-                    value: state.sendImages,
-                    onChanged: (on) => unawaited(notifier.setSendImages(on)),
-                  ),
-                ],
+                const SizedBox(height: 8),
+                _toggle(l10n.phoneAloud, state.readAloud,
+                    (on) => unawaited(notifier.setReadAloud(on))),
+                _toggle(l10n.phoneSlow, state.slow,
+                    (on) => unawaited(notifier.setSlow(on))),
+                if (picked?.supportsVision ?? false)
+                  _toggle(l10n.phoneImages, state.sendImages,
+                      (on) => unawaited(notifier.setSendImages(on))),
               ],
             ),
           ),
         ),
       ),
       if (state.apps.isNotEmpty) ...[
+        const SizedBox(height: 8),
         AppSectionLabel(l10n.phoneApps),
         AppGroup(
+          margin: EdgeInsets.zero,
           children: [
             for (final app in state.apps.entries)
               AppListTile(
@@ -351,14 +582,10 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
       ],
       const SizedBox(height: 22),
       LiquidGlassPrimaryButton(
-        height: 48,
+        height: 56,
         secondary: true,
         label: l10n.phoneTurnOff,
-        onPressed: () async {
-          await notifier.setAgreed(false);
-          await ref.read(phoneChannelProvider).turnOff();
-          ref.invalidate(phoneStatusProvider);
-        },
+        onPressed: () => _turnOff(l10n),
       ),
     ];
   }

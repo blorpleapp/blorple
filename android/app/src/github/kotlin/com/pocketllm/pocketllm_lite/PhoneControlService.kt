@@ -46,6 +46,10 @@ class PhoneControlService : AccessibilityService() {
         private const val MAX_LABEL = 160
         private const val IMAGE_EDGE = 1024
 
+        /** How long the outline is on a control before it is touched. */
+        private const val MARK_MILLIS = 260L
+        private const val SLOW_MARK_MILLIS = 1400L
+
         /** Never acted on, whatever the caller sends. */
         private val ALWAYS_BLOCKED = setOf(
             "com.android.settings",
@@ -70,12 +74,13 @@ class PhoneControlService : AccessibilityService() {
     private var blocked: Set<String> = emptySet()
     private var reading: Reading? = null
     private var nextReading = 1L
+    private var markMillis = MARK_MILLIS
 
     @Volatile
     private var lastEventAt = 0L
 
     @Volatile
-    private var lastGestureAt = 0L
+    private var lastTouchAt = 0L
 
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -134,11 +139,12 @@ class PhoneControlService : AccessibilityService() {
 
     // Session
 
-    fun beginSession(blocked: Set<String>, labels: Map<String, String>) {
+    fun beginSession(blocked: Set<String>, labels: Map<String, String>, slow: Boolean) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             throw PhoneControlException("OLD_ANDROID", "Needs Android 11 or newer.")
         }
         this.blocked = blocked
+        markMillis = if (slow) SLOW_MARK_MILLIS else MARK_MILLIS
         reading = null
         overlay?.remove()
         listen(true)
@@ -148,24 +154,30 @@ class PhoneControlService : AccessibilityService() {
             onStop = { PhoneControlHandler.emit("stopped", "button") },
             onSaid = { PhoneControlHandler.emit("said", it) },
             onOutsideTouch = {
-                // Our own gestures arrive here as well.
-                if (SystemClock.elapsedRealtime() - lastGestureAt > 900) {
+                // Our own touches arrive here as well. Android reports even a
+                // click made through accessibility as a touch outside the bar.
+                if (SystemClock.elapsedRealtime() - lastTouchAt > 900) {
                     PhoneControlHandler.emit("touched")
                 }
             },
         ).also { it.show() }
     }
 
-    fun endSession(text: String?) {
+    fun endSession(text: String?, ok: Boolean) {
         reading = null
         listen(false)
         val shown = overlay ?: return
         overlay = null
-        if (text.isNullOrBlank()) shown.remove() else shown.finish(text)
+        if (text.isNullOrBlank()) shown.remove() else shown.finish(text, ok)
     }
 
     fun showStatus(text: String) {
         overlay?.status(text)
+    }
+
+    /** Shows a question the user answers in words. */
+    fun askInWords(text: String) {
+        overlay?.askInWords(text)
     }
 
     /** Waits for a tap on one of [answers]. Returns its index, or -1 if the task ended. */
@@ -173,12 +185,6 @@ class PhoneControlService : AccessibilityService() {
         val shown = overlay ?: return -1
         return suspendCancellableCoroutine { done ->
             shown.ask(text, answers) { if (done.isActive) done.resume(it) }
-        }
-    }
-
-    fun showBlorple() {
-        packageManager.getLaunchIntentForPackage(packageName)?.let {
-            startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
 
@@ -451,12 +457,24 @@ class PhoneControlService : AccessibilityService() {
         return true
     }
 
-    private fun open(pkg: String, search: String): String {
+    private suspend fun open(pkg: String, search: String): String {
         if (isBlocked(pkg)) throw PhoneControlException("BLOCKED", "${labelOf(pkg)} is off limits.")
         val outcome = AppLauncher.open(this, pkg, search)
         if (outcome == "none") throw PhoneControlException("NO_APP", "That app cannot be opened.")
+        waitForFront(pkg)
         lastEventAt = SystemClock.elapsedRealtime()
         return outcome
+    }
+
+    /** An app can take seconds to start; read before that, the old one is still in front. */
+    private suspend fun waitForFront(pkg: String) {
+        repeat(40) {
+            val front = windows.firstOrNull {
+                it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused
+            }
+            if (front?.root?.packageName == pkg) return
+            delay(150)
+        }
     }
 
     private fun global(action: Int) {
@@ -466,10 +484,16 @@ class PhoneControlService : AccessibilityService() {
         lastEventAt = SystemClock.elapsedRealtime()
     }
 
+    /** Outlines a control long enough to be seen before it is touched. */
+    private suspend fun point(at: Rect) {
+        overlay?.makeRoomFor(at)
+        overlay?.mark(at, markMillis + 350)
+        delay(markMillis)
+    }
+
     private suspend fun tap(node: AccessibilityNodeInfo, long: Boolean) {
         val at = Rect().also { node.getBoundsInScreen(it) }
-        overlay?.mark(at.centerX(), at.centerY())
-        delay(140)
+        point(at)
         val owner = generateSequence(node) { it.parent }.take(4)
             .firstOrNull { if (long) it.isLongClickable else it.isClickable }
         val action = if (long) {
@@ -477,6 +501,7 @@ class PhoneControlService : AccessibilityService() {
         } else {
             AccessibilityNodeInfo.ACTION_CLICK
         }
+        lastTouchAt = SystemClock.elapsedRealtime()
         if (owner?.performAction(action) == true) return
         val x = at.centerX().toFloat()
         val y = at.centerY().toFloat()
@@ -489,8 +514,9 @@ class PhoneControlService : AccessibilityService() {
         }
         if (!node.isEditable) throw PhoneControlException("NO_FIELD", "That is not a text field.")
         val at = Rect().also { node.getBoundsInScreen(it) }
-        overlay?.mark(at.centerX(), at.centerY())
+        point(at)
         node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+        lastTouchAt = SystemClock.elapsedRealtime()
         node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
         delay(250)
         // Tapping a search box may open another one that takes the text.
@@ -538,7 +564,8 @@ class PhoneControlService : AccessibilityService() {
     private suspend fun gesture(path: Path, millis: Long, x: Int, y: Int) {
         // A touch must never land on Blorple's own bar (it could press Allow),
         // nor on a keyboard or system window above the app.
-        overlay?.moveAwayFrom(y)
+        val spot = Rect(x, y, x + 1, y + 1)
+        overlay?.makeRoomFor(spot)
         delay(80)
         val covered = windows.any {
             val over = Rect().also(it::getBoundsInScreen)
@@ -547,10 +574,10 @@ class PhoneControlService : AccessibilityService() {
                     it.type == AccessibilityWindowInfo.TYPE_SYSTEM
                 )
         }
-        if (covered || overlay?.covers(x, y) == true) {
+        if (covered || overlay?.covers(spot) == true) {
             throw PhoneControlException("COVERED", "Something is in front of that.")
         }
-        lastGestureAt = SystemClock.elapsedRealtime()
+        lastTouchAt = SystemClock.elapsedRealtime()
         val ok = suspendCancellableCoroutine<Boolean> { done ->
             val sent = dispatchGesture(
                 GestureDescription.Builder()
@@ -569,7 +596,7 @@ class PhoneControlService : AccessibilityService() {
             )
             if (!sent && done.isActive) done.resume(false)
         }
-        lastGestureAt = SystemClock.elapsedRealtime()
+        lastTouchAt = SystemClock.elapsedRealtime()
         if (!ok) throw PhoneControlException("FAILED", "The touch was interrupted.")
     }
 }

@@ -54,11 +54,12 @@ class FakePhone implements Phone {
   Future<void> begin({
     required Set<String> blocked,
     required Map<String, String> labels,
+    bool slow = false,
   }) async =>
       this.blocked = blocked;
 
   @override
-  Future<void> end([String? text]) async => ended = text;
+  Future<void> end(String text, {required bool ok}) async => ended = text;
 
   @override
   Future<PhoneScreen> read({required bool image}) async => screen;
@@ -78,6 +79,9 @@ class FakePhone implements Phone {
 
   @override
   Future<void> say(String text) async {}
+
+  @override
+  Future<void> askInWords(String text) async => questions.add(text);
 
   @override
   Future<int> ask(String text, List<String> choices) async {
@@ -160,7 +164,7 @@ void main() {
   test('the model sees nothing of an app the user did not allow', () async {
     access.clear();
     await agentWith([act('{"do":"tap","on":0}'), act(finish)]).run('x');
-    expect(phone.questions, ['Let Blorple use Clock for this task?']);
+    expect(phone.questions, ['Let Blorple use Clock?']);
     expect(phone.done, isEmpty);
     for (final prompt in prompts) {
       expect(prompt, isNot(contains('Timer')));
@@ -199,6 +203,51 @@ void main() {
       findApp('google_maps', {'g': 'Google', 'm': 'Maps', 'y': 'YouTube'}),
       'm',
     );
+  });
+
+  test('"done" is doubted once when the screen did not change', () async {
+    final result = await agentWith([
+      act('{"do":"hold","on":0}'),
+      act(finish),
+      act('{"do":"tap","on":0}'),
+      act(finish),
+    ]).run('Start the stopwatch');
+    expect(phone.done, ['hold [0]', 'tap [0]']);
+    expect(prompts[2], contains('the screen shows no change yet'));
+    expect(prompts, hasLength(4));
+    expect(result.end, PhoneTaskEnd.done);
+  });
+
+  test('"done" is not doubted after the owner said no', () async {
+    phone.answers.add(1);
+    await agentWith([act('{"do":"tap","on":1}'), act(finish)]).run('x');
+    expect(prompts, hasLength(2));
+  });
+
+  test('a question in words waits for the answer, and is read aloud', () async {
+    final heard = <String>[];
+    var turn = 0;
+    final agent = PhoneAgent(
+      phone: phone,
+      model: (_, messages, __) async {
+        prompts.add(messages.last.content);
+        return turn++ == 0
+            ? act('{"do":"ask","text":"For how long?"}')
+            : act(finish);
+      },
+      l10n: l10n,
+      accessFor: (_) => true,
+      rememberAccess: (_, __) async {},
+      onStep: (_) {},
+      readAloud: heard.add,
+    );
+    final running = agent.run('x');
+    await pumpEventQueue();
+    expect(phone.questions, ['For how long?']);
+    phone.controller.add(const PhoneSaid('ten minutes'));
+    expect((await running).end, PhoneTaskEnd.done);
+    expect(prompts.last, contains('The owner added: ten minutes'));
+    expect(heard, ['Working', 'For how long?', 'Working', 'All set']);
   });
 
   test('Stop ends a task while the model is thinking', () async {

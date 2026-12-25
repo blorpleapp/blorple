@@ -56,6 +56,7 @@ class OllamaInferenceService
         if (sampler?.maxTokens case final value?) 'num_predict': value,
         if (savedContextLength?.call() case final size?) 'num_ctx': size,
       },
+      responseFormat: request.responseFormat,
       onComplete: (stats) => measuredStats = stats,
     );
 

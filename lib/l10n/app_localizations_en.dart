@@ -4724,19 +4724,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneIntro =>
-      'Give Blorple a task and it uses the apps on this phone for you: it reads the controls on the screen, taps, scrolls and types. It works only while a task you started is running.';
+      'Reads the screen, taps, scrolls and types in your apps, only while a task you started is running.';
 
   @override
   String get phoneIntroModel =>
-      'The model you choose receives the text on the screen of the apps you allow, and a picture of it if you turn that on. An online model means this leaves your phone.';
+      'Your model gets the text on the screen of apps you allow, and pictures if you turn that on. With an online model, this leaves your phone.';
 
   @override
   String get phoneIntroAsk =>
-      'Blorple asks before it uses a new app, and before it sends, posts, calls or deletes. Stop is always on screen, and touching the screen pauses the task.';
+      'Asks before it uses a new app, and before it sends, posts, calls or deletes.';
 
   @override
   String get phoneIntroNever =>
-      'It never opens Settings, banking, payment or password apps, and never types passwords or pays. A model can still make mistakes, so watch what it does.';
+      'Never opens Settings, bank, payment or password apps. Never types passwords or pays.';
+
+  @override
+  String get phoneHero => 'What should I do?';
+
+  @override
+  String get phoneTapToTalk => 'Tap to talk';
+
+  @override
+  String get phoneListening => 'Listening';
+
+  @override
+  String get phoneExamples => 'Try one';
+
+  @override
+  String get phoneExampleMusic => 'Play relaxing music on YouTube';
+
+  @override
+  String get phoneExampleMaps => 'Find a bakery near me in Maps';
+
+  @override
+  String get phoneOptions => 'Options';
+
+  @override
+  String get phoneSlow => 'Slower steps';
+
+  @override
+  String get phoneAloud => 'Read steps aloud';
+
+  @override
+  String get phoneAnswer => 'Answer';
+
+  @override
+  String get phoneIntroTitle => 'Blorple can use your phone for you';
+
+  @override
+  String get phoneIntroStop =>
+      'Tap Stop or touch the screen at any time. A model can make mistakes, so watch what it does.';
+
+  @override
+  String get phoneSwitchTitle => 'One switch left';
+
+  @override
+  String get phoneSwitchStep1 => 'Open Android settings with the button below.';
+
+  @override
+  String phoneSwitchStep2(String name) {
+    return 'Choose $name and switch it on.';
+  }
+
+  @override
+  String get phoneSwitchStep3 => 'Come back to Blorple.';
+
+  @override
+  String get phoneGreyedHelp =>
+      'Android holds this switch back for apps from outside a store. On the next page, tap the three dots at the top, then Allow restricted settings.';
+
+  @override
+  String get phoneTurnOffConfirm =>
+      'This also turns the switch in Android settings off. To use phone control again, you turn it on there.';
 
   @override
   String get phoneTurnOn => 'Turn on';
@@ -4778,16 +4837,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneAppAsk => 'Ask';
 
   @override
-  String get phoneNoApps => 'No apps yet';
-
-  @override
   String get phoneTask => 'Task';
 
   @override
   String get phoneTaskHint => 'Set a 10 minute timer';
-
-  @override
-  String get phoneSpeak => 'Speak';
 
   @override
   String get phoneStart => 'Start';
@@ -4797,9 +4850,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneStarting => 'Starting';
-
-  @override
-  String get phoneTell => 'Tell';
 
   @override
   String get phoneTellHint => 'New instruction';
@@ -4814,20 +4864,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneContinue => 'Continue';
 
   @override
-  String get phoneOnce => 'Once';
+  String get phoneOnce => 'Only this time';
 
   @override
-  String get phoneAlways => 'Always';
+  String get phoneAlways => 'Always allow';
 
   @override
   String get phoneAllow => 'Allow';
 
   @override
-  String get phoneNo => 'No';
+  String get phoneNo => 'Don\'t allow';
 
   @override
   String phoneAskApp(String app) {
-    return 'Let Blorple use $app for this task?';
+    return 'Let Blorple use $app?';
   }
 
   @override

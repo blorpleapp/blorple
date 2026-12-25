@@ -41,7 +41,9 @@ class PhoneAgent {
     required this.accessFor,
     required this.rememberAccess,
     required this.onStep,
+    this.readAloud,
     this.sendImages = false,
+    this.slow = false,
   });
 
   final Phone phone;
@@ -50,7 +52,13 @@ class PhoneAgent {
   final AppAccess accessFor;
   final Future<void> Function(String package, bool allowed) rememberAccess;
   final void Function(String line) onStep;
+
+  /// Speaks what the bar shows, when the user asked for that.
+  final void Function(String text)? readAloud;
   final bool sendImages;
+
+  /// Leaves the outline on each control longer, so the user can follow.
+  final bool slow;
 
   static const maxTurns = 30;
   static const maxWork = Duration(minutes: 10);
@@ -86,7 +94,7 @@ You control an Android phone for its owner. You get a task and the current scree
 Actions, at most 4, done in order:
 {"do":"open","text":"<app name>","search":"<optional: what to look for there>"} open an app by its name. Use "search" whenever the task looks something up in an app
 {"do":"tap","on":<number>} tap a control
-{"do":"hold","on":<number>} press and hold a control
+{"do":"hold","on":<number>} press and hold a control, only when a normal tap is not enough
 {"do":"type","on":<number>,"text":"<text>","enter":false} replace the text in a field; "enter":true also presses Enter
 {"do":"scroll","direction":"up|down|left|right","on":<list number, optional>}
 {"do":"back"} or {"do":"home"}
@@ -130,12 +138,13 @@ Rules:
         labels: {
           'starting': l10n.phoneStarting,
           'stop': l10n.phoneStop,
-          'tell': l10n.phoneTell,
-          'tellHint': l10n.phoneTellHint,
+          'tell': l10n.phoneTellHint,
+          'answer': l10n.phoneAnswer,
           'send': l10n.phoneSend,
           'cancel': l10n.cancel,
           'close': l10n.phoneClose,
         },
+        slow: slow,
       );
       _work.start();
       result = PhoneTaskResult(PhoneTaskEnd.done, await _loop(task));
@@ -155,8 +164,9 @@ Rules:
     } finally {
       _work.stop();
       await events.cancel();
+      readAloud?.call(result.text);
       try {
-        await phone.end(result.text);
+        await phone.end(result.text, ok: result.end == PhoneTaskEnd.done);
       } on PhoneException {
         // The service was switched off, and its bar went with it.
       }
@@ -169,6 +179,9 @@ Rules:
     final seen = <String, int>{};
     var bad = 0;
     var note = '';
+    String? before;
+    var acted = false;
+    var doubted = false;
     for (var turn = 0; turn < maxTurns; turn++) {
       await _checkpoint();
       final screen = await _guarded(phone.read(image: sendImages));
@@ -199,6 +212,7 @@ Rules:
       await _checkpoint();
       if (plan.say.isNotEmpty) {
         onStep(plan.say);
+        readAloud?.call(plan.say);
         await _guarded(phone.say(plan.say));
       }
 
@@ -209,13 +223,24 @@ Rules:
       for (final action in plan.actions) {
         await _checkpoint();
         if (action.type == PhoneActionType.done) {
+          // Small models like to call a task done when nothing happened.
+          final unchanged =
+              _log.isEmpty ? !usable : acted && before == screen.signature;
+          if (unchanged && !doubted) {
+            doubted = true;
+            note = 'You said "done", but the screen shows no change yet. '
+                'Do the missing step, or say "done" again if that is right.';
+            break;
+          }
           return action.text.isEmpty ? l10n.phoneDone : action.text;
         }
         final outcome = await _perform(action, screen, usable);
         _log.add('$action: ${outcome ?? 'ok'}');
+        acted = outcome == null && action.type.needsElement;
         // The rest of the plan was made for a screen that is gone.
         if (outcome != null || _movesOn(action)) break;
       }
+      before = screen.signature;
       if (repeats > 1) note = 'You already did exactly this on this screen.';
     }
     throw _Limit(l10n.phoneTooLong);
@@ -403,13 +428,14 @@ Rules:
   }
 
   Future<int> _ask(String text, List<String> answers) => _waitForUser(() async {
-        final answer = await _guarded(phone.ask(text, answers));
-        return answer;
+        readAloud?.call(text);
+        return _guarded(phone.ask(text, answers));
       });
 
   Future<void> _askInWords(String question) => _waitForUser(() async {
         final said = _answerSaid = Completer<void>();
-        await _guarded(phone.say(question));
+        readAloud?.call(question);
+        await _guarded(phone.askInWords(question));
         await _guarded(said.future);
       });
 

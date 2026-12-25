@@ -6,21 +6,27 @@ Give Blorple a task and it uses the apps on your phone: it opens an app, reads t
 
 1. In chat, tap **+**, then **Phone**. It is also in Settings.
 2. Read what it does and tap **Turn on**.
-3. Android opens its Accessibility settings. Switch **Phone control** on there.
+3. Tap **Open Android settings**, choose **Phone control** and switch it on. Then come back to Blorple.
 
-If the switch is grey, Android is holding it back because the app did not come from a store. Go back to Blorple, tap **Is the switch greyed out?**, then the three dots at the top of the App info page, and **Allow restricted settings**.
+If the switch is grey, Android is holding it back because the app did not come from a store. Go back to Blorple, tap **Is the switch greyed out?** and follow the steps there: the three dots at the top of the App info page, then **Allow restricted settings**.
 
 To switch it off, use **Turn off phone control** on the same page.
 
 ## Run a task
 
-Type or say what you want and tap **Start**. A bar at the edge of the screen shows each step.
+Tap **Tap to talk** and say what you want, and it starts when you finish speaking. Or type it and tap **Start**, or tap one of the examples. A bar at the edge of the screen shows each step, and the control Blorple is about to use gets an outline.
 
 - **Stop** ends the task. Locking the phone does too.
 - **Touching the screen** pauses it.
-- **Tell** adds an instruction while it works.
+- **The keyboard button** adds an instruction while it works. You can speak it with your keyboard's microphone.
 
 A task ends by itself after 30 rounds or 10 minutes of work.
+
+## Make it easier to follow
+
+- **Read steps aloud** speaks each step, question and result.
+- **Slower steps** keeps the outline on a control for longer before it is used.
+- Questions use large text and full-width buttons, follow Android's text size, and are announced by TalkBack. Moving signs stand still when Android's animations are off.
 
 ## Which models work
 
@@ -38,7 +44,7 @@ Blorple keeps no screenshots and no screen text. The steps of the last task stay
 
 These rules are in the app's code, not in the model's instructions:
 
-- **Each app asks first:** once, always or no. The model sees nothing of an app before you allow it.
+- **Each app asks first:** only this time, always allow, or don't allow. The model sees nothing of an app before you allow it.
 - **Off limits:** Android settings, permission and installer screens, the Play Store, Blorple itself, and banking, payment, crypto, password and authenticator apps that Blorple recognises.
 - **Passwords, codes and card numbers** are never typed. Blorple hands the step to you, and paying as well.
 - **Sending, posting, calling, deleting, submitting and similar buttons** wait for you to tap Allow. The question names the real button and shows the text that was typed.
