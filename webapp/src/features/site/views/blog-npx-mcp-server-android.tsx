@@ -57,7 +57,7 @@ export function NpxMcpServerAndroidPost() {
       title="npx and uvx programs via your bridge."
       breadcrumb="Run stdio MCP servers on Android"
       lede="Run an MCP server on Android even when it only ships as an npx or uvx command. In Blorple 1.0.69 and later, a paired Termux or Linux bridge runs stdio MCP servers for your phone chat with exact-command approval and tool-change checks."
-      published="2026-12-28"
+      published="2026-12-25"
       schemaTitle="Run a Stdio MCP Server on Android: npx & uvx Programs Safely"
       schemaDescription="How to run npx and uvx stdio MCP servers on an Android phone in Blorple 1.0.69+: paired bridge relay, exact-command approval, key isolation, tool-drift blocking and security checks."
       relatedPaths={[

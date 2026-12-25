@@ -59,7 +59,7 @@ export function TranscribeAudioOfflineAndroidPost() {
       title="Whisper Tiny, Qwen3-ASR and real timestamps."
       breadcrumb="Transcribe audio offline on Android"
       lede="Transcribe lectures, interviews and meetings offline on Android in Blorple 1.0.69 and later. Pick a 42 MB English model or a 972 MB multilingual model, tap any line to hear it, and export TXT, Markdown or SRT."
-      published="2026-12-28"
+      published="2026-12-25"
       schemaTitle="Transcribe Audio Offline on Android: Whisper Tiny, Qwen3-ASR & Timestamps"
       schemaDescription="How to transcribe audio offline on Android with Blorple 1.0.69 and later: Whisper Tiny (42 MB) vs Qwen3-ASR (972 MB), pause-based timestamps, editing, notes, SRT export and limits."
       relatedPaths={[

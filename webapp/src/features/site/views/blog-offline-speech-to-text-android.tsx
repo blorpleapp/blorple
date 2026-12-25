@@ -51,7 +51,7 @@ export function OfflineSpeechToTextAndroidPost() {
       breadcrumb="Offline speech to text on Android"
       lede="On-device speech models transcribe recordings offline with phrase times and editing. Live dictation uses Android's speech service, which works offline only with an offline pack."
       published="2026-12-21"
-      modified="2026-12-28"
+      modified="2026-12-25"
       schemaTitle="Offline Speech to Text on Android: What Really Works"
       schemaDescription="Transcribe recordings offline with Whisper Tiny (42 MB) or Qwen3-ASR 0.6B (972 MB), or use Android dictation with an offline pack. Plus a 60-second test."
       relatedPaths={[

@@ -58,7 +58,7 @@ export function BetterRagAnswersAndroidPost() {
       title="every Knowledge Base setting explained."
       breadcrumb="Better offline document search on Android"
       lede="When you chat with documents offline on Android and get RAG wrong answers or empty replies, the retrieval step usually missed the right passage. Here is which Knowledge Base setting in Blorple 1.0.69 fixes each failure, and what it costs."
-      published="2026-12-28"
+      published="2026-12-25"
       schemaTitle="Fix RAG Wrong Answers on Android: Offline Document Search Settings"
       schemaDescription="Why offline document chat misses passages in Blorple 1.0.69+, and when to use Hybrid search, Query rewriting, HyDE, 15-second Reranking, Connections, Memories, re-indexing and OCR review."
       relatedPaths={[
