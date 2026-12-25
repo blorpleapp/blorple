@@ -4603,4 +4603,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String compareModelsFailed(String error) {
     return '失敗しました: $error';
   }
+
+  @override
+  String get whatsNewTour => '新機能ツアー';
 }

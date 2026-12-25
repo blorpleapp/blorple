@@ -33,3 +33,4 @@ Add one line per release.
 
 | Version | Date | Phone and Android | Result |
 | --- | --- | --- | --- |
+| 1.0.69 | 2026-12-25 | Android 14 emulator (signed APK), Pixel 10 with Android 17 (profile build) | Steps 1 to 8, 11 and 12 pass on the emulator; 1, 2, 3 and 4 also on the Pixel. Steps 9 and 10 were not run: they need the maintainer's Supabase project and voice |

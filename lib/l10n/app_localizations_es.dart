@@ -4779,4 +4779,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String compareModelsFailed(String error) {
     return 'No funcionó: $error';
   }
+
+  @override
+  String get whatsNewTour => 'Recorrido de novedades';
 }

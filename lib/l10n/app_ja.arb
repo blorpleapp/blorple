@@ -1366,5 +1366,6 @@
   "compareModelsSeconds": "{seconds} 秒",
   "compareModelsSpeed": "{speed} トークン/秒",
   "compareModelsTokens": "{count} トークン",
-  "compareModelsFailed": "失敗しました: {error}"
+  "compareModelsFailed": "失敗しました: {error}",
+  "whatsNewTour": "新機能ツアー"
 }

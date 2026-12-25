@@ -4718,4 +4718,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String compareModelsFailed(String error) {
     return 'काम नहीं किया: $error';
   }
+
+  @override
+  String get whatsNewTour => 'नई सुविधाओं का टूर';
 }

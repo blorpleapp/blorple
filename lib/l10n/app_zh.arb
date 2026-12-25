@@ -1366,5 +1366,6 @@
   "compareModelsSeconds": "{seconds} 秒",
   "compareModelsSpeed": "{speed} 个令牌/秒",
   "compareModelsTokens": "{count} 个令牌",
-  "compareModelsFailed": "未成功：{error}"
+  "compareModelsFailed": "未成功：{error}",
+  "whatsNewTour": "新功能导览"
 }
