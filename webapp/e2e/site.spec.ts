@@ -76,12 +76,12 @@ test('no literal HTML apostrophe entities appear in rendered copy', async ({
   }
 });
 
-test('faq includes GGUF vs Cactus and supported languages answers', async ({
+test('faq includes Cactus bundles and supported languages answers', async ({
   page,
 }) => {
   await page.goto('/faq');
   await expect(
-    page.getByText('What is the difference between GGUF models and Cactus bundles?')
+    page.getByText('What happened to Cactus bundles?')
   ).toBeVisible();
   await expect(
     page.getByText('What languages does Blorple support?')
@@ -222,7 +222,7 @@ test('blog posts filter by category, topic and search', async ({ page }) => {
   await expect(cards).toHaveCount(2);
 
   await page.goto('/blog?topic=voice');
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(5);
 
   await page.getByRole('searchbox').fill('no such post');
   await expect(cards).toHaveCount(0);

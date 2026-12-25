@@ -373,9 +373,12 @@ export function LitertlmVsGgufPost() {
           <Link href="/blog/run-gguf-models-on-android">
             guide to running GGUF models on Android
           </Link>{' '}
-          explains the quantization names. If you were weighing Cactus bundles
-          as well, that comparison is in{' '}
-          <Link href="/blog/gguf-vs-cactus-bundles">GGUF vs Cactus bundles</Link>.
+          explains the quantization names. If you still have old Cactus bundles
+          from an earlier Blorple release, see{' '}
+          <Link href="/blog/gguf-vs-cactus-bundles">
+            how Blorple moved from Cactus to llama.cpp and LiteRT-LM
+          </Link>
+          .
         </p>
 
         <h2>Frequently asked questions</h2>

@@ -103,13 +103,18 @@ export function PrivacyPage() {
                   </tr>
                   <tr>
                     <th scope="row">Voice recordings &amp; transcripts</th>
-                    <td>Processed locally via Whisper bundle; transcripts in chat</td>
+                    <td>
+                      Recordings and transcripts stay in local app storage,
+                      processed on-device via Whisper Tiny (LiteRT-LM) or
+                      Qwen3-ASR 0.6B (llama.cpp)
+                    </td>
                     <td className="no">Never</td>
                     <td>
-                      None for on-device Whisper; OS speech engine used for
-                      optional TTS
+                      None for on-device transcription; Android&apos;s speech
+                      service is used for live dictation, voice mode and system
+                      TTS
                     </td>
-                    <td>Delete chat or clear App storage</td>
+                    <td>Delete recording/chat or clear App storage</td>
                   </tr>
                   <tr>
                     <th scope="row">API keys &amp; local server bearer token</th>
@@ -268,12 +273,13 @@ export function PrivacyPage() {
                       <code>RECORD_AUDIO</code>
                     </th>
                     <td>
-                      Voice dictation and hands-free Voice Mode using an
-                      installed on-device Whisper bundle.
+                      Audio recording for on-device transcription (Whisper Tiny
+                      or Qwen3-ASR), plus live dictation and hands-free Voice
+                      Mode through Android&apos;s speech service.
                     </td>
                     <td>
                       Runtime permission; microphone is accessed only while you
-                      actively trigger dictation or Voice Mode.
+                      actively record, dictate, or use Voice Mode.
                     </td>
                   </tr>
                   <tr>
@@ -402,7 +408,7 @@ export function PrivacyPage() {
                 <tbody>
                   <tr>
                     <th scope="row">Model discovery &amp; downloads</th>
-                    <td>Hugging Face Hub / Cactus catalog</td>
+                    <td>Hugging Face Hub</td>
                     <td>
                       Search query, model repository ID, optional gated-repo
                       token, and standard HTTP request metadata (IP address).
@@ -796,9 +802,9 @@ export function TermsPage() {
                 <strong>Separate third-party licences:</strong> bundled or
                 downloaded dependencies (such as <code>llama.cpp</code>,{' '}
                 <code>llamadart</code>, PDFium, Google ML Kit OCR,
-                Whisper bundles, fonts, and AI model weights
-                like Gemma or Llama) remain governed by their own licences and
-                terms of use.
+                speech models (Whisper Tiny, Qwen3-ASR), fonts, and AI model
+                weights like Gemma or Llama) remain governed by their own
+                licences and terms of use.
               </li>
             </ul>
 
@@ -881,12 +887,12 @@ export function TermsPage() {
             <h2>7. Third-party models, skills, remote endpoints &amp; search</h2>
             <p>
               Model weights (including starter catalog links to Hugging Face,
-              custom <code>.gguf</code> imports, and legacy Cactus bundles),
-              Markdown skills, remote Ollama/OpenAI servers, web search and
-              page-reader providers, MCP servers,
-              and device text-to-speech engines are third-party content or
-              services not owned, hosted, audited, or endorsed by the Developer.
-              You are solely responsible for:
+              speech and embedding models, <code>.litertlm</code> bundles, and
+              custom <code>.gguf</code> imports), Markdown skills, remote
+              Ollama/OpenAI servers, web search and page-reader providers, MCP
+              servers, and device text-to-speech engines are third-party content
+              or services not owned, hosted, audited, or endorsed by the
+              Developer. You are solely responsible for:
             </p>
             <ul>
               <li>
