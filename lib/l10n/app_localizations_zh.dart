@@ -4564,4 +4564,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String compareModelsFailed(String error) {
     return '未成功：$error';
   }
+
+  @override
+  String get whatsNewTour => '新功能导览';
 }

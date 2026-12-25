@@ -1,3 +1,86 @@
+# Blorple v1.0.69: Connectors, backup and your computer's models
+
+## Highlights
+
+### Connect your services
+Sign in to Notion, Linear, Jira and Confluence, Todoist, Sentry, Airtable, Supabase or Hugging Face, use GitHub with a token, or pick a folder on the phone such as an Obsidian vault. Changes ask you first, and each connector has a switch for the open chat.
+
+### Back up to your own Supabase
+Connect a Supabase project you own and Blorple keeps your chats, files, settings and memories there. Log in on a new phone to get everything back. API keys are encrypted on the phone before they leave it.
+
+### Use the models on your computer
+Pair a computer on your network by scanning a code, or let Blorple find Ollama, LM Studio, llama.cpp, vLLM and Jan. If the computer does not answer, a model on the phone takes over and says so.
+
+### Use the phone from other devices
+Scan a QR code to chat with the phone's models from a laptop or tablet, and list the devices that are allowed.
+
+### Recordings and voice
+- **Transcripts with times**, made on the phone. Tap a line to hear it, and save it as text, Markdown or subtitles.
+- **Voice replies** read answers aloud as they stream.
+
+### Better answers from your documents
+- Ask about a page by its number, and open the page an answer came from.
+- Reranking, better questions, memories in search and connections between documents.
+- Small embedding models now run on the phone.
+
+### Chat
+- **Reply versions:** write a reply again and swipe between the attempts.
+- **Temporary chats** that are not saved.
+- **Lorebooks** and character greetings.
+- Settings for a single chat, and a reasoning level for ChatGPT models.
+
+### Models that fit your phone
+The Model Store estimates whether a model fits before you download it, a Storage screen shows what uses space, and the benchmark compares the phone's processors.
+
+### Code mode
+See how much of your Claude Code, Codex and Antigravity limits is left, and the tokens each model used.
+
+### Languages
+Settings are translated into Spanish, Chinese, Japanese, Korean and Hindi.
+
+## Fixes
+- Code mode's + button and the theme picker work again in the released app.
+- Long replies no longer end in "Blorple isn't responding" on Android 14 and newer.
+- Phones with a PowerVR GPU, such as the Pixel 10, no longer freeze while a model runs.
+- Small models use tools more sensibly, and stop when a tool keeps failing.
+- Stopping a reply keeps what it wrote.
+- The app is about 49 MB smaller on arm64 phones.
+
+The full list is in the [changelog](https://github.com/blorpleapp/blorple/blob/v1.0.69/CHANGELOG.md).
+
+## Install notes
+- Installs over v1.0.66 and later and keeps your chats. APKs are signed with the production certificate, SHA-256 `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`. Verify downloads with `SHA256SUMS.txt`.
+- Most phones need `arm64-v8a`.
+- **Models in the old Cactus format no longer run.** They are marked "Old format" in Model Store, where you can delete them. Documents indexed with an old embedding model ask to be indexed again.
+- **For Usage in Code mode and MCP programs, update the bridge to v1.4.0:** run `blorple update` in Termux. Bridge binaries and `SHA256SUMS.bridge` are attached below.
+
+## Everything Blorple does
+- **Chat** with GGUF and LiteRT-LM models on the phone, offline, or with Ollama, OpenAI-compatible servers, a paired computer, your ChatGPT plan and coding agents.
+- **Code mode** with OpenCode, Claude Agent, Codex, Antigravity, pi and local models over a bridge in Termux, with terminals, approvals and background tasks.
+- **Projects, automations, notes, memory and lorebooks** to keep work organised.
+- **Tools and connectors:** web search, device actions, connected services, MCP servers, skills and subagents, each behind permissions you control.
+- **Documents and vision:** ask about your files and images, and open the source.
+- **Voice, transcripts, translation and Image Studio**, including an offline translator.
+- **History** with search, pins, starred messages, export, backup files and Supabase backup.
+- **Customisation:** personas, prompts, themes, languages and per-chat settings.
+- **Privacy:** no account, a Privacy & Network Centre and a Strict Offline mode.
+
+## Media
+
+- [Guided tour (video)](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/videos/v1-0-69-tour.mp4)
+- [What's new tour](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-tour.png)
+- [Connectors](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-connectors.png)
+- [Supabase backup](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-supabase.png)
+- [Computers](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-computers.png)
+- [A source opened at its page](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-page-source.png)
+- [Reply versions](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-reply-versions.png)
+- [Audio and speech](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-audio.png)
+- [Models that fit](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-fits.png)
+- [Storage](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-storage.png)
+- [Benchmark](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-benchmark.png)
+
+---
+
 # Blorple v1.0.68: Projects, automations and live previews
 
 ## Highlights

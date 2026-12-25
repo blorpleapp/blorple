@@ -1366,5 +1366,6 @@
   "compareModelsSeconds": "{seconds} से.",
   "compareModelsSpeed": "{speed} टोकन/से.",
   "compareModelsTokens": "{count} टोकन",
-  "compareModelsFailed": "काम नहीं किया: {error}"
+  "compareModelsFailed": "काम नहीं किया: {error}",
+  "whatsNewTour": "नई सुविधाओं का टूर"
 }

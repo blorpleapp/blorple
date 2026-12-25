@@ -4603,4 +4603,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String compareModelsFailed(String error) {
     return '작동하지 않음: $error';
   }
+
+  @override
+  String get whatsNewTour => '새 기능 둘러보기';
 }

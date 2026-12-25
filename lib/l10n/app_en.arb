@@ -1692,5 +1692,6 @@
   "compareModelsTokens": "{count} tokens",
   "@compareModelsTokens": {"placeholders": {"count": {"type": "int"}}},
   "compareModelsFailed": "Did not work: {error}",
-  "@compareModelsFailed": {"placeholders": {"error": {"type": "String"}}}
+  "@compareModelsFailed": {"placeholders": {"error": {"type": "String"}}},
+  "whatsNewTour": "What's New Tour"
 }

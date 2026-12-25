@@ -1366,5 +1366,6 @@
   "compareModelsSeconds": "{seconds} s",
   "compareModelsSpeed": "{speed} tokens/s",
   "compareModelsTokens": "{count} tokens",
-  "compareModelsFailed": "No funcionó: {error}"
+  "compareModelsFailed": "No funcionó: {error}",
+  "whatsNewTour": "Recorrido de novedades"
 }

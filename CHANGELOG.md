@@ -17,6 +17,8 @@ We use a specific versioning pattern:
 
 ## [Unreleased]
 
+## [1.0.69]
+
 ### Added
 - **Compare CPU and GPU.** Settings > System, Benchmark & Updates > Inference Benchmark runs a model on each processor of your phone and shows its speed, the wait for the first word, memory use and whether it still answers correctly. The compatibility report carries the table.
 - **Settings in your language.** Every settings page and sheet is now translated into Spanish, Chinese, Japanese, Korean and Hindi.
@@ -61,6 +63,7 @@ We use a specific versioning pattern:
 - **Connections between documents.** Turn on Connections in Knowledge Base and a chat model on your phone notes how things in your documents relate. Search then follows those links to passages that share no words with your question. It waits while a reply is written, stops when the phone is hot, and never uses a remote model.
 - **Voice replies.** Settings now has a Voice page to read replies aloud as they stream, pick a system or neural voice, adjust speed and listen to a sample. Speech stops automatically when you stop a reply, leave chat, start dictating or recording, or lose audio focus.
 - **Remote provider token counts and cost.** Replies from OpenAI-compatible servers now keep their reported token counts and cost, and Usage statistics shows monthly totals per provider. You can optionally enter per-million input and output prices on each provider to estimate spending when the server does not report a cost.
+- **Replay the tour.** What's New Tour in the sidebar shows this release's guided tour again.
 
 ### Changed
 - **The Google Play version leaves updates to Google Play.** It no longer shows the update switch in Settings. The links to GitHub are gone from it too: releases, source code, bug reports and skill installs. Bug reports can still be shared, and skills can still be written or imported from a file.

@@ -1366,5 +1366,6 @@
   "compareModelsSeconds": "{seconds}초",
   "compareModelsSpeed": "{speed} 토큰/초",
   "compareModelsTokens": "{count} 토큰",
-  "compareModelsFailed": "작동하지 않음: {error}"
+  "compareModelsFailed": "작동하지 않음: {error}",
+  "whatsNewTour": "새 기능 둘러보기"
 }
