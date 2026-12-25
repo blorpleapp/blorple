@@ -934,6 +934,47 @@ void main() {
         expect(closing.messages.last.content, 'general task');
       });
 
+      test('answers from the search that had a question', () async {
+        final policy = NetworkPolicyService.test();
+        final toolService = ToolCallingService(networkPolicy: policy);
+        toolService.registerTool(ToolDefinition(
+          name: 'find_notes',
+          description: 'Searches notes.',
+          parameters: const {
+            'type': 'object',
+            'properties': {
+              'query': {'type': 'string'},
+            },
+          },
+          handler: (args) async => jsonEncode({
+            if (args['query'] == 'tulip') 'excerpt': 'plant in October',
+            'path': 'garden.md',
+          }),
+        ));
+        const search = '{"tool":"find_notes","arguments":{"query":"tulip"}}';
+        const listing = '{"tool":"find_notes","arguments":{}}';
+        final backend =
+            _ScriptedInference([search, listing, listing, 'In October.']);
+        await GenerationPipeline(
+          resolveInference: (_) async => backend,
+          toolService: toolService,
+          networkPolicy: policy,
+        ).complete(
+          request,
+          options: const GenerationOptions(
+            enableMemory: false,
+            enableTools: true,
+            allowedTools: {'find_notes'},
+          ),
+        );
+        final results = [
+          for (final message in backend.requests.last.messages)
+            if (message.content.startsWith('Tool result')) message.content,
+        ];
+        expect(results, hasLength(2));
+        expect(results.last, contains('plant in October'));
+      });
+
       (GenerationPipeline, _ScriptedInference) connector(
         List<String> replies,
         Future<String> Function() run,

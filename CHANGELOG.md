@@ -78,6 +78,7 @@ We use a specific versioning pattern:
 ### Fixed
 - **Ask about a page by its number.** "What does page 2 say?" now finds that page in your document, in all six app languages. Before, the search only looked for matching words and often found nothing.
 - The app no longer says Knowledge Base is off, right after searching it, when no document matched.
+- A small on-device model that searches your notes twice now answers from the search that found something.
 - Document details show the size in KB and a readable date.
 - Screen readers read the Code title and its empty page as whole words, not letter by letter.
 - **The opening flower blooms in full.** When the phone was busy starting the app, part of the bloom was skipped. It now waits and carries on.
