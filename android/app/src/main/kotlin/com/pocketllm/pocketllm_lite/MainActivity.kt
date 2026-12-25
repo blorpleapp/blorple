@@ -354,7 +354,6 @@ class MainActivity : FlutterFragmentActivity() {
                             this,
                             call.argument<String>("package").orEmpty(),
                             call.argument<String>("search").orEmpty(),
-                            call.argument<Boolean>("play") == true,
                         ),
                     )
                     return@setMethodCallHandler

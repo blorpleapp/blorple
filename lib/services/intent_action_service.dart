@@ -21,17 +21,16 @@ abstract class IntentActionService {
   /// Every app with a launcher icon: package to name. Stays on the phone.
   Future<Map<String, String>> apps();
 
-  /// Opens the app, and asks it to search for [search] or to [play] it.
+  /// Opens the app, on the results for [search] if it takes searches.
   Future<AppOpened> openApp(
     String package, {
     String search = '',
-    bool play = false,
   });
 }
 
 /// What an app did when it was opened. [opened] with a search asked for means
 /// the app takes no searches from other apps.
-enum AppOpened { playing, searched, opened, none }
+enum AppOpened { searched, opened, none }
 
 String _plain(String text) =>
     text.toLowerCase().replaceAll(RegExp(r'[\s\-_.]+'), '');
@@ -50,6 +49,8 @@ String? findApp(String name, Map<String, String> apps) {
   for (final matches in <bool Function(String label)>[
     (label) => _plain(label) == wanted,
     (label) => _plain(label).contains(wanted),
+    // "Google Maps" is the app called Maps, not the one called Google.
+    (label) => _plain(label).isNotEmpty && wanted.endsWith(_plain(label)),
     (label) => appNameIsNear(label, name),
   ]) {
     final found = [
@@ -109,12 +110,10 @@ class PlatformIntentActionService implements IntentActionService {
   Future<AppOpened> openApp(
     String package, {
     String search = '',
-    bool play = false,
   }) async {
     final outcome = await _channel.invokeMethod<String>('openApp', {
       'package': package,
       'search': search,
-      'play': play,
     });
     return AppOpened.values.asNameMap()[outcome] ?? AppOpened.none;
   }
@@ -137,7 +136,7 @@ class IntentToolCatalog {
     searchMaps: 'Open your maps app searching for a place.',
     dialNumber: 'Open the phone dialer with a number typed in. It never '
         'places the call.',
-    openApp: 'Open an app and search or play something in it.',
+    openApp: 'Open an app and search for something in it.',
   };
 
   static const titles = {

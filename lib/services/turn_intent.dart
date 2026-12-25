@@ -201,6 +201,10 @@ class TurnIntentClassifier {
     r'play\s+.{2,80}\s(on|in)\s+(?!(an?|my|the|this|that)\b)\w+(\s\w+)?\s*[.!?]?\s*$)',
     caseSensitive: false,
   );
+  static final RegExp _moreThanOpening = RegExp(
+    r'\b(and|to|for|then)\b|,|^\s*((please|pls|can you|could you)\W+)*play\b',
+    caseSensitive: false,
+  );
   static final RegExp _howQuestion = RegExp(
     r'^\s*(how|what|why|where|when|which|is|are|does|do i)\b',
     caseSensitive: false,
@@ -224,6 +228,10 @@ class TurnIntentClassifier {
   /// even when the document has the answer.
   static bool dependsOnToday(String message) =>
       _aboutToday.hasMatch(message) || _nonLatin.hasMatch(message);
+
+  /// The message asks to open an app and nothing else.
+  static bool onlyOpensAnApp(String message) =>
+      _openAppRequest.hasMatch(message) && !_moreThanOpening.hasMatch(message);
 
   TurnIntent classify(String message, {String? previousUserMessage}) {
     final text = message.trim();

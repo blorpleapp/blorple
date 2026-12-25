@@ -19,7 +19,7 @@ We use a specific versioning pattern:
 
 ### Added
 - **Phone control** (not in the Google Play app). Give Blorple a task and it uses the apps on your phone with any model you have in chat. It asks before it uses a new app and before it sends, posts, calls or deletes, never types passwords or pays, and stops when you tap Stop. See `docs/PHONE_CONTROL.md`.
-- **Open an app from chat.** Ask Blorple to open an app, search in it or play something ("open YouTube and play Katy Perry"). It asks first. Apps that take no searches from other apps just open. Turn it on when the chat offers it, or in Settings > Tools.
+- **Open an app from chat.** Ask Blorple to open an app or look something up in it ("open YouTube and play Katy Perry"). It asks first, then opens the app on the results. Apps that take no searches from other apps just open. Turn it on when the chat offers it, or in Settings > Tools.
 
 ## [1.0.69]
 

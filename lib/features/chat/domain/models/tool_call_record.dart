@@ -538,9 +538,7 @@ class ToolCallRecord {
         final search = str('search');
         final what = search == null || search.isEmpty
             ? app
-            : args['play'] == true
-                ? '$app and play "$search"'
-                : '$app and search "$search"';
+            : '$app and search "$search"';
         if (running) return 'Opening $app...';
         if (waiting) return 'Open $what?';
         if (failed) return 'Could not open $app';

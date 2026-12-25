@@ -53,7 +53,6 @@ abstract interface class Phone {
   Future<AppOpened> open(
     String package, {
     String search = '',
-    bool play = false,
   });
   Future<void> say(String text);
 
@@ -145,13 +144,11 @@ class PhoneChannel implements Phone {
   Future<AppOpened> open(
     String package, {
     String search = '',
-    bool play = false,
   }) async =>
       AppOpened.values.asNameMap()[await _call<String>('act', {
         'type': 'open',
         'package': package,
         'search': search,
-        'play': play,
       })] ??
       AppOpened.opened;
 

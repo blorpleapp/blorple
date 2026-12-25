@@ -20,29 +20,21 @@ object AppLauncher {
         }.distinctBy { it["package"] }
 
     /**
-     * Opens [pkg]. With a [search], the app is asked to play it ([play]) or to
-     * search for it. Returns what happened: `playing`, `searched`, `opened`
-     * (the app takes no such request) or `none`.
+     * Opens [pkg], on the results for [search] when the app takes searches from
+     * others. Returns `searched`, `opened` or `none`.
      */
-    fun open(context: Context, pkg: String, search: String, play: Boolean): String {
+    fun open(context: Context, pkg: String, search: String): String {
         if (search.isNotBlank()) {
-            if (play && start(context, request(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH, pkg, search))) {
-                return "playing"
+            // YouTube only answers the first. Some music apps only answer the
+            // second, and most of them show results instead of playing.
+            for (action in listOf(Intent.ACTION_SEARCH, MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)) {
+                val request = Intent(action).setPackage(pkg).putExtra(SearchManager.QUERY, search)
+                if (start(context, request)) return "searched"
             }
-            if (start(context, request(Intent.ACTION_SEARCH, pkg, search))) return "searched"
         }
         val launch = context.packageManager.getLaunchIntentForPackage(pkg) ?: return "none"
         return if (start(context, launch.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))) "opened" else "none"
     }
-
-    private fun request(action: String, pkg: String, search: String) = Intent(action)
-        .setPackage(pkg)
-        .putExtra(SearchManager.QUERY, search)
-        .apply {
-            if (action == MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
-                putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
-            }
-        }
 
     private fun start(context: Context, intent: Intent): Boolean = try {
         context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

@@ -211,4 +211,18 @@ void main() {
           reason: text);
     }
   });
+
+  test('tells opening an app from doing something in it', () {
+    for (final text in ['open Google Maps', 'Can you launch Spotify?']) {
+      expect(TurnIntentClassifier.onlyOpensAnApp(text), isTrue, reason: text);
+    }
+    for (final text in [
+      'open YouTube and play Katy Perry',
+      'play Katy Perry on YouTube',
+      'open Maps to find a bakery',
+      'What is an app?',
+    ]) {
+      expect(TurnIntentClassifier.onlyOpensAnApp(text), isFalse, reason: text);
+    }
+  });
 }

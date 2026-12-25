@@ -418,7 +418,6 @@ class PhoneControlService : AccessibilityService() {
             "open" -> return open(
                 call.argument<String>("package").orEmpty(),
                 call.argument<String>("search").orEmpty(),
-                call.argument<Boolean>("play") == true,
             )
             "home" -> {
                 global(GLOBAL_ACTION_HOME)
@@ -452,9 +451,9 @@ class PhoneControlService : AccessibilityService() {
         return true
     }
 
-    private fun open(pkg: String, search: String, play: Boolean): String {
+    private fun open(pkg: String, search: String): String {
         if (isBlocked(pkg)) throw PhoneControlException("BLOCKED", "${labelOf(pkg)} is off limits.")
-        val outcome = AppLauncher.open(this, pkg, search, play)
+        val outcome = AppLauncher.open(this, pkg, search)
         if (outcome == "none") throw PhoneControlException("NO_APP", "That app cannot be opened.")
         lastEventAt = SystemClock.elapsedRealtime()
         return outcome

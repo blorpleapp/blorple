@@ -12,6 +12,7 @@ import 'package:pocketllm_lite/services/local_runtime_router.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
 import 'package:pocketllm_lite/services/tool_calling_service.dart';
 import 'package:pocketllm_lite/services/tool_permission_store.dart';
+import 'package:pocketllm_lite/services/intent_action_service.dart';
 import 'package:pocketllm_lite/services/local_memory_service.dart';
 import 'package:pocketllm_lite/services/prompt_composer.dart';
 
@@ -231,6 +232,32 @@ class _LoopingInference extends _FakeInference {
           ? 'Hello there.'
           : '{"tool":"calculator","arguments":{"expression":"3*4"}}',
     );
+  }
+}
+
+/// Asks to open an app for as long as it is offered that tool.
+class _OpeningInference extends _FakeInference {
+  @override
+  Stream<ChatToken> chatStream(ChatRequest request) async* {
+    yield ChatToken(
+      text: request.tools.isEmpty
+          ? 'It is open.'
+          : '{"tool":"open_app","arguments":'
+              '{"app":"Maps","search":"nearby restaurants"}}',
+    );
+  }
+}
+
+class _Launcher extends PlatformIntentActionService {
+  final opened = <String>[];
+
+  @override
+  Future<Map<String, String>> apps() async => const {'m': 'Maps'};
+
+  @override
+  Future<AppOpened> openApp(String package, {String search = ''}) async {
+    opened.add('$package:$search');
+    return search.isEmpty ? AppOpened.opened : AppOpened.searched;
   }
 }
 
@@ -1003,5 +1030,46 @@ void main() {
         .join();
 
     expect(reply, endsWith('Hello there.'));
+  });
+
+  test('the reply format reaches the model', () async {
+    final backend = _FakeInference();
+    const format = {'type': 'json_object'};
+    await GenerationPipeline(resolveInference: (_) async => backend)
+        .stream(
+          const ChatRequest(
+            modelId: 'verified-model',
+            messages: [ChatRequestMessage(role: 'user', content: 'Go')],
+            responseFormat: format,
+          ),
+          options: const GenerationOptions(enableTools: false),
+        )
+        .drain<void>();
+    expect(backend.received!.responseFormat, format);
+  });
+
+  test('an app opens once, without a search the user never asked for',
+      () async {
+    final launcher = _Launcher();
+    final reply = await GenerationPipeline(
+      resolveInference: (_) async => _OpeningInference(),
+      toolService: ToolCallingService(intents: launcher),
+    )
+        .stream(
+          const ChatRequest(
+            modelId: 'verified-model',
+            messages: [ChatRequestMessage(role: 'user', content: 'open Maps')],
+          ),
+          options: GenerationOptions(
+            enableTools: true,
+            allowedTools: const {'open_app'},
+            runtimeContext: 'Today is Friday, and it is late.',
+            confirmTool: (_, __) async => true,
+          ),
+        )
+        .map((t) => t.text)
+        .join();
+    expect(launcher.opened, ['m:']);
+    expect(reply, endsWith('It is open.'));
   });
 }

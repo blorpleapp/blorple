@@ -48,11 +48,9 @@ class _FakeIntents implements IntentActionService {
   Future<AppOpened> openApp(
     String package, {
     String search = '',
-    bool play = false,
   }) async {
-    calls.add('open:$package:$search:$play');
-    if (search.isEmpty) return AppOpened.opened;
-    return play ? AppOpened.playing : AppOpened.searched;
+    calls.add('open:$package:$search');
+    return search.isEmpty ? AppOpened.opened : AppOpened.searched;
   }
 }
 
@@ -146,12 +144,19 @@ void main() {
     Future<ToolExecutionResult> open(Map<String, dynamic> args) =>
         tools.execute(_call('open_app', args), confirm: (_, __) async => true);
 
-    test('opens the named app and plays the search there', () async {
+    test('opens the named app on the search', () async {
       final result = await open(
-        {'app': 'youtube', 'search': 'Katy Perry', 'play': true},
+        {'app': 'youtube', 'search': 'Katy Perry'},
       );
       expect(result.success, isTrue);
-      expect(intents.calls, ['open:yt:Katy Perry:true']);
+      expect(intents.calls, ['open:yt:Katy Perry']);
+    });
+
+    test('just opens the app when there is nothing to search for', () async {
+      expect((await open({'app': 'YouTube'})).success, isTrue);
+      expect((await open({'app': 'YouTube', 'search': 'youtube'})).success,
+          isTrue);
+      expect(intents.calls, ['open:yt:', 'open:yt:']);
     });
 
     test('never gives the model the names of installed apps', () async {

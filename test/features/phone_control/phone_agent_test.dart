@@ -71,14 +71,9 @@ class FakePhone implements Phone {
   Future<AppOpened> open(
     String package, {
     String search = '',
-    bool play = false,
   }) async {
     done.add(['open $package', if (search.isNotEmpty) '"$search"'].join(' '));
-    return search.isEmpty
-        ? AppOpened.opened
-        : play
-            ? AppOpened.playing
-            : AppOpened.searched;
+    return search.isEmpty ? AppOpened.opened : AppOpened.searched;
   }
 
   @override
@@ -200,6 +195,10 @@ void main() {
     expect(findApp('maps', apps), 'c');
     expect(findApp('Mail T', apps), 'b');
     expect(findApp('Chess', apps), isNull);
+    expect(
+      findApp('google_maps', {'g': 'Google', 'm': 'Maps', 'y': 'YouTube'}),
+      'm',
+    );
   });
 
   test('Stop ends a task while the model is thinking', () async {

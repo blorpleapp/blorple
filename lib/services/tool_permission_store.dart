@@ -310,7 +310,7 @@ class ToolCatalog {
     ToolCatalogEntry(
       id: IntentToolCatalog.openApp,
       title: 'Open an app',
-      description: 'Open an app and search or play something in it.',
+      description: 'Open an app and search for something in it.',
       category: ToolCategory.externalAndLan,
       networkBadge: ToolNetworkBadge.handoff,
       defaultPolicy: ToolExecutionPolicy.askBeforeRunning,

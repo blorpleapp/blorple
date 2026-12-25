@@ -84,7 +84,7 @@ You control an Android phone for its owner. You get a task and the current scree
 {"say":"<what you do now, under 10 words, in the owner's language>","actions":[...]}
 
 Actions, at most 4, done in order:
-{"do":"open","text":"<app name>","search":"<optional: what to search for or play there>","play":false} open an app by its name; "play":true also starts the music or video. Use "search" whenever the task looks something up in an app
+{"do":"open","text":"<app name>","search":"<optional: what to look for there>"} open an app by its name. Use "search" whenever the task looks something up in an app
 {"do":"tap","on":<number>} tap a control
 {"do":"hold","on":<number>} press and hold a control
 {"do":"type","on":<number>,"text":"<text>","enter":false} replace the text in a field; "enter":true also presses Enter
@@ -351,10 +351,9 @@ Rules:
     if (!await _allowed(package, _apps[package]!)) return 'the owner said no';
     try {
       final opened = await _guarded(
-        phone.open(package, search: action.search, play: action.play),
+        phone.open(package, search: action.search),
       );
       return switch (opened) {
-        AppOpened.playing => 'ok, it was asked to play that',
         AppOpened.searched => 'ok, with the search',
         _ when action.search.isNotEmpty =>
           'opened, but it takes no search this way; use its own search',
