@@ -1328,7 +1328,13 @@ class RAGService {
       }
 
       return RetrievedDocumentContext(
-        results,
+        await _withNamedPage(
+          query,
+          results,
+          topK: topK,
+          allowedDocumentIds: effectiveDocIds,
+          sourceFilter: effectiveFilter,
+        ),
         mode: resolvedMode,
         sourceFilter: effectiveFilter,
         connectionFacts: connectionFacts,
@@ -1459,7 +1465,13 @@ class RAGService {
     }
 
     return RetrievedDocumentContext(
-      finalResults.take(topK).toList(growable: false),
+      await _withNamedPage(
+        query,
+        finalResults.take(topK).toList(growable: false),
+        topK: topK,
+        allowedDocumentIds: effectiveDocIds,
+        sourceFilter: effectiveFilter,
+      ),
       mode: fellBackToKeyword ? RagRetrievalMode.keyword : effectiveMode,
       sourceFilter: effectiveFilter,
       rewrittenQuery: rewrittenQuery,
@@ -1468,6 +1480,70 @@ class RAGService {
       connectionFacts: connectionFacts,
       notice: retrievalNotice,
     );
+  }
+
+  /// The page a question names, in the app's languages: "page 2", "página 2",
+  /// "पृष्ठ 2", "第2页", "2ページ", "2페이지".
+  static int? namedPage(String question) {
+    final match = RegExp(
+      r'(?:\bpage|\bp[áa]gina|पृष्ठ|पेज)\s*(\d{1,4})(?!\d)|(\d{1,4})\s*(?:页|頁|ページ|페이지|쪽)',
+      caseSensitive: false,
+    ).firstMatch(question);
+    return int.tryParse(match?.group(1) ?? match?.group(2) ?? '');
+  }
+
+  /// Puts the page a question names first. A search compares words, so it
+  /// cannot find "page 2" by itself. With several documents, the page comes
+  /// from the ones the search found, or else from the newest that has it.
+  Future<List<DocumentSearchResult>> _withNamedPage(
+    String query,
+    List<DocumentSearchResult> results, {
+    required int topK,
+    required Set<String>? allowedDocumentIds,
+    required RagSourceFilter sourceFilter,
+  }) async {
+    final page = namedPage(query);
+    if (page == null || sourceFilter == RagSourceFilter.memories) {
+      return results;
+    }
+    final byDocument = <IngestedDocument, List<DocumentChunk>>{};
+    for (final document in await _vectorStore.getAllDocuments()) {
+      if (allowedDocumentIds != null &&
+          !allowedDocumentIds.contains(document.id)) {
+        continue;
+      }
+      final chunks = await _vectorStore.getChunksForDocument(document.id);
+      final onPage = [
+        for (final chunk in chunks)
+          if (!chunk.isMemory && chunk.metadata['page'] == page) chunk,
+      ];
+      if (onPage.isNotEmpty) byDocument[document] = onPage;
+    }
+    if (byDocument.isEmpty) return results;
+
+    final found = {for (final result in results) result.chunk.documentId};
+    var documents =
+        byDocument.keys.where((document) => found.contains(document.id));
+    if (documents.isEmpty) {
+      documents = [
+        byDocument.keys.reduce(
+          (a, b) => b.ingestedAt.isAfter(a.ingestedAt) ? b : a,
+        ),
+      ];
+    }
+    final scored = {for (final result in results) result.chunk.id: result};
+    final onPage = [
+      for (final document in documents) ...byDocument[document]!,
+    ];
+    return [
+      // On a long page, what the search found there comes first.
+      for (final chunk in onPage)
+        if (scored[chunk.id] case final result?) result,
+      for (final chunk in onPage)
+        if (!scored.containsKey(chunk.id)) DocumentSearchResult(chunk, 1),
+      for (final result in results)
+        if (!onPage.any((chunk) => chunk.id == result.chunk.id)) result,
+    ].take(topK).toList(growable: false);
   }
 
   Future<({List<DocumentSearchResult> results, List<ConnectionFact> facts})>

@@ -158,6 +158,74 @@ void main() {
     expect(result.reranked, isFalse);
   });
 
+  test('a question that names a page gets that page', () async {
+    for (final question in [
+      'What does page 2 say?',
+      '¿Qué dice la página 2?',
+      'पृष्ठ 2 में क्या है?',
+      '第2页说了什么？',
+      '2ページには何がありますか',
+      '2페이지 내용은?',
+    ]) {
+      expect(RAGService.namedPage(question), 2, reason: question);
+    }
+    expect(RAGService.namedPage('How many pages are there?'), isNull);
+
+    final rag = RAGService(
+      DocumentIngestionService(),
+      EmbeddingService.custom(
+        resolveService: (_) async => _FakeBatchInferenceService(),
+        isModelInstalled: (_) async => false,
+      ),
+      vectorStore,
+      storage,
+      tasks,
+    );
+    Future<void> add(String id, int day) => vectorStore.storeDocument(
+          IngestedDocument(
+            id: id,
+            title: id,
+            filename: '$id.pdf',
+            totalChunks: 2,
+            sizeBytes: 100,
+            ingestedAt: DateTime.utc(2026, 12, day),
+            metadata: const {'retrievalMode': 'keyword', 'pageCount': 2},
+          ),
+          [
+            for (final page in [1, 2])
+              DocumentChunk(
+                id: '$id-$page',
+                documentId: id,
+                content: page == 1 ? '$id heater manual' : 'Turn the red valve',
+                index: page - 1,
+                metadata: {'filename': '$id.pdf', 'page': page},
+              ),
+          ],
+          null,
+        );
+    await add('cabin', 1);
+    await add('boat', 2);
+
+    Future<List<String>> ids(String question, {Set<String>? only}) async => [
+          for (final result in (await rag.retrieveContext(
+            question,
+            filterDocIds: only,
+          ))
+              .results)
+            result.chunk.id,
+        ];
+
+    // No word in common with the page: the newest document that has it.
+    expect((await ids('What is on page 2?')).first, 'boat-2');
+    // The search decides which document is meant.
+    expect((await ids('cabin page 2')).first, 'cabin-2');
+    // A project never gets a page from outside it.
+    expect(await ids('What is on page 2?', only: {'cabin'}),
+        isNot(contains('boat-2')));
+    // A page nobody has changes nothing.
+    expect(await ids('What is on page 9?'), isEmpty);
+  });
+
   test('the chat model is loaded before a search step asks it', () async {
     final steps = <String>[];
     final rag = RAGService(
