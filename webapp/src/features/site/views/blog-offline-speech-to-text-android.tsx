@@ -14,22 +14,22 @@ const FAQ = [
   {
     question: 'Which speech-to-text works offline on Android?',
     answer:
-      'Two things do. A Whisper model that runs on the phone transcribes recordings and audio files with no connection once it is downloaded. Android’s own speech recognizer can dictate offline too, but only if an offline language pack is installed, and whether it works depends on your phone.',
+      'Two things do. On-device speech models in Blorple (Whisper Tiny at 42 MB for English, or Qwen3-ASR 0.6B at 972 MB for 30 languages) transcribe recordings and audio files with no connection once downloaded. Android’s own speech recognizer can dictate live offline too, but only if an offline language pack is installed.',
   },
   {
     question: 'Does Blorple’s microphone button work offline?',
     answer:
-      'Not guaranteed. The mic button in chat and Voice Mode hand recognition to Android’s speech service, and Blorple does not force offline-only recognition. Test it in airplane mode. Transcribing a recording with Whisper Tiny in Audio Workspace is the path that stays on the phone.',
+      'Not guaranteed. The mic button in chat and Voice Mode hand recognition to Android’s speech service, not Whisper, and Blorple does not force offline-only recognition. Test it in airplane mode. Transcribing a recording with Whisper Tiny or Qwen3-ASR 0.6B in Settings › Audio & Speech is the path that stays on the phone.',
   },
   {
     question: 'Is offline speech to text as accurate as the cloud?',
     answer:
-      'We have not measured word error rates, so we will not give a percentage. Whisper Tiny is the smallest Whisper model. It is fast and small enough for phone RAM, and it does best on clear speech close to the microphone.',
+      'We have not measured word error rates, so we will not give a percentage. Whisper Tiny (42 MB, English) is small and fast on phone RAM, while Qwen3-ASR 0.6B (972 MB) covers 30 languages. Both do best on clear speech close to the microphone, and you can tap any line to hear it and edit mistakes.',
   },
   {
     question: 'What languages does offline transcription support?',
     answer:
-      'Audio Workspace in Blorple lets you pick Auto Detect or lock one of eight languages: English, Spanish, Chinese, Japanese, Korean, Hindi, German or French. For live dictation, the languages are whatever offline packs your Android speech engine offers.',
+      'Whisper Tiny (42 MB, LiteRT-LM) is English only. Qwen3-ASR 0.6B (972 MB, llama.cpp) supports 30 languages and automatic detection. Blorple never uses an English-only model for another language. For live dictation, the languages are whatever offline packs your Android speech engine offers.',
   },
 ];
 
@@ -49,32 +49,34 @@ export function OfflineSpeechToTextAndroidPost() {
       muted="Which speech to text works offline on Android? "
       title="Two paths, and one needs a test."
       breadcrumb="Offline speech to text on Android"
-      lede="Whisper on the phone transcribes recordings with no connection. Live dictation uses Android's speech service, which only works offline if you set it up. Here is how to tell which one you have."
+      lede="On-device speech models transcribe recordings offline with phrase times and editing. Live dictation uses Android's speech service, which works offline only with an offline pack."
       published="2026-12-21"
-      schemaTitle="Offline Speech to Text on Android: What Works With No Internet"
-      schemaDescription="Which speech to text works offline on Android: Whisper Tiny for recordings and files, Android's speech recognizer for live dictation, and how to check yours in airplane mode."
+      modified="2026-12-28"
+      schemaTitle="Offline Speech to Text on Android: What Really Works"
+      schemaDescription="Transcribe recordings offline with Whisper Tiny (42 MB) or Qwen3-ASR 0.6B (972 MB), or use Android dictation with an offline pack. Plus a 60-second test."
       relatedPaths={[
+        '/blog/transcribe-audio-offline-android',
         '/blog/whisper-offline-voice-android',
         '/blog/offline-translator-android',
         '/blog/airplane-mode-ai-android-2026',
-        '/blog/strict-offline-is-not-airplane-mode',
       ]}
       sources={[
         { label: 'Android SpeechRecognizer API reference', href: SPEECH_RECOGNIZER_URL },
         { label: 'OpenAI Whisper repository', href: WHISPER_URL },
-        { label: 'Blorple Whisper transcription service', href: TRANSCRIPTION_URL },
+        { label: 'Blorple audio transcription service', href: TRANSCRIPTION_URL },
         { label: 'Blorple live speech provider', href: AUDIO_PROVIDER_URL },
       ]}
       ctaTitle="Transcribe on your own phone."
-      ctaBody="Blorple is a free, MIT-licensed Android app with no account. Download Whisper Tiny once on Wi-Fi, then transcribe recordings with the network off."
+      ctaBody="Blorple is a free, MIT-licensed Android app with no account. Download Whisper Tiny (42 MB) or Qwen3-ASR 0.6B (972 MB) once on Wi-Fi, then transcribe recordings offline."
     >
       <JsonLd data={faqPage(FAQ)} />
 
       <Prose>
         <p>
           Offline speech to text on Android comes in two kinds, and they fail in
-          different ways. Transcribing a recording with a Whisper model on the
-          phone works with no connection once the model is downloaded. Live
+          different ways. Transcribing a recording with an on-device speech
+          model (Whisper Tiny at 42 MB for English, or Qwen3-ASR 0.6B at 972 MB
+          for 30 languages) works with no connection once downloaded. Live
           dictation, where you speak and words appear, uses Android&apos;s
           speech service, and that only works offline if your phone has an
           offline language pack.
@@ -102,10 +104,18 @@ export function OfflineSpeechToTextAndroidPost() {
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Whisper Tiny in Blorple Audio Workspace</th>
-              <td>Yes, after a one-time download</td>
-              <td>Voice memos and audio files (.wav, .mp3, .m4a, .aac, .flac)</td>
-              <td>Not live. Smallest Whisper model, so noisy rooms hurt</td>
+              <th scope="row">
+                Whisper Tiny (42 MB) or Qwen3-ASR 0.6B (972 MB) in Blorple
+              </th>
+              <td>Yes, after a one-time SHA-256-verified download</td>
+              <td>
+                Voice memos and audio files, with phrase times, editing and
+                TXT/MD/SRT export
+              </td>
+              <td>
+                Not live. Whisper Tiny is English only; noisy rooms hurt
+                accuracy
+              </td>
             </tr>
             <tr>
               <th scope="row">Android speech service (chat mic, Voice Mode)</th>
@@ -118,19 +128,27 @@ export function OfflineSpeechToTextAndroidPost() {
       </div>
 
       <Prose>
-        <h2>How does Whisper transcribe offline on a phone?</h2>
+        <h2>How does on-device transcription work in Blorple?</h2>
         <p>
-          <External href={WHISPER_URL}>Whisper</External> is OpenAI&apos;s
-          open speech model. Blorple runs the <code>whisper-tiny</code> bundle
-          on the phone, inside the app&apos;s own storage. You download it once
-          from the Audio Workspace while on Wi-Fi. After that, a recording is
-          transcribed without leaving the device.
+          Blorple 1.0.69 gives you two SHA-256-verified speech models in{' '}
+          <strong>Settings › Audio &amp; Speech</strong>:{' '}
+          <External href={WHISPER_URL}>Whisper Tiny</External> (English, 42 MB,
+          LiteRT-LM) and Qwen3-ASR 0.6B (972 MB, 30 languages,{' '}
+          <code>llama.cpp</code>). Download one on Wi-Fi, then record in the app
+          or pick an audio file without sending sound off the phone.
         </p>
         <p>
-          You can record a voice note in the app or pick a file, then choose
-          Auto Detect or one of eight languages. The result is a plain text
-          transcript you can copy or paste into a local chat to summarize. It
-          has no speaker labels.
+          Blorple splits speech at pauses into pieces of at most 15 seconds so
+          every phrase gets the time it was said. Tap any line to hear that
+          moment, search the transcript, or tap <strong>Edit text</strong> to
+          correct words or fill in a <strong>Not understood</strong> line. You
+          can also export TXT, Markdown, or SRT subtitles, generate notes, or
+          turn on optional <strong>Guess speaker changes</strong> (which marks
+          voice shifts without naming speakers). See the full{' '}
+          <Link href="/blog/transcribe-audio-offline-android">
+            offline audio transcription guide
+          </Link>{' '}
+          for model details and limits.
         </p>
 
         <h2>Does live dictation work without internet?</h2>
@@ -166,21 +184,26 @@ export function OfflineSpeechToTextAndroidPost() {
         <h2>Which one should I use?</h2>
         <ul>
           <li>
-            <strong>You have a recording or a file:</strong> use Whisper Tiny in
-            Audio Workspace. It stays on the phone by design.
+            <strong>You have a recording or a file:</strong> use Whisper Tiny
+            (English, 42 MB) or Qwen3-ASR 0.6B (972 MB, 30 languages) in
+            Settings › Audio &amp; Speech. It stays on the phone by design.
           </li>
           <li>
             <strong>You want to talk to the chat on a plane:</strong> install
             the offline pack first and run the test above.
           </li>
           <li>
-            <strong>You need word-perfect output:</strong> check the transcript
-            by ear. We have not measured accuracy on phones, so we will not
-            promise a figure.
+            <strong>You need word-perfect output:</strong> tap any line to
+            check it by ear and edit it directly. We have not measured accuracy
+            on phones, so we will not promise a figure.
           </li>
         </ul>
         <p>
-          The longer walkthrough, with the setup steps, is in the{' '}
+          For timestamps, editing, notes and SRT export, see{' '}
+          <Link href="/blog/transcribe-audio-offline-android">
+            transcribe audio offline on Android
+          </Link>
+          . The setup walkthrough for both voice paths is in the{' '}
           <Link href="/blog/whisper-offline-voice-android">
             Whisper and offline voice guide
           </Link>

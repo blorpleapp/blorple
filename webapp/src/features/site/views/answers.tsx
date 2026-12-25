@@ -401,7 +401,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'What models and runtimes does Blorple support?',
     answer:
-      'Blorple runs GGUF models on-device through llama.cpp (llamadart), LiteRT-LM (.litertlm) bundles, and legacy Cactus bundles. You can install any of the 10 SHA-256-pinned starter models, browse Hugging Face directly (filtered for phone-compatible weights), import any local .gguf file, or connect Ollama, LM Studio, vLLM and OpenAI-compatible servers.',
+      'Blorple runs GGUF models on-device through llama.cpp (llamadart) and LiteRT-LM (.litertlm) bundles. You can install any of the 10 SHA-256-pinned starter models, browse Hugging Face directly (filtered for phone-compatible weights), import any local .gguf file, or connect Ollama, LM Studio, vLLM and OpenAI-compatible servers.',
   },
   {
     question: 'Does it work on iPhone?',
@@ -456,12 +456,12 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Is voice really on-device?',
     answer:
-      'Dictation and voice conversation use a SHA-256-verified Whisper bundle that runs on the phone after you install it. Text-to-speech uses your phone’s installed speech engine, or an optional on-device neural TTS model you install. Whisper quality, barge-in and Bluetooth behaviour have limited physical-phone verification, so try a short recording before relying on them.',
+      'Recording and audio-file transcription runs on the phone using SHA-256-verified Whisper Tiny (English, 42 MB, LiteRT-LM) or Qwen3-ASR 0.6B (972 MB, 30 languages, llama.cpp). Live dictation in chat and hands-free voice conversation use Android’s own speech service, which works offline only when an offline language pack is installed. Text-to-speech uses your phone’s installed speech engine, or an optional on-device neural TTS model. Voice quality, barge-in and Bluetooth behaviour have limited physical-phone verification, so test a short recording first.',
   },
   {
     question: 'What is the context window?',
     answer:
-      'On-device llama.cpp uses a 4,096-token context by default, with replies up to 1,536 tokens, thinking included for reasoning models. The app can fall back to 2,048 tokens on tight RAM. Legacy Cactus bundles use 2,048. If a reasoning model runs out of reply budget while still thinking, the app says so under the reply.',
+      'On-device llama.cpp uses a 4,096-token context by default, with replies up to 1,536 tokens, thinking included for reasoning models. The app can fall back to 2,048 tokens on tight RAM. If a reasoning model runs out of reply budget while still thinking, the app says so under the reply.',
   },
   {
     question: 'How do I back up my data?',
@@ -469,9 +469,9 @@ const FAQ_ITEMS: FaqItem[] = [
       'Create a .pllm export with a password. It uses AES-256-GCM with a PBKDF2-derived key, and a restore is validated before it changes live data. An OS or process kill during low-level file replacement cannot provide a database-wide ACID guarantee, so keep an export you trust. Models and caches are not part of the backup.',
   },
   {
-    question: 'What is the difference between GGUF models and Cactus bundles?',
+    question: 'What happened to Cactus bundles?',
     answer:
-      'Blorple runs standard .gguf weights as its primary on-device format through llama.cpp (llamadart), including 10 pinned starter models, Hugging Face GGUF search, and local .gguf file imports. Legacy Cactus bundles (config.txt + .weights) still load through the Cactus runtime for older installs and Whisper bundles, even though Cactus Flutter 1.3 was archived upstream in July 2026.',
+      'Blorple runs standard .gguf weights through llama.cpp (llamadart) and .litertlm files through LiteRT-LM. The Cactus engine was removed in version 1.0.69. Old Cactus bundles (config.txt plus .weights) no longer run; Blorple lists them as "Old format" in Model Store and Storage so you can delete them and download a GGUF or LiteRT-LM model.',
   },
   {
     question: 'What languages does Blorple support?',
@@ -643,7 +643,7 @@ export function SecurityPage() {
                   <tr>
                     <th scope="row">Starter model download</th>
                     <td className="yes">Yes</td>
-                    <td>Hugging Face (or the Cactus catalog for legacy bundles).</td>
+                    <td>Hugging Face.</td>
                   </tr>
                   <tr>
                     <th scope="row">Hugging Face search</th>
@@ -744,11 +744,11 @@ export function SecurityPage() {
 
             <h2>5. Download and model integrity</h2>
             <p>
-              The ten starter GGUF models are pinned by byte size, SHA-256 and
-              licence. A download that differs is rejected. Legacy Cactus catalog
-              entries have their own checks. Hugging Face searches and imported
-              files are not vouched for by the project beyond the checks the app
-              performs; review the model card and licence before you run a file.
+              The ten starter GGUF models and both on-device speech models are
+              pinned by byte size, SHA-256 and licence. A download that differs
+              is rejected. Hugging Face searches and imported files are not
+              vouched for by the project beyond the checks the app performs;
+              review the model card and licence before you run a file.
             </p>
             <p>
               Model files are executable-ish input to a native runtime. A

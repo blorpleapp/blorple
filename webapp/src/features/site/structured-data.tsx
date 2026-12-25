@@ -96,7 +96,7 @@ export function siteGraph(): Record<string, unknown> {
         softwareVersion: version?.replace(/^v/, '') ?? APP_VERSION,
         dateModified: CONTENT_UPDATED,
         description:
-          'Blorple (formerly PocketLLM Lite) is a free, MIT-licensed offline AI chat app for Android. Run GGUF (llama.cpp) and LiteRT-LM models on-device or connect Ollama, LM Studio, vLLM and OpenAI-compatible servers. Includes hybrid PDF RAG, 59-language offline translation, Stable Diffusion Image Studio, Whisper voice, Termux Code mode, 20+ tools, MCP servers, a local OpenAI API (/v1) with browser UI (/ui), Strict Offline mode, encrypted .pllm backups, no account and no analytics SDKs.',
+          'Blorple (formerly PocketLLM Lite) is a free, MIT-licensed offline AI chat app for Android. Run GGUF (llama.cpp) and LiteRT-LM models on-device or connect Ollama, LM Studio, vLLM and OpenAI-compatible servers. Includes hybrid PDF RAG, 59-language offline translation, Stable Diffusion Image Studio, offline audio transcription (Whisper Tiny and Qwen3-ASR), Termux Code mode, 20+ tools, MCP servers, a local OpenAI API (/v1) with browser UI (/ui), Strict Offline mode, encrypted .pllm backups, no account and no analytics SDKs.',
         disambiguatingDescription:
           'Open-source offline AI chat application for Android (package app.blorple.android, formerly PocketLLM Lite), unrelated to the Blorple interactive fiction metadata browser.',
         keywords:
@@ -120,7 +120,7 @@ export function siteGraph(): Record<string, unknown> {
           'Hybrid local RAG (BM25 + vector + MMR) for PDF, TXT, Markdown and CSV with source citations',
           'On-device Image Studio (Stable Diffusion text-to-image and ML Kit background removal)',
           'Offline text and camera translation across 59 languages',
-          'On-device Whisper dictation, hands-free voice mode and neural TTS',
+          'On-device audio transcription with SHA-256-verified Whisper Tiny (42 MB) or Qwen3-ASR 0.6B (972 MB), Android speech dictation and voice mode, and neural TTS',
           '20+ native tools with Ask/Auto policies, custom SKILL.md workflows and remote MCP servers',
           'Embedded OpenAI-compatible API server (/v1) with built-in LAN browser chat UI (/ui)',
           'Ollama, LM Studio and vLLM client support',

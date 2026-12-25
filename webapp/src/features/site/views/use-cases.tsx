@@ -107,7 +107,7 @@ export function UseCasesIndexPage() {
               {
                 label: 'Offline AI',
                 title: 'Offline AI chat for Android',
-                body: 'What works with zero internet (GGUF, LiteRT-LM, PDF RAG, 59-language translator, Whisper) and how to verify it.',
+                body: 'What works with zero internet (GGUF, LiteRT-LM, PDF RAG, 59-language translator, offline transcripts) and how to verify it.',
                 href: '/use-cases/offline-ai-chat-android',
               },
               {
@@ -131,7 +131,7 @@ export function UseCasesIndexPage() {
               {
                 label: 'Travel',
                 title: 'Offline AI for travel',
-                body: 'Prepare a GGUF model, local documents, translator packs and Whisper dictation before boarding or switching SIMs.',
+                body: 'Prepare a GGUF model, local documents, translator packs and speech models before boarding or switching SIMs.',
                 href: '/use-cases/offline-ai-for-travel',
               },
               {
@@ -162,7 +162,7 @@ const TRAVEL_FAQ: Faq[] = [
   {
     question: 'Does Blorple work without Wi-Fi or mobile data?',
     answer:
-      'Yes, after setup. Once the APK, a GGUF model and any optional voice bundle are on the phone, chat and document search run on the device through llama.cpp. The app does not need an account or a server. Downloads, web search and any remote provider you configure still need a connection.',
+      'Yes, after setup. Once the APK, a GGUF or LiteRT-LM model and any optional speech model are on the phone, chat, transcription and document search run on the device. The app does not need an account or a server. Downloads, web search and any remote provider you configure still need a connection.',
   },
   {
     question: 'Which model should I download before a trip?',
@@ -229,10 +229,11 @@ export function TravelPage() {
             <p>
               Download the app, a small GGUF model and any documents you need
               while you still have Wi-Fi. After that, chat and document search
-              run on the phone with no network. Voice dictation is implemented
-              on-device, but the project lists the voice path as not yet
-              verified on a physical phone. Nothing here replaces maps,
-              translation hardware or emergency services.
+              run on the phone with no network. Recording transcription runs
+              on-device after you download a speech model; live dictation uses
+              Android&apos;s own speech service and works offline only with an
+              offline language pack. Nothing here replaces maps, translation
+              hardware or emergency services.
             </p>
           </Prose>
 
@@ -265,11 +266,13 @@ export function TravelPage() {
                   has 4 GB of RAM or more.
                 </>,
                 <>
-                  <strong>Download the Whisper bundle if you want dictation.</strong>
-                  Speech-to-text can run through the verified local Whisper
-                  bundle or Android&apos;s speech service. For a strictly
-                  offline setup, download the Whisper bundle before departure
-                  and test a short voice note in airplane mode.
+                  <strong>Set up offline speech before you leave.</strong>
+                  To transcribe recordings and audio files offline, download
+                  SHA-256-verified Whisper Tiny (English, 42 MB, LiteRT-LM) or
+                  Qwen3-ASR 0.6B (972 MB, 30 languages, llama.cpp) in Settings
+                  › Audio &amp; Speech. For live dictation in chat, install an
+                  offline language pack in Android&apos;s speech service
+                  settings and test a short phrase in airplane mode.
                 </>,
                 <>
                   <strong>Import the documents you actually need.</strong>
@@ -324,9 +327,9 @@ export function TravelPage() {
                     'Works for imported PDF, TXT, Markdown and CSV. Semantic and hybrid retrieval need an installed embedding model; keyword retrieval does not.',
                 },
                 {
-                  label: 'Dictation',
+                  label: 'Voice and transcripts',
                   value:
-                    'The local Whisper bundle is on-device. The platform speech service depends on the installed engine, so test it offline.',
+                    'Recording and audio-file transcription runs on-device with Whisper Tiny (English, 42 MB) or Qwen3-ASR 0.6B (972 MB, 30 languages). Live dictation and voice mode use Android’s speech service, which works offline only with an offline language pack.',
                 },
                 {
                   label: 'Calculator, notes, reminders, clipboard',
@@ -343,7 +346,7 @@ export function TravelPage() {
                     'Blocked by Strict Offline. Without it, prompts go to the host you configured.',
                 },
                 {
-                  label: 'Model or voice bundle download',
+                  label: 'Model or speech model download',
                   value: 'Needs a connection. Do it before you leave.',
                 },
                 {
@@ -499,7 +502,7 @@ const JOURNALIST_FAQ: Faq[] = [
   {
     question: 'What happens to audio I record for transcription?',
     answer:
-      'Audio-file transcription uses a local Cactus Whisper model. The privacy policy says speech-to-text and text-to-speech can also use platform system services whose offline behaviour depends on the installed engine. The app does not upload diagnostic logs automatically. Check the privacy policy and test the exact path you plan to use.',
+      'Recording and audio-file transcription runs on the phone using SHA-256-verified Whisper Tiny (English, 42 MB, LiteRT-LM) or Qwen3-ASR 0.6B (972 MB, 30 languages, llama.cpp). Live dictation in chat, voice mode and system text-to-speech use Android’s own speech services, whose offline behaviour depends on the installed engine and offline language packs. The app does not upload diagnostic logs automatically. Check the privacy policy and test the exact path you plan to use.',
   },
   {
     question: 'Can I use it for high-risk investigative work?',
@@ -580,7 +583,7 @@ export function JournalistsPage() {
                 {
                   label: 'Embeddings',
                   value:
-                    'Semantic and hybrid retrieval use a local Cactus embedding model. Remote OpenAI-compatible embeddings are sent only to an endpoint you configure.',
+                    'Semantic and hybrid retrieval use a local llama.cpp embedding model (BGE Small, Nomic Embed Text, or EmbeddingGemma). Remote OpenAI-compatible embeddings are sent only to an endpoint you configure.',
                 },
                 {
                   label: 'Crash and activity logs',
@@ -590,12 +593,12 @@ export function JournalistsPage() {
                 {
                   label: 'Audio transcription',
                   value:
-                    'A local Cactus Whisper model. Platform speech services may use the network depending on the installed engine.',
+                    'Local Whisper Tiny (LiteRT-LM) or Qwen3-ASR 0.6B (llama.cpp) for recordings and audio files. Live dictation and voice mode use Android’s speech service, which may use the network unless an offline language pack is installed.',
                 },
                 {
-                  label: 'Model and voice downloads',
+                  label: 'Model and speech downloads',
                   value:
-                    'Hugging Face and the Cactus catalog, including redirect hosts. Only when you search or download.',
+                    'Hugging Face, including redirect hosts. Only when you search or download.',
                 },
                 {
                   label: 'Web search',

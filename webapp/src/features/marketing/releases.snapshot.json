@@ -1,6 +1,65 @@
 {
-  "fetchedAt": "2026-12-17T10:35:32.558Z",
+  "fetchedAt": "2026-12-25T20:30:31.864Z",
   "releases": [
+    {
+      "tag_name": "v1.0.69",
+      "name": "Blorple v1.0.69: Connectors, backup and your computer's models",
+      "prerelease": false,
+      "draft": false,
+      "published_at": "2026-12-25T20:30:14Z",
+      "html_url": "https://github.com/blorpleapp/blorple/releases/tag/v1.0.69",
+      "body": "## Highlights\n\n### Connect your services\nSign in to Notion, Linear, Jira and Confluence, Todoist, Sentry, Airtable, Supabase or Hugging Face, use GitHub with a token, or pick a folder on the phone such as an Obsidian vault. Changes ask you first, and each connector has a switch for the open chat.\n\n### Back up to your own Supabase\nConnect a Supabase project you own and Blorple keeps your chats, files, settings and memories there. Log in on a new phone to get everything back. API keys are encrypted on the phone before they leave it.\n\n### Use the models on your computer\nPair a computer on your network by scanning a code, or let Blorple find Ollama, LM Studio, llama.cpp, vLLM and Jan. If the computer does not answer, a model on the phone takes over and says so.\n\n### Use the phone from other devices\nScan a QR code to chat with the phone's models from a laptop or tablet, and list the devices that are allowed.\n\n### Recordings and voice\n- **Transcripts with times**, made on the phone. Tap a line to hear it, and save it as text, Markdown or subtitles.\n- **Voice replies** read answers aloud as they stream.\n\n### Better answers from your documents\n- Ask about a page by its number, and open the page an answer came from.\n- Reranking, better questions, memories in search and connections between documents.\n- Small embedding models now run on the phone.\n\n### Chat\n- **Reply versions:** write a reply again and swipe between the attempts.\n- **Temporary chats** that are not saved.\n- **Lorebooks** and character greetings.\n- Settings for a single chat, and a reasoning level for ChatGPT models.\n\n### Models that fit your phone\nThe Model Store estimates whether a model fits before you download it, a Storage screen shows what uses space, and the benchmark compares the phone's processors.\n\n### Code mode\nSee how much of your Claude Code, Codex and Antigravity limits is left, and the tokens each model used.\n\n### Languages\nSettings are translated into Spanish, Chinese, Japanese, Korean and Hindi.\n\n## Fixes\n- Code mode's + button and the theme picker work again in the released app.\n- Long replies no longer end in \"Blorple isn't responding\" on Android 14 and newer.\n- Phones with a PowerVR GPU, such as the Pixel 10, no longer freeze while a model runs.\n- Small models use tools more sensibly, and stop when a tool keeps failing.\n- Stopping a reply keeps what it wrote.\n- The app is about 49 MB smaller on arm64 phones.\n\nThe full list is in the [changelog](https://github.com/blorpleapp/blorple/blob/v1.0.69/CHANGELOG.md).\n\n## Install notes\n- Installs over v1.0.66 and later and keeps your chats. APKs are signed with the production certificate, SHA-256 `C8:E8:E1:21:98:BC:B2:A4:6D:DF:EA:C5:33:5F:C6:E3:34:22:D0:C0:E8:C4:1F:80:DE:1D:49:E3:F0:8F:80:64`. Verify downloads with `SHA256SUMS.txt`.\n- Most phones need `arm64-v8a`.\n- **Models in the old Cactus format no longer run.** They are marked \"Old format\" in Model Store, where you can delete them. Documents indexed with an old embedding model ask to be indexed again.\n- **For Usage in Code mode and MCP programs, update the bridge to v1.4.0:** run `blorple update` in Termux. Bridge binaries and `SHA256SUMS.bridge` are attached below.\n\n## Everything Blorple does\n- **Chat** with GGUF and LiteRT-LM models on the phone, offline, or with Ollama, OpenAI-compatible servers, a paired computer, your ChatGPT plan and coding agents.\n- **Code mode** with OpenCode, Claude Agent, Codex, Antigravity, pi and local models over a bridge in Termux, with terminals, approvals and background tasks.\n- **Projects, automations, notes, memory and lorebooks** to keep work organised.\n- **Tools and connectors:** web search, device actions, connected services, MCP servers, skills and subagents, each behind permissions you control.\n- **Documents and vision:** ask about your files and images, and open the source.\n- **Voice, transcripts, translation and Image Studio**, including an offline translator.\n- **History** with search, pins, starred messages, export, backup files and Supabase backup.\n- **Customisation:** personas, prompts, themes, languages and per-chat settings.\n- **Privacy:** no account, a Privacy & Network Centre and a Strict Offline mode.\n\n## Media\n\n- [Guided tour (video)](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/videos/v1-0-69-tour.mp4)\n- [What's new tour](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-tour.png)\n- [Connectors](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-connectors.png)\n- [Supabase backup](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-supabase.png)\n- [Computers](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-computers.png)\n- [A source opened at its page](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-page-source.png)\n- [Reply versions](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-reply-versions.png)\n- [Audio and speech](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-audio.png)\n- [Models that fit](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-fits.png)\n- [Storage](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-storage.png)\n- [Benchmark](https://github.com/blorpleapp/blorple/blob/v1.0.69/docs/screenshots/android/v1-0-69-benchmark.png)\n",
+      "assets": [
+        {
+          "name": "blorple-bridge-linux-amd64",
+          "size": 7962786,
+          "digest": "sha256:21348c016e6c770a8b31477fecb7ef75ac915c0332201acf8a92c4ba40d46b6e",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.69/blorple-bridge-linux-amd64"
+        },
+        {
+          "name": "blorple-bridge-linux-arm",
+          "size": 7733410,
+          "digest": "sha256:7bd3fec7719a791a16f0b9c6a8449b8a43ba758d0e0923bc8c0ab03c6bc05ea7",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.69/blorple-bridge-linux-arm"
+        },
+        {
+          "name": "blorple-bridge-linux-arm64",
+          "size": 7340194,
+          "digest": "sha256:3f155eeddcf57247ebcd6880ecedc4b95a6b8390c4e7c89b4e208f39741af76f",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.69/blorple-bridge-linux-arm64"
+        },
+        {
+          "name": "Blorple-v1.0.69-arm64-v8a.apk",
+          "size": 87011808,
+          "digest": "sha256:cda6f804d7520aee34e1043ad89a2cc9857662d61c3f03502c9741f114b2e0b9",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.69/Blorple-v1.0.69-arm64-v8a.apk"
+        },
+        {
+          "name": "Blorple-v1.0.69-armeabi-v7a.apk",
+          "size": 35590583,
+          "digest": "sha256:df8f15b9884b56a94bffe804b21f0cc5cedcacd58b3797f26e5b901958a7698c",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.69/Blorple-v1.0.69-armeabi-v7a.apk"
+        },
+        {
+          "name": "Blorple-v1.0.69-x86_64.apk",
+          "size": 70285114,
+          "digest": "sha256:cfa348de6ad083017815c6d40101122f5f802b084c3c24b8d5530a5c54ad8f4a",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.69/Blorple-v1.0.69-x86_64.apk"
+        },
+        {
+          "name": "SHA256SUMS.bridge",
+          "size": 277,
+          "digest": "sha256:f7a5a53f128b1c44c0126e733b778846de030670ac4856deb552935158205eae",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.69/SHA256SUMS.bridge"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 287,
+          "digest": "sha256:463648b4ab452f5262c81ca4718d7d50ec2a10207d8ce24e0c5d9aa14e0d2407",
+          "browser_download_url": "https://github.com/blorpleapp/blorple/releases/download/v1.0.69/SHA256SUMS.txt"
+        }
+      ]
+    },
     {
       "tag_name": "v1.0.68",
       "name": "Blorple v1.0.68: Projects, automations and live previews",
