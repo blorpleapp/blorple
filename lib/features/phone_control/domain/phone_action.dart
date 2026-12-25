@@ -136,8 +136,9 @@ class PhonePlan {
   }
 
   static PhoneAction _action(Object? item) {
-    if (item is! Map)
+    if (item is! Map) {
       throw const FormatException('An action was not an object.');
+    }
     final type = PhoneActionType.values
         .where((t) => t.name == item['do'].toString().toLowerCase())
         .firstOrNull;
