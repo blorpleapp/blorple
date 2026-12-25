@@ -806,7 +806,7 @@ class _DocumentCard extends ConsumerWidget {
               Text(document.title, style: theme.textTheme.headlineSmall),
               const SizedBox(height: 12),
               Text('File: ${document.filename}'),
-              Text('Size: ${document.sizeBytes} bytes'),
+              Text('Size: ${(document.sizeBytes / 1024).ceil()} KB'),
               Text('Pages: ${document.metadata['pageCount'] ?? 1}'),
               if (document.pagesWithoutText.isNotEmpty)
                 Text(
@@ -820,7 +820,8 @@ class _DocumentCard extends ConsumerWidget {
                 Text(
                   'Embedding model: ${document.metadata['embeddingModelId']}',
                 ),
-              Text('Indexed: ${document.ingestedAt.toLocal()}'),
+              Text(
+                  'Indexed: ${MaterialLocalizations.of(context).formatMediumDate(document.ingestedAt.toLocal())}'),
               if (usedOcr) ...[
                 const SizedBox(height: 14),
                 Text(

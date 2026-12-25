@@ -76,6 +76,11 @@ We use a specific versioning pattern:
 - A PDF that is damaged or needs a password now says which of the two it is.
 
 ### Fixed
+- **Ask about a page by its number.** "What does page 2 say?" now finds that page in your document, in all six app languages. Before, the search only looked for matching words and often found nothing.
+- The app no longer says Knowledge Base is off, right after searching it, when no document matched.
+- A small on-device model that calls the same tool twice now answers from the result more often, for example after a search in your notes.
+- Document details show the size in KB and a readable date.
+- Screen readers read the Code title and its empty page as whole words, not letter by letter.
 - **The opening flower blooms in full.** When the phone was busy starting the app, part of the bloom was skipped. It now waits and carries on.
 - **No black strip at the bottom on Android 14 and older.** The app now shows behind the navigation bar on the opening flower and every other screen.
 - A small on-device model no longer answers "When does it run?" with the current time when your document has the answer.

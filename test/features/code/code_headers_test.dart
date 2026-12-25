@@ -787,6 +787,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
 
       expect(find.byType(InteractivePuppyCanvas), findsOneWidget);
+      // The title moves letter by letter but is read as one word.
+      expect(find.bySemanticsLabel('Code'), findsOneWidget);
+      expect(find.bySemanticsLabel('C'), findsNothing);
+      expect(find.bySemanticsLabel('No code sessions yet'), findsOneWidget);
+      expect(find.bySemanticsLabel('sessions'), findsNothing);
       final appBarFinder = find.byType(LiquidGlassDetachedAppBar);
       expect(
         find.descendant(of: appBarFinder, matching: find.byType(GlassPanel)),

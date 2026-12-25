@@ -894,12 +894,12 @@ void main() {
         final (pipeline, backend) = build([repeated, repeated, 'All set.']);
         final result = await pipeline.complete(request, options: options);
         expect(result.text, 'All set.');
-        // The results stay, the model's own calls go, and the question is last.
-        final closing = backend.requests.last.messages;
-        expect(closing.map((m) => m.role), everyElement('user'));
-        expect(closing.first.content, startsWith('Tool result'));
-        expect(closing.first.content, isNot(contains('tool_call_id')));
-        expect(closing.last.content, 'general task');
+        // One message: the question, then the results. The model's calls go.
+        final closing = backend.requests.last.messages.single;
+        expect(closing.role, 'user');
+        expect(closing.content, startsWith('general task'));
+        expect(closing.content, contains('Tool result'));
+        expect(closing.content, isNot(contains('tool_call_id')));
       });
 
       test('is told to answer when a device reading moved in between',
@@ -931,7 +931,47 @@ void main() {
         final closing = backend.requests.last;
         expect(closing.tools, isEmpty);
         expect(closing.messages.first.content, contains('freeRam: 1'));
-        expect(closing.messages.last.content, 'general task');
+        expect(closing.messages.first.content, startsWith('general task'));
+      });
+
+      test('answers from the search that had a question', () async {
+        final policy = NetworkPolicyService.test();
+        final toolService = ToolCallingService(networkPolicy: policy);
+        toolService.registerTool(ToolDefinition(
+          name: 'find_notes',
+          description: 'Searches notes.',
+          parameters: const {
+            'type': 'object',
+            'properties': {
+              'query': {'type': 'string'},
+            },
+          },
+          handler: (args) async => jsonEncode({
+            if (args['query'] == 'tulip') 'excerpt': 'plant in October',
+            'path': 'garden.md',
+          }),
+        ));
+        const search = '{"tool":"find_notes","arguments":{"query":"tulip"}}';
+        const listing = '{"tool":"find_notes","arguments":{}}';
+        final backend =
+            _ScriptedInference([search, listing, listing, 'In October.']);
+        await GenerationPipeline(
+          resolveInference: (_) async => backend,
+          toolService: toolService,
+          networkPolicy: policy,
+        ).complete(
+          request,
+          options: const GenerationOptions(
+            enableMemory: false,
+            enableTools: true,
+            allowedTools: {'find_notes'},
+          ),
+        );
+        final results = backend.requests.last.messages.single.content
+            .split('Tool result')
+            .skip(1);
+        expect(results, hasLength(2));
+        expect(results.last, contains('plant in October'));
       });
 
       (GenerationPipeline, _ScriptedInference) connector(

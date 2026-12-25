@@ -1887,6 +1887,8 @@ class ChatNotifier extends Notifier<ChatState> {
           !intent.tools.any(permittedTools.contains)) {
         for (final id in intent.tools) {
           if (!ToolCatalog.byId.containsKey(id)) continue;
+          // The documents were searched for this message, tool or not.
+          if (ragAttempted && id == 'local_rag_search') continue;
           final isWeb = ToolPermissionStore.webSearchToolIds.contains(id);
           final off = isWeb
               ? !state.useWebSearch && !strictOffline
