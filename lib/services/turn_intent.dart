@@ -136,6 +136,10 @@ class TurnIntentClassifier {
         r'\b(map|maps|directions|navigate|near me|nearby|route to|where is)\b',
         caseSensitive: false),
     'dial_number': RegExp(r'\b(call|dial|ring)\b', caseSensitive: false),
+    'open_app': RegExp(
+        r'\b(open|launch)\s+(up\s+)?(the\s+)?[\w ]{2,30}|'
+        r'\bplay\b.+\b(on|in)\s+\w+',
+        caseSensitive: false),
     'local_rag_search': RegExp(
       r'\b(my (documents?|files?|pdfs?|notes)|the (document|pdf|file)|knowledge base|in the (doc|pdf|file))\b',
       caseSensitive: false,
@@ -185,6 +189,16 @@ class TurnIntentClassifier {
   static final RegExp _projectRequest = RegExp(
     r'\b(set ?up|create|make|add|start)\s+(me\s+)?((a|an)\s+)?(new\s+)?project\b'
     r'(?!\s+(plan|proposal|folder|structure|idea))',
+    caseSensitive: false,
+  );
+
+  /// "Open YouTube and play…", "play jazz on Spotify": a short name, then the
+  /// end or what to do there. Not "open a file" or "open the window".
+  static final RegExp _openAppRequest = RegExp(
+    r'^\s*((hey|please|pls|can you|could you|would you)\W+)*'
+    r'((open|launch)\s+(up\s+)?(?!(an?|my|your|this|that|the|it|up|source|https?|www)\b)'
+    r'[\w.&+\-]+(\s+(?!and\b|to\b|for\b)[\w.&+\-]+)?(\s+app)?\s*([.!?]|$|,|\b(and|to|for)\b)|'
+    r'play\s+.{2,80}\s(on|in)\s+(?!(an?|my|the|this|that)\b)\w+(\s\w+)?\s*[.!?]?\s*$)',
     caseSensitive: false,
   );
   static final RegExp _howQuestion = RegExp(
@@ -270,6 +284,8 @@ class TurnIntentClassifier {
         forcedTool = 'create_automation';
       } else if (_projectRequest.hasMatch(text)) {
         forcedTool = 'create_project';
+      } else if (text.length <= 160 && _openAppRequest.hasMatch(text)) {
+        forcedTool = 'open_app';
       }
     }
     if (forcedTool != null) tools.add(forcedTool);

@@ -308,6 +308,15 @@ class ToolCatalog {
       connectorId: AppConnectorId.phone,
     ),
     ToolCatalogEntry(
+      id: IntentToolCatalog.openApp,
+      title: 'Open an app',
+      description: 'Open an app and search or play something in it.',
+      category: ToolCategory.externalAndLan,
+      networkBadge: ToolNetworkBadge.handoff,
+      defaultPolicy: ToolExecutionPolicy.askBeforeRunning,
+      defaultEnabled: false,
+    ),
+    ToolCatalogEntry(
       id: 'open_url',
       title: 'Open Web URL',
       description: 'Open an HTTP/HTTPS address in your system browser.',

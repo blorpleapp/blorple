@@ -445,6 +445,62 @@ class ToolCallingService {
         ),
       ),
     );
+    registerTool(
+      ToolDefinition(
+        name: IntentToolCatalog.openApp,
+        description: 'Open an app on this phone. "search" also searches for '
+            'something in it, and "play": true plays it in a music or video '
+            'app. Input: {"app": "YouTube", "search": "lofi mix", "play": true}',
+        parameters: {
+          'type': 'object',
+          'properties': {
+            'app': {'type': 'string', 'minLength': 1, 'maxLength': 60},
+            'search': {'type': 'string', 'maxLength': 200},
+            'play': {'type': 'boolean'},
+          },
+          'required': ['app'],
+        },
+        requiresConfirmation: true,
+        isExternalHandoff: true,
+        riskLevel: ToolRiskLevel.medium,
+        deviceScope: 'android-intent:open-app',
+        dataSent: 'The search text is handed to that app.',
+        handler: _openApp,
+      ),
+    );
+  }
+
+  Future<String> _openApp(Map<String, dynamic> args) async {
+    final name = (args['app'] as String).trim();
+    final search = (args['search'] as String?)?.trim() ?? '';
+    final apps = await _intents.apps();
+    final package = findApp(name, apps);
+    if (package == null) {
+      // The names of the user's apps are not given to the model.
+      throw StateError(
+        apps.values.any((label) => appNameIsNear(label, name))
+            ? 'More than one app matches "$name". Ask for the full name.'
+            : '"$name" is not installed on this phone.',
+      );
+    }
+    final outcome = await _intents.openApp(
+      package,
+      search: search,
+      play: args['play'] == true,
+    );
+    if (outcome == AppOpened.none) {
+      throw StateError('"$name" could not be opened.');
+    }
+    return jsonEncode({
+      'app': name,
+      'result': switch (outcome) {
+        AppOpened.playing => 'asked it to play "$search"',
+        AppOpened.searched => 'opened with a search for "$search"',
+        _ when search.isNotEmpty =>
+          'opened, but it takes no searches from other apps; the user types it',
+        _ => 'opened',
+      },
+    });
   }
 
   void _registerDefaultTools() {

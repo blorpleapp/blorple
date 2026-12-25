@@ -185,15 +185,7 @@ class PhoneControlService : AccessibilityService() {
     // Reading
 
     suspend fun installedApps(): List<Map<String, String>> = withContext(Dispatchers.IO) {
-        packageManager.queryIntentActivities(
-            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
-            0,
-        ).map {
-            mapOf(
-                "label" to it.loadLabel(packageManager).toString(),
-                "package" to it.activityInfo.packageName,
-            )
-        }.distinctBy { it["package"] }
+        AppLauncher.apps(this@PhoneControlService)
     }
 
     private fun labelOf(pkg: String): String = try {
@@ -420,13 +412,14 @@ class PhoneControlService : AccessibilityService() {
         return node
     }
 
-    suspend fun act(call: MethodCall): Boolean {
+    suspend fun act(call: MethodCall): Any {
         if (overlay == null) throw PhoneControlException("ENDED", "The task has ended.")
         when (call.argument<String>("type")) {
-            "open" -> {
-                open(call.argument<String>("package").orEmpty())
-                return true
-            }
+            "open" -> return open(
+                call.argument<String>("package").orEmpty(),
+                call.argument<String>("search").orEmpty(),
+                call.argument<Boolean>("play") == true,
+            )
             "home" -> {
                 global(GLOBAL_ACTION_HOME)
                 return true
@@ -459,12 +452,12 @@ class PhoneControlService : AccessibilityService() {
         return true
     }
 
-    private fun open(pkg: String) {
+    private fun open(pkg: String, search: String, play: Boolean): String {
         if (isBlocked(pkg)) throw PhoneControlException("BLOCKED", "${labelOf(pkg)} is off limits.")
-        val intent = packageManager.getLaunchIntentForPackage(pkg)
-            ?: throw PhoneControlException("NO_APP", "That app cannot be opened.")
-        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+        val outcome = AppLauncher.open(this, pkg, search, play)
+        if (outcome == "none") throw PhoneControlException("NO_APP", "That app cannot be opened.")
         lastEventAt = SystemClock.elapsedRealtime()
+        return outcome
     }
 
     private fun global(action: Int) {

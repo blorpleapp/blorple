@@ -17,6 +17,48 @@ abstract class IntentActionService {
 
   /// Opens the dialer with [number] typed in. It never places the call.
   Future<bool> dial(String number);
+
+  /// Every app with a launcher icon: package to name. Stays on the phone.
+  Future<Map<String, String>> apps();
+
+  /// Opens the app, and asks it to search for [search] or to [play] it.
+  Future<AppOpened> openApp(
+    String package, {
+    String search = '',
+    bool play = false,
+  });
+}
+
+/// What an app did when it was opened. [opened] with a search asked for means
+/// the app takes no searches from other apps.
+enum AppOpened { playing, searched, opened, none }
+
+String _plain(String text) =>
+    text.toLowerCase().replaceAll(RegExp(r'[\s\-_.]+'), '');
+
+/// Whether [label] and [name] may mean the same app.
+bool appNameIsNear(String label, String name) {
+  final a = _plain(label);
+  final b = _plain(name);
+  return b.isNotEmpty && a.isNotEmpty && (a.contains(b) || b.contains(a));
+}
+
+/// The one app [name] can mean, or null when there is none or several.
+String? findApp(String name, Map<String, String> apps) {
+  final wanted = _plain(name);
+  if (wanted.isEmpty) return null;
+  for (final matches in <bool Function(String label)>[
+    (label) => _plain(label) == wanted,
+    (label) => _plain(label).contains(wanted),
+    (label) => appNameIsNear(label, name),
+  ]) {
+    final found = [
+      for (final app in apps.entries)
+        if (matches(app.value)) app.key,
+    ];
+    if (found.isNotEmpty) return found.length == 1 ? found.single : null;
+  }
+  return null;
 }
 
 class PlatformIntentActionService implements IntentActionService {
@@ -49,6 +91,33 @@ class PlatformIntentActionService implements IntentActionService {
 
   @override
   Future<bool> dial(String number) => _call('dial', {'number': number});
+
+  @override
+  Future<Map<String, String>> apps() async {
+    try {
+      final list = await _channel.invokeListMethod<Object?>('apps') ?? const [];
+      return {
+        for (final app in list.cast<Map<Object?, Object?>>())
+          app['package']! as String: app['label']! as String,
+      };
+    } on MissingPluginException {
+      return const {}; // not Android
+    }
+  }
+
+  @override
+  Future<AppOpened> openApp(
+    String package, {
+    String search = '',
+    bool play = false,
+  }) async {
+    final outcome = await _channel.invokeMethod<String>('openApp', {
+      'package': package,
+      'search': search,
+      'play': play,
+    });
+    return AppOpened.values.asNameMap()[outcome] ?? AppOpened.none;
+  }
 }
 
 /// Which model-callable tools open other apps. They are off until the person
@@ -58,8 +127,9 @@ class IntentToolCatalog {
   static const setAlarm = 'set_alarm';
   static const searchMaps = 'search_maps';
   static const dialNumber = 'dial_number';
+  static const openApp = 'open_app';
 
-  static const names = {setTimer, setAlarm, searchMaps, dialNumber};
+  static const names = {setTimer, setAlarm, searchMaps, dialNumber, openApp};
 
   static const descriptions = {
     setTimer: 'Open the clock app with a timer ready to start.',
@@ -67,6 +137,7 @@ class IntentToolCatalog {
     searchMaps: 'Open your maps app searching for a place.',
     dialNumber: 'Open the phone dialer with a number typed in. It never '
         'places the call.',
+    openApp: 'Open an app and search or play something in it.',
   };
 
   static const titles = {
@@ -74,5 +145,6 @@ class IntentToolCatalog {
     setAlarm: 'Set an alarm',
     searchMaps: 'Search maps',
     dialNumber: 'Dial a number',
+    openApp: 'Open an app',
   };
 }

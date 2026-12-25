@@ -35,6 +35,11 @@
     <!-- Android 11+ package visibility: which intents the intent tools and
          local app connectors may resolve. -->
     <queries>
+        <!-- Apps with a launcher icon, to open the one the user names. The list never leaves the phone. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <intent><action android:name="android.intent.action.DIAL" /></intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />

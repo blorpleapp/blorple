@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -72,11 +73,13 @@ object PhoneControlHandler {
         }
         scope.launch {
             try {
-                result.success(run(service, call))
+                // The channel cannot carry Unit, which calls without an answer return.
+                result.success(run(service, call).takeUnless { it == Unit })
             } catch (e: PhoneControlException) {
                 result.error(e.code, e.message, null)
             } catch (e: Exception) {
-                result.error("FAILED", e.javaClass.simpleName, null)
+                Log.w("PhoneControl", "${call.method} failed", e)
+                result.error("FAILED", "Phone control failed (${call.method}: ${e.javaClass.simpleName}).", null)
             }
         }
     }

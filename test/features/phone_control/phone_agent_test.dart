@@ -7,6 +7,7 @@ import 'package:pocketllm_lite/features/phone_control/domain/phone_screen.dart';
 import 'package:pocketllm_lite/features/phone_control/services/phone_agent.dart';
 import 'package:pocketllm_lite/features/phone_control/services/phone_channel.dart';
 import 'package:pocketllm_lite/l10n/app_localizations.dart';
+import 'package:pocketllm_lite/services/intent_action_service.dart';
 
 const clock = PhoneScreen(
   id: 1,
@@ -67,7 +68,18 @@ class FakePhone implements Phone {
       done.add('$action');
 
   @override
-  Future<void> open(String package) async => done.add('open $package');
+  Future<AppOpened> open(
+    String package, {
+    String search = '',
+    bool play = false,
+  }) async {
+    done.add(['open $package', if (search.isNotEmpty) '"$search"'].join(' '));
+    return search.isEmpty
+        ? AppOpened.opened
+        : play
+            ? AppOpened.playing
+            : AppOpened.searched;
+  }
 
   @override
   Future<void> say(String text) async {}
@@ -184,10 +196,10 @@ void main() {
 
   test('an app name must point to one app', () {
     const apps = {'a': 'Mail', 'b': 'Mail Two', 'c': 'Google Maps'};
-    expect(PhoneAgent.findApp('mail', apps), 'a');
-    expect(PhoneAgent.findApp('maps', apps), 'c');
-    expect(PhoneAgent.findApp('Mail T', apps), 'b');
-    expect(PhoneAgent.findApp('Chess', apps), isNull);
+    expect(findApp('mail', apps), 'a');
+    expect(findApp('maps', apps), 'c');
+    expect(findApp('Mail T', apps), 'b');
+    expect(findApp('Chess', apps), isNull);
   });
 
   test('Stop ends a task while the model is thinking', () async {

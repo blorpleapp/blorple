@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
+import '../../../services/intent_action_service.dart';
 import '../domain/phone_action.dart';
 import '../domain/phone_screen.dart';
 
@@ -49,7 +50,11 @@ abstract interface class Phone {
   Future<void> end([String? text]);
   Future<PhoneScreen> read({required bool image});
   Future<void> act(PhoneAction action, PhoneScreen screen);
-  Future<void> open(String package);
+  Future<AppOpened> open(
+    String package, {
+    String search = '',
+    bool play = false,
+  });
   Future<void> say(String text);
 
   /// Shows [text] with [answers] and returns the index tapped, or -1.
@@ -137,8 +142,18 @@ class PhoneChannel implements Phone {
       });
 
   @override
-  Future<void> open(String package) =>
-      _call('act', {'type': 'open', 'package': package});
+  Future<AppOpened> open(
+    String package, {
+    String search = '',
+    bool play = false,
+  }) async =>
+      AppOpened.values.asNameMap()[await _call<String>('act', {
+        'type': 'open',
+        'package': package,
+        'search': search,
+        'play': play,
+      })] ??
+      AppOpened.opened;
 
   @override
   Future<void> say(String text) => _call('say', {'text': text});

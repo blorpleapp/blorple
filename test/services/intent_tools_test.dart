@@ -35,6 +35,25 @@ class _FakeIntents implements IntentActionService {
     calls.add('dial:$number');
     return handled;
   }
+
+  @override
+  Future<Map<String, String>> apps() async => const {
+        'yt': 'YouTube',
+        'ytm': 'YouTube Music',
+        'm1': 'Mail One',
+        'm2': 'Mail Two',
+      };
+
+  @override
+  Future<AppOpened> openApp(
+    String package, {
+    String search = '',
+    bool play = false,
+  }) async {
+    calls.add('open:$package:$search:$play');
+    if (search.isEmpty) return AppOpened.opened;
+    return play ? AppOpened.playing : AppOpened.searched;
+  }
 }
 
 class _MemoryStorage extends StorageService {
@@ -121,6 +140,28 @@ void main() {
     );
     expect(result.success, isFalse);
     expect(result.error, contains('No app'));
+  });
+
+  group('open_app', () {
+    Future<ToolExecutionResult> open(Map<String, dynamic> args) =>
+        tools.execute(_call('open_app', args), confirm: (_, __) async => true);
+
+    test('opens the named app and plays the search there', () async {
+      final result = await open(
+        {'app': 'youtube', 'search': 'Katy Perry', 'play': true},
+      );
+      expect(result.success, isTrue);
+      expect(intents.calls, ['open:yt:Katy Perry:true']);
+    });
+
+    test('never gives the model the names of installed apps', () async {
+      final unclear = await open({'app': 'mail'});
+      expect(unclear.success, isFalse);
+      expect('${unclear.error}', isNot(contains('Mail One')));
+      final missing = await open({'app': 'Chess'});
+      expect('${missing.error}', contains('not installed'));
+      expect(intents.calls, isEmpty);
+    });
   });
 
   test('the tool schemas expose the new tools to llama.cpp', () {

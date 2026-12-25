@@ -27,6 +27,8 @@ class PhoneAction {
     this.text = '',
     this.enter = false,
     this.direction = 'down',
+    this.search = '',
+    this.play = false,
   });
 
   final PhoneActionType type;
@@ -37,12 +39,17 @@ class PhoneAction {
   final bool enter;
   final String direction;
 
+  /// With `open`: what to search for in the app, or to play.
+  final String search;
+  final bool play;
+
   @override
   String toString() => [
         type.name,
         if (element != null) '[$element]',
         if (type == PhoneActionType.scroll) direction,
         if (text.isNotEmpty) '"$text"',
+        if (search.isNotEmpty) play ? 'play "$search"' : 'search "$search"',
         if (enter) '+ enter',
       ].join(' ');
 }
@@ -91,6 +98,8 @@ class PhonePlan {
                 'on': {'type': 'integer'},
                 'text': {'type': 'string'},
                 'enter': {'type': 'boolean'},
+                'search': {'type': 'string'},
+                'play': {'type': 'boolean'},
                 'direction': {
                   'type': 'string',
                   'enum': ['up', 'down', 'left', 'right'],
@@ -158,6 +167,8 @@ class PhonePlan {
       element: element,
       text: type == PhoneActionType.type ? text : text.trim(),
       enter: item['enter'] == true,
+      search: item['search']?.toString().trim() ?? '',
+      play: item['play'] == true,
       direction: const {'up', 'down', 'left', 'right'}.contains(direction)
           ? direction as String
           : 'down',

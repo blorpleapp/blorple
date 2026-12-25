@@ -317,6 +317,8 @@ class ToolCallRecord {
         return 'Maps';
       case 'dial_number':
         return 'Phone';
+      case 'open_app':
+        return 'Apps';
       case 'web_search':
         return 'Web Search';
       case 'fetch_url':
@@ -531,6 +533,18 @@ class ToolCallRecord {
         if (waiting) return 'Open dialer for $num?';
         if (failed) return 'Could not open dialer';
         return 'Opened dialer for $num';
+      case 'open_app':
+        final app = str('app') ?? 'app';
+        final search = str('search');
+        final what = search == null || search.isEmpty
+            ? app
+            : args['play'] == true
+                ? '$app and play "$search"'
+                : '$app and search "$search"';
+        if (running) return 'Opening $app...';
+        if (waiting) return 'Open $what?';
+        if (failed) return 'Could not open $app';
+        return 'Opened $app';
       case 'shell_exec':
         final title = str('title');
         final cmd = title ?? str('command') ?? 'command';

@@ -3,6 +3,7 @@ import 'dart:async';
 import '../../../l10n/app_localizations.dart';
 import '../../../services/generation_pipeline.dart';
 import '../../../services/inference_service.dart';
+import '../../../services/intent_action_service.dart';
 import '../../../services/untrusted_context.dart';
 import '../domain/phone_action.dart';
 import '../domain/phone_guard.dart';
@@ -83,7 +84,7 @@ You control an Android phone for its owner. You get a task and the current scree
 {"say":"<what you do now, under 10 words, in the owner's language>","actions":[...]}
 
 Actions, at most 4, done in order:
-{"do":"open","text":"<app name>"} open an app by its name
+{"do":"open","text":"<app name>","search":"<optional: what to search for or play there>","play":false} open an app by its name; "play":true also starts the music or video. Use "search" whenever the task looks something up in an app
 {"do":"tap","on":<number>} tap a control
 {"do":"hold","on":<number>} press and hold a control
 {"do":"type","on":<number>,"text":"<text>","enter":false} replace the text in a field; "enter":true also presses Enter
@@ -270,7 +271,7 @@ Rules:
         await _askInWords(action.text);
         return null;
       case PhoneActionType.open:
-        return _open(action.text);
+        return _open(action);
       case PhoneActionType.back || PhoneActionType.home:
         return _act(action, screen);
       default:
@@ -331,11 +332,14 @@ Rules:
     }
   }
 
-  Future<String?> _open(String name) async {
+  Future<String?> _open(PhoneAction action) async {
+    final name = action.text;
     final package = findApp(name, _apps);
     if (package == null) {
-      final near =
-          _apps.values.where((label) => _near(label, name)).take(4).join(', ');
+      final near = _apps.values
+          .where((label) => appNameIsNear(label, name))
+          .take(4)
+          .join(', ');
       return near.isEmpty
           ? 'no such app is installed'
           : 'not clear which app; choose one of: $near';
@@ -346,39 +350,20 @@ Rules:
     }
     if (!await _allowed(package, _apps[package]!)) return 'the owner said no';
     try {
-      await _guarded(phone.open(package));
-      return null;
+      final opened = await _guarded(
+        phone.open(package, search: action.search, play: action.play),
+      );
+      return switch (opened) {
+        AppOpened.playing => 'ok, it was asked to play that',
+        AppOpened.searched => 'ok, with the search',
+        _ when action.search.isNotEmpty =>
+          'opened, but it takes no search this way; use its own search',
+        _ => null,
+      };
     } on PhoneException catch (e) {
       if (e.code == 'OFF' || e.code == 'ENDED') rethrow;
       return e.message;
     }
-  }
-
-  static String _plain(String text) =>
-      text.toLowerCase().replaceAll(RegExp(r'[\s\-_.]+'), '');
-
-  static bool _near(String label, String name) {
-    final a = _plain(label);
-    final b = _plain(name);
-    return b.isNotEmpty && a.isNotEmpty && (a.contains(b) || b.contains(a));
-  }
-
-  /// The one app [name] can mean, or null when there is none or several.
-  static String? findApp(String name, Map<String, String> apps) {
-    final wanted = _plain(name);
-    if (wanted.isEmpty) return null;
-    for (final matches in <bool Function(String label)>[
-      (label) => _plain(label) == wanted,
-      (label) => _plain(label).contains(wanted),
-      (label) => _near(label, name),
-    ]) {
-      final found = [
-        for (final app in apps.entries)
-          if (matches(app.value)) app.key,
-      ];
-      if (found.isNotEmpty) return found.length == 1 ? found.single : null;
-    }
-    return null;
   }
 
   /// Nothing of an app is shown to the model before the user allowed the app.
