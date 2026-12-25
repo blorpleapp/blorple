@@ -1341,7 +1341,7 @@ export function GgufVsCactusPost() {
       breadcrumb="From Cactus to llama.cpp and LiteRT-LM"
       lede="Blorple started on Cactus, added llama.cpp and LiteRT-LM, and removed Cactus in 1.0.69. Here is why it changed and what to do with old bundles."
       published="2026-11-30"
-      modified="2026-12-28"
+      modified="2026-12-25"
       schemaTitle="From Cactus to llama.cpp and LiteRT-LM in Blorple"
       schemaDescription="Blorple started on Cactus, added llama.cpp and LiteRT-LM, and removed Cactus in 1.0.69. Why it changed and how to delete old bundles."
       relatedPaths={[
@@ -3075,7 +3075,7 @@ export function WhisperOfflineVoiceAndroidPost() {
       breadcrumb="Whisper & offline voice on Android"
       lede="Transcribe recordings and audio files offline with Whisper Tiny (42 MB) or Qwen3-ASR 0.6B (972 MB) with phrase times and editing, and set up Android's speech service for offline live dictation."
       published="2026-12-02"
-      modified="2026-12-28"
+      modified="2026-12-25"
       schemaTitle="Offline Voice on Android: Whisper, Qwen3-ASR and Dictation"
       schemaDescription="Transcribe recordings offline with Whisper Tiny (42 MB) or Qwen3-ASR 0.6B (972 MB) with phrase times and editing, or set up Android offline dictation."
       relatedPaths={[
@@ -3835,7 +3835,7 @@ export function MobileAiHardwarePost() {
       breadcrumb="CPU vs GPU vs NPU vs TPU on mobile"
       lede="How mobile silicon, unified LPDDR5X RAM bandwidth, prefill vs decode bottlenecks, and runtimes like llama.cpp and LiteRT-LM determine local LLM speed on Android and iPhone."
       published="2026-12-08"
-      modified="2026-12-28"
+      modified="2026-12-25"
       schemaTitle="CPU vs GPU vs NPU vs TPU on Mobile: What Runs Local AI Models on Your Phone"
       schemaDescription="How CPU, GPU, NPU, and TPU run LLMs on Android and iPhone: unified LPDDR5X RAM bandwidth math, prefill vs decode bottlenecks, llama.cpp vs LiteRT-LM, Vulkan, QNN, and real phone speeds."
       relatedPaths={[

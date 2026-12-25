@@ -56,7 +56,7 @@ export function ChatWithPcModelsFromPhonePost() {
       title="pair your PC with a QR code."
       breadcrumb="Use PC local LLMs from your phone"
       lede="Use a local LLM from your phone or connect your phone to LM Studio, Ollama, llama.cpp, vLLM or Jan in Blorple 1.0.69 and later. Scan an encrypted QR code, find servers on Wi-Fi, and fall back to an on-device model when the PC is off."
-      published="2026-12-28"
+      published="2026-12-25"
       schemaTitle="Use a Local LLM From Your Phone: Pair PC Models With a QR Code"
       schemaDescription="Connect an Android phone to LM Studio, Ollama, llama.cpp, vLLM or Jan in Blorple 1.0.69+: encrypted blorple share-models QR pairing, network discovery, and phone fallback."
       relatedPaths={[

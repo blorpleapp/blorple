@@ -58,7 +58,7 @@ export function SillyTavernLorebookAndroidPost() {
       title="offline World Info without Termux."
       breadcrumb="SillyTavern lorebooks on Android"
       lede="Use a SillyTavern lorebook on Android offline in Blorple 1.0.69 and later without running Termux. Import World Info JSON files or Character Card V2 books, set a context budget, and see which SillyTavern fields carry over."
-      published="2026-12-28"
+      published="2026-12-25"
       schemaTitle="SillyTavern Lorebook on Android: Offline World Info & Character Card Import"
       schemaDescription="Run SillyTavern lorebooks offline on Android in Blorple 1.0.69+: keywords, secondary logic, always-on entries, 25% token budget, JSON and character card import, ignored fields and small-model tips."
       relatedPaths={[

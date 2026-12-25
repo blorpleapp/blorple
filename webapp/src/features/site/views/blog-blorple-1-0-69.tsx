@@ -20,7 +20,7 @@ export function Blorple1069Post() {
       title="Your PC's models, transcripts with times, and replies you can compare."
       breadcrumb="Blorple 1.0.69"
       lede="Scan one code and the models on your computer answer in the chat on your phone. Version 1.0.69 also writes transcripts you can tap to hear, keeps every version of a reply, and signs in to Notion, Linear and other services."
-      published="2026-12-28"
+      published="2026-12-25"
       schemaTitle="Blorple 1.0.69: PC Models, Transcripts and Reply Versions on Android"
       schemaDescription="Release notes for Blorple 1.0.69: chat with your computer's models, transcripts with times, reply versions, temporary chats, connectors, lorebooks and Supabase backup."
       relatedPaths={[
