@@ -367,6 +367,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     title: AppLocalizations.of(context).cloudTitle,
                     onTap: () => _open('/cloud-backup'),
                   ),
+                  if (!BuildConfig.isPlayBuild)
+                    _SettingsArrowTile(
+                      icon: LucideIcons.smartphone,
+                      title: l10n.phoneTitle,
+                      onTap: () => _open('/phone-control'),
+                    ),
                   _SettingsArrowTile(
                     icon: LucideIcons.plug,
                     title: l10n.connectorsSheetTitle,

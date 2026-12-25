@@ -17,6 +17,9 @@ We use a specific versioning pattern:
 
 ## [Unreleased]
 
+### Added
+- **Phone control** (not in the Google Play app). Give Blorple a task and it uses the apps on your phone with any model you have in chat. It asks before it uses a new app and before it sends, posts, calls or deletes, never types passwords or pays, and stops when you tap Stop. See `docs/PHONE_CONTROL.md`.
+
 ## [1.0.69]
 
 ### Added

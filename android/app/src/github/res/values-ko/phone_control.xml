@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_control_label">휴대전화 제어</string>
+    <string name="phone_control_description">사용자가 시작한 작업이 실행되는 동안에만 Blorple이 대신 앱을 사용합니다. 화면의 항목을 읽고 탭하고 입력합니다. 새 앱을 사용하기 전과 보내기, 게시, 삭제 전에 물어보며 비밀번호 입력이나 결제는 하지 않습니다.</string>
+</resources>

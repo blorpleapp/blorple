@@ -54,8 +54,20 @@ final agentEngineFactoryProvider = Provider<AgentEngineFactory>((ref) {
 
 /// Chat backend for signed-in coding agents (model ids `agent:<engine>:<id>`).
 final agentChatInferenceServiceProvider =
-    Provider<AgentChatInferenceService>((ref) {
+    Provider<AgentChatInferenceService>((ref) => _agentService(ref));
+
+/// The same agents for phone control: a session of their own, no tools, and
+/// nothing recorded in the open chat.
+final phoneAgentInferenceProvider = Provider<AgentChatInferenceService>(
+  (ref) => _agentService(ref, forPhoneControl: true),
+);
+
+AgentChatInferenceService _agentService(
+  Ref ref, {
+  bool forPhoneControl = false,
+}) {
   final service = AgentChatInferenceService(
+    refuseTools: forPhoneControl,
     resolveTarget: (kind) async {
       final strictOffline = ref.read(storageServiceProvider).getSetting(
                 AppConstants.strictOfflineModeKey,
@@ -110,6 +122,7 @@ final agentChatInferenceServiceProvider =
         .defaultsFor(kind)
         .reasoningLevel,
     onAgentEvent: (device, kind, event) {
+      if (forPhoneControl) return;
       final tasks = ref.read(agentCommandTasksProvider.notifier);
       switch (event) {
         case AgentUsageUpdated(:final usage):
@@ -153,7 +166,7 @@ final agentChatInferenceServiceProvider =
   );
   ref.onDispose(() => service.unloadModel(''));
   return service;
-});
+}
 
 final localBridgeClientProvider = Provider<LocalBridgeClient>((ref) {
   final client = LocalBridgeClient();

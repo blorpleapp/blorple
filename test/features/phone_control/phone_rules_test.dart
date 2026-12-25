@@ -1,0 +1,174 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pocketllm_lite/features/phone_control/domain/phone_action.dart';
+import 'package:pocketllm_lite/features/phone_control/domain/phone_guard.dart';
+import 'package:pocketllm_lite/features/phone_control/domain/phone_screen.dart';
+
+PhoneScreen screenWith(PhoneElement element) => PhoneScreen(
+      id: 1,
+      package: 'com.example',
+      app: 'Example',
+      elements: [element],
+    );
+
+PhoneVerdict tap(String label, {String name = '', bool typed = false}) =>
+    PhoneGuard.check(
+      const PhoneAction(PhoneActionType.tap, element: 0),
+      screenWith(
+        PhoneElement(index: 0, role: 'button', label: label, name: name),
+      ),
+      typed: typed,
+    );
+
+PhoneVerdict typeInto(
+  PhoneElement field, {
+  String text = 'hello',
+  bool enter = false,
+}) =>
+    PhoneGuard.check(
+      PhoneAction(PhoneActionType.type, element: 0, text: text, enter: enter),
+      screenWith(field),
+      typed: false,
+    );
+
+void main() {
+  group('reading a reply', () {
+    test('takes the JSON out of thinking, prose and code fences', () {
+      final plan = PhonePlan.parse(
+        '<think>maybe {"actions":[{"do":"home"}]}</think>Sure!\n```json\n'
+        '{"say":"Opening {Clock}","actions":[{"do":"open","text":"Clock"},'
+        '{"do":"tap","on":"3"}]}\n```',
+      );
+      expect(plan.say, 'Opening {Clock}');
+      expect(plan.actions.map((a) => a.type), [
+        PhoneActionType.open,
+        PhoneActionType.tap,
+      ]);
+      expect(plan.actions.last.element, 3);
+    });
+
+    test('keeps at most four actions', () {
+      final many = List.filled(9, '{"do":"back"}').join(',');
+      expect(PhonePlan.parse('{"actions":[$many]}').actions, hasLength(4));
+    });
+
+    test('says what is wrong with a bad reply', () {
+      for (final bad in [
+        'I tapped it.',
+        '{"actions":[]}',
+        '{"actions":[{"do":"tap"}]}',
+        '{"actions":[{"do":"shell","text":"rm"}]}',
+        '{"actions":[{"do":"open"}]}',
+      ]) {
+        expect(() => PhonePlan.parse(bad), throwsFormatException, reason: bad);
+      }
+    });
+  });
+
+  group('rules', () {
+    test('ask before anything that sends, posts, calls or deletes', () {
+      for (final label in [
+        'Send',
+        'Post',
+        'Delete',
+        'Call',
+        'Senden',
+        'Löschen',
+        'Enviar',
+        '发送',
+        '削除',
+        '보내기',
+        'भेजें',
+      ]) {
+        expect(tap(label), PhoneVerdict.confirm, reason: label);
+      }
+      expect(tap('', name: 'sendButton'), PhoneVerdict.confirm);
+      expect(tap('', name: 'btn_delete'), PhoneVerdict.confirm);
+      expect(tap('Sent'), PhoneVerdict.allow);
+      expect(tap('7'), PhoneVerdict.allow);
+    });
+
+    test('a long row that only mentions such a word is not a button for it',
+        () {
+      expect(
+        tap('Mum, can you send me the photos from Sunday please'),
+        PhoneVerdict.allow,
+      );
+      expect(
+        tap('Send this message to all of your contacts'),
+        PhoneVerdict.confirm,
+      );
+    });
+
+    test('a button without a name needs a yes once something was typed', () {
+      expect(tap(''), PhoneVerdict.allow);
+      expect(tap('', typed: true), PhoneVerdict.confirm);
+    });
+
+    test('paying is only for the user', () {
+      for (final label in ['Pay now', 'Buy', 'Place order', '支付', 'Kaufen']) {
+        expect(tap(label), PhoneVerdict.userOnly, reason: label);
+      }
+    });
+
+    test('passwords, codes and card numbers are never typed', () {
+      const password = PhoneElement(index: 0, role: 'field', isPassword: true);
+      const pin = PhoneElement(index: 0, role: 'field', hint: 'Enter PIN');
+      const code =
+          PhoneElement(index: 0, role: 'field', name: 'verification_code');
+      const plain = PhoneElement(index: 0, role: 'field', hint: 'Message');
+      expect(typeInto(password), PhoneVerdict.userOnly);
+      expect(typeInto(pin), PhoneVerdict.userOnly);
+      expect(typeInto(code), PhoneVerdict.userOnly);
+      expect(
+        typeInto(plain, text: 'it is 4242 4242 4242 4242'),
+        PhoneVerdict.userOnly,
+      );
+      expect(typeInto(plain), PhoneVerdict.allow);
+    });
+
+    test('Enter asks first, except in a search box', () {
+      const message = PhoneElement(index: 0, role: 'field', hint: 'Message');
+      const search = PhoneElement(index: 0, role: 'field', hint: 'Search');
+      expect(typeInto(message, enter: true), PhoneVerdict.confirm);
+      expect(typeInto(message, text: 'hi\n'), PhoneVerdict.confirm);
+      expect(typeInto(search, enter: true), PhoneVerdict.allow);
+    });
+
+    test('money, password and system apps are off limits', () {
+      for (final (package, label) in [
+        ('com.android.settings', 'Settings'),
+        ('com.paypal.android.p2pmobile', 'PayPal'),
+        ('com.google.android.apps.walletnfcrel', 'Google Wallet'),
+        ('com.google.android.apps.authenticator2', 'Authenticator'),
+        ('com.x8bit.bitwarden', 'Bitwarden'),
+        ('com.db.pwcc.dbmobile', 'Deutsche Bank'),
+        ('de.number26.android', 'N26'),
+        ('com.starfinanz.smob.android.sfinanzstatus', 'Sparkasse'),
+      ]) {
+        expect(PhoneGuard.isSensitiveApp(package, label), isTrue,
+            reason: label);
+      }
+      for (final (package, label) in [
+        ('com.google.android.deskclock', 'Clock'),
+        ('com.google.android.calculator', 'Calculator'),
+        ('com.google.android.apps.maps', 'Maps'),
+        ('com.whatsapp', 'WhatsApp'),
+      ]) {
+        expect(PhoneGuard.isSensitiveApp(package, label), isFalse,
+            reason: label);
+      }
+    });
+
+    test('card numbers on screen are hidden from the model', () {
+      final screen = screenWith(
+        const PhoneElement(
+          index: 0,
+          role: 'text',
+          label: 'Card 4242 4242 4242 4242',
+        ),
+      );
+      expect(screen.describe(), isNot(contains('4242')));
+      expect(hideCardNumbers('Order 1234567890123'), contains('1234567890123'));
+    });
+  });
+}

@@ -20,6 +20,7 @@ const accessibilityRoutes = [
   '/image-studio',
   '/document-manager',
   '/automations',
+  '/phone-control',
   '/cloud-backup',
   '/settings',
   '/settings/model-catalog',

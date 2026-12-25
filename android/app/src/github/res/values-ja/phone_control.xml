@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_control_label">スマホ操作</string>
+    <string name="phone_control_description">あなたが始めたタスクの実行中だけ、Blorple が代わりにアプリを操作します。画面の項目を読み取り、タップや入力をします。新しいアプリを使う前と、送信・投稿・削除の前に確認し、パスワードの入力や支払いはしません。</string>
+</resources>

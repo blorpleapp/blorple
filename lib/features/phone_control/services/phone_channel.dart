@@ -1,0 +1,149 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+
+import '../domain/phone_action.dart';
+import '../domain/phone_screen.dart';
+
+/// Something that happened on the phone while a task runs.
+sealed class PhoneEvent {
+  const PhoneEvent();
+}
+
+/// Stop was tapped, the screen was locked or the service was switched off.
+class PhoneStopped extends PhoneEvent {
+  const PhoneStopped();
+}
+
+/// The user touched the screen: they want control back.
+class PhoneTouched extends PhoneEvent {
+  const PhoneTouched();
+}
+
+/// The user typed a new instruction in the bar.
+class PhoneSaid extends PhoneEvent {
+  const PhoneSaid(this.text);
+  final String text;
+}
+
+/// The Android side refused or could not do something.
+class PhoneException implements Exception {
+  const PhoneException(this.code, this.message);
+  final String code;
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+typedef PhoneStatus = ({bool supported, bool enabled});
+
+/// Reads and controls the phone. The real one is [PhoneChannel].
+abstract interface class Phone {
+  Stream<PhoneEvent> get events;
+  Future<Map<String, String>> apps();
+  Future<void> begin({
+    required Set<String> blocked,
+    required Map<String, String> labels,
+  });
+  Future<void> end([String? text]);
+  Future<PhoneScreen> read({required bool image});
+  Future<void> act(PhoneAction action, PhoneScreen screen);
+  Future<void> open(String package);
+  Future<void> say(String text);
+
+  /// Shows [text] with [answers] and returns the index tapped, or -1.
+  Future<int> ask(String text, List<String> answers);
+}
+
+class PhoneChannel implements Phone {
+  PhoneChannel() {
+    _channel.setMethodCallHandler((call) async {
+      switch (call.method) {
+        case 'stopped':
+          _events.add(const PhoneStopped());
+        case 'touched':
+          _events.add(const PhoneTouched());
+        case 'said':
+          _events.add(PhoneSaid(call.arguments as String));
+      }
+    });
+  }
+
+  static const _channel = MethodChannel('pocketllm_lite/phone_control');
+  final _events = StreamController<PhoneEvent>.broadcast();
+
+  @override
+  Stream<PhoneEvent> get events => _events.stream;
+
+  Future<T?> _call<T>(String method, [Map<String, Object?>? arguments]) async {
+    try {
+      return await _channel.invokeMethod<T>(method, arguments);
+    } on PlatformException catch (e) {
+      throw PhoneException(e.code, e.message ?? 'That did not work.');
+    }
+  }
+
+  Future<PhoneStatus> status() async {
+    try {
+      final map = await _call<Map<Object?, Object?>>('status');
+      return (
+        supported: map?['supported'] == true,
+        enabled: map?['enabled'] == true,
+      );
+    } on MissingPluginException {
+      return (supported: false, enabled: false);
+    }
+  }
+
+  Future<void> openSettings() => _call('openSettings');
+
+  /// Switches the service off in Android as well.
+  Future<void> turnOff() => _call('turnOff');
+
+  Future<void> openAppInfo() => _call('openAppInfo');
+
+  @override
+  Future<Map<String, String>> apps() async {
+    final list = await _call<List<Object?>>('apps') ?? const [];
+    return {
+      for (final app in list.cast<Map<Object?, Object?>>())
+        app['package']! as String: app['label']! as String,
+    };
+  }
+
+  @override
+  Future<void> begin({
+    required Set<String> blocked,
+    required Map<String, String> labels,
+  }) =>
+      _call('begin', {'blocked': blocked.toList(), 'labels': labels});
+
+  @override
+  Future<void> end([String? text]) => _call('end', {'text': text});
+
+  @override
+  Future<PhoneScreen> read({required bool image}) async =>
+      PhoneScreen.fromMap((await _call('read', {'image': image}))!);
+
+  @override
+  Future<void> act(PhoneAction action, PhoneScreen screen) => _call('act', {
+        'type': action.type.name,
+        'screen': screen.id,
+        'element': action.element,
+        'text': action.text,
+        'submit': action.enter,
+        'direction': action.direction,
+      });
+
+  @override
+  Future<void> open(String package) =>
+      _call('act', {'type': 'open', 'package': package});
+
+  @override
+  Future<void> say(String text) => _call('say', {'text': text});
+
+  @override
+  Future<int> ask(String text, List<String> answers) async =>
+      await _call<int>('ask', {'text': text, 'answers': answers}) ?? -1;
+}

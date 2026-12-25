@@ -55,6 +55,8 @@ import '../features/code/presentation/screens/code_docs_screen.dart';
 import '../features/code/presentation/screens/code_usage_screen.dart';
 import '../features/projects/presentation/screens/project_screen.dart';
 import '../features/automations/presentation/screens/automations_screen.dart';
+import '../features/phone_control/presentation/phone_control_screen.dart';
+import 'build_config.dart';
 import 'navigation.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -125,6 +127,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           openAtMs: int.tryParse(state.uri.queryParameters['at'] ?? ''),
         ),
       ),
+      if (!BuildConfig.isPlayBuild)
+        GoRoute(
+          path: '/phone-control',
+          builder: (context, state) => const PhoneControlScreen(),
+        ),
       GoRoute(
         path: '/translator',
         builder: (context, state) => const TranslatorScreen(),

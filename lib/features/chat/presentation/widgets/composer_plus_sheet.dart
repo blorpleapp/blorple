@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart' show ImageSource;
 
 import '../../../../core/avatar/pixel_orb_avatar.dart';
 import '../../../../core/avatar/pixel_orb_engine.dart';
+import '../../../../core/build_config.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/models/chat_persona.dart';
@@ -35,6 +36,7 @@ enum PlusAction {
   tools,
   connectMcp,
   quickDecision,
+  phoneControl,
   managePersonas
 }
 
@@ -276,7 +278,17 @@ class _PlusSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Expanded(child: SizedBox.shrink()),
+              if (BuildConfig.isPlayBuild)
+                const Expanded(child: SizedBox.shrink())
+              else
+                Expanded(
+                  child: _ActionTile(
+                    icon: AppIcons.phone,
+                    label: 'Phone',
+                    enabled: !isGenerating,
+                    onTap: () => _pick(context, PlusAction.phoneControl),
+                  ),
+                ),
               const SizedBox(width: 8),
               const Expanded(child: SizedBox.shrink()),
             ],

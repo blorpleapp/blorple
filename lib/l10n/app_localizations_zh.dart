@@ -4567,4 +4567,157 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get whatsNewTour => '新功能导览';
+
+  @override
+  String get phoneTitle => '手机控制';
+
+  @override
+  String get phoneIntro =>
+      '给 Blorple 一个任务，它会替你使用这部手机上的应用：读取屏幕上的控件、点按、滚动和输入。它只在你启动的任务运行期间工作。';
+
+  @override
+  String get phoneIntroModel =>
+      '你选择的模型会收到你允许的应用屏幕上的文字；如果你开启截图，还会收到图片。使用在线模型意味着这些内容会离开你的手机。';
+
+  @override
+  String get phoneIntroAsk =>
+      '使用新应用之前，以及发送、发布、拨打或删除之前，Blorple 都会询问你。屏幕上始终有停止按钮，触摸屏幕会暂停任务。';
+
+  @override
+  String get phoneIntroNever =>
+      '它绝不会打开设置、银行、支付或密码应用，也不会输入密码或付款。模型仍可能出错，请留意它的操作。';
+
+  @override
+  String get phoneTurnOn => '开启';
+
+  @override
+  String get phoneTurnOff => '关闭手机控制';
+
+  @override
+  String get phoneNotNow => '暂不';
+
+  @override
+  String get phoneOpenSettings => '打开 Android 设置';
+
+  @override
+  String get phoneGreyedOut => '开关是灰色的？';
+
+  @override
+  String get phoneNeedsAndroid11 => '手机控制需要 Android 11 或更高版本。';
+
+  @override
+  String get phoneNoModel => '请先添加模型。';
+
+  @override
+  String get phoneModel => '模型';
+
+  @override
+  String get phoneImages => '发送截图';
+
+  @override
+  String get phoneApps => '应用';
+
+  @override
+  String get phoneAppAllowed => '允许';
+
+  @override
+  String get phoneAppNever => '从不';
+
+  @override
+  String get phoneAppAsk => '询问';
+
+  @override
+  String get phoneNoApps => '还没有应用';
+
+  @override
+  String get phoneTask => '任务';
+
+  @override
+  String get phoneTaskHint => '设置一个 10 分钟的计时器';
+
+  @override
+  String get phoneSpeak => '说话';
+
+  @override
+  String get phoneStart => '开始';
+
+  @override
+  String get phoneStop => '停止';
+
+  @override
+  String get phoneStarting => '正在开始';
+
+  @override
+  String get phoneTell => '补充';
+
+  @override
+  String get phoneTellHint => '新的指示';
+
+  @override
+  String get phoneSend => '发送';
+
+  @override
+  String get phoneClose => '关闭';
+
+  @override
+  String get phoneContinue => '继续';
+
+  @override
+  String get phoneOnce => '一次';
+
+  @override
+  String get phoneAlways => '始终';
+
+  @override
+  String get phoneAllow => '允许';
+
+  @override
+  String get phoneNo => '不';
+
+  @override
+  String phoneAskApp(String app) {
+    return '允许 Blorple 在此任务中使用 $app 吗？';
+  }
+
+  @override
+  String phoneAskTap(String button, String app) {
+    return '要在 $app 中点按“$button”吗？';
+  }
+
+  @override
+  String phoneAskEnter(String app) {
+    return '要在 $app 中按回车键吗？这可能会发送文字。';
+  }
+
+  @override
+  String get phoneUnnamedButton => '没有名称的按钮';
+
+  @override
+  String phoneYourTurn(String app) {
+    return '轮到你了：请自己在 $app 中完成这一步，然后点按“继续”。';
+  }
+
+  @override
+  String get phonePaused => '你触摸了屏幕，任务已暂停。';
+
+  @override
+  String get phoneStopped => '已停止';
+
+  @override
+  String get phoneDone => '完成';
+
+  @override
+  String get phoneStuck => '已停止：同一步骤一直失败。';
+
+  @override
+  String get phoneTooLong => '已停止：任务用时过长。';
+
+  @override
+  String get phoneModelConfused => '此模型无法按步骤操作。请试试更大的模型。';
+
+  @override
+  String get phoneModelFailed => '模型没有回答。请在聊天中检查后重试。';
+
+  @override
+  String get phoneStrictOffline => '严格离线已开启。请选择这部手机上的模型。';
 }

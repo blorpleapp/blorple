@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/build_config.dart';
 import '../../services/storage_service.dart';
 
 /// Storage abstraction so the app can plug in Hive, SharedPreferences, or SQLite
@@ -120,6 +121,21 @@ class ReleaseTourRegistry {
     VoidCallback? onCloseSidebar,
   }) {
     return {
+      if (!BuildConfig.isPlayBuild)
+        '1.0.70': ReleaseTourDefinition(
+          version: '1.0.70',
+          badgeLabel: "What's New · v1.0.70",
+          steps: [
+            ReleaseTourStep(
+              targetKey: composerKey,
+              title: 'Let Blorple use your apps',
+              description:
+                  'Tap +, then Phone, and give it a task. It opens apps, taps and types for you, and asks before it sends or deletes anything.',
+              tip: 'Stop is always on screen. Touching the screen pauses it.',
+              spotlightRadius: 28,
+            ),
+          ],
+        ),
       '1.0.69': ReleaseTourDefinition(
         version: '1.0.69',
         badgeLabel: "What's New · v1.0.69",

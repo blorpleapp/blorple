@@ -4782,4 +4782,161 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get whatsNewTour => 'Recorrido de novedades';
+
+  @override
+  String get phoneTitle => 'Control del teléfono';
+
+  @override
+  String get phoneIntro =>
+      'Dale una tarea a Blorple y usará las apps de este teléfono por ti: lee los controles de la pantalla, toca, se desplaza y escribe. Solo funciona mientras se ejecuta una tarea que has iniciado.';
+
+  @override
+  String get phoneIntroModel =>
+      'El modelo que elijas recibe el texto en pantalla de las apps que permitas, y una imagen si lo activas. Con un modelo en línea, esto sale de tu teléfono.';
+
+  @override
+  String get phoneIntroAsk =>
+      'Blorple pregunta antes de usar una app nueva y antes de enviar, publicar, llamar o eliminar. Detener está siempre en pantalla, y tocar la pantalla pausa la tarea.';
+
+  @override
+  String get phoneIntroNever =>
+      'Nunca abre Ajustes ni apps de bancos, pagos o contraseñas, y nunca escribe contraseñas ni paga. Un modelo puede equivocarse, así que vigila lo que hace.';
+
+  @override
+  String get phoneTurnOn => 'Activar';
+
+  @override
+  String get phoneTurnOff => 'Desactivar el control del teléfono';
+
+  @override
+  String get phoneNotNow => 'Ahora no';
+
+  @override
+  String get phoneOpenSettings => 'Abrir ajustes de Android';
+
+  @override
+  String get phoneGreyedOut => '¿El interruptor está en gris?';
+
+  @override
+  String get phoneNeedsAndroid11 =>
+      'El control del teléfono necesita Android 11 o posterior.';
+
+  @override
+  String get phoneNoModel => 'Añade un modelo primero.';
+
+  @override
+  String get phoneModel => 'Modelo';
+
+  @override
+  String get phoneImages => 'Enviar capturas de pantalla';
+
+  @override
+  String get phoneApps => 'Apps';
+
+  @override
+  String get phoneAppAllowed => 'Permitida';
+
+  @override
+  String get phoneAppNever => 'Nunca';
+
+  @override
+  String get phoneAppAsk => 'Preguntar';
+
+  @override
+  String get phoneNoApps => 'Aún no hay apps';
+
+  @override
+  String get phoneTask => 'Tarea';
+
+  @override
+  String get phoneTaskHint => 'Pon un temporizador de 10 minutos';
+
+  @override
+  String get phoneSpeak => 'Hablar';
+
+  @override
+  String get phoneStart => 'Iniciar';
+
+  @override
+  String get phoneStop => 'Detener';
+
+  @override
+  String get phoneStarting => 'Iniciando';
+
+  @override
+  String get phoneTell => 'Decir';
+
+  @override
+  String get phoneTellHint => 'Nueva instrucción';
+
+  @override
+  String get phoneSend => 'Enviar';
+
+  @override
+  String get phoneClose => 'Cerrar';
+
+  @override
+  String get phoneContinue => 'Continuar';
+
+  @override
+  String get phoneOnce => 'Una vez';
+
+  @override
+  String get phoneAlways => 'Siempre';
+
+  @override
+  String get phoneAllow => 'Permitir';
+
+  @override
+  String get phoneNo => 'No';
+
+  @override
+  String phoneAskApp(String app) {
+    return '¿Permitir que Blorple use $app para esta tarea?';
+  }
+
+  @override
+  String phoneAskTap(String button, String app) {
+    return '¿Tocar \"$button\" en $app?';
+  }
+
+  @override
+  String phoneAskEnter(String app) {
+    return '¿Pulsar Intro en $app? Puede enviar el texto.';
+  }
+
+  @override
+  String get phoneUnnamedButton => 'un botón sin nombre';
+
+  @override
+  String phoneYourTurn(String app) {
+    return 'Tu turno: haz este paso en $app y toca Continuar.';
+  }
+
+  @override
+  String get phonePaused => 'En pausa porque tocaste la pantalla.';
+
+  @override
+  String get phoneStopped => 'Detenido';
+
+  @override
+  String get phoneDone => 'Listo';
+
+  @override
+  String get phoneStuck => 'Detenido: el mismo paso fallaba una y otra vez.';
+
+  @override
+  String get phoneTooLong => 'Detenido: la tarea tardó demasiado.';
+
+  @override
+  String get phoneModelConfused =>
+      'Este modelo no pudo seguir los pasos. Prueba uno más grande.';
+
+  @override
+  String get phoneModelFailed =>
+      'El modelo no respondió. Compruébalo en el chat e inténtalo de nuevo.';
+
+  @override
+  String get phoneStrictOffline =>
+      'El modo sin conexión estricto está activado. Elige un modelo de este teléfono.';
 }

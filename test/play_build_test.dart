@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pocketllm_lite/core/build_config.dart';
 import 'package:pocketllm_lite/core/constants/legal_constants.dart';
 import 'package:pocketllm_lite/core/providers.dart';
+import 'package:pocketllm_lite/core/router.dart';
 import 'package:pocketllm_lite/core/theme/app_theme.dart';
 import 'package:pocketllm_lite/features/error_log/presentation/report_bug_sheet.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/settings_category_screens.dart';
@@ -114,4 +118,38 @@ void main() {
     expect(result.updateAvailable, isFalse);
     expect(result.error, isNull);
   }, skip: updater);
+
+  test('phone control exists only outside Google Play', () {
+    final container = ProviderContainer(
+      overrides: [storageServiceProvider.overrideWithValue(_Storage())],
+    );
+    addTearDown(container.dispose);
+    final paths = [
+      for (final route in container.read(routerProvider).configuration.routes)
+        if (route is GoRoute) route.path,
+    ];
+    expect(paths.contains('/phone-control'), updater);
+  });
+
+  test('the Play sources hold no accessibility service', () {
+    final files = [
+      File('android/app/src/main/AndroidManifest.xml'),
+      ...Directory('android/app/src/play')
+          .listSync(recursive: true)
+          .whereType<File>(),
+      ...Directory('android/app/src/main/kotlin')
+          .listSync(recursive: true)
+          .whereType<File>(),
+    ];
+    for (final file in files) {
+      expect(
+        file.readAsStringSync(),
+        isNot(anyOf(
+          contains('BIND_ACCESSIBILITY_SERVICE'),
+          contains('AccessibilityService'),
+        )),
+        reason: file.path,
+      );
+    }
+  });
 }

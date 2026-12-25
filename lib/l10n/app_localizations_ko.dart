@@ -4606,4 +4606,157 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get whatsNewTour => '새 기능 둘러보기';
+
+  @override
+  String get phoneTitle => '휴대전화 제어';
+
+  @override
+  String get phoneIntro =>
+      'Blorple에 작업을 맡기면 이 휴대전화의 앱을 대신 사용합니다. 화면의 항목을 읽고 탭하고 스크롤하고 입력합니다. 사용자가 시작한 작업이 실행되는 동안에만 작동합니다.';
+
+  @override
+  String get phoneIntroModel =>
+      '선택한 모델은 허용한 앱의 화면 텍스트를 받으며, 켜 두면 이미지도 받습니다. 온라인 모델을 쓰면 이 내용이 휴대전화 밖으로 나갑니다.';
+
+  @override
+  String get phoneIntroAsk =>
+      '새 앱을 사용하기 전과 보내기, 게시, 통화, 삭제 전에 물어봅니다. 중지 버튼은 항상 화면에 있으며, 화면을 터치하면 작업이 일시중지됩니다.';
+
+  @override
+  String get phoneIntroNever =>
+      '설정, 은행, 결제, 비밀번호 앱은 열지 않고 비밀번호 입력이나 결제도 하지 않습니다. 모델은 실수할 수 있으니 동작을 지켜봐 주세요.';
+
+  @override
+  String get phoneTurnOn => '켜기';
+
+  @override
+  String get phoneTurnOff => '휴대전화 제어 끄기';
+
+  @override
+  String get phoneNotNow => '나중에';
+
+  @override
+  String get phoneOpenSettings => 'Android 설정 열기';
+
+  @override
+  String get phoneGreyedOut => '스위치가 회색인가요?';
+
+  @override
+  String get phoneNeedsAndroid11 => '휴대전화 제어에는 Android 11 이상이 필요합니다.';
+
+  @override
+  String get phoneNoModel => '먼저 모델을 추가하세요.';
+
+  @override
+  String get phoneModel => '모델';
+
+  @override
+  String get phoneImages => '스크린샷 보내기';
+
+  @override
+  String get phoneApps => '앱';
+
+  @override
+  String get phoneAppAllowed => '허용';
+
+  @override
+  String get phoneAppNever => '사용 안 함';
+
+  @override
+  String get phoneAppAsk => '묻기';
+
+  @override
+  String get phoneNoApps => '아직 앱이 없습니다';
+
+  @override
+  String get phoneTask => '작업';
+
+  @override
+  String get phoneTaskHint => '10분 타이머 맞춰 줘';
+
+  @override
+  String get phoneSpeak => '말하기';
+
+  @override
+  String get phoneStart => '시작';
+
+  @override
+  String get phoneStop => '중지';
+
+  @override
+  String get phoneStarting => '시작하는 중';
+
+  @override
+  String get phoneTell => '알리기';
+
+  @override
+  String get phoneTellHint => '새 지시';
+
+  @override
+  String get phoneSend => '보내기';
+
+  @override
+  String get phoneClose => '닫기';
+
+  @override
+  String get phoneContinue => '계속';
+
+  @override
+  String get phoneOnce => '한 번';
+
+  @override
+  String get phoneAlways => '항상';
+
+  @override
+  String get phoneAllow => '허용';
+
+  @override
+  String get phoneNo => '아니요';
+
+  @override
+  String phoneAskApp(String app) {
+    return '이 작업에서 Blorple이 $app 앱을 사용하도록 허용할까요?';
+  }
+
+  @override
+  String phoneAskTap(String button, String app) {
+    return '$app에서 \"$button\" 버튼을 탭할까요?';
+  }
+
+  @override
+  String phoneAskEnter(String app) {
+    return '$app에서 Enter를 누를까요? 텍스트가 전송될 수 있습니다.';
+  }
+
+  @override
+  String get phoneUnnamedButton => '이름 없는 버튼';
+
+  @override
+  String phoneYourTurn(String app) {
+    return '직접 할 차례입니다. $app에서 이 단계를 마친 뒤 계속을 탭하세요.';
+  }
+
+  @override
+  String get phonePaused => '화면을 터치하여 일시중지했습니다.';
+
+  @override
+  String get phoneStopped => '중지됨';
+
+  @override
+  String get phoneDone => '완료';
+
+  @override
+  String get phoneStuck => '중지됨: 같은 단계가 계속 실패했습니다.';
+
+  @override
+  String get phoneTooLong => '중지됨: 작업이 너무 오래 걸렸습니다.';
+
+  @override
+  String get phoneModelConfused => '이 모델은 단계를 따르지 못했습니다. 더 큰 모델을 사용해 보세요.';
+
+  @override
+  String get phoneModelFailed => '모델이 응답하지 않았습니다. 채팅에서 확인한 뒤 다시 시도하세요.';
+
+  @override
+  String get phoneStrictOffline => '엄격한 오프라인이 켜져 있습니다. 이 휴대전화의 모델을 선택하세요.';
 }

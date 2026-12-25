@@ -505,6 +505,8 @@ class MainActivity : FlutterFragmentActivity() {
                 result.error("OCR_INPUT_ERROR", error.localizedMessage, null)
             }
         }
+        PhoneControlHandler.attach(this, flutterEngine.dartExecutor.binaryMessenger)
+
         connectorHandler = LocalAppConnectorHandler(this).also { handler ->
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, connectorsChannel)
                 .setMethodCallHandler(handler)

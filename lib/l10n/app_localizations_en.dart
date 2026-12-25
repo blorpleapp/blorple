@@ -4718,4 +4718,160 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get whatsNewTour => 'What\'s New Tour';
+
+  @override
+  String get phoneTitle => 'Phone control';
+
+  @override
+  String get phoneIntro =>
+      'Give Blorple a task and it uses the apps on this phone for you: it reads the controls on the screen, taps, scrolls and types. It works only while a task you started is running.';
+
+  @override
+  String get phoneIntroModel =>
+      'The model you choose receives the text on the screen of the apps you allow, and a picture of it if you turn that on. An online model means this leaves your phone.';
+
+  @override
+  String get phoneIntroAsk =>
+      'Blorple asks before it uses a new app, and before it sends, posts, calls or deletes. Stop is always on screen, and touching the screen pauses the task.';
+
+  @override
+  String get phoneIntroNever =>
+      'It never opens Settings, banking, payment or password apps, and never types passwords or pays. A model can still make mistakes, so watch what it does.';
+
+  @override
+  String get phoneTurnOn => 'Turn on';
+
+  @override
+  String get phoneTurnOff => 'Turn off phone control';
+
+  @override
+  String get phoneNotNow => 'Not now';
+
+  @override
+  String get phoneOpenSettings => 'Open Android settings';
+
+  @override
+  String get phoneGreyedOut => 'Is the switch greyed out?';
+
+  @override
+  String get phoneNeedsAndroid11 => 'Phone control needs Android 11 or newer.';
+
+  @override
+  String get phoneNoModel => 'Add a model first.';
+
+  @override
+  String get phoneModel => 'Model';
+
+  @override
+  String get phoneImages => 'Send screenshots';
+
+  @override
+  String get phoneApps => 'Apps';
+
+  @override
+  String get phoneAppAllowed => 'Allowed';
+
+  @override
+  String get phoneAppNever => 'Never';
+
+  @override
+  String get phoneAppAsk => 'Ask';
+
+  @override
+  String get phoneNoApps => 'No apps yet';
+
+  @override
+  String get phoneTask => 'Task';
+
+  @override
+  String get phoneTaskHint => 'Set a 10 minute timer';
+
+  @override
+  String get phoneSpeak => 'Speak';
+
+  @override
+  String get phoneStart => 'Start';
+
+  @override
+  String get phoneStop => 'Stop';
+
+  @override
+  String get phoneStarting => 'Starting';
+
+  @override
+  String get phoneTell => 'Tell';
+
+  @override
+  String get phoneTellHint => 'New instruction';
+
+  @override
+  String get phoneSend => 'Send';
+
+  @override
+  String get phoneClose => 'Close';
+
+  @override
+  String get phoneContinue => 'Continue';
+
+  @override
+  String get phoneOnce => 'Once';
+
+  @override
+  String get phoneAlways => 'Always';
+
+  @override
+  String get phoneAllow => 'Allow';
+
+  @override
+  String get phoneNo => 'No';
+
+  @override
+  String phoneAskApp(String app) {
+    return 'Let Blorple use $app for this task?';
+  }
+
+  @override
+  String phoneAskTap(String button, String app) {
+    return 'Tap \"$button\" in $app?';
+  }
+
+  @override
+  String phoneAskEnter(String app) {
+    return 'Press Enter in $app? This may send the text.';
+  }
+
+  @override
+  String get phoneUnnamedButton => 'a button without a name';
+
+  @override
+  String phoneYourTurn(String app) {
+    return 'Your turn: do this step in $app yourself, then tap Continue.';
+  }
+
+  @override
+  String get phonePaused => 'Paused because you touched the screen.';
+
+  @override
+  String get phoneStopped => 'Stopped';
+
+  @override
+  String get phoneDone => 'Done';
+
+  @override
+  String get phoneStuck => 'Stopped: the same step kept failing.';
+
+  @override
+  String get phoneTooLong => 'Stopped: the task took too long.';
+
+  @override
+  String get phoneModelConfused =>
+      'This model could not follow the steps. Try a larger one.';
+
+  @override
+  String get phoneModelFailed =>
+      'The model did not answer. Check it in chat and try again.';
+
+  @override
+  String get phoneStrictOffline =>
+      'Strict Offline is on. Choose a model on this phone.';
 }

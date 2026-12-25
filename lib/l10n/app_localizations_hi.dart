@@ -4721,4 +4721,161 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get whatsNewTour => 'नई सुविधाओं का टूर';
+
+  @override
+  String get phoneTitle => 'फ़ोन कंट्रोल';
+
+  @override
+  String get phoneIntro =>
+      'Blorple को कोई काम दें और वह आपके लिए इस फ़ोन के ऐप इस्तेमाल करेगा: स्क्रीन के कंट्रोल पढ़ता है, टैप, स्क्रॉल और टाइप करता है। यह सिर्फ़ आपके शुरू किए काम के दौरान चलता है।';
+
+  @override
+  String get phoneIntroModel =>
+      'आपका चुना मॉडल उन ऐप की स्क्रीन का टेक्स्ट पाता है जिन्हें आप अनुमति देते हैं, और चालू करने पर तस्वीर भी। ऑनलाइन मॉडल का मतलब है कि यह जानकारी फ़ोन से बाहर जाती है।';
+
+  @override
+  String get phoneIntroAsk =>
+      'नया ऐप इस्तेमाल करने से पहले, और भेजने, पोस्ट करने, कॉल करने या मिटाने से पहले Blorple पूछता है। रोकें बटन हमेशा स्क्रीन पर रहता है, और स्क्रीन छूने से काम रुक जाता है।';
+
+  @override
+  String get phoneIntroNever =>
+      'यह सेटिंग, बैंकिंग, पेमेंट या पासवर्ड ऐप कभी नहीं खोलता, और न पासवर्ड टाइप करता है न भुगतान करता है। मॉडल से गलती हो सकती है, इसलिए नज़र रखें।';
+
+  @override
+  String get phoneTurnOn => 'चालू करें';
+
+  @override
+  String get phoneTurnOff => 'फ़ोन कंट्रोल बंद करें';
+
+  @override
+  String get phoneNotNow => 'अभी नहीं';
+
+  @override
+  String get phoneOpenSettings => 'Android सेटिंग खोलें';
+
+  @override
+  String get phoneGreyedOut => 'क्या स्विच धूसर है?';
+
+  @override
+  String get phoneNeedsAndroid11 =>
+      'फ़ोन कंट्रोल के लिए Android 11 या नया चाहिए।';
+
+  @override
+  String get phoneNoModel => 'पहले एक मॉडल जोड़ें।';
+
+  @override
+  String get phoneModel => 'मॉडल';
+
+  @override
+  String get phoneImages => 'स्क्रीनशॉट भेजें';
+
+  @override
+  String get phoneApps => 'ऐप';
+
+  @override
+  String get phoneAppAllowed => 'अनुमति है';
+
+  @override
+  String get phoneAppNever => 'कभी नहीं';
+
+  @override
+  String get phoneAppAsk => 'पूछें';
+
+  @override
+  String get phoneNoApps => 'अभी कोई ऐप नहीं';
+
+  @override
+  String get phoneTask => 'काम';
+
+  @override
+  String get phoneTaskHint => '10 मिनट का टाइमर लगाओ';
+
+  @override
+  String get phoneSpeak => 'बोलें';
+
+  @override
+  String get phoneStart => 'शुरू करें';
+
+  @override
+  String get phoneStop => 'रोकें';
+
+  @override
+  String get phoneStarting => 'शुरू हो रहा है';
+
+  @override
+  String get phoneTell => 'बताएं';
+
+  @override
+  String get phoneTellHint => 'नया निर्देश';
+
+  @override
+  String get phoneSend => 'भेजें';
+
+  @override
+  String get phoneClose => 'बंद करें';
+
+  @override
+  String get phoneContinue => 'जारी रखें';
+
+  @override
+  String get phoneOnce => 'एक बार';
+
+  @override
+  String get phoneAlways => 'हमेशा';
+
+  @override
+  String get phoneAllow => 'अनुमति दें';
+
+  @override
+  String get phoneNo => 'नहीं';
+
+  @override
+  String phoneAskApp(String app) {
+    return 'क्या इस काम के लिए Blorple को $app इस्तेमाल करने दें?';
+  }
+
+  @override
+  String phoneAskTap(String button, String app) {
+    return '$app में \"$button\" पर टैप करें?';
+  }
+
+  @override
+  String phoneAskEnter(String app) {
+    return '$app में Enter दबाएं? इससे टेक्स्ट भेजा जा सकता है।';
+  }
+
+  @override
+  String get phoneUnnamedButton => 'बिना नाम का बटन';
+
+  @override
+  String phoneYourTurn(String app) {
+    return 'आपकी बारी: $app में यह चरण खुद पूरा करें, फिर जारी रखें पर टैप करें।';
+  }
+
+  @override
+  String get phonePaused => 'आपने स्क्रीन छुई, इसलिए काम रुका है।';
+
+  @override
+  String get phoneStopped => 'रोका गया';
+
+  @override
+  String get phoneDone => 'हो गया';
+
+  @override
+  String get phoneStuck => 'रोका गया: वही चरण बार-बार विफल हुआ।';
+
+  @override
+  String get phoneTooLong => 'रोका गया: काम में बहुत समय लगा।';
+
+  @override
+  String get phoneModelConfused =>
+      'यह मॉडल चरणों का पालन नहीं कर सका। कोई बड़ा मॉडल आज़माएं।';
+
+  @override
+  String get phoneModelFailed =>
+      'मॉडल ने जवाब नहीं दिया। चैट में जांचें और फिर कोशिश करें।';
+
+  @override
+  String get phoneStrictOffline =>
+      'स्ट्रिक्ट ऑफ़लाइन चालू है। इस फ़ोन का कोई मॉडल चुनें।';
 }

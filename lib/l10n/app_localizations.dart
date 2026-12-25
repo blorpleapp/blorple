@@ -8327,6 +8327,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What\'s New Tour'**
   String get whatsNewTour;
+
+  /// No description provided for @phoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone control'**
+  String get phoneTitle;
+
+  /// No description provided for @phoneIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Give Blorple a task and it uses the apps on this phone for you: it reads the controls on the screen, taps, scrolls and types. It works only while a task you started is running.'**
+  String get phoneIntro;
+
+  /// No description provided for @phoneIntroModel.
+  ///
+  /// In en, this message translates to:
+  /// **'The model you choose receives the text on the screen of the apps you allow, and a picture of it if you turn that on. An online model means this leaves your phone.'**
+  String get phoneIntroModel;
+
+  /// No description provided for @phoneIntroAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Blorple asks before it uses a new app, and before it sends, posts, calls or deletes. Stop is always on screen, and touching the screen pauses the task.'**
+  String get phoneIntroAsk;
+
+  /// No description provided for @phoneIntroNever.
+  ///
+  /// In en, this message translates to:
+  /// **'It never opens Settings, banking, payment or password apps, and never types passwords or pays. A model can still make mistakes, so watch what it does.'**
+  String get phoneIntroNever;
+
+  /// No description provided for @phoneTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get phoneTurnOn;
+
+  /// No description provided for @phoneTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off phone control'**
+  String get phoneTurnOff;
+
+  /// No description provided for @phoneNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get phoneNotNow;
+
+  /// No description provided for @phoneOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Android settings'**
+  String get phoneOpenSettings;
+
+  /// No description provided for @phoneGreyedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Is the switch greyed out?'**
+  String get phoneGreyedOut;
+
+  /// No description provided for @phoneNeedsAndroid11.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone control needs Android 11 or newer.'**
+  String get phoneNeedsAndroid11;
+
+  /// No description provided for @phoneNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a model first.'**
+  String get phoneNoModel;
+
+  /// No description provided for @phoneModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get phoneModel;
+
+  /// No description provided for @phoneImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Send screenshots'**
+  String get phoneImages;
+
+  /// No description provided for @phoneApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps'**
+  String get phoneApps;
+
+  /// No description provided for @phoneAppAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get phoneAppAllowed;
+
+  /// No description provided for @phoneAppNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get phoneAppNever;
+
+  /// No description provided for @phoneAppAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get phoneAppAsk;
+
+  /// No description provided for @phoneNoApps.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps yet'**
+  String get phoneNoApps;
+
+  /// No description provided for @phoneTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get phoneTask;
+
+  /// No description provided for @phoneTaskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a 10 minute timer'**
+  String get phoneTaskHint;
+
+  /// No description provided for @phoneSpeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak'**
+  String get phoneSpeak;
+
+  /// No description provided for @phoneStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get phoneStart;
+
+  /// No description provided for @phoneStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get phoneStop;
+
+  /// No description provided for @phoneStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting'**
+  String get phoneStarting;
+
+  /// No description provided for @phoneTell.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell'**
+  String get phoneTell;
+
+  /// No description provided for @phoneTellHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New instruction'**
+  String get phoneTellHint;
+
+  /// No description provided for @phoneSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get phoneSend;
+
+  /// No description provided for @phoneClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get phoneClose;
+
+  /// No description provided for @phoneContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get phoneContinue;
+
+  /// No description provided for @phoneOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once'**
+  String get phoneOnce;
+
+  /// No description provided for @phoneAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get phoneAlways;
+
+  /// No description provided for @phoneAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get phoneAllow;
+
+  /// No description provided for @phoneNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get phoneNo;
+
+  /// No description provided for @phoneAskApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Let Blorple use {app} for this task?'**
+  String phoneAskApp(String app);
+
+  /// No description provided for @phoneAskTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap \"{button}\" in {app}?'**
+  String phoneAskTap(String button, String app);
+
+  /// No description provided for @phoneAskEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Enter in {app}? This may send the text.'**
+  String phoneAskEnter(String app);
+
+  /// No description provided for @phoneUnnamedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'a button without a name'**
+  String get phoneUnnamedButton;
+
+  /// No description provided for @phoneYourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn: do this step in {app} yourself, then tap Continue.'**
+  String phoneYourTurn(String app);
+
+  /// No description provided for @phonePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused because you touched the screen.'**
+  String get phonePaused;
+
+  /// No description provided for @phoneStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get phoneStopped;
+
+  /// No description provided for @phoneDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get phoneDone;
+
+  /// No description provided for @phoneStuck.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped: the same step kept failing.'**
+  String get phoneStuck;
+
+  /// No description provided for @phoneTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped: the task took too long.'**
+  String get phoneTooLong;
+
+  /// No description provided for @phoneModelConfused.
+  ///
+  /// In en, this message translates to:
+  /// **'This model could not follow the steps. Try a larger one.'**
+  String get phoneModelConfused;
+
+  /// No description provided for @phoneModelFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The model did not answer. Check it in chat and try again.'**
+  String get phoneModelFailed;
+
+  /// No description provided for @phoneStrictOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict Offline is on. Choose a model on this phone.'**
+  String get phoneStrictOffline;
 }
 
 class _AppLocalizationsDelegate
