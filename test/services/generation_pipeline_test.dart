@@ -235,12 +235,12 @@ class _LoopingInference extends _FakeInference {
   }
 }
 
-/// Asks to open an app for as long as it is offered that tool.
+/// Asks to open an app until it is told to answer, tool or no tool.
 class _OpeningInference extends _FakeInference {
   @override
   Stream<ChatToken> chatStream(ChatRequest request) async* {
     yield ChatToken(
-      text: request.tools.isEmpty
+      text: request.messages.last.content.contains('Do not call a tool')
           ? 'It is open.'
           : '{"tool":"open_app","arguments":'
               '{"app":"Maps","search":"nearby restaurants"}}',
@@ -1059,6 +1059,7 @@ void main() {
           const ChatRequest(
             modelId: 'verified-model',
             messages: [ChatRequestMessage(role: 'user', content: 'open Maps')],
+            requireToolCall: true,
           ),
           options: GenerationOptions(
             enableTools: true,

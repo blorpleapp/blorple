@@ -172,7 +172,7 @@ class _ToolRepeatGuard {
       'The tool has finished. Tell me what it found, in plain words, and answer '
       'my request. Do not call a tool.';
 
-  _ToolRepeatGuard(List<ToolExecutionResult> earlier)
+  _ToolRepeatGuard(List<ToolExecutionResult> earlier, {this.oneTool = false})
       : _results = [...earlier],
         refused = {
           for (final result in earlier)
@@ -187,6 +187,10 @@ class _ToolRepeatGuard {
     'system_info',
     ToolSelector.findToolsName,
   };
+
+  /// The turn is for one tool only, so the reply ends once it has opened an
+  /// app. Offered nothing, a small model still writes the same call again.
+  final bool oneTool;
 
   final List<ToolExecutionResult> _results;
 
@@ -251,7 +255,8 @@ class _ToolRepeatGuard {
       for (final result in results)
         if (result.declined) result.call.name,
     };
-    _nudged = repeated || declined.any(refused.contains);
+    _nudged =
+        repeated || (_appOpened && oneTool) || declined.any(refused.contains);
     refused.addAll(declined);
     _lastCalls = callKey;
     _lastRound = roundKey;
@@ -1866,7 +1871,10 @@ class GenerationPipeline {
     );
     searchCallsUsed += preflight.searchCallsUsed;
     final routedBySidecar = preflight.results.isNotEmpty;
-    final repeatGuard = _ToolRepeatGuard(preflight.results);
+    final repeatGuard = _ToolRepeatGuard(
+      preflight.results,
+      oneTool: initialRequest.requireToolCall,
+    );
     final budget = _ReplyBudgetMeter(options.replyBudget);
     for (var round = 0; round <= options.maxToolRounds; round++) {
       options.cancellationToken?.throwIfCancelled();
@@ -2164,7 +2172,10 @@ class GenerationPipeline {
     results.addAll(preflight.results);
     searchCallsUsed += preflight.searchCallsUsed;
     final routedBySidecar = preflight.results.isNotEmpty;
-    final repeatGuard = _ToolRepeatGuard(preflight.results);
+    final repeatGuard = _ToolRepeatGuard(
+      preflight.results,
+      oneTool: initialRequest.requireToolCall,
+    );
     final budget = _ReplyBudgetMeter(options.replyBudget);
     for (var round = 0; round <= options.maxToolRounds; round++) {
       options.cancellationToken?.throwIfCancelled();

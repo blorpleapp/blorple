@@ -141,6 +141,19 @@ void main() {
   });
 
   group('open_app', () {
+    test('finds the app a name means', () {
+      const apps = {
+        'g': 'Google',
+        'm': 'Maps',
+        'y': 'YouTube',
+        'q': 'YouTube Music'
+      };
+      expect(findApp('google_maps', apps), 'm');
+      expect(findApp('you tube', apps), 'y');
+      expect(findApp('Chess', apps), isNull);
+      expect(findApp('', apps), isNull);
+    });
+
     Future<ToolExecutionResult> open(Map<String, dynamic> args) =>
         tools.execute(_call('open_app', args), confirm: (_, __) async => true);
 

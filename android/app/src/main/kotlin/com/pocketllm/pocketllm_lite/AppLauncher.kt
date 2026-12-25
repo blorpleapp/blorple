@@ -3,6 +3,7 @@ package com.pocketllm.pocketllm_lite
 import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.MediaStore
 
 /** Opens other apps the way any launcher does, with a search if they take one. */
@@ -25,12 +26,14 @@ object AppLauncher {
      */
     fun open(context: Context, pkg: String, search: String): String {
         if (search.isNotBlank()) {
-            // YouTube only answers the first. Some music apps only answer the
-            // second, and most of them show results instead of playing.
-            for (action in listOf(Intent.ACTION_SEARCH, MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)) {
-                val request = Intent(action).setPackage(pkg).putExtra(SearchManager.QUERY, search)
-                if (start(context, request)) return "searched"
-            }
+            // Map apps take a place, YouTube a search, and some music apps only
+            // the last one, which shows results more often than it plays.
+            val requests = listOf(
+                Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(search))),
+                Intent(Intent.ACTION_SEARCH).putExtra(SearchManager.QUERY, search),
+                Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).putExtra(SearchManager.QUERY, search),
+            )
+            if (requests.any { start(context, it.setPackage(pkg)) }) return "searched"
         }
         val launch = context.packageManager.getLaunchIntentForPackage(pkg) ?: return "none"
         return if (start(context, launch.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))) "opened" else "none"
