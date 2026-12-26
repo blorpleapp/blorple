@@ -203,7 +203,11 @@ class PhoneControlService : AccessibilityService() {
             ?.takeIf { it.refresh() }
             ?.let { Rect().also(it::getBoundsInScreen) }
         return suspendCancellableCoroutine { done ->
-            shown.ask(text, answers, control) { if (done.isActive) done.resume(it) }
+            shown.ask(text, answers, control) {
+                // The second tap of a double tap would land outside the bar.
+                lastTouchAt = SystemClock.uptimeMillis()
+                if (done.isActive) done.resume(it)
+            }
         }
     }
 
