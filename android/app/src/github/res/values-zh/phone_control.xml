@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="phone_control_label">手机控制</string>
-    <string name="phone_control_description">允许 Blorple 替你操作应用，仅在你启动的任务运行期间有效。它会读取屏幕上的控件、点按和输入文字。使用新应用之前，以及发送、发布或删除内容之前都会询问你，绝不会输入密码或付款。</string>
-</resources>

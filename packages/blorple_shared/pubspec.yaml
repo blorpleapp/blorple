@@ -1,0 +1,17 @@
+name: blorple_shared
+description: What Blorple and Blorple Phone Control have in common.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  go_router: ^17.0.0
+  lucide_icons_flutter: ^4.0.5
+  path_drawing: ^1.0.1
+
+dev_dependencies:
+  flutter_lints: ^5.0.0

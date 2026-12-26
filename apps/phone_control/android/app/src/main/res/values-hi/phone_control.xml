@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_control_label">फ़ोन कंट्रोल</string>
+    <string name="phone_control_description">Blorple को आपकी ओर से ऐप इस्तेमाल करने देता है, सिर्फ़ तब तक जब तक आपका शुरू किया काम चल रहा हो। यह स्क्रीन के कंट्रोल पढ़ता है, टैप करता है और टाइप करता है। नया ऐप इस्तेमाल करने से पहले और कुछ भेजने, पोस्ट करने या मिटाने से पहले यह पूछता है। यह कभी पासवर्ड टाइप नहीं करता और भुगतान नहीं करता।</string>
+    <string name="voice_listening">मैं सुन रहा हूं</string>
+    <string name="voice_unlock">फ़ोन अनलॉक करें, फिर मैं आगे बढ़ूंगा।</string>
+    <string name="voice_done">हो गया</string>
+    <string name="voice_none">आवाज़ पहचानी नहीं जा सकी। फिर कोशिश करें।</string>
+    <string name="voice_say">“%1$s” बोलें</string>
+    <string name="voice_off">बंद करें</string>
+</resources>

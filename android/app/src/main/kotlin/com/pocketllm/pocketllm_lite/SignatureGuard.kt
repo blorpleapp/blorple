@@ -54,17 +54,20 @@ object SignatureGuard {
         }
     }
 
-    private fun certificates(context: Context): List<String> {
+    fun certificates(
+        context: Context,
+        packageName: String = context.packageName,
+    ): List<String> {
         val manager = context.packageManager
         val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val info = manager.getPackageInfo(
-                context.packageName,
+                packageName,
                 PackageManager.GET_SIGNING_CERTIFICATES,
             ).signingInfo ?: return emptyList()
             if (info.hasMultipleSigners()) info.apkContentsSigners else info.signingCertificateHistory
         } else {
             @Suppress("DEPRECATION")
-            manager.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES).signatures
+            manager.getPackageInfo(packageName, PackageManager.GET_SIGNATURES).signatures
         } ?: return emptyList()
         val digest = MessageDigest.getInstance("SHA-256")
         return signatures.map { signature ->

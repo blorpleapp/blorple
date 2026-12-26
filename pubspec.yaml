@@ -11,6 +11,8 @@ dependencies:
   flutter:
     sdk: flutter
 
+  blorple_shared:
+    path: packages/blorple_shared
   cupertino_icons: ^1.0.8
   ota_update: ^7.0.2
   flutter_riverpod: ^3.3.1

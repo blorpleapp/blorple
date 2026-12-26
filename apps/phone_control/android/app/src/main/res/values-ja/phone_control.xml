@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_control_label">スマホ操作</string>
+    <string name="phone_control_description">あなたが始めたタスクの実行中だけ、Blorple が代わりにアプリを操作します。画面の項目を読み取り、タップや入力をします。新しいアプリを使う前と、送信・投稿・削除の前に確認し、パスワードの入力や支払いはしません。</string>
+    <string name="voice_listening">聞いています</string>
+    <string name="voice_unlock">ロックを解除すると続けます。</string>
+    <string name="voice_done">完了</string>
+    <string name="voice_none">音声認識できませんでした。もう一度お試しください。</string>
+    <string name="voice_say">「%1$s」と話しかけてください</string>
+    <string name="voice_off">オフにする</string>
+</resources>

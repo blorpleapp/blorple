@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'generation_pipeline.dart';
+import 'inference_error_messages.dart';
 import 'inference_service.dart';
 import 'openai_server_web_ui.dart';
 
@@ -173,6 +174,35 @@ class OpenAiServerLog {
   });
 }
 
+/// A model with what a client needs to describe it to the user.
+class ServedModel extends LLMModel {
+  const ServedModel({
+    required super.id,
+    required super.name,
+    required super.backend,
+    super.supportsVision,
+    required this.provider,
+    required this.engine,
+    required this.leavesDevice,
+    this.selected = false,
+  });
+
+  final String provider;
+
+  /// `local`, `remote`, `chatgpt_plan` or `agent`.
+  final String engine;
+  final bool leavesDevice;
+
+  /// The model the chat uses.
+  final bool selected;
+}
+
+/// Answers a request in place of the shared pipeline's defaults.
+typedef ServerReply = Stream<ChatToken> Function(
+  ChatRequest request,
+  GenerationCancellationToken cancel,
+);
+
 class OpenAiServerService {
   static const _keyStorageName = 'openai_server_api_key_v1';
   static const _maxBodyBytes = 4 * 1024 * 1024;
@@ -181,11 +211,15 @@ class OpenAiServerService {
   final GenerationPipeline _pipeline;
   final Future<List<LLMModel>> Function() _listModels;
   final Future<List<double>> Function(String text, String modelId) _embed;
+  final ServerReply? _reply;
   final FlutterSecureStorage _secureStorage;
   final bool Function() _isStrictOffline;
   final List<HttpServer> _servers = [];
   OpenAiServerConfig _config = const OpenAiServerConfig();
   String? _activeApiKey;
+
+  /// Keys of single apps, kept in memory only.
+  final Map<String, String> _appKeys = {};
   final List<OpenAiServerLog> _logs = [];
   int _activeRequests = 0;
   final Map<String, List<DateTime>> _requestTimes = {};
@@ -195,11 +229,13 @@ class OpenAiServerService {
     required Future<List<LLMModel>> Function() listModels,
     required Future<List<double>> Function(String text, String modelId) embed,
     required bool Function() isStrictOffline,
+    ServerReply? reply,
     FlutterSecureStorage? secureStorage,
   })  : _pipeline = pipeline,
         _isStrictOffline = isStrictOffline,
         _listModels = listModels,
         _embed = embed,
+        _reply = reply,
         _secureStorage = secureStorage ?? const FlutterSecureStorage();
 
   bool get isRunning => _servers.isNotEmpty;
@@ -207,6 +243,11 @@ class OpenAiServerService {
   String? get activeApiKey => _activeApiKey;
   List<OpenAiServerLog> get logs => List.unmodifiable(_logs);
   int? get boundPort => _servers.isEmpty ? null : _servers.first.port;
+
+  /// A new key for [app]; the one it had stops working.
+  String issueAppKey(String app) => _appKeys[app] = generateApiKey();
+
+  void revokeAppKey(String app) => _appKeys.remove(app);
 
   /// True when the loopback IPv6 listener (`[::1]`) is also running, so
   /// clients that resolve `localhost` to `::1` can connect.
@@ -236,7 +277,7 @@ class OpenAiServerService {
     } else {
       _activeApiKey = await _secureStorage.read(key: _keyStorageName);
       if (_activeApiKey == null || _activeApiKey!.isEmpty) {
-        _activeApiKey = _generateApiKey();
+        _activeApiKey = generateApiKey();
         await _secureStorage.write(key: _keyStorageName, value: _activeApiKey);
       }
     }
@@ -428,13 +469,22 @@ class OpenAiServerService {
         status = HttpStatus.ok;
         await _json(request.response, status, {
           'object': 'list',
-          'data': models
-              .map((model) => {
-                    'id': model.id,
-                    'object': 'model',
-                    'owned_by': model.backend.name,
-                  })
-              .toList(growable: false),
+          'data': [
+            for (final model in models)
+              {
+                'id': model.id,
+                'object': 'model',
+                'owned_by': model.backend.name,
+                if (model is ServedModel) ...{
+                  'name': model.name,
+                  'provider': model.provider,
+                  'engine': model.engine,
+                  'vision': model.supportsVision,
+                  'leaves_device': model.leavesDevice,
+                  'selected': model.selected,
+                },
+              },
+          ],
         });
       } else if (request.method == 'POST' &&
           request.uri.path == '/v1/chat/completions') {
@@ -496,18 +546,12 @@ class OpenAiServerService {
     final messages = rawMessages.map((item) {
       final map = Map<String, dynamic>.from(item as Map);
       final role = map['role'];
-      final content = map['content'];
       if (role is! String ||
-          !{'system', 'user', 'assistant', 'tool'}.contains(role) ||
-          content is! String) {
-        throw const FormatException(
-          'Each message requires a valid role and string content.',
-        );
+          !{'system', 'user', 'assistant', 'tool'}.contains(role)) {
+        throw const FormatException('Each message requires a valid role.');
       }
-      return ChatRequestMessage(
-        role: role,
-        content: content,
-      );
+      final (content, images) = _content(map['content']);
+      return ChatRequestMessage(role: role, content: content, images: images);
     }).toList(growable: false);
     // `max_completion_tokens` is OpenAI's newer name for the same limit.
     final maxTokens =
@@ -520,6 +564,12 @@ class OpenAiServerService {
       temperature: (body['temperature'] as num?)?.toDouble() ?? 0.7,
       topP: (body['top_p'] as num?)?.toDouble() ?? 0.9,
       maxTokens: maxTokens,
+      enableThinking: body['reasoning_effort'] != 'none',
+      responseFormat: switch (body['response_format']) {
+        final Map format when format['type'] == 'json_schema' =>
+          Map<String, dynamic>.from(format),
+        _ => null,
+      },
     );
     final created = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final id = 'chatcmpl-${DateTime.now().microsecondsSinceEpoch}';
@@ -543,17 +593,20 @@ class OpenAiServerService {
         await _inTurn(() async {
           cancellation.throwIfCancelled();
           final source = _withIdleTimeout(
-            _pipeline.stream(
-              generation,
-              options: GenerationOptions(
-                cancellationToken: cancellation,
-                onMetrics: (value) => metrics = value,
-              ),
-            ),
+            _reply?.call(generation, cancellation) ??
+                _pipeline.stream(
+                  generation,
+                  options: GenerationOptions(
+                    cancellationToken: cancellation,
+                    onMetrics: (value) => metrics = value,
+                  ),
+                ),
             _config.requestTimeout,
             onTimeout: cancellation.cancel,
           );
           await for (final token in source) {
+            // Thoughts are not part of the answer a connected app asked for.
+            if (_reply != null && token.isThinking) continue;
             request.response.write('data: ${jsonEncode({
                   'id': id,
                   'object': 'chat.completion.chunk',
@@ -577,7 +630,10 @@ class OpenAiServerService {
         if (!cancellation.isCancelled || error is TimeoutException) {
           request.response.write('data: ${jsonEncode({
                 'error': {
-                  'message': error.toString(),
+                  // A connected app shows this to the user as it is.
+                  'message': _reply == null
+                      ? error.toString()
+                      : friendlyInferenceError(error),
                   'type': error is TimeoutException
                       ? 'timeout'
                       : 'generation_error',
@@ -617,6 +673,9 @@ class OpenAiServerService {
       await request.response.close();
       return failed ? HttpStatus.internalServerError : HttpStatus.ok;
     }
+    if (_reply != null) {
+      throw const FormatException('Set stream to true.');
+    }
     final GenerationResult result;
     final cancellation = GenerationCancellationToken();
     try {
@@ -653,6 +712,33 @@ class OpenAiServerService {
     });
     return HttpStatus.ok;
   }
+
+  /// The text and pictures of a message: a string, or OpenAI's list of parts.
+  /// Pictures must be sent along; an address is never fetched.
+  static (String, List<String>?) _content(Object? content) {
+    if (content is String) return (content, null);
+    if (content is! List) {
+      throw const FormatException('Each message requires content.');
+    }
+    final text = <String>[];
+    final images = <String>[];
+    for (final part in content) {
+      switch (part) {
+        case {'type': 'text', 'text': final String value}:
+          text.add(value);
+        case {'type': 'image_url', 'image_url': {'url': final String url}}
+            when _imageData.hasMatch(url):
+          images.add(url.substring(url.indexOf(',') + 1));
+        default:
+          throw const FormatException(
+            'Content parts must be text or a base64 image_url.',
+          );
+      }
+    }
+    return (text.join('\n'), images.isEmpty ? null : images);
+  }
+
+  static final _imageData = RegExp(r'^data:image/[a-z]+;base64,');
 
   static Map<String, int> _usage(InferenceMetrics metrics) => {
         'prompt_tokens': metrics.promptTokens,
@@ -822,11 +908,18 @@ class OpenAiServerService {
   }
 
   bool _isAuthorized(String? header) {
-    final key = _activeApiKey;
-    if (key == null || header == null) return false;
-    final expected = utf8.encode('Bearer $key');
-    final actual = utf8.encode(header);
-    // Compare every byte so response timing does not reveal a key prefix.
+    if (header == null) return false;
+    var known = false;
+    for (final key in [_activeApiKey, ..._appKeys.values]) {
+      if (key != null && _sameBytes('Bearer $key', header)) known = true;
+    }
+    return known;
+  }
+
+  /// Compares every byte so response timing does not reveal a key prefix.
+  static bool _sameBytes(String wanted, String given) {
+    final expected = utf8.encode(wanted);
+    final actual = utf8.encode(given);
     var diff = expected.length ^ actual.length;
     for (var i = 0; i < expected.length; i++) {
       diff |= expected[i] ^ (i < actual.length ? actual[i] : 0);
@@ -870,7 +963,7 @@ class OpenAiServerService {
     if (_logs.length > 100) _logs.removeLast();
   }
 
-  String _generateApiKey() {
+  static String generateApiKey() {
     final bytes = List<int>.generate(32, (_) => Random.secure().nextInt(256));
     return 'pk-pllm-${base64UrlEncode(bytes).replaceAll('=', '')}';
   }

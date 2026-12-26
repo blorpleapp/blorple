@@ -51,7 +51,8 @@ async function main() {
     });
     if (!response.ok) throw new Error(`GitHub API ${response.status}`);
     const releases = (await response.json())
-      .filter((release) => !release.draft)
+      // The Phone Control app has one release of its own under this tag.
+      .filter((release) => !release.draft && release.tag_name !== 'phone-control')
       .map(slim);
     if (!releases.length) throw new Error('No releases returned');
     const snapshot = { fetchedAt: new Date().toISOString(), releases };

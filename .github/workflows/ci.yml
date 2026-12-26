@@ -34,6 +34,19 @@ jobs:
       - run: flutter test
       - name: The Google Play build has no updater
         run: flutter test --dart-define=STORE=play test/play_build_test.dart
+      - uses: actions/setup-java@v4
+        with:
+          # Gradle 8.12 does not run on the Java 25 the runner comes with.
+          distribution: temurin
+          java-version: 17
+      - name: Phone Control app
+        working-directory: apps/phone_control
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --config-only --debug
+          cd android && ./gradlew :app:testDebugUnitTest
 
   web:
     runs-on: ubuntu-latest

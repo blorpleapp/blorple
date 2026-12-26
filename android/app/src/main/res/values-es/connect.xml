@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">¿Permitir que %1$s use tus modelos?</string>
+    <string name="connect_message">Podrá preguntar a los modelos que configuraste en Blorple, lo que puede gastar el crédito de tu proveedor. Nunca recibe tus claves ni tus chats. Puedes quitarla en Ajustes › Proveedores.\n\n%1$s</string>
+    <string name="connect_allow">Permitir</string>
+    <string name="connect_deny">No permitir</string>
+</resources>

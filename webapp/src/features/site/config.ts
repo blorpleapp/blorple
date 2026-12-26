@@ -17,7 +17,7 @@ export const SECURITY_URL = `${GITHUB_REPO}/blob/main/SECURITY.md`;
 export const KNOWN_LIMITATIONS_URL = `${GITHUB_REPO}/blob/main/docs/KNOWN_LIMITATIONS.md`;
 export const DEVICE_COMPAT_URL = `${GITHUB_REPO}/blob/main/docs/DEVICE_COMPATIBILITY.md`;
 export const RELEASES_URL = `${GITHUB_REPO}/releases`;
-export const SUPPORT_EMAIL = 'prashantc592114@gmail.com';
+export const SUPPORT_EMAIL = 'hello@blorple.app';
 
 /** Facts about the shipped Android app. Keep these in sync with pubspec.yaml. */
 export const APP_VERSION = '1.0.69';

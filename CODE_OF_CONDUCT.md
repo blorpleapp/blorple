@@ -14,7 +14,7 @@ with curiosity, patience, and respect.
 
 ## Reporting
 
-Report conduct concerns privately to **prashantc592114@gmail.com**. Include the
+Report conduct concerns privately to **hello@blorple.app**. Include the
 relevant link, what happened, and any context that can help review the report.
 Reports will be handled as privately as practical.
 

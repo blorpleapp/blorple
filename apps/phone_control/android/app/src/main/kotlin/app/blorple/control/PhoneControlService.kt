@@ -1,0 +1,793 @@
+package app.blorple.control
+
+import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
+import android.app.KeyguardManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Path
+import android.graphics.PointF
+import android.graphics.Rect
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.SystemClock
+import android.util.Base64
+import android.view.Display
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import app.blorple.shared.AppLauncher
+import io.flutter.plugin.common.MethodCall
+import java.io.ByteArrayOutputStream
+import kotlin.coroutines.resume
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+
+/**
+ * Reads the screen and acts on it for one task the user started.
+ *
+ * It does nothing between tasks. The limits here (apps it never touches, no
+ * passwords, no action on a screen that has changed) hold whatever the model or
+ * the Dart side asks for.
+ */
+class PhoneControlService : AccessibilityService() {
+    companion object {
+        @Volatile
+        var instance: PhoneControlService? = null
+            private set
+
+        private const val MAX_ELEMENTS = 110
+        private const val MAX_NODES = 2500
+        private const val MAX_LABEL = 160
+        private const val IMAGE_EDGE = 1024
+
+        /** How long the pointer takes to a control before it is touched. */
+        private const val MARK_MILLIS = Mascot.GLIDE_MILLIS + 40L
+        private const val SLOW_MARK_MILLIS = 1400L
+
+        /** Never acted on, whatever the caller sends. */
+        private val ALWAYS_BLOCKED = setOf(
+            "com.android.settings",
+            "com.android.permissioncontroller",
+            "com.google.android.permissioncontroller",
+            "com.android.credentialmanager",
+            // Google sign-in and payment sheets.
+            "com.google.android.gms",
+            "com.android.packageinstaller",
+            "com.google.android.packageinstaller",
+            "com.android.vending",
+            "com.android.systemui",
+            // Its answers would come back to the model as instructions.
+            "app.blorple.android",
+        )
+    }
+
+    private class Reading(
+        val id: Long,
+        val pkg: String,
+        val nodes: List<AccessibilityNodeInfo>,
+        val labels: List<String>,
+        val bounds: List<Rect>,
+    )
+
+    private var overlay: PhoneControlOverlay? = null
+
+    /** Still shows how the task before ended. */
+    private var ended: PhoneControlOverlay? = null
+    private var blocked: Set<String> = emptySet()
+    private var reading: Reading? = null
+    private var nextReading = 1L
+    private var markMillis = MARK_MILLIS
+    private var command: VoiceCommand? = null
+
+    /** A model works on a task, not only the wake word was said. */
+    private var working = false
+
+    @Volatile
+    private var lastEventAt = 0L
+
+    private val screenOff = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            command?.cancel()
+            PhoneControlHandler.dropTask("locked")
+            if (!working) endSession(null, ok = false)
+        }
+    }
+
+    override fun onServiceConnected() {
+        instance = this
+        listen(false)
+        registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        PhoneControlHandler.emit("connected")
+        WakeService.sync(this)
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        close()
+        return super.onUnbind(intent)
+    }
+
+    override fun onDestroy() {
+        close()
+        super.onDestroy()
+    }
+
+    private fun close() {
+        if (instance !== this) return
+        instance = null
+        try {
+            unregisterReceiver(screenOff)
+        } catch (_: IllegalArgumentException) {
+            // Not registered.
+        }
+        command?.cancel()
+        overlay?.remove()
+        overlay = null
+        ended?.remove()
+        working = false
+        reading = null
+        WakeService.sync(this)
+        BlorpleHold.release(this, "task")
+        PhoneControlHandler.emit("stopped", "off")
+    }
+
+    override fun onInterrupt() = Unit
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+            // The bar itself causes these too, so they say nothing about the app.
+            val keyboard = windows.firstOrNull {
+                it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD
+            }
+            overlay?.stayAbove(keyboard?.let { Rect().also(it::getBoundsInScreen).top })
+            return
+        }
+        if (event?.packageName != packageName) lastEventAt = SystemClock.elapsedRealtime()
+    }
+
+    /** Events are only wanted while a task runs, to know when a screen settles. */
+    private fun listen(active: Boolean) {
+        serviceInfo = serviceInfo?.apply {
+            eventTypes = if (active) {
+                AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
+                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED or
+                    AccessibilityEvent.TYPE_WINDOWS_CHANGED
+            } else {
+                0
+            }
+        }
+    }
+
+    // Session
+
+    fun beginSession(blocked: Set<String>, labels: Map<String, String>, slow: Boolean) {
+        this.blocked = blocked
+        markMillis = if (slow) SLOW_MARK_MILLIS else MARK_MILLIS
+        reading = null
+        command?.cancel()
+        overlay?.remove()
+        ended?.remove()
+        working = true
+        listen(true)
+        BlorpleHold.keep(this, "task")
+        overlay = PhoneControlOverlay(
+            this,
+            labels,
+            onStop = { PhoneControlHandler.emit("stopped", "button") },
+            onSaid = { PhoneControlHandler.emit("said", it) },
+            onPaused = { PhoneControlHandler.emit(if (it) "paused" else "resumed") },
+        ).also { it.show() }
+    }
+
+    /**
+     * The wake word was heard. False when there is nothing to do, so that
+     * listening goes on.
+     */
+    fun onWake(): Boolean {
+        if (command != null) return false
+        val locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
+        if (locked && !WakeStore(this).whenLocked) return false
+        // While it works, the words are an instruction for the task.
+        val task = overlay?.takeIf { working }
+        task?.pauseForVoice()
+        overlay?.takeIf { !working }?.remove()
+        ended?.remove()
+        // Android may have frozen it; it can wake up while the user speaks.
+        BlorpleHold.keep(this, "task")
+        val shown = task ?: PhoneControlOverlay(
+            this,
+            emptyMap(),
+            onStop = { command?.cancel() ?: giveUp() },
+            onSaid = {},
+            onPaused = {},
+        ).also {
+            overlay = it
+            it.show()
+        }
+        command = VoiceCommand(
+            this,
+            shown,
+            onTask = { said ->
+                heardAll()
+                if (task != null) {
+                    task.say(said)
+                } else {
+                    shown.begin(said)
+                    PhoneControlHandler.giveTask(this, said)
+                    // Nothing stays here if the task never begins.
+                    Handler(mainLooper).postDelayed({
+                        if (overlay === shown) giveUp()
+                    }, 45_000)
+                }
+            },
+            onEnd = { text, ok ->
+                heardAll()
+                when {
+                    task != null -> task.resumeAfterVoice()
+                    overlay === shown -> {
+                        overlay = null
+                        BlorpleHold.release(this, "task")
+                        leave(shown, text, ok, brief = true)
+                    }
+                }
+            },
+        ).also { it.start() }
+        return true
+    }
+
+    /** Takes a spoken task back that has not begun yet. */
+    private fun giveUp() {
+        PhoneControlHandler.dropTask("button")
+        endSession(null, ok = false)
+    }
+
+    private fun heardAll() {
+        command = null
+        WakeService.resting = false
+    }
+
+    fun endSession(text: String?, ok: Boolean) {
+        command?.cancel()
+        working = false
+        reading = null
+        listen(false)
+        BlorpleHold.release(this, "task")
+        val shown = overlay ?: return
+        overlay = null
+        leave(shown, text, ok)
+    }
+
+    private fun leave(shown: PhoneControlOverlay, text: String?, ok: Boolean, brief: Boolean = false) {
+        if (text.isNullOrBlank()) return shown.remove()
+        shown.finish(text, ok, brief)
+        ended = shown
+    }
+
+    fun showStatus(text: String) {
+        overlay?.status(text)
+    }
+
+    /** Shows a question the user answers in words. */
+    fun askInWords(text: String) {
+        overlay?.askInWords(text)
+    }
+
+    /**
+     * Waits for a tap on one of [answers]. Returns its index, or -1 if the task ended.
+     * The control the question is [about] is outlined and left uncovered.
+     */
+    suspend fun ask(text: String, answers: List<String>, about: Int?): Int {
+        val shown = overlay ?: return -1
+        val control = about?.let { reading?.nodes?.getOrNull(it) }
+            ?.takeIf { it.refresh() }
+            ?.let { Rect().also(it::getBoundsInScreen) }
+        return suspendCancellableCoroutine { done ->
+            shown.ask(text, answers, control) {
+                if (done.isActive) done.resume(it)
+            }
+        }
+    }
+
+    // Reading
+
+    suspend fun installedApps(): List<Map<String, String>> = withContext(Dispatchers.IO) {
+        AppLauncher.apps(this@PhoneControlService)
+    }
+
+    private fun labelOf(pkg: String): String = try {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+    } catch (_: PackageManager.NameNotFoundException) {
+        pkg
+    }
+
+    private fun homePackage(): String? = packageManager.resolveActivity(
+        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
+        PackageManager.MATCH_DEFAULT_ONLY,
+    )?.activityInfo?.packageName
+
+    private fun isBlocked(pkg: String) =
+        pkg == packageName || pkg in ALWAYS_BLOCKED || pkg in blocked
+
+    /**
+     * The window a touch would reach. Blorple's own bar and the keyboard are
+     * skipped; the lock screen and the notification shade count as a (blocked)
+     * app. While an app starts Android may have no window, for seconds on a slow
+     * phone.
+     */
+    private suspend fun frontRoot(): AccessibilityNodeInfo {
+        var closed = 0
+        repeat(53) {
+            val open = windows.filter {
+                it.type == AccessibilityWindowInfo.TYPE_APPLICATION && !it.isInPictureInPictureMode
+            }
+            val system = windows.firstOrNull {
+                it.type == AccessibilityWindowInfo.TYPE_SYSTEM && it.isActive
+            }
+            val front = system ?: open.firstOrNull { it.isFocused } ?: open.maxByOrNull { it.layer }
+            val root = front?.root
+            if (root?.packageName != null) return root
+            // Android shows a permission question to nobody but the user.
+            closed = if (front?.isFocused == true) closed + 1 else 0
+            if (closed > 20) throw PhoneControlException("PRIVATE", "Only the owner can use this screen.")
+            delay(150)
+        }
+        throw PhoneControlException("NO_SCREEN", "The screen cannot be read right now.")
+    }
+
+    /** True when every app on screen may be seen, also in split screen. */
+    private fun onlyAllowedAppsVisible() = windows
+        .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+        .all { window -> window.root?.packageName?.toString()?.let { !isBlocked(it) } == true }
+
+    suspend fun readScreen(withImage: Boolean, tries: Int = 6): Map<String, Any?> {
+        settle()
+        val root = try {
+            frontRoot()
+        } catch (e: PhoneControlException) {
+            if (e.code != "PRIVATE") throw e
+            reading = null
+            return mapOf("package" to "", "app" to "Android", "blocked" to true)
+        }
+        val pkg = root.packageName.toString()
+        val base = mapOf(
+            "package" to pkg,
+            "app" to labelOf(pkg),
+            "home" to (pkg == homePackage()),
+        )
+        // The contents of a blocked app, and the widgets on the home screen,
+        // never leave this method.
+        if (isBlocked(pkg) || pkg == homePackage()) {
+            reading = null
+            return base + mapOf(
+                "id" to 0L,
+                "blocked" to isBlocked(pkg),
+                "elements" to emptyList<Any>(),
+            )
+        }
+        val found = withContext(Dispatchers.Default) { collect(root) }
+        // A web page becomes readable only after it was asked for once.
+        if (tries > 0 && found.all { it.label.isEmpty() && it.hint.isEmpty() }) {
+            delay(400)
+            return readScreen(withImage, tries - 1)
+        }
+        val id = nextReading++
+        reading = Reading(
+            id,
+            pkg,
+            found.map { it.node },
+            found.map { it.label },
+            found.map { it.bounds },
+        )
+        val secret = found.any { it.password }
+        return base + mapOf(
+            "id" to id,
+            "blocked" to false,
+            "elements" to found.map { it.toMap() },
+            // A picture would show what the list leaves out.
+            "image" to if (withImage && !secret && onlyAllowedAppsVisible()) screenshot() else null,
+        )
+    }
+
+    private class Found(
+        val node: AccessibilityNodeInfo,
+        val label: String,
+        val hint: String,
+        val role: String,
+        val bounds: Rect,
+        val password: Boolean,
+    ) {
+        fun toMap(): Map<String, Any?> = mapOf(
+            "role" to role,
+            "label" to label,
+            "hint" to hint,
+            "name" to node.viewIdResourceName?.substringAfter(":id/")?.take(60),
+            "password" to password,
+            "checked" to if (node.isCheckable) node.isChecked else null,
+            "focused" to node.isFocused,
+            "selected" to node.isSelected,
+            "enabled" to node.isEnabled,
+        )
+    }
+
+    private fun collect(root: AccessibilityNodeInfo): List<Found> {
+        val out = ArrayList<Found>()
+        var seen = 0
+        fun walk(node: AccessibilityNodeInfo, around: Found?) {
+            if (seen++ > MAX_NODES || out.size >= MAX_ELEMENTS) return
+            // Some apps call a container invisible while what it holds is on
+            // screen, such as the name fields in Google Contacts.
+            val visible = node.isVisibleToUser
+            val control = visible &&
+                (node.isClickable || node.isCheckable || node.isEditable || node.isLongClickable)
+            // A spinner, unlike a bar that shows how far something is.
+            val loading = node.className == "android.widget.ProgressBar" && node.rangeInfo == null
+            val own = ownText(node).ifEmpty { if (loading) "Loading" else "" }
+            val role = when {
+                !visible -> null
+                node.isEditable -> "field"
+                node.isCheckable -> "switch"
+                control -> "button"
+                node.isScrollable -> "list"
+                own.isNotEmpty() && around == null -> "text"
+                else -> null
+            }
+            var inside = around
+            if (role != null) {
+                val bounds = Rect().also { node.getBoundsInScreen(it) }
+                if (bounds.width() > 1 && bounds.height() > 1) {
+                    val label = when {
+                        node.isPassword -> ""
+                        control && own.isEmpty() -> childText(node)
+                        else -> own
+                    }
+                    // A field that holds text often has its title next to it.
+                    val hint = node.hintText?.toString()?.trim().orEmpty().ifEmpty {
+                        if (role == "field" && own.isNotEmpty()) childText(node) else ""
+                    }
+                    val found = Found(
+                        node, label.take(MAX_LABEL), hint.take(MAX_LABEL), role, bounds, node.isPassword,
+                    )
+                    // A chip is often a button in a button of the same name.
+                    val again = around != null && label.isNotEmpty() &&
+                        around.role == role && around.label == found.label
+                    if (!again) out += found
+                    if (control) inside = found
+                }
+            }
+            for (i in 0 until node.childCount) {
+                node.getChild(i)?.let { walk(it, inside) }
+            }
+        }
+        walk(root, null)
+        return out
+    }
+
+    private fun ownText(node: AccessibilityNodeInfo): String {
+        if (node.isPassword) return ""
+        val text = node.text?.toString()?.trim().orEmpty()
+        return text.ifEmpty { node.contentDescription?.toString()?.trim().orEmpty() }
+    }
+
+    private fun childText(node: AccessibilityNodeInfo): String {
+        val parts = LinkedHashSet<String>()
+        fun walk(current: AccessibilityNodeInfo, depth: Int) {
+            for (i in 0 until current.childCount) {
+                val child = current.getChild(i) ?: continue
+                if (child.isPassword) continue
+                ownText(child).takeIf { it.isNotEmpty() }?.let(parts::add)
+                if (depth < 5 && parts.size < 6) walk(child, depth + 1)
+            }
+        }
+        walk(node, 0)
+        return parts.joinToString(", ")
+    }
+
+    private suspend fun screenshot(): String? {
+        // The model should see the app, not what is in front of it.
+        overlay?.hideForPicture(true)
+        delay(60)
+        val bitmap = suspendCancellableCoroutine<Bitmap?> { done ->
+            takeScreenshot(
+                Display.DEFAULT_DISPLAY,
+                mainExecutor,
+                object : TakeScreenshotCallback {
+                    override fun onSuccess(shot: ScreenshotResult) {
+                        val hardware = Bitmap.wrapHardwareBuffer(shot.hardwareBuffer, shot.colorSpace)
+                        val copy = hardware?.copy(Bitmap.Config.ARGB_8888, false)
+                        shot.hardwareBuffer.close()
+                        if (done.isActive) done.resume(copy)
+                    }
+
+                    override fun onFailure(errorCode: Int) {
+                        if (done.isActive) done.resume(null)
+                    }
+                },
+            )
+        }
+        overlay?.hideForPicture(false)
+        if (bitmap == null) return null
+        return withContext(Dispatchers.Default) {
+            val scale = IMAGE_EDGE.toFloat() / maxOf(bitmap.width, bitmap.height)
+            val small = Bitmap.createScaledBitmap(
+                bitmap,
+                (bitmap.width * scale).toInt().coerceAtLeast(1),
+                (bitmap.height * scale).toInt().coerceAtLeast(1),
+                true,
+            )
+            val bytes = ByteArrayOutputStream()
+            small.compress(Bitmap.CompressFormat.JPEG, 70, bytes)
+            Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
+        }
+    }
+
+    // Acting
+
+    /** Waits until the screen has been quiet for a moment, or for 2.5 seconds. */
+    private suspend fun settle() {
+        val start = SystemClock.elapsedRealtime()
+        while (SystemClock.elapsedRealtime() - start < 2500) {
+            if (SystemClock.elapsedRealtime() - lastEventAt > 300) return
+            delay(60)
+        }
+    }
+
+    private suspend fun requireAllowedFront(expected: String? = null): AccessibilityNodeInfo {
+        val root = frontRoot()
+        val pkg = root.packageName.toString()
+        if (isBlocked(pkg)) {
+            throw PhoneControlException("BLOCKED", "${labelOf(pkg)} is off limits.")
+        }
+        if (expected != null && pkg != expected) throw changed()
+        return root
+    }
+
+    private fun changed() =
+        PhoneControlException("CHANGED", "The screen changed. Look at it again.")
+
+    /** The control the caller means, if it is still where and what it was. */
+    private fun target(read: Reading, index: Int): AccessibilityNodeInfo {
+        val node = read.nodes.getOrNull(index)
+            ?: throw PhoneControlException("NO_ELEMENT", "There is no such control.")
+        if (!node.refresh() || !node.isVisibleToUser) throw changed()
+        val now = Rect().also { node.getBoundsInScreen(it) }
+        val label = ownText(node).ifEmpty { childText(node) }.take(MAX_LABEL)
+        val before = read.bounds[index]
+        val moved = kotlin.math.abs(now.centerX() - before.centerX()) > 40 ||
+            kotlin.math.abs(now.centerY() - before.centerY()) > 40
+        if (moved || (!node.isPassword && !node.isEditable && label != read.labels[index])) {
+            throw changed()
+        }
+        return node
+    }
+
+    /** Pause and Stop hold back even a step that has already begun. */
+    private fun requireRunning() {
+        val shown = overlay?.takeIf { working }
+            ?: throw PhoneControlException("ENDED", "The task has ended.")
+        if (shown.halted) throw PhoneControlException("PAUSED", "The owner took over.")
+    }
+
+    suspend fun act(call: MethodCall): Any {
+        requireRunning()
+        when (call.argument<String>("type")) {
+            "open" -> return open(
+                call.argument<String>("package").orEmpty(),
+                call.argument<String>("search").orEmpty(),
+            )
+            "home" -> {
+                global(GLOBAL_ACTION_HOME)
+                return true
+            }
+            "back" -> {
+                // Back is how a task leaves a screen it may not touch.
+                global(GLOBAL_ACTION_BACK)
+                return true
+            }
+        }
+        val read = reading ?: throw changed()
+        if (call.argument<Number>("screen")?.toLong() != read.id) throw changed()
+        requireAllowedFront(read.pkg)
+        val index = call.argument<Int>("element")
+        when (call.argument<String>("type")) {
+            "tap" -> tap(target(read, index ?: -1), long = false)
+            "hold" -> tap(target(read, index ?: -1), long = true)
+            "type" -> type(
+                target(read, index ?: -1),
+                call.argument<String>("text").orEmpty(),
+                call.argument<Boolean>("submit") == true,
+            )
+            "scroll" -> scroll(
+                index?.let { target(read, it) },
+                call.argument<String>("direction") ?: "down",
+            )
+            else -> throw PhoneControlException("UNKNOWN", "Unknown action.")
+        }
+        lastEventAt = SystemClock.elapsedRealtime()
+        return true
+    }
+
+    private suspend fun open(pkg: String, search: String): String {
+        if (isBlocked(pkg)) throw PhoneControlException("BLOCKED", "${labelOf(pkg)} is off limits.")
+        val outcome = AppLauncher.open(this, pkg, search)
+        if (outcome == "none") throw PhoneControlException("NO_APP", "That app cannot be opened.")
+        waitForFront(pkg)
+        lastEventAt = SystemClock.elapsedRealtime()
+        return outcome
+    }
+
+    /** An app can take seconds to start; read before that, the old one is still in front. */
+    private suspend fun waitForFront(pkg: String) {
+        repeat(40) {
+            val front = windows.firstOrNull {
+                it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused
+            }
+            if (front?.root?.packageName == pkg) return
+            delay(150)
+        }
+    }
+
+    private fun global(action: Int) {
+        if (!performGlobalAction(action)) {
+            throw PhoneControlException("FAILED", "Android refused that action.")
+        }
+        lastEventAt = SystemClock.elapsedRealtime()
+    }
+
+    /** Outlines a control long enough to be seen before it is touched. */
+    private suspend fun point(at: Rect) {
+        overlay?.makeRoomFor(at)
+        overlay?.mark(at, markMillis + 350)
+        delay(markMillis)
+        requireRunning()
+    }
+
+    private var lastTap: Rect? = null
+
+    private suspend fun tap(node: AccessibilityNodeInfo, long: Boolean) {
+        val at = Rect().also { node.getBoundsInScreen(it) }
+        val page = generateSequence(node) { it.parent }
+            .firstOrNull { it.className == "android.webkit.WebView" }
+        // A link can reach below the visible part of its page.
+        if (page != null) at.intersect(Rect().also { page.getBoundsInScreen(it) })
+        point(at)
+        // Web pages, and a few apps, take a click like this and do nothing. A
+        // real touch works there, and for whatever did not react before.
+        val needsTouch = page != null || at == lastTap
+        lastTap = at
+        val owner = generateSequence(node) { it.parent }.take(4)
+            .firstOrNull { if (long) it.isLongClickable else it.isClickable }
+        val action = if (long) {
+            AccessibilityNodeInfo.ACTION_LONG_CLICK
+        } else {
+            AccessibilityNodeInfo.ACTION_CLICK
+        }
+        overlay?.mascot?.tap(long)
+        if (!needsTouch && owner?.performAction(action) == true) return
+        val x = at.centerX().toFloat()
+        val y = at.centerY().toFloat()
+        gesture(Path().apply { moveTo(x, y) }, if (long) 650 else 60, at.centerX(), at.centerY())
+    }
+
+    private suspend fun type(node: AccessibilityNodeInfo, text: String, submit: Boolean) {
+        if (node.isPassword) {
+            throw PhoneControlException("PASSWORD", "Passwords are for the user to type.")
+        }
+        if (!node.isEditable) throw PhoneControlException("NO_FIELD", "That is not a text field.")
+        val at = Rect().also { node.getBoundsInScreen(it) }
+        point(at)
+        overlay?.mascot?.tap()
+        node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+        node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        delay(250)
+        requireRunning()
+        // Tapping a search box may open another one that takes the text.
+        val field = findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+            ?.takeIf { it.isEditable && it.packageName == node.packageName } ?: node
+        if (field.isPassword) {
+            throw PhoneControlException("PASSWORD", "Passwords are for the user to type.")
+        }
+        val value = Bundle().apply {
+            putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
+        }
+        if (!field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, value)) {
+            throw PhoneControlException("NO_FIELD", "This field does not take text.")
+        }
+        if (!submit) return
+        delay(150)
+        requireRunning()
+        if (!field.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)) {
+            throw PhoneControlException("NO_ENTER", "The text is there, but Enter did not work.")
+        }
+    }
+
+    private suspend fun scroll(list: AccessibilityNodeInfo?, direction: String) {
+        val forward = direction == "down" || direction == "right"
+        if (list != null && list.isScrollable) {
+            val action = if (forward) {
+                AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+            } else {
+                AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+            }
+            val at = Rect().also { list.getBoundsInScreen(it) }
+            // The finger goes the other way than the list.
+            val along = if (forward) -.25f else .25f
+            val sideways = direction == "left" || direction == "right"
+            val dx = if (sideways) at.width() * along else 0f
+            val dy = if (sideways) 0f else at.height() * along
+            overlay?.mascot?.swipe(
+                at.exactCenterX() - dx, at.exactCenterY() - dy,
+                at.exactCenterX() + dx, at.exactCenterY() + dy,
+            )
+            if (list.performAction(action)) return
+            throw PhoneControlException("END", "It does not scroll further that way.")
+        }
+        val w = resources.displayMetrics.widthPixels.toFloat()
+        val h = resources.displayMetrics.heightPixels.toFloat()
+        val (from, to) = when (direction) {
+            "up" -> PointF(w / 2, h * .35f) to PointF(w / 2, h * .75f)
+            "left" -> PointF(w * .2f, h / 2) to PointF(w * .8f, h / 2)
+            "right" -> PointF(w * .8f, h / 2) to PointF(w * .2f, h / 2)
+            else -> PointF(w / 2, h * .75f) to PointF(w / 2, h * .35f)
+        }
+        overlay?.mascot?.swipe(from.x, from.y, to.x, to.y)
+        val path = Path().apply {
+            moveTo(from.x, from.y)
+            lineTo(to.x, to.y)
+        }
+        gesture(path, 320, (w / 2).toInt(), (h / 2).toInt())
+    }
+
+    private suspend fun gesture(path: Path, millis: Long, x: Int, y: Int) {
+        // A touch must never land on Blorple's own bar (it could press Allow),
+        // nor on a keyboard or system window above the app.
+        val spot = Rect(x, y, x + 1, y + 1)
+        overlay?.makeRoomFor(spot)
+        overlay?.letThrough(true)
+        try {
+            delay(80)
+            touch(path, millis, x, y, spot)
+        } finally {
+            overlay?.letThrough(false)
+        }
+    }
+
+    private suspend fun touch(path: Path, millis: Long, x: Int, y: Int, spot: Rect) {
+        requireRunning()
+        val covered = windows.any {
+            val over = Rect().also(it::getBoundsInScreen)
+            over.contains(x, y) && (
+                it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD ||
+                    it.type == AccessibilityWindowInfo.TYPE_SYSTEM
+                )
+        }
+        if (covered || overlay?.covers(spot) == true) {
+            throw PhoneControlException("COVERED", "Something is in front of that.")
+        }
+        val ok = suspendCancellableCoroutine<Boolean> { done ->
+            val sent = dispatchGesture(
+                GestureDescription.Builder()
+                    .addStroke(GestureDescription.StrokeDescription(path, 0, millis))
+                    .build(),
+                object : GestureResultCallback() {
+                    override fun onCompleted(description: GestureDescription?) {
+                        if (done.isActive) done.resume(true)
+                    }
+
+                    override fun onCancelled(description: GestureDescription?) {
+                        if (done.isActive) done.resume(false)
+                    }
+                },
+                null,
+            )
+            if (!sent && done.isActive) done.resume(false)
+        }
+        if (!ok) throw PhoneControlException("FAILED", "The touch was interrupted.")
+    }
+}

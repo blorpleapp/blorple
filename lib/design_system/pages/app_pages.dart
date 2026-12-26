@@ -82,12 +82,6 @@ const appPages = <AppPageInfo>[
     summary: 'Scheduled local checks and foreground persona summaries.',
   ),
   AppPageInfo(
-    title: 'Phone control',
-    route: '/phone-control',
-    group: 'Chat',
-    summary: 'Give a task to do in other apps. Not in the Google Play build.',
-  ),
-  AppPageInfo(
     title: 'Share to Blorple',
     route: '/share',
     group: 'Chat',

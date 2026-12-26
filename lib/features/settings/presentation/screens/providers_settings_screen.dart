@@ -26,6 +26,7 @@ import '../../../code/domain/code_models.dart';
 import '../../../model_browser/presentation/widgets/company_logo_badge.dart';
 import '../../../code/presentation/widgets/device_setup_sheet.dart';
 import '../../../code/providers/code_providers.dart';
+import '../../../connected_apps/connected_apps_provider.dart';
 import '../widgets/model_settings_dialog.dart';
 import '../widgets/connect_device_sheet.dart';
 
@@ -737,6 +738,8 @@ class _ProvidersSettingsScreenState
     }
 
     final localApiServer = ref.watch(openAiServerServiceProvider);
+    final connectedApps =
+        ref.watch(connectedAppsProvider).asData?.value ?? const [];
 
     final connectedCount = (chatGptSignedIn ? 1 : 0) +
         (ollamaConnected ? 1 : 0) +
@@ -1071,6 +1074,33 @@ class _ProvidersSettingsScreenState
           // ── Local OpenAI-compatible API Server (moved from Privacy & Network) ──
           _SectionHeading(title: l10n.settingsProvidersLocalApiSection),
           _buildLocalApiCard(context, localApiServer, toggleStyle),
+          if (connectedApps.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            _SectionHeading(title: l10n.connectedApps),
+            GlassPanel(
+              radius: 26,
+              density: GlassDensity.regular,
+              shadow: true,
+              child: Material(
+                type: MaterialType.transparency,
+                child: Column(
+                  children: [
+                    for (final app in connectedApps)
+                      ListTile(
+                        title: Text(app.label),
+                        trailing: AppIconButton(
+                          icon: AppIcons.close,
+                          tooltip: l10n.connectedAppRemove(app.label),
+                          onPressed: () => ref
+                              .read(connectedAppsProvider.notifier)
+                              .remove(app.package),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       )),
     );

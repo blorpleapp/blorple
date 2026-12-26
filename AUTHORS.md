@@ -4,7 +4,7 @@
 
 - **Prashant C** ([@Mr-Dark-debug](https://github.com/Mr-Dark-debug))  
   Creator, architecture, Android/Flutter application, design system, and website maintainer.  
-  Contact: `prashantc592114@gmail.com`
+  Contact: `hello@blorple.app`
 
 ## Organization & Contributors
 

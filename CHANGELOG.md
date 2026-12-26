@@ -18,7 +18,9 @@ We use a specific versioning pattern:
 ## [Unreleased]
 
 ### Added
-- **Phone control** (not in the Google Play app). Give Blorple a task and it uses the apps on your phone with any model you have in chat. It asks before it uses a new app and before it sends, posts, calls or deletes, never types passwords or pays, and stops when you tap Stop. Say the task or type it, let it read its steps aloud, or slow it down so you can follow. See `docs/PHONE_CONTROL.md`.
+- **Connected apps.** Another app on the phone can use the models you set up in Blorple after you allow it. It gets the model's answers and nothing else: no chats, files or keys. Remove it in Settings > Providers.
+- **Phone Control, a separate app from GitHub.** Give it a task and it uses the apps on your phone with any model you have in Blorple. It asks before it uses a new app and before it sends, posts, calls or deletes, never types passwords or pays, and stays out of banking apps and the phone app. While it works, a glow moves around the screen, a small pointer shows every tap, and your touches are held back. Pause it to use the phone yourself and hand it back, or stop it with one tap. See `docs/PHONE_CONTROL.md`.
+- **"Hello Blorple" in Phone Control.** Teach it your voice and a name of your choice, then wake it from across the room. Timers, alarms, the time, battery, flashlight, volume and music work at once, also with the phone locked. For anything else it asks you to unlock first.
 - **Open an app from chat.** Ask Blorple to open an app or look something up in it ("open YouTube and play Katy Perry"). It asks first, then opens the app on the results. Apps that take no searches from other apps just open. Turn it on when the chat offers it, or in Settings.
 
 ## [1.0.69]

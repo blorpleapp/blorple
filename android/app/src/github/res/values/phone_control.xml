@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="phone_control_label">Phone control</string>
-    <string name="phone_control_description">Lets Blorple use apps for you, only while a task you started is running. It reads the controls on the screen, taps and types. It asks before it uses a new app and before it sends, posts or deletes anything, and never types passwords or pays.</string>
-</resources>

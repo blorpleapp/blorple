@@ -3,15 +3,14 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pocketllm_lite/core/build_config.dart';
 import 'package:pocketllm_lite/core/constants/legal_constants.dart';
 import 'package:pocketllm_lite/core/providers.dart';
-import 'package:pocketllm_lite/core/router.dart';
 import 'package:pocketllm_lite/core/theme/app_theme.dart';
 import 'package:pocketllm_lite/features/error_log/presentation/report_bug_sheet.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/settings_category_screens.dart';
+import 'package:pocketllm_lite/features/settings/settings_screen.dart';
 import 'package:pocketllm_lite/l10n/app_localizations.dart';
 import 'package:pocketllm_lite/services/network_policy_service.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
@@ -119,27 +118,35 @@ void main() {
     expect(result.error, isNull);
   }, skip: updater);
 
-  test('phone control exists only outside Google Play', () {
-    final container = ProviderContainer(
-      overrides: [storageServiceProvider.overrideWithValue(_Storage())],
+  testWidgets('the Phone Control app is offered only outside Google Play',
+      (tester) async {
+    tester.view.physicalSize = const Size(400, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [storageServiceProvider.overrideWithValue(_Storage())],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.lightTheme,
+          home: const SettingsScreen(),
+        ),
+      ),
     );
-    addTearDown(container.dispose);
-    final paths = [
-      for (final route in container.read(routerProvider).configuration.routes)
-        if (route is GoRoute) route.path,
-    ];
-    expect(paths.contains('/phone-control'), updater);
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Phone control'), shown);
   });
 
-  test('the Play sources hold no accessibility service', () {
+  test('no build of Blorple holds an accessibility service', () {
     final files = [
-      File('android/app/src/main/AndroidManifest.xml'),
-      ...Directory('android/app/src/play')
-          .listSync(recursive: true)
-          .whereType<File>(),
-      ...Directory('android/app/src/main/kotlin')
-          .listSync(recursive: true)
-          .whereType<File>(),
+      for (final folder in [
+        'android/app/src',
+        'packages/blorple_shared/kotlin'
+      ])
+        ...Directory(folder).listSync(recursive: true).whereType<File>().where(
+              (file) => file.path.endsWith('.kt') || file.path.endsWith('.xml'),
+            ),
     ];
     for (final file in files) {
       expect(

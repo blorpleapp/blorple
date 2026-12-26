@@ -178,6 +178,19 @@ final modelsProvider = FutureProvider<List<OllamaModel>>((ref) async {
   return connection.models;
 });
 
+/// Discovers the models again, also while no page is showing them. Without a
+/// listener of its own Riverpod would leave the list unfinished when something
+/// it depends on changes meanwhile, as it does while Blorple starts.
+Future<List<UnifiedModel>> readModelsAfresh(Ref ref) async {
+  ref.invalidate(unifiedModelsProvider);
+  final models = ref.container.listen(unifiedModelsProvider.future, (_, __) {});
+  try {
+    return await models.read();
+  } finally {
+    models.close();
+  }
+}
+
 final unifiedModelsProvider = FutureProvider<List<UnifiedModel>>((ref) async {
   final localState = ref.watch(modelManagerProvider);
   final preset = ref.watch(performancePresetProvider);

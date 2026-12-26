@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">%1$s にモデルの使用を許可しますか？</string>
+    <string name="connect_message">Blorple で設定したモデルに質問できます。プロバイダーのクレジットを使う場合があります。キーやチャットは渡されません。設定 › プロバイダーでいつでも解除できます。\n\n%1$s</string>
+    <string name="connect_allow">許可</string>
+    <string name="connect_deny">許可しない</string>
+</resources>
