@@ -426,7 +426,9 @@ class PhoneControlService : AccessibilityService() {
             val visible = node.isVisibleToUser
             val control = visible &&
                 (node.isClickable || node.isCheckable || node.isEditable || node.isLongClickable)
-            val own = ownText(node)
+            // A spinner, unlike a bar that shows how far something is.
+            val loading = node.className == "android.widget.ProgressBar" && node.rangeInfo == null
+            val own = ownText(node).ifEmpty { if (loading) "Loading" else "" }
             val role = when {
                 !visible -> null
                 node.isEditable -> "field"
