@@ -82,6 +82,8 @@ class PhoneScreen {
   /// Names this exact reading. Actions refer to it, so one planned on an old
   /// screen never lands on a new one.
   final int id;
+
+  /// Empty for a screen Android shows to the user only.
   final String package;
   final String app;
 

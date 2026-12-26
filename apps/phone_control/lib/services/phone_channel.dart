@@ -42,6 +42,9 @@ class PhoneException implements Exception {
 abstract interface class Phone {
   Stream<PhoneEvent> get events;
   Future<Map<String, String>> apps();
+
+  /// The app the user has for a kind of thing, such as `browser`.
+  Future<String?> usualApp(String kind);
   Future<void> begin({
     required Set<String> blocked,
     required Map<String, String> labels,
@@ -123,6 +126,9 @@ class PhoneChannel implements Phone {
         app['package']! as String: app['label']! as String,
     };
   }
+
+  @override
+  Future<String?> usualApp(String kind) => _call('usualApp', {'kind': kind});
 
   @override
   Future<void> begin({

@@ -54,6 +54,10 @@ class FakePhone implements Phone {
       };
 
   @override
+  Future<String?> usualApp(String kind) async =>
+      const {'messages': 'com.mail.two', 'browser': 'com.hidden'}[kind];
+
+  @override
   Future<void> begin({
     required Set<String> blocked,
     required Map<String, String> labels,
@@ -168,21 +172,20 @@ void main() {
     expect(phone.questions.single, contains('Your turn'));
   });
 
-  test('a permission sheet is for the user, then the task goes on', () async {
-    phone
-      ..screen = const PhoneScreen(
-        id: 1,
-        package: 'com.google.android.permissioncontroller',
-        app: 'Permissions',
-        blocked: true,
-      )
-      ..onAsk = () => phone.screen = clock;
-    final result =
-        await agentWith([act('{"do":"tap","on":0},$finish')]).run('x');
-    expect(phone.questions.single, contains('Your turn'));
-    expect(prompts.single, contains('App in front: Clock'));
-    expect(result.end, PhoneTaskEnd.done);
-  });
+  for (final package in ['', 'com.google.android.gms']) {
+    test('a sheet of "$package" is for the user, then it goes on', () async {
+      phone
+        ..screen = PhoneScreen.fromMap(
+          {'package': package, 'app': 'Android', 'blocked': true},
+        )
+        ..onAsk = () => phone.screen = clock;
+      final result =
+          await agentWith([act('{"do":"tap","on":0},$finish')]).run('x');
+      expect(phone.questions.single, contains('Your turn'));
+      expect(prompts.single, contains('App in front: Clock'));
+      expect(result.end, PhoneTaskEnd.done);
+    });
+  }
 
   test('the model sees nothing of an app the user did not allow', () async {
     access.clear();
@@ -214,6 +217,17 @@ void main() {
     ]).run('x');
     expect(phone.done, isEmpty);
     expect(phone.blocked, {'com.android.settings', 'com.mybank'});
+  });
+
+  test('the usual app of a kind is opened, if it is one of the apps', () async {
+    phone.answers.add(0);
+    await agentWith([
+      act('{"do":"open","text":"Messages"}'),
+      act('{"do":"open","text":"browser"}'),
+      act(finish),
+    ]).run('x');
+    expect(phone.done, ['open com.mail.two']);
+    expect(prompts.last, contains('no such app is installed'));
   });
 
   test('an app name must point to one app', () {

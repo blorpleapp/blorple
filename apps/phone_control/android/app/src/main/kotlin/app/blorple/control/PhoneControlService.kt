@@ -318,10 +318,12 @@ class PhoneControlService : AccessibilityService() {
     /**
      * The window a touch would reach. Blorple's own bar and the keyboard are
      * skipped; the lock screen and the notification shade count as a (blocked)
-     * app. Right after a switch Android may have no window for a moment.
+     * app. While an app starts Android may have no window, for seconds on a slow
+     * phone.
      */
     private suspend fun frontRoot(): AccessibilityNodeInfo {
-        repeat(12) {
+        var closed = 0
+        repeat(53) {
             val open = windows.filter {
                 it.type == AccessibilityWindowInfo.TYPE_APPLICATION && !it.isInPictureInPictureMode
             }
@@ -331,6 +333,9 @@ class PhoneControlService : AccessibilityService() {
             val front = system ?: open.firstOrNull { it.isFocused } ?: open.maxByOrNull { it.layer }
             val root = front?.root
             if (root?.packageName != null) return root
+            // Android shows a permission question to nobody but the user.
+            closed = if (front?.isFocused == true) closed + 1 else 0
+            if (closed > 20) throw PhoneControlException("PRIVATE", "Only the owner can use this screen.")
             delay(150)
         }
         throw PhoneControlException("NO_SCREEN", "The screen cannot be read right now.")
@@ -341,9 +346,15 @@ class PhoneControlService : AccessibilityService() {
         .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
         .all { window -> window.root?.packageName?.toString()?.let { !isBlocked(it) } == true }
 
-    suspend fun readScreen(withImage: Boolean): Map<String, Any?> {
+    suspend fun readScreen(withImage: Boolean, tries: Int = 6): Map<String, Any?> {
         settle()
-        val root = frontRoot()
+        val root = try {
+            frontRoot()
+        } catch (e: PhoneControlException) {
+            if (e.code != "PRIVATE") throw e
+            reading = null
+            return mapOf("package" to "", "app" to "Android", "blocked" to true)
+        }
         val pkg = root.packageName.toString()
         val base = mapOf(
             "package" to pkg,
@@ -361,6 +372,11 @@ class PhoneControlService : AccessibilityService() {
             )
         }
         val found = withContext(Dispatchers.Default) { collect(root) }
+        // A web page becomes readable only after it was asked for once.
+        if (tries > 0 && found.all { it.label.isEmpty() && it.hint.isEmpty() }) {
+            delay(400)
+            return readScreen(withImage, tries - 1)
+        }
         val id = nextReading++
         reading = Reading(
             id,
@@ -403,7 +419,7 @@ class PhoneControlService : AccessibilityService() {
     private fun collect(root: AccessibilityNodeInfo): List<Found> {
         val out = ArrayList<Found>()
         var seen = 0
-        fun walk(node: AccessibilityNodeInfo, insideControl: Boolean) {
+        fun walk(node: AccessibilityNodeInfo, around: Found?) {
             if (seen++ > MAX_NODES || out.size >= MAX_ELEMENTS) return
             // Some apps call a container invisible while what it holds is on
             // screen, such as the name fields in Google Contacts.
@@ -417,9 +433,10 @@ class PhoneControlService : AccessibilityService() {
                 node.isCheckable -> "switch"
                 control -> "button"
                 node.isScrollable -> "list"
-                own.isNotEmpty() && !insideControl -> "text"
+                own.isNotEmpty() && around == null -> "text"
                 else -> null
             }
+            var inside = around
             if (role != null) {
                 val bounds = Rect().also { node.getBoundsInScreen(it) }
                 if (bounds.width() > 1 && bounds.height() > 1) {
@@ -432,16 +449,21 @@ class PhoneControlService : AccessibilityService() {
                     val hint = node.hintText?.toString()?.trim().orEmpty().ifEmpty {
                         if (role == "field" && own.isNotEmpty()) childText(node) else ""
                     }
-                    out += Found(
+                    val found = Found(
                         node, label.take(MAX_LABEL), hint.take(MAX_LABEL), role, bounds, node.isPassword,
                     )
+                    // A chip is often a button in a button of the same name.
+                    val again = around != null && label.isNotEmpty() &&
+                        around.role == role && around.label == found.label
+                    if (!again) out += found
+                    if (control) inside = found
                 }
             }
             for (i in 0 until node.childCount) {
-                node.getChild(i)?.let { walk(it, insideControl || control) }
+                node.getChild(i)?.let { walk(it, inside) }
             }
         }
-        walk(root, false)
+        walk(root, null)
         return out
     }
 
@@ -624,9 +646,19 @@ class PhoneControlService : AccessibilityService() {
         requireRunning()
     }
 
+    private var lastTap: Rect? = null
+
     private suspend fun tap(node: AccessibilityNodeInfo, long: Boolean) {
         val at = Rect().also { node.getBoundsInScreen(it) }
+        val page = generateSequence(node) { it.parent }
+            .firstOrNull { it.className == "android.webkit.WebView" }
+        // A link can reach below the visible part of its page.
+        if (page != null) at.intersect(Rect().also { page.getBoundsInScreen(it) })
         point(at)
+        // Web pages, and a few apps, take a click like this and do nothing. A
+        // real touch works there, and for whatever did not react before.
+        val needsTouch = page != null || at == lastTap
+        lastTap = at
         val owner = generateSequence(node) { it.parent }.take(4)
             .firstOrNull { if (long) it.isLongClickable else it.isClickable }
         val action = if (long) {
@@ -635,7 +667,7 @@ class PhoneControlService : AccessibilityService() {
             AccessibilityNodeInfo.ACTION_CLICK
         }
         overlay?.mascot?.tap(long)
-        if (owner?.performAction(action) == true) return
+        if (!needsTouch && owner?.performAction(action) == true) return
         val x = at.centerX().toFloat()
         val y = at.centerY().toFloat()
         gesture(Path().apply { moveTo(x, y) }, if (long) 650 else 60, at.centerX(), at.centerY())

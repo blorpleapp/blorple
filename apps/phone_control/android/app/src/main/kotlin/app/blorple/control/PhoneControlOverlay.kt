@@ -594,6 +594,8 @@ class PhoneControlOverlay(
             // No choice stands out, unless there is only one.
             addAnswer(title, filled = choices.size == 1) { reply(index) }
         }
+        // With one answer the user does the step, and it would be in the way.
+        if (choices.size == 1) mascot.visibility = View.INVISIBLE
         if (about == null) return
         mark(about, 4000)
         // Only after this layout is the size of the question known.

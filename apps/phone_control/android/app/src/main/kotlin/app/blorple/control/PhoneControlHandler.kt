@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import android.util.Log
+import app.blorple.shared.AppLauncher
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -122,6 +123,7 @@ object PhoneControlHandler {
                 ok = call.argument<Boolean>("ok") == true,
             )
             "apps" -> service.installedApps()
+            "usualApp" -> AppLauncher.usual(service, call.argument<String>("kind").orEmpty())
             "read" -> service.readScreen(call.argument<Boolean>("image") == true)
             "act" -> service.act(call)
             "say" -> service.showStatus(call.argument<String>("text").orEmpty())

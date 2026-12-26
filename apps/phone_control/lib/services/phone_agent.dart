@@ -97,7 +97,7 @@ You control an Android phone for its owner. You get a task and the current scree
 {"say":"<what you do now, under 10 words, in the owner's language>","actions":[...]}
 
 Actions, at most 4, done in order:
-{"do":"open","text":"<app name>","search":"<optional: what to look for there>"} open an app by its name. Use "search" whenever the task looks something up in an app
+{"do":"open","text":"<app name>","search":"<optional: what to look for there>"} open an app by its name, or the usual one: browser, maps, music, messages, email, calendar, contacts, photos, calculator. Use "search" whenever the task looks something up in an app
 {"do":"tap","on":<number>} tap a control
 {"do":"hold","on":<number>} press and hold a control, only when a normal tap is not enough
 {"do":"type","on":<number>,"text":"<text>","enter":false} replace the text in a field; "enter":true also presses Enter
@@ -198,7 +198,8 @@ Rules:
       await _checkpoint();
       _takenOver = false;
       final screen = await _guarded(phone.read(image: sendImages));
-      final ownersStep = PhoneGuard.isOwnersStep(screen.package);
+      final ownersStep =
+          screen.package.isEmpty || PhoneGuard.isOwnersStep(screen.package);
       if (ownersStep && !handedOver) {
         handedOver = true;
         await _ask(l10n.phoneYourTurn(screen.app), [l10n.phoneContinue]);
@@ -414,8 +415,9 @@ Rules:
 
   Future<String?> _open(PhoneAction action) async {
     final name = action.text;
-    final package = findApp(name, _apps);
-    if (package == null) {
+    final package = findApp(name, _apps) ??
+        await _guarded(phone.usualApp(name.toLowerCase()));
+    if (package == null || !_apps.containsKey(package)) {
       final near = _apps.values
           .where((label) => appNameIsNear(label, name))
           .take(4)
