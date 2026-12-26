@@ -20,6 +20,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/local_model.dart';
 import '../../providers/model_manager_provider.dart';
 import '../chat/presentation/widgets/trace_style_sheet.dart';
+import '../connected_apps/phone_control_app.dart';
 import '../error_log/presentation/report_bug_sheet.dart';
 import '../profile/presentation/providers/profile_provider.dart';
 import 'presentation/screens/settings_category_screens.dart';
@@ -370,8 +371,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   if (!BuildConfig.isPlayBuild)
                     _SettingsArrowTile(
                       icon: LucideIcons.smartphone,
-                      title: l10n.phoneTitle,
-                      onTap: () => _open('/phone-control'),
+                      title: l10n.phoneControlTitle,
+                      onTap: () => openPhoneControl(context),
                     ),
                   _SettingsArrowTile(
                     icon: LucideIcons.plug,

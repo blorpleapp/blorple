@@ -23,7 +23,8 @@ concurrency:
 
 jobs:
   refresh:
-    if: github.repository == 'blorpleapp/blorple'
+    # The Phone Control app has one release of its own that the site does not list.
+    if: github.repository == 'blorpleapp/blorple' && github.event.release.tag_name != 'phone-control'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

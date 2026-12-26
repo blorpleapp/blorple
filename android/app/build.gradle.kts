@@ -112,23 +112,16 @@ android {
         }
     }
 
+    // Native code the phone control app uses as well.
+    sourceSets.getByName("main").kotlin.srcDir("../../packages/blorple_shared/kotlin")
+
     // Google Play build: `flutter build appbundle --release
     // --dart-define=STORE=play --android-project-arg=store=play`. Removes the
     // self-update install permission and its file provider, which Play does
     // not allow.
     if (isPlayBuild) {
         sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
-        sourceSets.getByName("main").kotlin.srcDir("src/play/kotlin")
     } else {
-        // Phone control uses the Accessibility API to act in other apps, which
-        // Play does not allow. Its code, service and text exist only here.
-        sourceSets.getByName("main").apply {
-            kotlin.srcDir("src/github/kotlin")
-            res.srcDir("src/github/res")
-        }
-        listOf("debug", "profile", "release").forEach {
-            sourceSets.getByName(it).manifest.srcFile("src/github/AndroidManifest.xml")
-        }
         // Store native libraries compressed in non-Play APKs (arm64 APK ~201 MB
         // -> ~85 MB download). Play builds stay unchanged because Play
         // compresses App Bundle downloads itself.

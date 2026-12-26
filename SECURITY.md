@@ -6,7 +6,7 @@ Security fixes target the latest published Blorple release. Older builds may not
 
 ## Report a vulnerability privately
 
-Do not open a public issue for an unpatched vulnerability. Email **prashantc592114@gmail.com** with:
+Do not open a public issue for an unpatched vulnerability. Email **hello@blorple.app** with:
 
 - the affected version and platform;
 - reproducible steps or a minimal proof of concept;

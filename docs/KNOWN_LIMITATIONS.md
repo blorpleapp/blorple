@@ -10,7 +10,7 @@ Applies to Blorple v1.0.69.
 - **Source chips** show the passages given to the model, not proof that the model used them.
 - **Accessibility**: automated checks cover touch areas, names, contrast and reading order on the main screens. No full TalkBack session on a phone has been done yet (`docs/ACCESSIBILITY.md`).
 - **Localization**: Settings and the main dialogs are translated into Spanish, Chinese, Japanese, Korean and Hindi. Some chat text is still English. Translations are machine-drafted and wait for review by native speakers (marked as such in the language picker).
-- **Phone control** (not in the Google Play app) recognises risky buttons and apps by their names, so an unusual name can slip through. Small models on the phone manage short tasks only. See `docs/PHONE_CONTROL.md`.
+- **Phone Control** (a separate app from GitHub) recognises risky buttons and apps by their names, so an unusual name can slip through. Small models on the phone manage short tasks only. See `docs/PHONE_CONTROL.md`.
 - **Voice replies**: voice quality and offline availability depend on the voice engine installed on the phone.
 - **Not built**: iOS app, Android Auto, Wear OS, naming the speakers in a transcript, chat sync between devices, F-Droid.
 - **Cloud Coding Agents & Sign in with ChatGPT (unit/integration tested, not yet run on a physical Android phone)**:

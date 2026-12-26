@@ -56,18 +56,18 @@ final agentEngineFactoryProvider = Provider<AgentEngineFactory>((ref) {
 final agentChatInferenceServiceProvider =
     Provider<AgentChatInferenceService>((ref) => _agentService(ref));
 
-/// The same agents for phone control: a session of their own, no tools, and
+/// The same agents for connected apps: a session of their own, no tools, and
 /// nothing recorded in the open chat.
-final phoneAgentInferenceProvider = Provider<AgentChatInferenceService>(
-  (ref) => _agentService(ref, forPhoneControl: true),
+final connectedAppsAgentProvider = Provider<AgentChatInferenceService>(
+  (ref) => _agentService(ref, forConnectedApps: true),
 );
 
 AgentChatInferenceService _agentService(
   Ref ref, {
-  bool forPhoneControl = false,
+  bool forConnectedApps = false,
 }) {
   final service = AgentChatInferenceService(
-    refuseTools: forPhoneControl,
+    refuseTools: forConnectedApps,
     resolveTarget: (kind) async {
       final strictOffline = ref.read(storageServiceProvider).getSetting(
                 AppConstants.strictOfflineModeKey,
@@ -122,7 +122,7 @@ AgentChatInferenceService _agentService(
         .defaultsFor(kind)
         .reasoningLevel,
     onAgentEvent: (device, kind, event) {
-      if (forPhoneControl) return;
+      if (forConnectedApps) return;
       final tasks = ref.read(agentCommandTasksProvider.notifier);
       switch (event) {
         case AgentUsageUpdated(:final usage):

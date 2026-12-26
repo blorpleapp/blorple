@@ -37,15 +37,6 @@ class LegalConstants {
 **Source:** https://github.com/blorpleapp/blorple  
 ''';
 
-  // Only the build from GitHub can use other apps.
-  static const String _phoneControl = BuildConfig.isPlayBuild
-      ? ''
-      : '''
-
-#### 10. Phone Control
-Phone control is off until you switch it on in Android's Accessibility settings. While a task you started runs, Blorple reads the text and buttons of the app in front, and only of apps you allowed, and sends them to the model you chose. With an online model they go to that provider; with a model on the phone they do not leave it. A picture of the screen is added only if you turn on Send screenshots. Blorple does not store screen text or screenshots, and does not read the screen when no task is running.
-''';
-
   static const String _developer = BuildConfig.isPlayBuild
       ? '''
 **Developed By: Prashant Choudhary**  
@@ -107,7 +98,10 @@ Replies in this app are written by AI language models, not by people, and they c
 
 #### 9. Notifications and Background Work
 While a model downloads or a long reply is generated, Android shows a notification so the work is not stopped when you switch apps. It is removed when the work ends. Voice features use the microphone only while you are in a voice conversation or dictating.
-$_phoneControl''';
+
+#### 10. Connected Apps
+Another app on this phone can use your models only after you allow it. It sends Blorple its text and pictures and gets the model's answer. This happens on the phone itself; with an online model, Blorple passes the request on to that provider. A connected app cannot read your chats, files or keys. Remove it at any time in Settings > Providers.
+''';
 
   static const String aboutApp = '''
 ### About Blorple

@@ -20,6 +20,8 @@ import android.provider.MediaStore
 import androidx.activity.enableEdgeToEdge
 import androidx.core.content.FileProvider
 import java.io.File
+import app.blorple.shared.ApkInstallerHandler
+import app.blorple.shared.AppLauncher
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -525,7 +527,7 @@ class MainActivity : FlutterFragmentActivity() {
                 result.error("OCR_INPUT_ERROR", error.localizedMessage, null)
             }
         }
-        PhoneControlHandler.attach(this, flutterEngine.dartExecutor.binaryMessenger)
+        ConnectedApps.attach(this, flutterEngine.dartExecutor.binaryMessenger)
 
         connectorHandler = LocalAppConnectorHandler(this).also { handler ->
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, connectorsChannel)
@@ -603,6 +605,11 @@ class MainActivity : FlutterFragmentActivity() {
             @Suppress("DEPRECATION")
             audioManager.abandonAudioFocus(audioFocusListener)
         }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        ConnectedApps.detach(flutterEngine.dartExecutor.binaryMessenger)
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onDestroy() {

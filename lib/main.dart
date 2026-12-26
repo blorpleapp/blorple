@@ -16,6 +16,7 @@ import 'core/navigation.dart';
 import 'core/theme/app_theme.dart';
 import 'design_system/design_system.dart';
 import 'core/router.dart';
+import 'features/connected_apps/connected_apps_provider.dart';
 import 'features/launcher/launcher_provider.dart';
 import 'features/cloud_backup/cloud_backup_controller.dart';
 import 'features/sharing/providers/share_provider.dart';
@@ -287,6 +288,7 @@ class _PocketLLMAppState extends ConsumerState<PocketLLMApp>
     ref.watch(shareCoordinatorProvider);
     ref.watch(launcherCoordinatorProvider);
     ref.watch(bridgePairingCoordinatorProvider);
+    ref.listen(connectedAppsProvider, (_, __) {});
     ref.watch(downloadResumeProvider);
     final themeMode = ref.watch(themeProvider);
     final locale = ref.watch(appLocaleProvider);

@@ -138,7 +138,7 @@ class ReleaseTourRegistry {
               targetKey: composerKey,
               title: 'Let Blorple use your apps',
               description:
-                  'Tap +, then Phone, and say what you want. It opens apps, taps and types for you, and asks before it sends or deletes anything.',
+                  'Tap +, then Phone, to get the Phone Control app from GitHub. It opens apps, taps and types for you, and asks before it sends or deletes anything.',
               tip: 'Stop is always on screen. Touching the screen pauses it.',
               spotlightRadius: 28,
             ),

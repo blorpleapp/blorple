@@ -11,4 +11,8 @@
     <string name="widget_ask_hint">Ask anything…</string>
     <string name="widget_ask_description">Start a new chat</string>
     <string name="widget_description">Start a new chat from your home screen</string>
+    <string name="connect_title">Let %1$s use your models?</string>
+    <string name="connect_message">It can ask the models you set up in Blorple, which can use your provider credits. It never gets your keys or your chats. You can remove it in Settings › Providers.\n\n%1$s</string>
+    <string name="connect_allow">Allow</string>
+    <string name="connect_deny">Don\'t allow</string>
 </resources>

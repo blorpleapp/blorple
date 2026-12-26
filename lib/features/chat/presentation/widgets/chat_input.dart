@@ -12,6 +12,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/widgets/attachment_tiles.dart';
 import '../../../../core/widgets/liquid_glass_chat/liquid_glass_composer.dart';
+import '../../../connected_apps/phone_control_app.dart';
 import '../providers/chat_provider.dart';
 import '../providers/prompt_enhancer_provider.dart';
 import '../providers/connection_status_provider.dart';
@@ -627,7 +628,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
           case PlusAction.quickDecision:
             await showQuickDecisionSheet(context);
           case PlusAction.phoneControl:
-            unawaited(context.push('/phone-control'));
+            await openPhoneControl(context);
           case PlusAction.managePersonas:
             context.push('/settings/personas');
         }

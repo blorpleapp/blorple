@@ -398,7 +398,7 @@ class _CloudBackupScreenState extends ConsumerState<CloudBackupScreen> {
             controller: _token,
             hintText: 'sbp_…',
             helperText: l10n.cloudTokenNote,
-            obscure: true,
+            secretLabels: (show: l10n.showPassword, hide: l10n.hidePassword),
           ),
           const SizedBox(height: 8),
           _link(
@@ -452,7 +452,10 @@ class _CloudBackupScreenState extends ConsumerState<CloudBackupScreen> {
               PocketMinimalField(
                 label: l10n.cloudPassword,
                 controller: _password,
-                obscure: true,
+                secretLabels: (
+                  show: l10n.showPassword,
+                  hide: l10n.hidePassword
+                ),
                 autofillHints: [
                   _signingUp
                       ? AutofillHints.newPassword
@@ -713,7 +716,7 @@ class _UnlockSheetState extends ConsumerState<_UnlockSheet> {
         PocketMinimalField(
           label: l10n.cloudOldPassword,
           controller: _password,
-          obscure: true,
+          secretLabels: (show: l10n.showPassword, hide: l10n.hidePassword),
           autofocus: true,
         ),
         if (_error != null) ...[

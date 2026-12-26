@@ -129,7 +129,7 @@ class _PairComputerContentState extends ConsumerState<PairComputerContent> {
           PocketMinimalField(
             label: l10n.connectDeviceKey,
             controller: _key,
-            obscure: true,
+            secretLabels: (show: l10n.showPassword, hide: l10n.hidePassword),
             maxLines: 1,
             onSubmitted: (_) => _useKey(),
           ),

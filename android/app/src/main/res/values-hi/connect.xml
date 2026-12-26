@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">%1$s को आपके मॉडल इस्तेमाल करने दें?</string>
+    <string name="connect_message">यह उन मॉडल से पूछ सकता है जो आपने Blorple में जोड़े हैं, जिससे आपके प्रोवाइडर का क्रेडिट खर्च हो सकता है। इसे आपकी की या चैट कभी नहीं मिलतीं। इसे सेटिंग्स › प्रोवाइडर में हटाया जा सकता है।\n\n%1$s</string>
+    <string name="connect_allow">अनुमति दें</string>
+    <string name="connect_deny">अनुमति न दें</string>
+</resources>

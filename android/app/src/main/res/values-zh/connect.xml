@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="connect_title">允许 %1$s 使用你的模型？</string>
+    <string name="connect_message">它可以向你在 Blorple 中设置的模型提问，这可能会消耗服务商额度。它不会得到你的密钥或聊天记录。你可以在“设置 › 提供商”中移除它。\n\n%1$s</string>
+    <string name="connect_allow">允许</string>
+    <string name="connect_deny">不允许</string>
+</resources>
