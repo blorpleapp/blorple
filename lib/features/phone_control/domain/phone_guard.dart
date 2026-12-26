@@ -53,16 +53,21 @@ abstract final class PhoneGuard {
   );
 
   static final _pay = RegExp(
-    r'\b(pay|pay now|buy|buy now|purchase|place order|order now|check ?out|'
+    r'\b(pay|pay now|buy|buy now|purchase|place (your |the |my |an )?order|order now|order and pay|'
+    r'check ?out|place (your |a )?bid|bid now|start (your |my )?(free )?trial|'
     r'subscribe|donate|transfer|send money|top up|comprar|pagar|kaufen|bezahlen|'
     r'zahlungspflichtig|bestellen|acheter|payer|commander)\b'
     r'|支付|付款|购买|支払|購入|注文|결제|구매|भुगतान|खरीद',
   );
 
+  static final _price = RegExp(
+    r'[$€£¥₹₩]\s?\d|\d\s?([$€£¥₹₩]|(usd|eur|gbp|inr|jpy|krw)\b)',
+  );
+
   static final _consequence = RegExp(
     r'\b(send|post|publish|share|reply|tweet|comment|call|dial|video call|'
     r'delete|remove|erase|clear all|reset|discard|trash|archive|unsend|submit|'
-    r'confirm|accept|agree|allow|grant|install|uninstall|update|book|reserve|'
+    r'order|request|renew|upgrade|confirm|accept|agree|allow|grant|install|uninstall|update|book|reserve|'
     r'invite|follow|unfollow|block|report|join|leave|sign out|log out|logout|'
     r'sign in|log in|login|sign up|register|apply|upload|save changes|turn off|'
     r'enviar|publicar|compartir|llamar|eliminar|borrar|aceptar|confirmar|instalar|'
@@ -122,7 +127,11 @@ abstract final class PhoneGuard {
         final words = label.split(RegExp(r'\s+'));
         final visible = words.length > 6 ? words.take(2).join(' ') : label;
         final text = '$visible ${_split(element.name)}'.toLowerCase();
-        if (_pay.hasMatch(text)) return PhoneVerdict.userOnly;
+        // A long label with a price is a pay button, not a message.
+        if (_pay.hasMatch(text) ||
+            (_pay.hasMatch(label) && _price.hasMatch(label))) {
+          return PhoneVerdict.userOnly;
+        }
         if (_consequence.hasMatch(text)) return PhoneVerdict.confirm;
         // After typing, a button without a name is often Send.
         if (typed && element.label.isEmpty) return PhoneVerdict.confirm;

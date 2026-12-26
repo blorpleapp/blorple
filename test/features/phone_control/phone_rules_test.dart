@@ -71,6 +71,9 @@ void main() {
         'Post',
         'Delete',
         'Call',
+        'Order',
+        'Request ride',
+        'Renew',
         'Senden',
         'Löschen',
         'Enviar',
@@ -94,6 +97,11 @@ void main() {
         PhoneVerdict.allow,
       );
       expect(
+        tap('Mum, can you pay me back for the tickets please'),
+        PhoneVerdict.allow,
+      );
+      expect(tap('Your orders'), PhoneVerdict.allow);
+      expect(
         tap('Send this message to all of your contacts'),
         PhoneVerdict.confirm,
       );
@@ -105,7 +113,18 @@ void main() {
     });
 
     test('paying is only for the user', () {
-      for (final label in ['Pay now', 'Buy', 'Place order', '支付', 'Kaufen']) {
+      for (final label in [
+        'Pay now',
+        'Buy',
+        'Place order',
+        'Place your order',
+        'Place your order and pay',
+        'Place bid',
+        'Start free trial',
+        'Continue to the next step and pay €20.00',
+        '支付',
+        'Kaufen',
+      ]) {
         expect(tap(label), PhoneVerdict.userOnly, reason: label);
       }
     });
