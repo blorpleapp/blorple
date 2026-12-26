@@ -95,6 +95,7 @@ Neither app keeps screenshots or screen text. The steps of the last task stay in
 These rules are in the app's code, not in the model's instructions:
 
 - **Each app asks first:** only this time, always allow, or don't allow. The model sees nothing of an app before you allow it.
+- **Your turn:** permission questions, saved passwords and Google's sign-in and payment sheets. It waits until you have answered them, then goes on.
 - **Off limits:** Android settings, permission and installer screens, the Play Store, Blorple and Phone Control themselves, and banking, payment, crypto, password and authenticator apps that it recognises. Nothing in the app can allow these.
 - **The phone app** starts as **Never**, because a call costs money and reaches someone at once. You can change that in the list of apps.
 - **Passwords, codes and card numbers** are never typed. It hands the step to you, and paying as well.

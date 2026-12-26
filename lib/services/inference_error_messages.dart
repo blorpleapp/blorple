@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:http/http.dart' show ClientException;
+
 import 'context_budget_manager.dart';
 import 'generation_pipeline.dart' show AgentLoopLimitError;
 import 'inference_service.dart';
@@ -56,7 +58,9 @@ String friendlyInferenceError(Object error) {
         'Settings > Privacy & Network Centre.';
   }
   if (error is NetworkPolicyError) return error.message;
-  if (error is SocketException || error is TimeoutException) {
+  if (error is SocketException ||
+      error is ClientException ||
+      error is TimeoutException) {
     return 'Could not reach the model server.\n\n'
         'Check your connection and that the server (for example Ollama) is '
         'running, then try again.';

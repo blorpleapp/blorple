@@ -193,10 +193,18 @@ Rules:
     String? before;
     var acted = false;
     var doubted = false;
+    var handedOver = false;
     for (var turn = 0; turn < maxTurns; turn++) {
       await _checkpoint();
       _takenOver = false;
       final screen = await _guarded(phone.read(image: sendImages));
+      final ownersStep = PhoneGuard.isOwnersStep(screen.package);
+      if (ownersStep && !handedOver) {
+        handedOver = true;
+        await _ask(l10n.phoneYourTurn(screen.app), [l10n.phoneContinue]);
+        continue;
+      }
+      handedOver = ownersStep;
       final usable = await _mayUse(screen);
       final prompt = _prompt(task, screen, usable, note);
       final message = PhoneMessage(
@@ -204,9 +212,7 @@ Rules:
         prompt,
         image: usable ? screen.image : null,
       );
-      final reply = await _guarded(
-        model(systemPrompt, [...history, message], _stopped.future),
-      );
+      final reply = await _reply([...history, message]);
       // Only the text goes into the history, never an earlier picture.
       history
         ..add(PhoneMessage('user', prompt))
@@ -256,7 +262,12 @@ Rules:
           return action.text.isEmpty ? l10n.phoneDone : action.text;
         }
         final outcome = await _perform(action, screen, usable);
-        _log.add('$action: ${outcome ?? 'ok'}');
+        // By name too: the numbers mean something else on the next screen.
+        final element = usable ? screen.element(action.element) : null;
+        final control = _short(hideCardNumbers(element?.title ?? ''), 40);
+        _log.add(
+          '$action${control.isEmpty ? '' : ' ($control)'}: ${outcome ?? 'ok'}',
+        );
         acted = outcome == null && action.type.needsElement;
         // The rest of the plan was made for a screen that is gone.
         if (outcome != null || _movesOn(action)) break;
@@ -267,6 +278,22 @@ Rules:
       }
     }
     throw _Limit(l10n.phoneTooLong);
+  }
+
+  /// Asks the model, and once more when that failed: a dropped connection
+  /// should not end a task that is half done.
+  Future<String> _reply(List<PhoneMessage> messages) async {
+    Future<String> ask() =>
+        _guarded(model(systemPrompt, messages, _stopped.future));
+    try {
+      return await ask();
+    } on _Stopped {
+      rethrow;
+    } catch (_) {
+      await _guarded(Future<void>.delayed(const Duration(seconds: 1)));
+      await _checkpoint();
+      return ask();
+    }
   }
 
   static const _handedBack = 'The owner used the phone meanwhile and handed it '

@@ -18,10 +18,20 @@ abstract final class PhoneGuard {
   /// Apps Blorple never acts in. Settings, installers and the Play Store are
   /// refused again in the Android service, which this list cannot loosen.
   static bool isSensitiveApp(String package, String label) =>
+      isOwnersStep(package) ||
       _sensitivePackage.hasMatch(package.toLowerCase()) ||
       _sensitiveLabel.hasMatch(label.toLowerCase()) ||
       _bankPackage.hasMatch(package.toLowerCase()) ||
       _bankLabel.hasMatch(label.toLowerCase());
+
+  /// Sheets Android puts over an app: permissions, saved passwords, and Google
+  /// sign-in and payment. The user answers them, then the task goes on.
+  static bool isOwnersStep(String package) => const {
+        'com.android.permissioncontroller',
+        'com.google.android.permissioncontroller',
+        'com.android.credentialmanager',
+        'com.google.android.gms',
+      }.contains(package);
 
   /// Apps that stay closed until the user allows them under Apps: a call costs
   /// money and reaches a person at once.

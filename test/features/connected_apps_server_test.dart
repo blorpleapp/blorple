@@ -37,6 +37,9 @@ void main() {
       isStrictOffline: () => false,
       reply: (request, cancel) async* {
         received = request;
+        if (request.messages.single.content == 'fail') {
+          throw http.ClientException('Connection closed');
+        }
         yield const ChatToken(text: 'a thought', isThinking: true);
         yield const ChatToken(text: 'the answer');
       },
@@ -141,6 +144,12 @@ void main() {
       },
     ]);
     expect(response.statusCode, 400);
+  });
+
+  test('says in plain words why the model did not answer', () async {
+    final response = await chat(server.issueAppKey('app'), 'fail');
+    expect(response.body, contains('Could not reach the model server'));
+    expect(response.body, isNot(contains('ClientException')));
   });
 
   test('answers streamed requests only', () async {

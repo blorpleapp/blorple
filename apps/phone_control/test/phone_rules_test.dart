@@ -218,6 +218,25 @@ void main() {
       expect(const PhoneControlState().accessFor('com.google.maps'), isNull);
     });
 
+    test('the open tab and the title of a filled field are named', () {
+      final screen = PhoneScreen.fromMap(const {
+        'elements': [
+          {'role': 'text', 'label': 'Clock', 'selected': true},
+          {
+            'role': 'field',
+            'label': '+1',
+            'hint': 'Phone 4242 4242 4242 4242',
+            'focused': true,
+          },
+        ],
+      });
+      expect(
+        screen.describe(),
+        '[0] text "Clock" selected\n'
+        '[1] field "+1" hint "Phone (card number hidden)" focused',
+      );
+    });
+
     test('card numbers on screen are hidden from the model', () {
       final screen = screenWith(
         const PhoneElement(

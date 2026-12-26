@@ -57,6 +57,9 @@ class PhoneControlService : AccessibilityService() {
             "com.android.settings",
             "com.android.permissioncontroller",
             "com.google.android.permissioncontroller",
+            "com.android.credentialmanager",
+            // Google sign-in and payment sheets.
+            "com.google.android.gms",
             "com.android.packageinstaller",
             "com.google.android.packageinstaller",
             "com.android.vending",
@@ -379,6 +382,7 @@ class PhoneControlService : AccessibilityService() {
     private class Found(
         val node: AccessibilityNodeInfo,
         val label: String,
+        val hint: String,
         val role: String,
         val bounds: Rect,
         val password: Boolean,
@@ -386,11 +390,12 @@ class PhoneControlService : AccessibilityService() {
         fun toMap(): Map<String, Any?> = mapOf(
             "role" to role,
             "label" to label,
-            "hint" to node.hintText?.toString()?.take(MAX_LABEL),
+            "hint" to hint,
             "name" to node.viewIdResourceName?.substringAfter(":id/")?.take(60),
             "password" to password,
             "checked" to if (node.isCheckable) node.isChecked else null,
             "focused" to node.isFocused,
+            "selected" to node.isSelected,
             "enabled" to node.isEnabled,
         )
     }
@@ -399,10 +404,15 @@ class PhoneControlService : AccessibilityService() {
         val out = ArrayList<Found>()
         var seen = 0
         fun walk(node: AccessibilityNodeInfo, insideControl: Boolean) {
-            if (seen++ > MAX_NODES || out.size >= MAX_ELEMENTS || !node.isVisibleToUser) return
-            val control = node.isClickable || node.isCheckable || node.isEditable || node.isLongClickable
+            if (seen++ > MAX_NODES || out.size >= MAX_ELEMENTS) return
+            // Some apps call a container invisible while what it holds is on
+            // screen, such as the name fields in Google Contacts.
+            val visible = node.isVisibleToUser
+            val control = visible &&
+                (node.isClickable || node.isCheckable || node.isEditable || node.isLongClickable)
             val own = ownText(node)
             val role = when {
+                !visible -> null
                 node.isEditable -> "field"
                 node.isCheckable -> "switch"
                 control -> "button"
@@ -418,7 +428,13 @@ class PhoneControlService : AccessibilityService() {
                         control && own.isEmpty() -> childText(node)
                         else -> own
                     }
-                    out += Found(node, label.take(MAX_LABEL), role, bounds, node.isPassword)
+                    // A field that holds text often has its title next to it.
+                    val hint = node.hintText?.toString()?.trim().orEmpty().ifEmpty {
+                        if (role == "field" && own.isNotEmpty()) childText(node) else ""
+                    }
+                    out += Found(
+                        node, label.take(MAX_LABEL), hint.take(MAX_LABEL), role, bounds, node.isPassword,
+                    )
                 }
             }
             for (i in 0 until node.childCount) {

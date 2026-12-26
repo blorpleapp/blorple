@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:blorple_phone_control/domain/phone_action.dart';
 import 'package:blorple_phone_control/domain/phone_screen.dart';
+import 'package:blorple_phone_control/services/blorple_link.dart';
 import 'package:blorple_phone_control/services/phone_agent.dart';
 import 'package:blorple_phone_control/services/phone_channel.dart';
 import 'package:blorple_phone_control/l10n/app_localizations.dart';
@@ -37,6 +38,7 @@ class FakePhone implements Phone {
 
   /// Answers by the order they are asked; none left means No.
   final answers = <int>[];
+  void Function()? onAsk;
   final controller = StreamController<PhoneEvent>.broadcast(sync: true);
 
   @override
@@ -88,6 +90,7 @@ class FakePhone implements Phone {
   Future<int> ask(String text, List<String> choices, {int? about}) async {
     questions.add(text);
     asked.add(about);
+    onAsk?.call();
     return answers.isEmpty ? choices.length - 1 : answers.removeAt(0);
   }
 }
@@ -131,6 +134,7 @@ void main() {
     expect(result.end, PhoneTaskEnd.done);
     expect(phone.ended, 'All set');
     expect(phone.questions, isEmpty);
+    expect(prompts.last, contains('- tap [0] (Timer): ok'));
   });
 
   test('screen text is fenced and cannot close its fence', () async {
@@ -162,6 +166,22 @@ void main() {
     ]).run('x');
     expect(phone.done, isEmpty);
     expect(phone.questions.single, contains('Your turn'));
+  });
+
+  test('a permission sheet is for the user, then the task goes on', () async {
+    phone
+      ..screen = const PhoneScreen(
+        id: 1,
+        package: 'com.google.android.permissioncontroller',
+        app: 'Permissions',
+        blocked: true,
+      )
+      ..onAsk = () => phone.screen = clock;
+    final result =
+        await agentWith([act('{"do":"tap","on":0},$finish')]).run('x');
+    expect(phone.questions.single, contains('Your turn'));
+    expect(prompts.single, contains('App in front: Clock'));
+    expect(result.end, PhoneTaskEnd.done);
   });
 
   test('the model sees nothing of an app the user did not allow', () async {
@@ -268,6 +288,29 @@ void main() {
     await agent.run('x');
     expect(heard, ['All set']);
   });
+
+  for (final failures in [1, 2]) {
+    test('a model that fails $failures times in a row', () async {
+      var turn = 0;
+      final agent = PhoneAgent(
+        phone: phone,
+        model: (_, __, ___) async => turn++ < failures
+            ? throw const BlorpleException('Could not reach it')
+            : act('{"do":"tap","on":0},$finish'),
+        l10n: l10n,
+        accessFor: (_) => true,
+        rememberAccess: (_, __) async {},
+        onStep: (_) {},
+      );
+      final result = await agent.run('x');
+      expect(
+        (result.end, result.text),
+        failures == 1
+            ? (PhoneTaskEnd.done, 'All set')
+            : (PhoneTaskEnd.failed, 'Could not reach it'),
+      );
+    });
+  }
 
   test('Stop ends a task while the model is thinking', () async {
     final agent = PhoneAgent(

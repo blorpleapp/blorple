@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'generation_pipeline.dart';
+import 'inference_error_messages.dart';
 import 'inference_service.dart';
 import 'openai_server_web_ui.dart';
 
@@ -629,7 +630,10 @@ class OpenAiServerService {
         if (!cancellation.isCancelled || error is TimeoutException) {
           request.response.write('data: ${jsonEncode({
                 'error': {
-                  'message': error.toString(),
+                  // A connected app shows this to the user as it is.
+                  'message': _reply == null
+                      ? error.toString()
+                      : friendlyInferenceError(error),
                   'type': error is TimeoutException
                       ? 'timeout'
                       : 'generation_error',

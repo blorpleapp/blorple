@@ -9,6 +9,7 @@ class PhoneElement {
     this.isPassword = false,
     this.checked,
     this.focused = false,
+    this.selected = false,
     this.enabled = true,
   });
 
@@ -22,6 +23,7 @@ class PhoneElement {
         isPassword: map['password'] == true,
         checked: map['checked'] as bool?,
         focused: map['focused'] == true,
+        selected: map['selected'] == true,
         enabled: map['enabled'] != false,
       );
 
@@ -37,6 +39,9 @@ class PhoneElement {
   final bool isPassword;
   final bool? checked;
   final bool focused;
+
+  /// The open tab or the picked item of a list.
+  final bool selected;
   final bool enabled;
 
   bool get isField => role == 'field';
@@ -98,7 +103,8 @@ class PhoneScreen {
   /// The same for two readings that show the same thing.
   String get signature => [
         package,
-        for (final e in elements) '${e.role}:${e.label}:${e.checked}',
+        for (final e in elements)
+          '${e.role}:${e.label}:${e.checked}:${e.selected}',
       ].join('|');
 
   /// The screen as text for the model.
@@ -110,10 +116,12 @@ class PhoneScreen {
         if (e.label.isNotEmpty) '"${hideCardNumbers(e.label)}"',
         if (e.label.isEmpty && e.hint.isEmpty && e.name.isNotEmpty)
           '(${e.name})',
-        if (e.hint.isNotEmpty && e.hint != e.label) 'hint "${e.hint}"',
+        if (e.hint.isNotEmpty && e.hint != e.label)
+          'hint "${hideCardNumbers(e.hint)}"',
         if (e.isPassword) 'password',
         if (e.checked != null) e.checked! ? 'on' : 'off',
-        if (e.focused) 'selected',
+        if (e.selected) 'selected',
+        if (e.focused) 'focused',
         if (!e.enabled) 'disabled',
       ];
       out.writeln(parts.join(' ').replaceAll('\n', ' '));

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' show ClientException;
 import 'package:pocketllm_lite/services/inference_error_messages.dart';
 import 'package:pocketllm_lite/services/inference_service.dart';
 import 'package:pocketllm_lite/services/network_gateway.dart';
@@ -27,6 +28,8 @@ void main() {
 
   test('network failures name the server, not a stack trace', () {
     expect(friendlyInferenceError(const SocketException('refused')),
+        contains('Could not reach the model server'));
+    expect(friendlyInferenceError(ClientException('Connection closed')),
         contains('Could not reach the model server'));
     expect(friendlyInferenceError(TimeoutException('slow')),
         contains('Could not reach the model server'));
