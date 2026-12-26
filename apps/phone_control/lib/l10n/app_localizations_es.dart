@@ -28,7 +28,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get phoneIntroNever =>
-      'Nunca abre Ajustes ni apps de bancos, pagos o contraseñas. Nunca escribe contraseñas ni paga.';
+      'Nunca abre Ajustes ni apps de bancos, pagos o contraseñas. Nunca escribe contraseñas ni paga. La app Teléfono sigue cerrada hasta que la permitas.';
 
   @override
   String get phoneHero => '¿Qué hago?';
@@ -65,7 +65,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get phoneIntroStop =>
-      'Toca Detener o la pantalla en cualquier momento. Un modelo puede equivocarse, así que vigila lo que hace.';
+      'Mientras trabaja, tus toques no llegan a las apps. Toca pausa para tomar el control o la cruz para detenerlo. Un modelo puede equivocarse, así que vigila lo que hace.';
 
   @override
   String get phoneSwitchTitle => 'Falta un interruptor';
@@ -139,6 +139,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get phoneStop => 'Detener';
 
   @override
+  String get phoneNotReady =>
+      'Abre Control del teléfono y conéctalo a Blorple primero.';
+
+  @override
   String get phoneStarting => 'Iniciando';
 
   @override
@@ -189,7 +193,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get phonePaused => 'En pausa porque tocaste la pantalla.';
+  String get phonePaused =>
+      'En pausa. El teléfono es tuyo. Toca reproducir para devolverlo.';
+
+  @override
+  String get phonePause => 'Pausar';
 
   @override
   String get phoneStopped => 'Detenido';
@@ -259,4 +267,64 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get updateFailed =>
       'La actualización no funcionó. Inténtalo más tarde.';
+
+  @override
+  String get wakeTitle => 'Palabra de activación';
+
+  @override
+  String get wakeSetUp => 'Configurar palabra de activación';
+
+  @override
+  String get wakeName => '¿Cómo quieres llamarlo?';
+
+  @override
+  String wakeSay(String words) {
+    return 'Di «$words»';
+  }
+
+  @override
+  String get wakeQuiet => 'No te he oído. Dilo otra vez.';
+
+  @override
+  String get wakeShort =>
+      'Es demasiado corto. Usa dos palabras, como «Hola Blorple».';
+
+  @override
+  String get wakeDifferent => 'Ha sonado distinto. Dilo otra vez.';
+
+  @override
+  String get wakeBusy => 'Otra app está usando el micrófono.';
+
+  @override
+  String wakeDone(String words) {
+    return 'Pruébalo: di «$words» desde el otro lado de la habitación.';
+  }
+
+  @override
+  String get wakeLocked => 'Responder con el teléfono bloqueado';
+
+  @override
+  String get wakeEase => 'Reacciona';
+
+  @override
+  String get wakeCareful => 'Poco';
+
+  @override
+  String get wakeNormal => 'Normal';
+
+  @override
+  String get wakeEasily => 'Fácilmente';
+
+  @override
+  String get wakeTeach => 'Enseñar de nuevo';
+
+  @override
+  String get wakeAbout =>
+      'Escucha todo el tiempo, pero solo en este teléfono, y no guarda grabaciones. Android muestra su icono de micrófono y gasta algo de batería. Alguien con una voz parecida también puede activarlo.';
+
+  @override
+  String get wakeAllow => 'Primero permite el micrófono para esta app.';
+
+  @override
+  String get wakeFinish => 'Listo';
 }

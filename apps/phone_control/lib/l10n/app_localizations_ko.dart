@@ -27,7 +27,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get phoneIntroNever =>
-      '설정, 은행, 결제, 비밀번호 앱은 열지 않습니다. 비밀번호 입력이나 결제도 하지 않습니다.';
+      '설정, 은행, 결제, 비밀번호 앱은 열지 않습니다. 비밀번호 입력이나 결제도 하지 않습니다. 전화 앱은 허용하기 전까지 열지 않습니다.';
 
   @override
   String get phoneHero => '무엇을 할까요?';
@@ -64,7 +64,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get phoneIntroStop =>
-      '언제든지 중지를 탭하거나 화면을 터치하세요. 모델은 실수할 수 있으니 동작을 지켜봐 주세요.';
+      '작동 중에는 화면을 터치해도 앱에 전달되지 않습니다. 직접 하려면 일시중지를, 끝내려면 X를 탭하세요. 모델은 실수할 수 있으니 동작을 지켜봐 주세요.';
 
   @override
   String get phoneSwitchTitle => '스위치 하나만 남았습니다';
@@ -137,6 +137,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get phoneStop => '중지';
 
   @override
+  String get phoneNotReady => '먼저 휴대전화 제어 앱을 열고 Blorple에 연결하세요.';
+
+  @override
   String get phoneStarting => '시작하는 중';
 
   @override
@@ -187,7 +190,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get phonePaused => '화면을 터치하여 일시중지했습니다.';
+  String get phonePaused => '일시중지됨. 이제 직접 사용할 수 있습니다. 재생을 탭하면 다시 맡깁니다.';
+
+  @override
+  String get phonePause => '일시중지';
 
   @override
   String get phoneStopped => '중지됨';
@@ -250,4 +256,63 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get updateFailed => '업데이트하지 못했습니다. 나중에 다시 시도하세요.';
+
+  @override
+  String get wakeTitle => '호출어';
+
+  @override
+  String get wakeSetUp => '호출어 설정';
+
+  @override
+  String get wakeName => '뭐라고 부를까요?';
+
+  @override
+  String wakeSay(String words) {
+    return '“$words”라고 말하세요';
+  }
+
+  @override
+  String get wakeQuiet => '듣지 못했습니다. 다시 말해 주세요.';
+
+  @override
+  String get wakeShort => '너무 짧습니다. “헬로 블로플”처럼 두 단어로 정하세요.';
+
+  @override
+  String get wakeDifferent => '다르게 들렸습니다. 다시 말해 주세요.';
+
+  @override
+  String get wakeBusy => '다른 앱이 마이크를 사용 중입니다.';
+
+  @override
+  String wakeDone(String words) {
+    return '멀리서 “$words”라고 말해 보세요.';
+  }
+
+  @override
+  String get wakeLocked => '잠금 상태에서 응답';
+
+  @override
+  String get wakeEase => '반응';
+
+  @override
+  String get wakeCareful => '신중하게';
+
+  @override
+  String get wakeNormal => '보통';
+
+  @override
+  String get wakeEasily => '쉽게';
+
+  @override
+  String get wakeTeach => '다시 가르치기';
+
+  @override
+  String get wakeAbout =>
+      '항상 듣지만 이 휴대전화 안에서만 처리하며 녹음을 보관하지 않습니다. Android에 마이크 표시가 나타나고 배터리를 조금 사용합니다. 목소리가 비슷한 사람도 깨울 수 있습니다.';
+
+  @override
+  String get wakeAllow => '먼저 이 앱에 마이크를 허용하세요.';
+
+  @override
+  String get wakeFinish => '완료';
 }

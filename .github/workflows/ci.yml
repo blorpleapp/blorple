@@ -40,6 +40,8 @@ jobs:
           flutter pub get
           flutter analyze
           flutter test
+          flutter build apk --config-only --debug
+          cd android && ./gradlew :app:testDebugUnitTest
 
   web:
     runs-on: ubuntu-latest

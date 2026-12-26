@@ -1,0 +1,224 @@
+package app.blorple.control
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.util.Log
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.io.File
+
+/** What the user chose about the wake word, and how they say it. */
+class WakeStore(private val context: Context) {
+    private val settings = context.getSharedPreferences("wake", Context.MODE_PRIVATE)
+    private val file get() = File(context.noBackupFilesDir, "wake_voice")
+
+    var on: Boolean
+        get() = settings.getBoolean("on", false)
+        set(value) = settings.edit().putBoolean("on", value).apply()
+
+    var words: String
+        get() = settings.getString("words", null) ?: "Hello Blorple"
+        set(value) = settings.edit().putString("words", value).apply()
+
+    /** How readily it takes a sound for the wake word: -1, 0 or 1. */
+    var ease: Int
+        get() = settings.getInt("ease", 0)
+        set(value) = settings.edit().putInt("ease", value.coerceIn(-1, 1)).apply()
+
+    var whenLocked: Boolean
+        get() = settings.getBoolean("when_locked", true)
+        set(value) = settings.edit().putBoolean("when_locked", value).apply()
+
+    val isTrained get() = file.exists()
+
+    var voice: WakeVoice?
+        get() = try {
+            DataInputStream(file.inputStream().buffered()).use(WakeVoice::read)
+        } catch (_: java.io.IOException) {
+            null
+        }
+        set(value) {
+            if (value == null) {
+                file.delete()
+                return
+            }
+            DataOutputStream(file.outputStream().buffered()).use(value::write)
+        }
+}
+
+/** The microphone as this app uses it everywhere. The caller has permission. */
+@SuppressLint("MissingPermission")
+fun openMicrophone(): AudioRecord {
+    val least = AudioRecord.getMinBufferSize(
+        SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
+    )
+    return AudioRecord(
+        MediaRecorder.AudioSource.VOICE_RECOGNITION,
+        SAMPLE_RATE,
+        AudioFormat.CHANNEL_IN_MONO,
+        AudioFormat.ENCODING_PCM_16BIT,
+        maxOf(least, SAMPLE_RATE),
+    )
+}
+
+fun mayRecord(context: Context) =
+    context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+/**
+ * Listens for the wake word for as long as phone control and the wake word are
+ * on. Sound is compared in memory and dropped: nothing is stored or sent.
+ * Android shows its microphone sign and a notification the whole time.
+ */
+class WakeService : Service() {
+    companion object {
+        private const val CHANNEL = "wake"
+        private const val ID = 71
+        private const val TURN_OFF = "app.blorple.control.WAKE_OFF"
+
+        @Volatile
+        private var instance: WakeService? = null
+        val isListening get() = instance != null
+
+        /** The microphone is needed elsewhere for a moment. */
+        @Volatile
+        var resting = false
+
+        /** Starts or stops listening, to match what the user chose. */
+        fun sync(context: Context) {
+            val store = WakeStore(context)
+            val intent = Intent(context, WakeService::class.java)
+            val wanted = store.on && store.isTrained && mayRecord(context) &&
+                PhoneControlService.instance != null
+            if (!wanted) {
+                context.stopService(intent)
+                return
+            }
+            try {
+                context.startForegroundService(intent)
+            } catch (e: IllegalStateException) {
+                // Not allowed from the background here. Opening the app starts it.
+                Log.w("WakeService", "Cannot start yet", e)
+            }
+        }
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+
+    /** Another number for each listening thread; an old one ends by itself. */
+    @Volatile
+    private var turn = 0
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val store = WakeStore(this)
+        if (intent?.action == TURN_OFF) {
+            store.on = false
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        try {
+            startForeground(ID, notification(store), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+        } catch (e: Exception) {
+            // Android gives the microphone only to an app that was just used.
+            Log.w("WakeService", "No microphone in the background", e)
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        val voice = store.voice
+        if (voice == null) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        instance = this
+        val mine = ++turn
+        val ease = store.ease * .03f
+        Thread({ listen(mine, WakeWord(voice, ease)) }, "wake-word").start()
+        return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        turn++
+        if (instance === this) instance = null
+        super.onDestroy()
+    }
+
+    private fun listen(mine: Int, word: WakeWord) {
+        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+        val sound = ShortArray(SAMPLE_RATE / 100 * 8)
+        while (mine == turn) {
+            if (resting) {
+                Thread.sleep(100)
+                continue
+            }
+            val microphone = try {
+                openMicrophone()
+            } catch (_: IllegalArgumentException) {
+                break
+            }
+            try {
+                microphone.startRecording()
+                while (mine == turn && !resting) {
+                    val size = microphone.read(sound, 0, sound.size)
+                    if (size <= 0) break
+                    if (!word.hear(sound, size)) continue
+                    resting = true
+                    main.post {
+                        if (PhoneControlService.instance?.onWake() != true) resting = false
+                    }
+                }
+            } catch (e: IllegalStateException) {
+                Log.w("WakeService", "Microphone is busy", e)
+            } finally {
+                microphone.release()
+            }
+            if (!resting) Thread.sleep(500)
+        }
+    }
+
+    private fun notification(store: WakeStore): Notification {
+        val channel = NotificationChannel(
+            CHANNEL,
+            getString(R.string.voice_listening),
+            NotificationManager.IMPORTANCE_LOW,
+        )
+        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+        )
+        val off = PendingIntent.getService(
+            this,
+            0,
+            Intent(this, WakeService::class.java).setAction(TURN_OFF),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+        return Notification.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_wake)
+            .setContentTitle(getString(R.string.voice_say, store.words))
+            .setContentIntent(open)
+            .setOngoing(true)
+            .addAction(Notification.Action.Builder(null, getString(R.string.voice_off), off).build())
+            .apply {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+                }
+            }
+            .build()
+    }
+}

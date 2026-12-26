@@ -19,12 +19,16 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'blorple_provider.dart';
+import 'connect_globe.dart';
+import 'domain/phone_guard.dart';
 import 'l10n/app_localizations.dart';
 import 'phone_control_provider.dart';
 import 'services/blorple_link.dart';
 import 'services/phone_agent.dart';
 import 'services/updater.dart';
 import 'services/voice.dart';
+import 'services/wake_word.dart';
+import 'wake_word_page.dart';
 
 /// Labels of the installed apps, for the list of remembered decisions.
 final _appNamesProvider = FutureProvider.autoDispose<Map<String, String>>(
@@ -44,12 +48,20 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
   final _task = TextEditingController();
   var _spoken = false;
 
+  /// The globe stays until it has opened, a moment longer than connecting.
+  var _globe = false;
+  late final StreamSubscription<void> _voiceTasks;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _voiceTasks = ref
+        .read(phoneChannelProvider)
+        .tasks
+        .listen((_) => unawaited(_takeTask()));
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(ref.read(blorpleProvider.notifier).resume());
+      unawaited(_takeTask(orElse: ref.read(blorpleProvider.notifier).resume));
       unawaited(ref.read(updaterProvider.notifier).check());
     });
   }
@@ -57,6 +69,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(_voiceTasks.cancel());
     _task.dispose();
     super.dispose();
   }
@@ -71,6 +84,15 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
         !ref.read(phoneControlProvider).running) {
       unawaited(ref.read(blorpleProvider.notifier).connect());
     }
+  }
+
+  /// Starts what the user said after the wake word.
+  Future<void> _takeTask({Future<void> Function()? orElse}) async {
+    final task = await ref.read(phoneChannelProvider).takeTask();
+    if (!mounted) return;
+    if (task == null) return orElse?.call();
+    Navigator.popUntil(context, (route) => route.isFirst);
+    _start(task);
   }
 
   void _start(String task) {
@@ -135,13 +157,13 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
   Future<void> _editApp(
     String package,
     String name,
-    bool allowed,
+    bool? allowed,
     AppLocalizations l10n,
   ) async {
     final choice = await PocketGlassPickerSheet.show<String>(
       context: context,
       title: name,
-      selectedValue: allowed ? 'yes' : 'no',
+      selectedValue: _access(allowed),
       items: [
         PocketPickerItem(value: 'yes', title: l10n.phoneAppAllowed),
         PocketPickerItem(value: 'ask', title: l10n.phoneAppAsk),
@@ -155,6 +177,9 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
         );
   }
 
+  static String _access(bool? allowed) =>
+      switch (allowed) { true => 'yes', false => 'no', null => 'ask' };
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -167,6 +192,17 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
       if (was == true && !listening) unawaited(_afterSpeech());
     });
 
+    final connecting = link.status == BlorpleStatus.connecting &&
+        !ref.watch(phoneControlProvider.select((s) => s.running));
+    ref.listen(blorpleProvider.select((s) => s.status), (_, status) {
+      final running = ref.read(phoneControlProvider).running;
+      if (status == BlorpleStatus.connecting && !running) {
+        setState(() => _globe = true);
+      } else if (status != BlorpleStatus.ready) {
+        setState(() => _globe = false);
+      }
+    });
+
     return Scaffold(
       backgroundColor: colors.surface,
       extendBodyBehindAppBar: true,
@@ -174,7 +210,39 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
         title: l10n.phoneTitle,
         showBack: false,
       ),
-      body: SafeArea(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          AnimatedOpacity(
+            opacity: connecting ? 0 : 1,
+            // Comes in through the dots once they cover the page.
+            duration: Duration(milliseconds: connecting ? 200 : 1200),
+            curve: connecting ? Curves.easeOut : const Interval(.5, 1),
+            child: _page(l10n, topInset, isOn, link, agreed),
+          ),
+          if (_globe)
+            IgnorePointer(
+              child: ConnectGlobe(
+                label: l10n.linkConnecting,
+                open: link.status == BlorpleStatus.ready,
+                onOpened: () {
+                  if (mounted) setState(() => _globe = false);
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _page(
+    AppLocalizations l10n,
+    double topInset,
+    bool? isOn,
+    BlorpleState link,
+    bool agreed,
+  ) =>
+      SafeArea(
         top: false,
         child: EdgeFade(
           top: topInset,
@@ -200,9 +268,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
             ],
           ),
         ),
-      ),
-    );
-  }
+      );
 
   /// A new version of this app, when there is one.
   List<Widget> _update(AppLocalizations l10n) {
@@ -265,13 +331,8 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
           ref.read(blorpleProvider.notifier).connect,
         ),
     };
-    if (link.status == BlorpleStatus.connecting) {
-      return [
-        const SizedBox(height: 28),
-        _orb(AgentOrbState.searching),
-        _bigWords(l10n.linkConnecting, live: true),
-      ];
-    }
+    // The globe has the page to itself.
+    if (link.status == BlorpleStatus.connecting) return const [];
     return [
       const SizedBox(height: 28),
       _orb(AgentOrbState.base),
@@ -610,6 +671,78 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
     );
   }
 
+  void _teach(WakeState wake) => unawaited(
+        Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) => WakeWordPage(words: wake.words),
+          ),
+        ),
+      );
+
+  List<Widget> _wakeWord(AppLocalizations l10n) {
+    final wake = ref.watch(wakeWordProvider).asData?.value;
+    if (wake == null) return const [];
+    final notifier = ref.read(wakeWordProvider.notifier);
+    return [
+      const SizedBox(height: 8),
+      AppSectionLabel(l10n.wakeTitle),
+      if (!wake.trained)
+        AppGroup(
+          margin: EdgeInsets.zero,
+          children: [
+            AppListTile(
+              icon: AppIcons.mic,
+              title: l10n.wakeSetUp,
+              onTap: () => _teach(wake),
+            ),
+          ],
+        )
+      else
+        GlassPanel(
+          radius: 22,
+          shadow: false,
+          child: Material(
+            type: MaterialType.transparency,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _toggle(l10n.wakeSay(wake.words), wake.on,
+                      (on) => unawaited(notifier.change(on: on))),
+                  _toggle(l10n.wakeLocked, wake.whenLocked,
+                      (on) => unawaited(notifier.change(whenLocked: on))),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.wakeEase,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  PocketGlassSegmentedControl<int>(
+                    options: [
+                      PocketSegmentOption(value: -1, label: l10n.wakeCareful),
+                      PocketSegmentOption(value: 0, label: l10n.wakeNormal),
+                      PocketSegmentOption(value: 1, label: l10n.wakeEasily),
+                    ],
+                    selected: wake.ease,
+                    onChanged: (ease) => unawaited(notifier.change(ease: ease)),
+                  ),
+                  const SizedBox(height: 14),
+                  LiquidGlassPrimaryButton(
+                    height: 52,
+                    secondary: true,
+                    label: l10n.wakeTeach,
+                    onPressed: () => _teach(wake),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+    ];
+  }
+
   List<Widget> _options(AppLocalizations l10n) {
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
@@ -618,6 +751,10 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
     final all = ref.watch(blorpleProvider.select((s) => s.models));
     final picked = ref.watch(phoneModelProvider);
     final names = ref.watch(_appNamesProvider).asData?.value ?? const {};
+    final apps = {
+      ...names.keys.where(PhoneGuard.isBlockedByDefault),
+      ...state.apps.keys,
+    };
 
     return [
       const SizedBox(height: 8),
@@ -654,24 +791,29 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
           ),
         ),
       ),
-      if (state.apps.isNotEmpty) ...[
+      ..._wakeWord(l10n),
+      if (apps.isNotEmpty) ...[
         const SizedBox(height: 8),
         AppSectionLabel(l10n.phoneApps),
         AppGroup(
           margin: EdgeInsets.zero,
           children: [
-            for (final app in state.apps.entries)
+            for (final app in apps)
               AppListTile(
-                title: names[app.key] ?? app.key,
+                title: names[app] ?? app,
                 trailing: Text(
-                  app.value ? l10n.phoneAppAllowed : l10n.phoneAppNever,
+                  switch (state.accessFor(app)) {
+                    true => l10n.phoneAppAllowed,
+                    false => l10n.phoneAppNever,
+                    null => l10n.phoneAppAsk,
+                  },
                   style:
                       text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                 ),
                 onTap: () => _editApp(
-                  app.key,
-                  names[app.key] ?? app.key,
-                  app.value,
+                  app,
+                  names[app] ?? app,
+                  state.accessFor(app),
                   l10n,
                 ),
               ),

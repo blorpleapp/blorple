@@ -28,7 +28,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneIntroNever =>
-      'Never opens Settings, bank, payment or password apps. Never types passwords or pays.';
+      'Never opens Settings, bank, payment or password apps. Never types passwords or pays. The Phone app stays closed unless you allow it.';
 
   @override
   String get phoneHero => 'What should I do?';
@@ -65,7 +65,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneIntroStop =>
-      'Tap Stop or touch the screen at any time. A model can make mistakes, so watch what it does.';
+      'Your touches are held back while it works. Tap pause to take over, or the cross to stop. A model can make mistakes, so watch what it does.';
 
   @override
   String get phoneSwitchTitle => 'One switch left';
@@ -138,6 +138,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneStop => 'Stop';
 
   @override
+  String get phoneNotReady =>
+      'Open Phone control and connect to Blorple first.';
+
+  @override
   String get phoneStarting => 'Starting';
 
   @override
@@ -188,7 +192,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get phonePaused => 'Paused because you touched the screen.';
+  String get phonePaused =>
+      'Paused. The phone is yours. Tap play to hand it back.';
+
+  @override
+  String get phonePause => 'Pause';
 
   @override
   String get phoneStopped => 'Stopped';
@@ -255,4 +263,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateFailed => 'The update did not work. Try again later.';
+
+  @override
+  String get wakeTitle => 'Wake word';
+
+  @override
+  String get wakeSetUp => 'Set up a wake word';
+
+  @override
+  String get wakeName => 'What do you want to call it?';
+
+  @override
+  String wakeSay(String words) {
+    return 'Say “$words”';
+  }
+
+  @override
+  String get wakeQuiet => 'I couldn\'t hear you. Say it again.';
+
+  @override
+  String get wakeShort =>
+      'That is too short. Use two words, like “Hello Blorple”.';
+
+  @override
+  String get wakeDifferent => 'That sounded different. Say it again.';
+
+  @override
+  String get wakeBusy => 'Another app is using the microphone.';
+
+  @override
+  String wakeDone(String words) {
+    return 'Try it: say “$words” from across the room.';
+  }
+
+  @override
+  String get wakeLocked => 'Answer when locked';
+
+  @override
+  String get wakeEase => 'Reacts';
+
+  @override
+  String get wakeCareful => 'Rarely';
+
+  @override
+  String get wakeNormal => 'Normal';
+
+  @override
+  String get wakeEasily => 'Easily';
+
+  @override
+  String get wakeTeach => 'Teach it again';
+
+  @override
+  String get wakeAbout =>
+      'It listens all the time, but only on this phone, and keeps no recordings. Android shows its microphone sign, and it uses some battery. Someone who sounds like you can wake it too.';
+
+  @override
+  String get wakeAllow => 'Allow the microphone for this app first.';
+
+  @override
+  String get wakeFinish => 'Done';
 }

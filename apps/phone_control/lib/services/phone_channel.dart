@@ -16,9 +16,10 @@ class PhoneStopped extends PhoneEvent {
   const PhoneStopped();
 }
 
-/// The user touched the screen: they want control back.
-class PhoneTouched extends PhoneEvent {
-  const PhoneTouched();
+/// The user took the phone over, or handed it back.
+class PhonePaused extends PhoneEvent {
+  const PhonePaused({required this.on});
+  final bool on;
 }
 
 /// The user typed a new instruction in the bar.
@@ -71,16 +72,27 @@ class PhoneChannel implements Phone {
       switch (call.method) {
         case 'stopped':
           _events.add(const PhoneStopped());
-        case 'touched':
-          _events.add(const PhoneTouched());
+        case 'paused':
+          _events.add(const PhonePaused(on: true));
+        case 'resumed':
+          _events.add(const PhonePaused(on: false));
         case 'said':
           _events.add(PhoneSaid(call.arguments as String));
+        case 'task':
+          _tasks.add(null);
       }
     });
   }
 
   static const _channel = MethodChannel('blorple_control/phone');
   final _events = StreamController<PhoneEvent>.broadcast();
+  final _tasks = StreamController<void>.broadcast();
+
+  /// Speaks up when [takeTask] has something.
+  Stream<void> get tasks => _tasks.stream;
+
+  /// The task the user gave after the wake word, once.
+  Future<String?> takeTask() => _call('takeTask');
 
   @override
   Stream<PhoneEvent> get events => _events.stream;

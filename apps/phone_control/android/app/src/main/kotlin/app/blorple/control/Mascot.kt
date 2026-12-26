@@ -46,6 +46,10 @@ class Mascot(context: Context, private val windows: WindowManager) : View(contex
     /** From 0 to 1 while the rings of a tap spread. */
     private var pop = 1f
     private var happy = false
+
+    /** How loud the user speaks to it, from 0 to 1. */
+    var loud = 0f
+    private var ear = 0f
     private var shown = false
     private var drawnAt = 0L
     private var glide: Animator? = null
@@ -212,7 +216,8 @@ class Mascot(context: Context, private val windows: WindowManager) : View(contex
         val float = sin(loop * 2f * PI.toFloat())
         canvas.translate(0f, float * 1.6f - lift)
         canvas.rotate(tilt + float * 1.5f)
-        canvas.scale(scale, scale)
+        ear += (loud - ear) * .35f
+        canvas.scale(scale + ear * .3f, scale + ear * .3f)
         // From here the units are those of the picture.
         canvas.translate(-TIP_X, -TIP_Y)
         drawWaves(canvas)

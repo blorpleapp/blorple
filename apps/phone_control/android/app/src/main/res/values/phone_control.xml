@@ -2,4 +2,10 @@
 <resources>
     <string name="phone_control_label">Phone control</string>
     <string name="phone_control_description">Lets Blorple use apps for you, only while a task you started is running. It reads the controls on the screen, taps and types. It asks before it uses a new app and before it sends, posts or deletes anything, and never types passwords or pays.</string>
+    <string name="voice_listening">I\'m listening</string>
+    <string name="voice_unlock">Unlock your phone and I\'ll go on.</string>
+    <string name="voice_done">Done</string>
+    <string name="voice_none">Speech recognition did not work. Try again.</string>
+    <string name="voice_say">Say “%1$s”</string>
+    <string name="voice_off">Turn off</string>
 </resources>

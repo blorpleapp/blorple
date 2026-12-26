@@ -25,7 +25,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get phoneIntroAsk => '新しいアプリを使う前と、送信、投稿、発信、削除の前に確認します。';
 
   @override
-  String get phoneIntroNever => '設定、銀行、決済、パスワードのアプリは開きません。パスワードの入力や支払いもしません。';
+  String get phoneIntroNever =>
+      '設定、銀行、決済、パスワードのアプリは開きません。パスワードの入力や支払いもしません。電話アプリは、許可するまで開きません。';
 
   @override
   String get phoneHero => '何をしましょうか？';
@@ -62,7 +63,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get phoneIntroStop =>
-      'いつでも「停止」をタップするか、画面に触れてください。モデルは間違えることがあるため、動作を見守ってください。';
+      '動作中は、画面に触れてもアプリには届きません。一時停止で操作を代わり、×で停止します。モデルは間違えることがあるため、動作を見守ってください。';
 
   @override
   String get phoneSwitchTitle => 'あと1つのスイッチです';
@@ -135,6 +136,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get phoneStop => '停止';
 
   @override
+  String get phoneNotReady => '先にスマホ操作アプリを開き、Blorpleに接続してください。';
+
+  @override
   String get phoneStarting => '開始しています';
 
   @override
@@ -185,7 +189,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get phonePaused => '画面に触れたため一時停止しました。';
+  String get phonePaused => '一時停止中です。自由に操作できます。再生をタップすると続きを任せられます。';
+
+  @override
+  String get phonePause => '一時停止';
 
   @override
   String get phoneStopped => '停止しました';
@@ -248,4 +255,63 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get updateFailed => '更新できませんでした。後でもう一度お試しください。';
+
+  @override
+  String get wakeTitle => 'ウェイクワード';
+
+  @override
+  String get wakeSetUp => 'ウェイクワードを設定';
+
+  @override
+  String get wakeName => '何と呼びますか？';
+
+  @override
+  String wakeSay(String words) {
+    return '「$words」と言ってください';
+  }
+
+  @override
+  String get wakeQuiet => '聞こえませんでした。もう一度言ってください。';
+
+  @override
+  String get wakeShort => '短すぎます。「ハロー ブロープル」のように2語にしてください。';
+
+  @override
+  String get wakeDifferent => '違って聞こえました。もう一度言ってください。';
+
+  @override
+  String get wakeBusy => 'ほかのアプリがマイクを使用しています。';
+
+  @override
+  String wakeDone(String words) {
+    return '離れた場所から「$words」と言って試してください。';
+  }
+
+  @override
+  String get wakeLocked => 'ロック中も応答';
+
+  @override
+  String get wakeEase => '反応';
+
+  @override
+  String get wakeCareful => '控えめ';
+
+  @override
+  String get wakeNormal => '標準';
+
+  @override
+  String get wakeEasily => '敏感';
+
+  @override
+  String get wakeTeach => 'もう一度覚えさせる';
+
+  @override
+  String get wakeAbout =>
+      '常に聞き取りますが、処理はこのスマートフォン内だけで、録音は残しません。Androidのマイク表示が出て、電池を少し使います。声が似ている人にも反応することがあります。';
+
+  @override
+  String get wakeAllow => '先にこのアプリのマイクを許可してください。';
+
+  @override
+  String get wakeFinish => '完了';
 }

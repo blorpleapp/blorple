@@ -5,7 +5,7 @@
   "phoneIntro": "Reads the screen, taps, scrolls and types in your apps, only while a task you started is running.",
   "phoneIntroModel": "Your model gets the text on the screen of apps you allow, and pictures if you turn that on. With an online model, this leaves your phone.",
   "phoneIntroAsk": "Asks before it uses a new app, and before it sends, posts, calls or deletes.",
-  "phoneIntroNever": "Never opens Settings, bank, payment or password apps. Never types passwords or pays.",
+  "phoneIntroNever": "Never opens Settings, bank, payment or password apps. Never types passwords or pays. The Phone app stays closed unless you allow it.",
   "phoneHero": "What should I do?",
   "phoneTapToTalk": "Tap to talk",
   "phoneListening": "Listening",
@@ -17,7 +17,7 @@
   "phoneAloud": "Read steps aloud",
   "phoneAnswer": "Answer",
   "phoneIntroTitle": "Blorple can use your phone for you",
-  "phoneIntroStop": "Tap Stop or touch the screen at any time. A model can make mistakes, so watch what it does.",
+  "phoneIntroStop": "Your touches are held back while it works. Tap pause to take over, or the cross to stop. A model can make mistakes, so watch what it does.",
   "phoneSwitchTitle": "One switch left",
   "phoneSwitchStep1": "Open Android settings with the button below.",
   "phoneSwitchStep2": "Choose {name} and switch it on.",
@@ -47,6 +47,7 @@
   "phoneTaskHint": "Set a 10 minute timer",
   "phoneStart": "Start",
   "phoneStop": "Stop",
+  "phoneNotReady": "Open Phone control and connect to Blorple first.",
   "phoneStarting": "Starting",
   "phoneTellHint": "New instruction",
   "phoneSend": "Send",
@@ -92,7 +93,8 @@
       }
     }
   },
-  "phonePaused": "Paused because you touched the screen.",
+  "phonePaused": "Paused. The phone is yours. Tap play to hand it back.",
+  "phonePause": "Pause",
   "phoneStopped": "Stopped",
   "phoneDone": "Done",
   "phoneStuck": "Stopped: the same step kept failing.",
@@ -116,6 +118,38 @@
   "@updateTo": {
     "placeholders": {
       "version": {
+        "type": "String"
+      }
+    }
+  },
+  "wakeTitle": "Wake word",
+  "wakeSetUp": "Set up a wake word",
+  "wakeName": "What do you want to call it?",
+  "wakeSay": "Say “{words}”",
+  "wakeQuiet": "I couldn't hear you. Say it again.",
+  "wakeShort": "That is too short. Use two words, like “Hello Blorple”.",
+  "wakeDifferent": "That sounded different. Say it again.",
+  "wakeBusy": "Another app is using the microphone.",
+  "wakeDone": "Try it: say “{words}” from across the room.",
+  "wakeLocked": "Answer when locked",
+  "wakeEase": "Reacts",
+  "wakeCareful": "Rarely",
+  "wakeNormal": "Normal",
+  "wakeEasily": "Easily",
+  "wakeTeach": "Teach it again",
+  "wakeAbout": "It listens all the time, but only on this phone, and keeps no recordings. Android shows its microphone sign, and it uses some battery. Someone who sounds like you can wake it too.",
+  "wakeAllow": "Allow the microphone for this app first.",
+  "wakeFinish": "Done",
+  "@wakeSay": {
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "@wakeDone": {
+    "placeholders": {
+      "words": {
         "type": "String"
       }
     }

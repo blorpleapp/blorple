@@ -1,0 +1,262 @@
+package app.blorple.control
+
+import android.annotation.SuppressLint
+import android.app.KeyguardManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
+import android.media.AudioManager
+import android.os.BatteryManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.provider.AlarmClock
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.text.format.DateFormat
+import android.view.KeyEvent
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+
+/**
+ * One command after the wake word: listens, shows what it heard with time to
+ * take it back, and then does it.
+ *
+ * A locked phone stays locked. Only a [QuickAction] runs there; everything else
+ * waits until the user has unlocked the phone themself.
+ */
+class VoiceCommand(
+    private val service: PhoneControlService,
+    private val bar: PhoneControlOverlay,
+    /** Gets a task for the model. */
+    private val onTask: (String) -> Unit,
+    /** Gets the last words to show, or null, and whether it went well. */
+    private val onEnd: (String?, Boolean) -> Unit,
+) {
+    private val main = Handler(Looper.getMainLooper())
+    private val keyguard = service.getSystemService(KeyguardManager::class.java)
+    private var speech: SpeechRecognizer? = null
+    private var voice: TextToSpeech? = null
+    private var unlock: BroadcastReceiver? = null
+    private var ended = false
+
+    private val isLocked get() = keyguard.isKeyguardLocked
+
+    fun start() {
+        wakeScreen()
+        bar.listen(service.getString(R.string.voice_listening))
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(
+                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
+            )
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
+            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+        if (!SpeechRecognizer.isRecognitionAvailable(service)) {
+            return end(service.getString(R.string.voice_none), false)
+        }
+        speech = SpeechRecognizer.createSpeechRecognizer(service).apply {
+            setRecognitionListener(Ears())
+            startListening(intent)
+        }
+        // Some speech services never answer.
+        main.postDelayed({ end(null, false) }, 15_000)
+    }
+
+    /** Ends without a word, whatever is going on. */
+    fun cancel() = end(null, false)
+
+    private fun end(text: String?, ok: Boolean) {
+        if (ended) return
+        ended = true
+        close()
+        onEnd(text, ok)
+    }
+
+    private fun close() {
+        main.removeCallbacksAndMessages(null)
+        speech?.destroy()
+        speech = null
+        voice?.shutdown()
+        voice = null
+        unlock?.let(service::unregisterReceiver)
+        unlock = null
+    }
+
+    private inner class Ears : RecognitionListener {
+        override fun onRmsChanged(rmsdB: Float) = bar.level((rmsdB / 10f).coerceIn(0f, 1f))
+
+        override fun onPartialResults(partial: Bundle?) {
+            words(partial)?.let(bar::heard)
+        }
+
+        override fun onResults(results: Bundle?) {
+            val said = words(results) ?: return end(null, false)
+            main.removeCallbacksAndMessages(null)
+            bar.level(0f)
+            bar.heard(said)
+            // Long enough to read it and take it back.
+            main.postDelayed({ run(said) }, 1100)
+        }
+
+        override fun onError(error: Int) = when (error) {
+            SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> end(null, false)
+            else -> end(service.getString(R.string.voice_none), false)
+        }
+
+        private fun words(from: Bundle?) =
+            from?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                ?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+
+        override fun onReadyForSpeech(params: Bundle?) = Unit
+        override fun onBeginningOfSpeech() = Unit
+        override fun onBufferReceived(buffer: ByteArray?) = Unit
+        override fun onEndOfSpeech() = Unit
+        override fun onEvent(eventType: Int, params: Bundle?) = Unit
+    }
+
+    private fun run(said: String) {
+        val locked = isLocked
+        if (locked && !WakeStore(service).whenLocked) return end(null, false)
+        QuickAction.of(said)?.let { action ->
+            val reply = try {
+                perform(action)
+            } catch (_: Exception) {
+                null // This phone cannot do it here; the model may find a way.
+            }
+            if (reply != null) return answer(reply)
+        }
+        if (!locked) return task(said)
+        // It goes on by itself once the user has unlocked the phone.
+        bar.waitFor("$said\n\n${service.getString(R.string.voice_unlock)}")
+        unlock = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) = task(said)
+        }.also { service.registerReceiver(it, IntentFilter(Intent.ACTION_USER_PRESENT)) }
+        main.postDelayed({ end(null, false) }, 60_000)
+    }
+
+    private fun task(said: String) {
+        if (ended) return
+        ended = true
+        close()
+        onTask(said)
+    }
+
+    /** Shows [text] and says it, since the user may be across the room. */
+    private fun answer(text: String) {
+        bar.heard(text)
+        voice = TextToSpeech(service) { status ->
+            val speaker = voice
+            if (status != TextToSpeech.SUCCESS || speaker == null) return@TextToSpeech
+            speaker.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(id: String?) = Unit
+                override fun onDone(id: String?) {
+                    main.post { end(text, true) }
+                }
+
+                @Deprecated("Android still calls it.")
+                override fun onError(id: String?) {
+                    main.post { end(text, true) }
+                }
+            })
+            speaker.speak(text, TextToSpeech.QUEUE_FLUSH, null, "answer")
+        }
+        main.postDelayed({ end(text, true) }, 6_000)
+    }
+
+    private fun perform(action: QuickAction): String {
+        val sound = service.getSystemService(AudioManager::class.java)
+        fun volume(direction: Int) = repeat(if (direction == AudioManager.ADJUST_MUTE) 1 else 3) {
+            sound.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, AudioManager.FLAG_SHOW_UI)
+        }
+
+        fun media(key: Int) {
+            for (press in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+                sound.dispatchMediaKeyEvent(KeyEvent(press, key))
+            }
+        }
+        when (action) {
+            QuickAction.Time -> return DateFormat.getTimeFormat(service).format(Date())
+            QuickAction.Battery -> {
+                val power = service.getSystemService(BatteryManager::class.java)
+                return "${power.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)}%"
+            }
+            is QuickAction.Light -> light(action.on)
+            is QuickAction.Volume ->
+                volume(if (action.up) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER)
+            QuickAction.Mute -> volume(AudioManager.ADJUST_MUTE)
+            QuickAction.Play -> media(KeyEvent.KEYCODE_MEDIA_PLAY)
+            QuickAction.Pause -> media(KeyEvent.KEYCODE_MEDIA_PAUSE)
+            QuickAction.Next -> media(KeyEvent.KEYCODE_MEDIA_NEXT)
+            QuickAction.Previous -> media(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+            // These say what was set, so that a misheard number is noticed.
+            is QuickAction.Timer -> {
+                clock(
+                    Intent(AlarmClock.ACTION_SET_TIMER)
+                        .putExtra(AlarmClock.EXTRA_LENGTH, action.seconds),
+                )
+                return inWords(action.seconds)
+            }
+            is QuickAction.Alarm -> {
+                clock(
+                    Intent(AlarmClock.ACTION_SET_ALARM)
+                        .putExtra(AlarmClock.EXTRA_HOUR, action.hour)
+                        .putExtra(AlarmClock.EXTRA_MINUTES, action.minute),
+                )
+                val time = Calendar.getInstance().apply {
+                    set(Calendar.HOUR_OF_DAY, action.hour)
+                    set(Calendar.MINUTE, action.minute)
+                }
+                return DateFormat.getTimeFormat(service).format(time.time)
+            }
+        }
+        return service.getString(R.string.voice_done)
+    }
+
+    /** "1 hour, 5 minutes" in the user's language. */
+    private fun inWords(seconds: Int): String {
+        val parts = listOf(
+            seconds / 3600 to MeasureUnit.HOUR,
+            seconds / 60 % 60 to MeasureUnit.MINUTE,
+            seconds % 60 to MeasureUnit.SECOND,
+        ).filter { it.first > 0 }.map { (count, unit) -> Measure(count, unit) }
+        return MeasureFormat.getInstance(Locale.getDefault(), MeasureFormat.FormatWidth.WIDE)
+            .formatMeasures(*parts.toTypedArray())
+    }
+
+    private fun clock(intent: Intent) = service.startActivity(
+        intent.putExtra(AlarmClock.EXTRA_SKIP_UI, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    )
+
+    private fun light(on: Boolean) {
+        val cameras = service.getSystemService(CameraManager::class.java)
+        val withLight = cameras.cameraIdList.first {
+            cameras.getCameraCharacteristics(it)[CameraCharacteristics.FLASH_INFO_AVAILABLE] == true
+        }
+        cameras.setTorchMode(withLight, on)
+    }
+
+    /** Shows the bar when the wake word came while the screen was off. */
+    @SuppressLint("WakelockTimeout")
+    private fun wakeScreen() {
+        val power = service.getSystemService(PowerManager::class.java)
+        if (power.isInteractive) return
+        @Suppress("DEPRECATION")
+        power.newWakeLock(
+            PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+            "blorple:wake",
+        ).acquire(8_000)
+    }
+}

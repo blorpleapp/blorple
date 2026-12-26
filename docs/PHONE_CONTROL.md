@@ -23,13 +23,46 @@ To switch it off, use **Turn off phone control** on the same page. To take the m
 
 ## Run a task
 
-Tap **Tap to talk** and say what you want, and it starts when you finish speaking. Or type it and tap **Start**, or tap one of the examples. A bar at the edge of the screen shows each step, and the control it is about to use gets an outline.
+Tap **Tap to talk** and say what you want, and it starts when you finish speaking. Or type it and tap **Start**, or tap one of the examples. While it works, a glow moves around the edges of the screen. A bar shows each step, and the control it is about to use gets an outline. A small pointer with eyes glides to it and taps, so you always see where it is working.
 
-- **Stop** ends the task. Locking the phone does too.
-- **Touching the screen** pauses it.
-- **The keyboard button** adds an instruction while it works. You can speak it with your keyboard's microphone.
+Your touches are held back during that time, so that you do not get in each other's way. The bar has three small buttons:
+
+- **The cross** stops the task at once. Locking the phone does too.
+- **Pause** gives the phone back to you. Do what you want, then tap play. It looks at the screen again and goes on from there.
+- **The keyboard** adds an instruction. You can speak it with your keyboard's microphone.
 
 A task ends by itself after 30 rounds or 10 minutes of work.
+
+## Say "Hello Blorple"
+
+You can wake it with your voice from across the room, without touching the phone.
+
+1. Tap **Set up a wake word**. Keep "Hello Blorple" or type another name. Two words work best.
+2. Say it five times. It learns how you say it, in any language or accent.
+3. Say it, wait for "I'm listening", and then say what you want.
+
+The pointer appears and grows with your voice, and the bar shows what it understood. You have a moment to tap the cross before it begins. If you say the wake word during a task, it pauses, takes your next words as an instruction and goes on.
+
+A few things are done at once, without a model: the time, the battery level, the flashlight, the volume, music (play, pause, next, previous), a timer such as "set a timer for 5 minutes", and an alarm such as "set an alarm for 7 am". It shows and says the answer.
+
+**Reacts** sets how easily it wakes. Choose **Rarely** if the television wakes it, or **Easily** if you have to repeat yourself. **Teach it again** starts over with new recordings.
+
+### With the phone locked
+
+| You say | Phone unlocked | Phone locked |
+| --- | --- | --- |
+| One of the quick things above | Done | Done |
+| Anything else | It starts | It asks you to unlock the phone, then starts by itself |
+
+It never unlocks the phone and never works behind the lock screen. Turn off **Answer when locked** and it stays silent until you have unlocked the phone.
+
+### What it costs
+
+- It listens all the time, but only for the wake word and only on the phone. The sound is compared in memory and dropped. The phone keeps a pattern of your five recordings, not the recordings.
+- What you say after the wake word goes to your phone's own speech recognition, which on most phones is Google's and may use the internet.
+- Android shows its microphone sign and a notification while it listens. **Turn off** in the notification ends it. It uses some battery.
+- It is not a lock. Someone who sounds like you, or a recording of you, can wake it too.
+- After a restart it listens again once you have unlocked the phone. If it does not, open the app once.
 
 ## Make it easier to follow
 
@@ -54,7 +87,8 @@ Neither app keeps screenshots or screen text. The steps of the last task stay in
 These rules are in the app's code, not in the model's instructions:
 
 - **Each app asks first:** only this time, always allow, or don't allow. The model sees nothing of an app before you allow it.
-- **Off limits:** Android settings, permission and installer screens, the Play Store, Blorple and Phone Control themselves, and banking, payment, crypto, password and authenticator apps that it recognises.
+- **Off limits:** Android settings, permission and installer screens, the Play Store, Blorple and Phone Control themselves, and banking, payment, crypto, password and authenticator apps that it recognises. Nothing in the app can allow these.
+- **The phone app** starts as **Never**, because a call costs money and reaches someone at once. You can change that in the list of apps.
 - **Passwords, codes and card numbers** are never typed. It hands the step to you, and paying as well.
 - **Sending, posting, calling, deleting, submitting and similar buttons** wait for you to tap Allow. The question names the real button and shows the text that was typed.
 - **The screen must still be the same.** If it changed after the model looked, the tap does not happen.

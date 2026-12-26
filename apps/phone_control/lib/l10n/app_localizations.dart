@@ -139,7 +139,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneIntroNever.
   ///
   /// In en, this message translates to:
-  /// **'Never opens Settings, bank, payment or password apps. Never types passwords or pays.'**
+  /// **'Never opens Settings, bank, payment or password apps. Never types passwords or pays. The Phone app stays closed unless you allow it.'**
   String get phoneIntroNever;
 
   /// No description provided for @phoneHero.
@@ -211,7 +211,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneIntroStop.
   ///
   /// In en, this message translates to:
-  /// **'Tap Stop or touch the screen at any time. A model can make mistakes, so watch what it does.'**
+  /// **'Your touches are held back while it works. Tap pause to take over, or the cross to stop. A model can make mistakes, so watch what it does.'**
   String get phoneIntroStop;
 
   /// No description provided for @phoneSwitchTitle.
@@ -346,6 +346,12 @@ abstract class AppLocalizations {
   /// **'Stop'**
   String get phoneStop;
 
+  /// No description provided for @phoneNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Phone control and connect to Blorple first.'**
+  String get phoneNotReady;
+
   /// No description provided for @phoneStarting.
   ///
   /// In en, this message translates to:
@@ -433,8 +439,14 @@ abstract class AppLocalizations {
   /// No description provided for @phonePaused.
   ///
   /// In en, this message translates to:
-  /// **'Paused because you touched the screen.'**
+  /// **'Paused. The phone is yours. Tap play to hand it back.'**
   String get phonePaused;
+
+  /// No description provided for @phonePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get phonePause;
 
   /// No description provided for @phoneStopped.
   ///
@@ -555,6 +567,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The update did not work. Try again later.'**
   String get updateFailed;
+
+  /// No description provided for @wakeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake word'**
+  String get wakeTitle;
+
+  /// No description provided for @wakeSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a wake word'**
+  String get wakeSetUp;
+
+  /// No description provided for @wakeName.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to call it?'**
+  String get wakeName;
+
+  /// No description provided for @wakeSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Say “{words}”'**
+  String wakeSay(String words);
+
+  /// No description provided for @wakeQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'I couldn\'t hear you. Say it again.'**
+  String get wakeQuiet;
+
+  /// No description provided for @wakeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'That is too short. Use two words, like “Hello Blorple”.'**
+  String get wakeShort;
+
+  /// No description provided for @wakeDifferent.
+  ///
+  /// In en, this message translates to:
+  /// **'That sounded different. Say it again.'**
+  String get wakeDifferent;
+
+  /// No description provided for @wakeBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another app is using the microphone.'**
+  String get wakeBusy;
+
+  /// No description provided for @wakeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it: say “{words}” from across the room.'**
+  String wakeDone(String words);
+
+  /// No description provided for @wakeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer when locked'**
+  String get wakeLocked;
+
+  /// No description provided for @wakeEase.
+  ///
+  /// In en, this message translates to:
+  /// **'Reacts'**
+  String get wakeEase;
+
+  /// No description provided for @wakeCareful.
+  ///
+  /// In en, this message translates to:
+  /// **'Rarely'**
+  String get wakeCareful;
+
+  /// No description provided for @wakeNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get wakeNormal;
+
+  /// No description provided for @wakeEasily.
+  ///
+  /// In en, this message translates to:
+  /// **'Easily'**
+  String get wakeEasily;
+
+  /// No description provided for @wakeTeach.
+  ///
+  /// In en, this message translates to:
+  /// **'Teach it again'**
+  String get wakeTeach;
+
+  /// No description provided for @wakeAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'It listens all the time, but only on this phone, and keeps no recordings. Android shows its microphone sign, and it uses some battery. Someone who sounds like you can wake it too.'**
+  String get wakeAbout;
+
+  /// No description provided for @wakeAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the microphone for this app first.'**
+  String get wakeAllow;
+
+  /// No description provided for @wakeFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get wakeFinish;
 }
 
 class _AppLocalizationsDelegate

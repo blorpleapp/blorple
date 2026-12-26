@@ -269,13 +269,14 @@ void main() {
     expect(phone.done, isEmpty);
   });
 
-  test('touching the screen pauses, and not continuing ends the task',
-      () async {
-    phone.answers.add(-1);
+  test('after a pause it looks again instead of using its old plan', () async {
+    var turn = 0;
     final agent = PhoneAgent(
       phone: phone,
-      model: (_, __, ___) async {
-        phone.controller.add(const PhoneTouched());
+      model: (_, messages, ___) async {
+        prompts.add(messages.last.text);
+        if (turn++ > 0) return act(finish);
+        phone.controller.add(const PhonePaused(on: true));
         return act('{"do":"tap","on":0}');
       },
       l10n: l10n,
@@ -283,9 +284,25 @@ void main() {
       rememberAccess: (_, __) async {},
       onStep: (_) {},
     );
-    expect((await agent.run('x')).end, PhoneTaskEnd.stopped);
+    final running = agent.run('x');
+    await pumpEventQueue();
+    expect(prompts, hasLength(1));
+    expect(phone.ended, isNull);
+
+    phone.controller.add(const PhonePaused(on: false));
+    expect((await running).text, 'All set');
+    expect(prompts.last, contains('The owner used the phone meanwhile'));
     expect(phone.done, isEmpty);
-    expect(phone.questions, [l10n.phonePaused]);
+  });
+
+  test('a paused task can be stopped', () async {
+    final agent = agentWith([act('{"do":"tap","on":0}')]);
+    final running = agent.run('x');
+    phone.controller.add(const PhonePaused(on: true));
+    await pumpEventQueue();
+    phone.controller.add(const PhoneStopped());
+    expect((await running).end, PhoneTaskEnd.stopped);
+    expect(phone.done, isEmpty);
   });
 
   test('a new instruction reaches the model', () async {

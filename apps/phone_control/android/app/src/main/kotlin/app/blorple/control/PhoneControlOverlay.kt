@@ -19,21 +19,29 @@ import android.os.Build
 import android.os.SystemClock
 import android.text.InputFilter
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.animation.OvershootInterpolator
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import kotlin.math.PI
+import kotlin.math.sin
 
 /**
- * The bar shown over other apps while a task runs: what is happening, Stop,
- * a way to add an instruction, and the questions only the user may answer.
+ * What the user sees over other apps while a task runs: the glow around the
+ * screen, the pointer, and a bar with what is happening, Pause, Stop, a way to
+ * add an instruction, and the questions only the user may answer.
+ *
+ * The user's touches are held back while Blorple works. They go through while
+ * it is paused, asks something, or has ended.
  *
  * It is white on near-black whatever the app below looks like. Every state has
  * its own sign and words, never only a colour, and text follows Android's font
@@ -45,8 +53,7 @@ class PhoneControlOverlay(
     private val labels: Map<String, String>,
     private val onStop: () -> Unit,
     private val onSaid: (String) -> Unit,
-    /** Gets the time of the touch, in [android.os.SystemClock.uptimeMillis]. */
-    private val onOutsideTouch: (Long) -> Unit,
+    private val onPaused: (Boolean) -> Unit,
 ) {
     private val windows = context.getSystemService(WindowManager::class.java)
     private val density = context.resources.displayMetrics.density
@@ -54,13 +61,28 @@ class PhoneControlOverlay(
     private val sign = StateSign(context)
     private val message = text(16f)
     private val detail = text(15f)
-    private val tell = SignButton(context)
-    private val stop = button(label("stop", "Stop"), filled = true) { onStop() }
+    private val tell = SignButton(Glyph.KEYBOARD) { openInput() }
+    private val pause = SignButton(Glyph.PAUSE) { setPaused(!paused) }
+    private val stop = SignButton(Glyph.STOP) { stopNow() }
     private val answers = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val input = EditText(context)
     private val bar = Bar(context)
     private val outline = outlineView()
     private val hideOutline = Runnable { outline.visibility = View.GONE }
+
+    private val glow = EdgeGlow(context, windows) {
+        // The screen is taken. Show where to get it back.
+        pause.nudge()
+    }
+
+    /** Set by Pause and Stop. Nothing may be touched from that moment on. */
+    @Volatile
+    var halted = false
+        private set
+    private var paused = false
+
+    /** Paused only while an instruction is typed. */
+    private var typing = false
 
     /** Shows where the task is on the screen. */
     val mascot = Mascot(context, windows)
@@ -79,17 +101,13 @@ class PhoneControlOverlay(
 
     private inner class Bar(context: Context) : LinearLayout(context) {
         override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-            if (event.action == MotionEvent.ACTION_OUTSIDE) {
-                onOutsideTouch(event.eventTime)
-                return true
-            }
             // Refuse touches that passed through another app's window.
             if (event.flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED != 0) return true
             return super.dispatchTouchEvent(event)
         }
     }
 
-    private enum class State { WORKING, ASKING, DONE, FAILED }
+    private enum class State { WORKING, LISTENING, PAUSED, ASKING, DONE, FAILED }
 
     /** A small sign for what is going on. It moves only while Blorple works. */
     private class StateSign(context: Context) : View(context) {
@@ -121,7 +139,8 @@ class PhoneControlOverlay(
         var state = State.WORKING
             set(value) {
                 field = value
-                val moves = value == State.WORKING && ValueAnimator.areAnimatorsEnabled()
+                val moves = (value == State.WORKING || value == State.LISTENING) &&
+                    ValueAnimator.areAnimatorsEnabled()
                 if (moves && !turn.isStarted) turn.start()
                 if (!moves) turn.cancel()
                 invalidate()
@@ -149,6 +168,25 @@ class PhoneControlOverlay(
                 return
             }
             canvas.drawCircle(c, c, r, fill)
+            if (state == State.LISTENING) {
+                // A voice: bars that rise and fall.
+                line.color = letter.color
+                line.strokeWidth = c * .16f
+                for (i in -1..1) {
+                    val wave = sin((phase + i * .3f) * 2 * PI).toFloat()
+                    val half = r * (.3f + .16f * wave + if (i == 0) .1f else 0f)
+                    canvas.drawLine(c + i * r * .4f, c - half, c + i * r * .4f, c + half, line)
+                }
+                return
+            }
+            if (state == State.PAUSED) {
+                line.color = letter.color
+                line.strokeWidth = c * .22f
+                for (x in listOf(c - r * .28f, c + r * .28f)) {
+                    canvas.drawLine(x, c - r * .34f, x, c + r * .34f, line)
+                }
+                return
+            }
             if (state == State.DONE) {
                 line.strokeWidth = c * .2f
                 tick.rewind()
@@ -164,18 +202,81 @@ class PhoneControlOverlay(
         }
     }
 
-    /** The keyboard sign that opens the field for a new instruction. */
-    private inner class SignButton(context: Context) : View(context) {
+    private enum class Glyph { KEYBOARD, PAUSE, PLAY, STOP }
+
+    /** A round button with a sign. Its words are for screen readers. */
+    private inner class SignButton(sign: Glyph, onTap: () -> Unit) : View(context) {
+        private val back = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(63, 63, 70) }
         private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             style = Paint.Style.STROKE
             strokeWidth = dp(2).toFloat()
             strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        private val triangle = Path()
+
+        var glyph = sign
+            set(value) {
+                field = value
+                contentDescription = name(value)
+                invalidate()
+            }
+
+        init {
+            contentDescription = name(sign)
+            background = ripple(null)
+            role(this)
+            setOnClickListener {
+                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                onTap()
+            }
+        }
+
+        private fun name(glyph: Glyph) = when (glyph) {
+            Glyph.KEYBOARD -> label("tell", "New instruction")
+            Glyph.PAUSE -> label("pause", "Pause")
+            Glyph.PLAY -> label("resume", "Continue")
+            Glyph.STOP -> label("stop", "Stop")
+        }
+
+        /** Draws the eye to this button. */
+        fun nudge() {
+            performHapticFeedback(HapticFeedbackConstants.REJECT)
+            if (!ValueAnimator.areAnimatorsEnabled()) return
+            animate().cancel()
+            scaleX = 1.35f
+            scaleY = 1.35f
+            animate().scaleX(1f).scaleY(1f)
+                .setInterpolator(OvershootInterpolator(3f)).setDuration(420)
         }
 
         override fun onDraw(canvas: Canvas) {
             val x = width / 2f
             val y = height / 2f
+            if (glyph != Glyph.KEYBOARD) {
+                canvas.drawCircle(x, y, dp(18).toFloat(), back)
+                line.strokeWidth = dp(5) / 2f
+                val s = dp(5).toFloat()
+                when (glyph) {
+                    Glyph.STOP -> {
+                        canvas.drawLine(x - s, y - s, x + s, y + s, line)
+                        canvas.drawLine(x + s, y - s, x - s, y + s, line)
+                    }
+                    Glyph.PLAY -> {
+                        triangle.rewind()
+                        triangle.moveTo(x - s * .7f, y - s * 1.2f)
+                        triangle.lineTo(x + s * 1.2f, y)
+                        triangle.lineTo(x - s * .7f, y + s * 1.2f)
+                        triangle.close()
+                        canvas.drawPath(triangle, line)
+                    }
+                    else -> for (at in listOf(x - s * .8f, x + s * .8f)) {
+                        canvas.drawLine(at, y - s * 1.1f, at, y + s * 1.1f, line)
+                    }
+                }
+                return
+            }
             val w = dp(11).toFloat()
             val h = dp(8).toFloat()
             canvas.drawRoundRect(x - w, y - h, x + w, y + h, dp(3).toFloat(), dp(3).toFloat(), line)
@@ -189,8 +290,7 @@ class PhoneControlOverlay(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
-            WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
         PixelFormat.TRANSLUCENT,
     ).apply {
         gravity = Gravity.TOP
@@ -237,12 +337,6 @@ class PhoneControlOverlay(
             }
             visibility = View.GONE
         }
-        tell.apply {
-            contentDescription = label("tell", "New instruction")
-            background = ripple(null)
-            role(this)
-            setOnClickListener { openInput() }
-        }
         input.apply {
             setTextColor(Color.WHITE)
             setHintTextColor(Color.LTGRAY)
@@ -275,16 +369,12 @@ class PhoneControlOverlay(
         }.apply { addView(words) }
         top.addView(scroller, LinearLayout.LayoutParams(0, -2, 1f))
         bar.addView(top, LinearLayout.LayoutParams(-1, -2))
-        if (bigText) {
-            // Large text needs the whole width; the buttons go below it.
-            val row = LinearLayout(context).apply { gravity = Gravity.END }
-            row.addView(tell, LinearLayout.LayoutParams(dp(52), dp(52)))
-            row.addView(stop)
-            bar.addView(row, LinearLayout.LayoutParams(-1, -2))
-        } else {
-            top.addView(tell, LinearLayout.LayoutParams(dp(48), dp(48)))
-            top.addView(stop)
+        // Large text needs the whole width; the buttons go below it.
+        val buttons = if (bigText) LinearLayout(context).apply { gravity = Gravity.END } else top
+        for (one in listOf(tell, pause, stop)) {
+            buttons.addView(one, LinearLayout.LayoutParams(dp(48), dp(48)))
         }
+        if (bigText) bar.addView(buttons, LinearLayout.LayoutParams(-1, -2))
         bar.addView(input, LinearLayout.LayoutParams(-1, -2))
         bar.addView(answers, LinearLayout.LayoutParams(-1, -2))
     }
@@ -332,25 +422,130 @@ class PhoneControlOverlay(
     }
 
     fun show() {
-        idle()
+        shown = true
         params.width = context.resources.displayMetrics.widthPixels - dp(10) * 2
         bar.accessibilityPaneTitle = "Blorple"
         // In this order: the bar and its questions stay above everything else.
+        glow.show()
         windows.addView(outline, outlineParams)
         mascot.show()
         windows.addView(bar, params)
-        shown = true
+        idle()
+    }
+
+    /** Lets one touch of Blorple's own through to the app below. */
+    fun letThrough(open: Boolean) {
+        glow.blocksTouches = !open && sign.state == State.WORKING
+    }
+
+    /** Takes everything that moves out of the way of a picture of the app. */
+    fun hideForPicture(hide: Boolean) {
+        glow.visibility = if (hide) View.INVISIBLE else View.VISIBLE
+        mascot.visibility = glow.visibility
+    }
+
+    private fun state(now: State) {
+        sign.state = now
+        mascot.visibility = View.VISIBLE
+        glow.active = now == State.WORKING || now == State.LISTENING
+        glow.blocksTouches = now == State.WORKING
+        // A screen that goes off ends the task, and a model can take a while.
+        bar.keepScreenOn = glow.active || now == State.ASKING
+    }
+
+    /** Hands the phone to the user, or back to Blorple. */
+    private fun setPaused(on: Boolean) {
+        paused = on
+        halted = on
+        if (!on) typing = false
+        pause.glyph = if (on) Glyph.PLAY else Glyph.PAUSE
+        hideOutline.run()
+        idle()
+        onPaused(on)
+    }
+
+    /** Hands the task over while the user says something. */
+    fun pauseForVoice() {
+        if (!paused) typing = true
+        setPaused(true)
+    }
+
+    /** An instruction from the user, typed or spoken. */
+    fun say(said: String) {
+        step = said
+        onSaid(said)
+        if (paused) setPaused(false) else idle()
+    }
+
+    /** Goes on as before when nothing was said. */
+    fun resumeAfterVoice() {
+        if (typing) setPaused(false) else idle()
+    }
+
+    private fun stopNow() {
+        // Only a last word is left, and the cross closes it.
+        if (sign.state == State.DONE || sign.state == State.FAILED) return remove()
+        halted = true
+        stop.isEnabled = false
+        hideOutline.run()
+        glow.active = false
+        glow.blocksTouches = false
+        onStop()
+        // The task answers with a last word. If it cannot, nothing stays here.
+        bar.postDelayed({
+            if (sign.state != State.DONE && sign.state != State.FAILED) remove()
+        }, 2500)
     }
 
     private fun idle() {
         answers.removeAllViews()
         detail.visibility = View.GONE
-        message.text = step
+        message.text = if (paused) label("paused", "Paused") else step
         message.textSize = 16f
         message.maxLines = 4
-        tell.visibility = View.VISIBLE
+        buttons(View.VISIBLE)
+        state(if (paused) State.PAUSED else State.WORKING)
+    }
+
+    /** Waits for the user's words. Only the cross is there, to take it back. */
+    fun listen(prompt: String) {
+        mascot.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+        heard(prompt)
+        message.textSize = 19f
+    }
+
+    /** Shows what was understood so far. */
+    fun heard(words: String) {
+        answers.removeAllViews()
+        detail.visibility = View.GONE
+        message.text = words
+        buttons(View.GONE)
         stop.visibility = View.VISIBLE
-        sign.state = State.WORKING
+        state(State.LISTENING)
+    }
+
+    /** The user's words are a task now, which begins in a moment. */
+    fun begin(task: String) {
+        heard(task)
+        state(State.WORKING)
+    }
+
+    /** How loud the user speaks, from 0 to 1. The pointer grows with it. */
+    fun level(loud: Float) {
+        mascot.loud = loud
+    }
+
+    /** Says what the user has to do first, and leaves the screen to them. */
+    fun waitFor(text: String) {
+        question(text)
+        // It would sit on the keys of the lock screen.
+        mascot.visibility = View.INVISIBLE
+    }
+
+    private fun buttons(visibility: Int) {
+        tell.visibility = visibility
+        pause.visibility = visibility
+        stop.visibility = visibility
     }
 
     /** Large words, no field button, and room for full-width answers. */
@@ -362,8 +557,9 @@ class PhoneControlOverlay(
         message.maxLines = Int.MAX_VALUE
         detail.text = parts.getOrNull(1).orEmpty()
         detail.visibility = if (parts.size > 1) View.VISIBLE else View.GONE
-        tell.visibility = View.GONE
-        sign.state = State.ASKING
+        buttons(View.GONE)
+        stop.visibility = View.VISIBLE
+        state(State.ASKING)
         answers.removeAllViews()
         // A question is for the user, so the screen reader goes to it.
         message.post {
@@ -385,6 +581,7 @@ class PhoneControlOverlay(
         step = text
         if (answer != null) return
         // An instruction being typed keeps its buttons.
+        if (paused) return
         if (sign.state == State.WORKING) message.text = text else idle()
     }
 
@@ -427,15 +624,22 @@ class PhoneControlOverlay(
     }
 
     private fun openInput() {
+        // The keyboard needs the user's touches, so Blorple waits.
+        if (sign.state == State.WORKING) {
+            typing = true
+            setPaused(true)
+        }
         input.visibility = View.VISIBLE
-        tell.visibility = View.GONE
-        stop.visibility = View.GONE
+        buttons(View.GONE)
         focusable(true)
         input.requestFocus()
         answers.removeAllViews()
         val row = LinearLayout(context)
         row.addView(
-            button(label("cancel", "Cancel"), false) { closeInput() },
+            button(label("cancel", "Cancel"), false) {
+                closeInput()
+                if (typing) setPaused(false)
+            },
             LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) },
         )
         row.addView(
@@ -452,10 +656,7 @@ class PhoneControlOverlay(
     private fun submit() {
         val said = input.text.toString().trim()
         closeInput()
-        if (said.isEmpty()) return
-        idle()
-        message.text = said
-        onSaid(said)
+        if (said.isNotEmpty()) say(said)
     }
 
     private fun closeInput() {
@@ -466,11 +667,11 @@ class PhoneControlOverlay(
         input.visibility = View.GONE
         focusable(false)
         answers.removeAllViews()
-        stop.visibility = View.VISIBLE
         if (sign.state == State.ASKING) {
+            stop.visibility = View.VISIBLE
             addAnswer(label("answer", "Answer"), filled = true) { openInput() }
         } else {
-            tell.visibility = View.VISIBLE
+            buttons(View.VISIBLE)
         }
     }
 
@@ -542,19 +743,27 @@ class PhoneControlOverlay(
         mascot.moveTo(control.exactCenterX(), control.exactCenterY())
     }
 
-    /** Leaves the result on screen until the user closes it. */
-    fun finish(text: String, ok: Boolean) {
+    /**
+     * Leaves the result on screen until the user closes it, or only for a
+     * moment when it is a [brief] answer or the user stopped the task.
+     */
+    fun finish(text: String, ok: Boolean, brief: Boolean = false) {
+        val leaves = brief || !stop.isEnabled
+        stop.isEnabled = true
         answer?.invoke(-1)
         answer = null
         question(text)
-        sign.state = if (ok) State.DONE else State.FAILED
+        state(if (ok) State.DONE else State.FAILED)
+        glow.remove()
         mascot.leave(ok)
-        stop.visibility = View.GONE
-        addAnswer(label("close", "Close"), filled = true) { remove() }
+        if (!leaves) {
+            stop.visibility = View.GONE
+            addAnswer(label("close", "Close"), filled = true) { remove() }
+        }
         // Android's "Time to take action" setting can make this longer.
         val wait = context.getSystemService(AccessibilityManager::class.java)
             .getRecommendedTimeoutMillis(
-                20_000,
+                if (leaves) 5_000 else 20_000,
                 AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS,
             )
         bar.postDelayed({ remove() }, wait.toLong())
@@ -564,6 +773,7 @@ class PhoneControlOverlay(
         answer?.invoke(-1)
         answer = null
         mascot.remove()
+        glow.remove()
         if (!shown) return
         shown = false
         outline.removeCallbacks(hideOutline)

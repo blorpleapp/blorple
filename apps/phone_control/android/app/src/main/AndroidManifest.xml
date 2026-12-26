@@ -2,8 +2,15 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Blorple on 127.0.0.1, and GitHub for updates. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- To say a task instead of typing it. -->
+    <!-- To say a task instead of typing it, and for the wake word if it is on. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Lights the screen when the wake word is heard. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Timers and alarms without opening the clock. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
@@ -61,6 +68,10 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/phone_control_service" />
         </service>
+        <service
+            android:name=".WakeService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
         <!-- Hands a checked update to Android's installer. -->
         <provider
             android:name="androidx.core.content.FileProvider"

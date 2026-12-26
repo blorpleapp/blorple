@@ -77,8 +77,12 @@ class PhoneAgent {
   final _said = <String>[];
   final _log = <String>[];
   Completer<void>? _answerSaid;
-  var _asking = false;
-  var _touched = false;
+
+  /// Completes when the user hands the phone back.
+  Completer<void>? _paused;
+
+  /// The user had the phone since the last look at the screen.
+  var _takenOver = false;
 
   void stop() {
     if (!_stopped.isCompleted) _stopped.complete();
@@ -113,9 +117,12 @@ Rules:
       switch (event) {
         case PhoneStopped():
           stop();
-        case PhoneTouched():
-          // Touching the screen is expected while a question is open.
-          if (!_asking) _touched = true;
+        case PhonePaused(on: true):
+          _paused ??= Completer<void>();
+          _takenOver = true;
+        case PhonePaused(on: false):
+          _paused?.complete();
+          _paused = null;
         case PhoneSaid(:final text):
           _said.add(text);
           _answerSaid?.complete();
@@ -135,6 +142,9 @@ Rules:
         labels: {
           'starting': l10n.phoneStarting,
           'stop': l10n.phoneStop,
+          'pause': l10n.phonePause,
+          'paused': l10n.phonePaused,
+          'resume': l10n.phoneContinue,
           'tell': l10n.phoneTellHint,
           'answer': l10n.phoneAnswer,
           'send': l10n.phoneSend,
@@ -181,6 +191,7 @@ Rules:
     var doubted = false;
     for (var turn = 0; turn < maxTurns; turn++) {
       await _checkpoint();
+      _takenOver = false;
       final screen = await _guarded(phone.read(image: sendImages));
       final usable = await _mayUse(screen);
       final prompt = _prompt(task, screen, usable, note);
@@ -207,6 +218,11 @@ Rules:
       }
       note = '';
       await _checkpoint();
+      if (_takenOver) {
+        // The plan was made for a screen the user has since changed.
+        note = _handedBack;
+        continue;
+      }
       if (plan.say.isNotEmpty) {
         onStep(plan.say);
         readAloud?.call(plan.say);
@@ -219,6 +235,10 @@ Rules:
 
       for (final action in plan.actions) {
         await _checkpoint();
+        if (_takenOver) {
+          note = _handedBack;
+          break;
+        }
         if (action.type == PhoneActionType.done) {
           // Small models like to call a task done when nothing happened.
           final unchanged =
@@ -238,10 +258,15 @@ Rules:
         if (outcome != null || _movesOn(action)) break;
       }
       before = screen.signature;
-      if (repeats > 1) note = 'You already did exactly this on this screen.';
+      if (repeats > 1 && note.isEmpty) {
+        note = 'You already did exactly this on this screen.';
+      }
     }
     throw _Limit(l10n.phoneTooLong);
   }
+
+  static const _handedBack = 'The owner used the phone meanwhile and handed it '
+      'back. Look at the screen again and go on from there.';
 
   static bool _movesOn(PhoneAction action) => switch (action.type) {
         PhoneActionType.tap || PhoneActionType.type => action.enter,
@@ -441,24 +466,21 @@ Rules:
 
   Future<T> _waitForUser<T>(Future<T> Function() wait) async {
     _work.stop();
-    _asking = true;
     try {
       return await wait();
     } finally {
-      _asking = false;
-      _touched = false;
       _work.start();
     }
   }
 
-  /// Between any two steps: stop, pause after a touch, or run out of time.
+  /// Between any two steps: stop, wait while paused, or run out of time.
   Future<void> _checkpoint() async {
     if (_stopped.isCompleted) throw const _Stopped();
     if (_work.elapsed > maxWork) throw _Limit(l10n.phoneTooLong);
-    if (!_touched) return;
-    final answer = await _ask(l10n.phonePaused, [l10n.phoneContinue]);
-    if (answer != 0) throw const _Stopped();
-    _log.add('the owner used the phone: look at the screen again');
+    for (var paused = _paused; paused != null; paused = _paused) {
+      final handedBack = paused.future;
+      await _waitForUser(() => _guarded(handedBack));
+    }
   }
 
   /// [work], cut short the moment the user stops the task.

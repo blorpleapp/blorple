@@ -21,6 +21,15 @@ abstract final class PhoneGuard {
       _sensitivePackage.hasMatch(package.toLowerCase()) ||
       _sensitiveLabel.hasMatch(label.toLowerCase());
 
+  /// Apps that stay closed until the user allows them under Apps: a call costs
+  /// money and reaches a person at once.
+  static bool isBlockedByDefault(String package) =>
+      _dialer.hasMatch(package.toLowerCase());
+
+  static final _dialer = RegExp(
+    r'(^|[._])(dialer|incallui|telecom|truecaller|phone)($|[._])',
+  );
+
   static final _sensitivePackage = RegExp(
     r'(^|[._])(bank\w*|\w*bank|banking|wallet\w*|\w*wallet|walletnfcrel|paisa|'
     r'payments?|paypal\w*|venmo|cashapp|squareup|revolut|n26|number26|klarna|'

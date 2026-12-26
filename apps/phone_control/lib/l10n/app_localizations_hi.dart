@@ -28,7 +28,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get phoneIntroNever =>
-      'सेटिंग, बैंक, पेमेंट या पासवर्ड ऐप कभी नहीं खोलता। पासवर्ड कभी टाइप नहीं करता और भुगतान नहीं करता।';
+      'सेटिंग, बैंक, पेमेंट या पासवर्ड ऐप कभी नहीं खोलता। पासवर्ड कभी टाइप नहीं करता और भुगतान नहीं करता। फ़ोन ऐप आपकी अनुमति के बिना बंद रहता है।';
 
   @override
   String get phoneHero => 'मैं क्या करूं?';
@@ -65,7 +65,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get phoneIntroStop =>
-      'कभी भी रोकें पर टैप करें या स्क्रीन छुएं। मॉडल गलती कर सकता है, इसलिए देखते रहें कि वह क्या करता है।';
+      'काम के दौरान आपका टच ऐप तक नहीं पहुंचता। खुद चलाने के लिए पॉज़ पर, बंद करने के लिए क्रॉस पर टैप करें। मॉडल गलती कर सकता है, इसलिए देखते रहें कि वह क्या करता है।';
 
   @override
   String get phoneSwitchTitle => 'बस एक स्विच बाकी है';
@@ -138,6 +138,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get phoneStop => 'रोकें';
 
   @override
+  String get phoneNotReady => 'पहले फ़ोन कंट्रोल खोलें और Blorple से जोड़ें।';
+
+  @override
   String get phoneStarting => 'शुरू हो रहा है';
 
   @override
@@ -188,7 +191,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get phonePaused => 'आपने स्क्रीन छुई, इसलिए काम रुका है।';
+  String get phonePaused =>
+      'रुका हुआ है। फ़ोन आपके पास है। वापस देने के लिए प्ले पर टैप करें।';
+
+  @override
+  String get phonePause => 'रोकें';
 
   @override
   String get phoneStopped => 'रोका गया';
@@ -256,4 +263,64 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get updateFailed => 'अपडेट नहीं हुआ। बाद में फिर कोशिश करें।';
+
+  @override
+  String get wakeTitle => 'वेक वर्ड';
+
+  @override
+  String get wakeSetUp => 'वेक वर्ड सेट करें';
+
+  @override
+  String get wakeName => 'आप इसे क्या बुलाना चाहते हैं?';
+
+  @override
+  String wakeSay(String words) {
+    return '“$words” बोलें';
+  }
+
+  @override
+  String get wakeQuiet => 'सुनाई नहीं दिया। फिर से बोलें।';
+
+  @override
+  String get wakeShort =>
+      'यह बहुत छोटा है। दो शब्द रखें, जैसे “हेलो ब्लॉर्पल”।';
+
+  @override
+  String get wakeDifferent => 'यह अलग सुनाई दिया। फिर से बोलें।';
+
+  @override
+  String get wakeBusy => 'कोई दूसरा ऐप माइक्रोफ़ोन इस्तेमाल कर रहा है।';
+
+  @override
+  String wakeDone(String words) {
+    return 'आज़माएं: कमरे के दूसरे कोने से “$words” बोलें।';
+  }
+
+  @override
+  String get wakeLocked => 'लॉक होने पर जवाब दें';
+
+  @override
+  String get wakeEase => 'प्रतिक्रिया';
+
+  @override
+  String get wakeCareful => 'कम';
+
+  @override
+  String get wakeNormal => 'सामान्य';
+
+  @override
+  String get wakeEasily => 'आसानी से';
+
+  @override
+  String get wakeTeach => 'फिर से सिखाएं';
+
+  @override
+  String get wakeAbout =>
+      'यह हर समय सुनता है, लेकिन सिर्फ़ इसी फ़ोन पर, और कोई रिकॉर्डिंग नहीं रखता। Android माइक्रोफ़ोन का निशान दिखाता है और थोड़ी बैटरी खर्च होती है। आपके जैसी आवाज़ वाला कोई और भी इसे जगा सकता है।';
+
+  @override
+  String get wakeAllow => 'पहले इस ऐप को माइक्रोफ़ोन की अनुमति दें।';
+
+  @override
+  String get wakeFinish => 'हो गया';
 }

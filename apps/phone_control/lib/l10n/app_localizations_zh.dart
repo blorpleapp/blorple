@@ -25,7 +25,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phoneIntroAsk => '使用新应用之前，以及发送、发布、拨打或删除之前，都会询问你。';
 
   @override
-  String get phoneIntroNever => '绝不打开设置、银行、支付或密码应用，也绝不输入密码或付款。';
+  String get phoneIntroNever => '绝不打开设置、银行、支付或密码应用，也绝不输入密码或付款。电话应用在你允许之前不会打开。';
 
   @override
   String get phoneHero => '要我做什么？';
@@ -61,7 +61,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phoneIntroTitle => 'Blorple 可以替你操作手机';
 
   @override
-  String get phoneIntroStop => '随时可以点按“停止”或触摸屏幕。模型可能会出错，请留意它的操作。';
+  String get phoneIntroStop =>
+      '它工作时，你的触摸不会传到应用。点按暂停可接管，点按叉号可停止。模型可能会出错，请留意它的操作。';
 
   @override
   String get phoneSwitchTitle => '还差一个开关';
@@ -133,6 +134,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phoneStop => '停止';
 
   @override
+  String get phoneNotReady => '请先打开手机控制应用并连接 Blorple。';
+
+  @override
   String get phoneStarting => '正在开始';
 
   @override
@@ -183,7 +187,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get phonePaused => '你触摸了屏幕，任务已暂停。';
+  String get phonePaused => '已暂停，手机交给你了。点按播放即可交还。';
+
+  @override
+  String get phonePause => '暂停';
 
   @override
   String get phoneStopped => '已停止';
@@ -246,4 +253,63 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updateFailed => '更新没有成功。请稍后重试。';
+
+  @override
+  String get wakeTitle => '唤醒词';
+
+  @override
+  String get wakeSetUp => '设置唤醒词';
+
+  @override
+  String get wakeName => '你想怎么称呼它？';
+
+  @override
+  String wakeSay(String words) {
+    return '请说“$words”';
+  }
+
+  @override
+  String get wakeQuiet => '没听到，请再说一次。';
+
+  @override
+  String get wakeShort => '太短了。请用两个词，例如“你好 Blorple”。';
+
+  @override
+  String get wakeDifferent => '听起来不一样，请再说一次。';
+
+  @override
+  String get wakeBusy => '其他应用正在使用麦克风。';
+
+  @override
+  String wakeDone(String words) {
+    return '试试在房间另一头说“$words”。';
+  }
+
+  @override
+  String get wakeLocked => '锁屏时回应';
+
+  @override
+  String get wakeEase => '反应';
+
+  @override
+  String get wakeCareful => '谨慎';
+
+  @override
+  String get wakeNormal => '标准';
+
+  @override
+  String get wakeEasily => '灵敏';
+
+  @override
+  String get wakeTeach => '重新学习';
+
+  @override
+  String get wakeAbout =>
+      '它会一直聆听，但只在这部手机上处理，也不保存录音。Android 会显示麦克风标志，并消耗一些电量。声音与你相似的人也可能唤醒它。';
+
+  @override
+  String get wakeAllow => '请先允许此应用使用麦克风。';
+
+  @override
+  String get wakeFinish => '完成';
 }

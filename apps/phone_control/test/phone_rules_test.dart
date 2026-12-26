@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:blorple_phone_control/domain/phone_action.dart';
 import 'package:blorple_phone_control/domain/phone_guard.dart';
 import 'package:blorple_phone_control/domain/phone_screen.dart';
+import 'package:blorple_phone_control/phone_control_provider.dart';
 
 PhoneScreen screenWith(PhoneElement element) => PhoneScreen(
       id: 1,
@@ -176,6 +177,24 @@ void main() {
         expect(PhoneGuard.isSensitiveApp(package, label), isFalse,
             reason: label);
       }
+    });
+
+    test('the phone dialer is blocked until the user allows it', () {
+      for (final package in [
+        'com.google.android.dialer',
+        'com.samsung.android.dialer',
+        'com.samsung.android.incallui',
+        'com.android.phone',
+        'com.truecaller',
+      ]) {
+        expect(PhoneGuard.isBlockedByDefault(package), isTrue, reason: package);
+        expect(const PhoneControlState().accessFor(package), isFalse);
+        expect(PhoneControlState(apps: {package: true}).accessFor(package),
+            isTrue);
+        expect(PhoneControlState(apps: {package: null}).accessFor(package),
+            isNull);
+      }
+      expect(const PhoneControlState().accessFor('com.google.maps'), isNull);
     });
 
     test('card numbers on screen are hidden from the model', () {

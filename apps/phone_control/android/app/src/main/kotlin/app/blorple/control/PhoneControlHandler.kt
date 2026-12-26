@@ -38,6 +38,23 @@ object PhoneControlHandler {
         PhoneControlService.instance?.endSession(null, ok = false)
     }
 
+    private var task: String? = null
+
+    /** Hands a spoken task to Dart, and opens the app when it is not running. */
+    fun giveTask(context: Context, said: String) {
+        task = said
+        if (channel != null) return emit("task")
+        context.startActivity(
+            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+
+    /** Ends the task, also one that Dart has not begun. */
+    fun dropTask(why: String) {
+        task = null
+        emit("stopped", why)
+    }
+
     /** Tells Dart about something that happened outside a method call. */
     fun emit(event: String, text: String? = null) {
         scope.launch { channel?.invokeMethod(event, text) }
@@ -47,6 +64,11 @@ object PhoneControlHandler {
         when (call.method) {
             "isOn" -> {
                 result.success(PhoneControlService.instance != null)
+                return
+            }
+            "takeTask" -> {
+                result.success(task)
+                task = null
                 return
             }
             "openSettings" -> {

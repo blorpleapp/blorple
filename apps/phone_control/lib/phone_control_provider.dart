@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'blorple_provider.dart';
 import 'domain/phone_action.dart';
+import 'domain/phone_guard.dart';
 import 'l10n/app_localizations.dart';
 import 'services/phone_agent.dart';
 import 'services/phone_channel.dart';
@@ -46,8 +47,15 @@ class PhoneControlState {
   final bool readAloud;
   final bool checkUpdates;
 
-  /// Apps the user decided about: package to allowed or not.
-  final Map<String, bool> apps;
+  /// Apps the user decided about: allowed, never, or null to be asked.
+  final Map<String, bool?> apps;
+
+  /// Yes, no, or null to ask.
+  bool? accessFor(String package) => apps.containsKey(package)
+      ? apps[package]
+      : PhoneGuard.isBlockedByDefault(package)
+          ? false
+          : null;
   final bool running;
   final List<String> steps;
   final PhoneTaskResult? result;
@@ -59,7 +67,7 @@ class PhoneControlState {
     bool? slow,
     bool? readAloud,
     bool? checkUpdates,
-    Map<String, bool>? apps,
+    Map<String, bool?>? apps,
     bool? running,
     List<String>? steps,
     PhoneTaskResult? Function()? result,
@@ -88,6 +96,7 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
   static const _appsKey = 'apps';
 
   PhoneAgent? _agent;
+  Completer<void>? _stopped;
 
   @override
   PhoneControlState build() {
@@ -104,7 +113,7 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
         for (final app
             in (jsonDecode(settings.getString(_appsKey) ?? '{}') as Map)
                 .entries)
-          app.key as String: app.value as bool,
+          app.key as String: app.value as bool?,
       },
     );
   }
@@ -143,22 +152,54 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
   /// Remembers a decision about an app; null asks again next time.
   Future<void> setApp(String package, bool? allowed) async {
     final apps = {...state.apps}..remove(package);
-    if (allowed != null) apps[package] = allowed;
+    if (allowed != null || PhoneGuard.isBlockedByDefault(package)) {
+      apps[package] = allowed;
+    }
     state = state.copyWith(apps: apps);
     await ref.read(settingsProvider).setString(_appsKey, jsonEncode(apps));
   }
 
-  void stop() => _agent?.stop();
+  void stop() {
+    if (_stopped case final stopped? when !stopped.isCompleted) {
+      stopped.complete();
+    }
+    _agent?.stop();
+  }
+
+  /// Tells the user when they gave the task by voice and this app is hidden.
+  Future<void> _notStarted(Locale locale) async {
+    try {
+      await ref
+          .read(phoneChannelProvider)
+          .end(lookupAppLocalizations(locale).phoneNotReady, ok: false);
+    } on PhoneException {
+      // Phone control is off, so nothing waits for a word.
+    }
+  }
 
   Future<void> start(String task, Locale locale) async {
-    if (state.running || !state.agreed || task.trim().isEmpty) return;
+    if (state.running || task.trim().isEmpty) return;
+    if (!state.agreed) return _notStarted(locale);
     state = state.copyWith(running: true, steps: const [], result: () => null);
     // Blorple may have been closed, or have other models by now.
-    await ref.read(blorpleProvider.notifier).connect();
+    // That can take a while, and the user can stop it meanwhile.
+    final stopped = _stopped = Completer<void>();
+    final events = ref.read(phoneChannelProvider).events.listen((event) {
+      if (event is PhoneStopped) stop();
+    });
+    await Future.any([
+      ref.read(blorpleProvider.notifier).connect(),
+      stopped.future,
+    ]);
+    unawaited(events.cancel());
+    if (stopped.isCompleted) {
+      state = state.copyWith(running: false);
+      return;
+    }
     final model = ref.read(phoneModelProvider);
     if (model == null) {
       state = state.copyWith(running: false);
-      return;
+      return _notStarted(locale);
     }
     final agent = _agent = PhoneAgent(
       phone: ref.read(phoneChannelProvider),
@@ -170,7 +211,7 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
             cancelled: cancelled,
           ),
       l10n: lookupAppLocalizations(locale),
-      accessFor: (package) => state.apps[package],
+      accessFor: (package) => state.accessFor(package),
       rememberAccess: setApp,
       sendImages: state.sendImages && model.vision,
       slow: state.slow,
