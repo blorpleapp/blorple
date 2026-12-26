@@ -4,6 +4,14 @@ Phone Control is a small app that works with Blorple. Give it a task and it uses
 
 It is a separate app from GitHub because Google Play does not allow apps to do this. It needs Android 11 or newer and Blorple 1.0.70 or newer, from Google Play or from GitHub.
 
+<p>
+  <img src="screenshots/android/phone-control-1-0-0-task.png" width="240" alt="Phone Control asks What should I do, with a button to talk and a field to type the task">
+  <img src="screenshots/android/phone-control-1-0-0-work.png" width="240" alt="A task running in the clock app: a glow around the screen, a bar with pause and stop, and a pointer on the button it tapped">
+  <img src="screenshots/android/phone-control-1-0-0-wake.png" width="240" alt="Choosing the wake word">
+</p>
+
+Videos: [connecting to Blorple](videos/phone-control-1-0-0-connect.mp4), [a task from start to end](videos/phone-control-1-0-0-task.mp4).
+
 ## Install it
 
 1. Download `blorple-phone-control-<version>.apk` from [the Phone Control release](https://github.com/blorpleapp/blorple/releases/tag/phone-control) and open it.
