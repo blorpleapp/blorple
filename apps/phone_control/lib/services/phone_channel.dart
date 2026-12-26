@@ -47,7 +47,6 @@ abstract interface class Phone {
   Future<String?> usualApp(String kind);
   Future<void> begin({
     required Set<String> blocked,
-    required Map<String, String> labels,
     bool slow = false,
   });
 
@@ -81,21 +80,40 @@ class PhoneChannel implements Phone {
           _events.add(const PhonePaused(on: false));
         case 'said':
           _events.add(PhoneSaid(call.arguments as String));
-        case 'task':
-          _tasks.add(null);
+        case 'task' || 'history':
+          _calls.add(null);
       }
     });
   }
 
   static const _channel = MethodChannel('blorple_control/phone');
   final _events = StreamController<PhoneEvent>.broadcast();
-  final _tasks = StreamController<void>.broadcast();
+  final _calls = StreamController<void>.broadcast();
 
-  /// Speaks up when [takeTask] has something.
-  Stream<void> get tasks => _tasks.stream;
+  /// Speaks up when [takeTask] or [takeHistory] has something.
+  Stream<void> get calls => _calls.stream;
 
-  /// The task the user gave after the wake word, once.
-  Future<String?> takeTask() => _call('takeTask');
+  /// The task the user gave outside this app, once. Someone who said it from
+  /// `afar` hears the answers.
+  Future<({String text, bool afar})?> takeTask() async {
+    final task = await _call<Map<Object?, Object?>>('takeTask');
+    return task == null
+        ? null
+        : (text: task['text']! as String, afar: task['afar']! as bool);
+  }
+
+  /// Whether another app asked for the list of past tasks, once.
+  Future<bool> takeHistory() async => await _call<bool>('takeHistory') ?? false;
+
+  /// Whether the button at the edge of the screen shows, after setting it to
+  /// [on] if that is given.
+  Future<bool> sideButton([bool? on]) async {
+    try {
+      return await _channel.invokeMethod<bool>('sideButton', on) ?? true;
+    } on MissingPluginException {
+      return false; // not Android
+    }
+  }
 
   @override
   Stream<PhoneEvent> get events => _events.stream;
@@ -133,12 +151,10 @@ class PhoneChannel implements Phone {
   @override
   Future<void> begin({
     required Set<String> blocked,
-    required Map<String, String> labels,
     bool slow = false,
   }) =>
       _call('begin', {
         'blocked': blocked.toList(),
-        'labels': labels,
         'slow': slow,
       });
 

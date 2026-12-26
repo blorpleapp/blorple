@@ -27,11 +27,13 @@ Once a day the app looks for a new version on GitHub and offers it at the top of
 
 If the switch is grey, Android is holding it back because the app did not come from a store. Go back, tap **Is the switch greyed out?** and follow the steps there: the three dots at the top of the App info page, then **Allow restricted settings**.
 
-To switch it off, use **Turn off phone control** on the same page. To take the models away from it, remove it under **Connected apps** in Blorple's Settings > Providers.
+To switch it off, use **Turn off phone control** on the same page. In Blorple, **+ > Phone** or **Settings > Phone control** shows whether it is connected, the models it can use and its history. You can take the models away from it there too. Tasks are given in Phone Control only.
 
 ## Run a task
 
-Tap **Tap to talk** and say what you want, and it starts when you finish speaking. Or type it and tap **Start**, or tap one of the examples. While it works, a glow moves around the edges of the screen. A bar shows each step, and the control it is about to use gets an outline. A small pointer with eyes glides to it and taps, so you always see where it is working.
+Tap **Tap to talk** and say what you want, and it starts when you finish speaking. Or type it and tap **Start**, or tap one of the examples. While it works, a glow moves around the edges of the screen. A bar shows the app it is in and each step, and the control it is about to use gets an outline. A small pointer with eyes glides to it and taps, so you always see where it is working.
+
+You do not have to open the app first. A round button with the app's face waits at the side of the screen. Tap it in any app and a bar opens with **Talk** and **Type**. It listens only after you tap **Talk**, and **Stop talking** ends your sentence early. Drag the button to where it is not in the way. **Side button** in Options turns it off. It hides while a task runs, on the lock screen and in Phone Control itself.
 
 Your touches are held back during that time, so that you do not get in each other's way. The bar has three small buttons:
 
@@ -39,7 +41,29 @@ Your touches are held back during that time, so that you do not get in each othe
 - **Pause** gives the phone back to you. Do what you want, then tap play. It looks at the screen again and goes on from there.
 - **The keyboard** adds an instruction. You can speak it with your keyboard's microphone.
 
+Drag the bar by its handle to any height. The arrow makes it a small pill, and a tap opens it again. It stays where you put it, also for the next task. With TalkBack, use the actions **Move up** and **Move down**.
+
 A task ends by itself after 30 rounds or 10 minutes of work.
+
+## Choose how much it asks
+
+**Permissions** in Options has three settings:
+
+| | A new app | Sending, posting, calling, deleting | Passwords, payments, banking apps |
+| --- | --- | --- | --- |
+| **Ask** (at first) | Asks | Asks | Never |
+| **Auto** | Goes ahead | Asks | Never |
+| **Bypass all** | Goes ahead | Goes ahead | Never |
+
+The phone app is asked about in every setting, unless you allowed it for good. **Bypass all** needs a second yes, because a model can make mistakes and text in an app or on a web page can trick it. Use it for tasks you are watching.
+
+## See what it did
+
+The clock at the top opens **History**: your tasks by day, how each one ended, and every step, question and answer in it. **Do it again** starts the same task. Delete one task or all of them there.
+
+A task that worked once is faster the next time, also when you say or type the same words. It repeats the first steps that are always the same, such as opening the app and tapping a tab, without asking the model. As soon as a button is not where it was, the model takes over, and it always checks the result. Items in a list, switches and anything you have to allow are never repeated this way. Deleting the task from History forgets its steps.
+
+The history stays on this phone. It keeps the last 100 tasks and is not part of any backup. Card numbers in it are hidden.
 
 ## Say "Hello Blorple"
 
@@ -90,18 +114,18 @@ Phone Control sends Blorple your task, the name of the app in front and the text
 
 When a task looks something up on the web, your browser opens a DuckDuckGo results page with those words. An app that takes searches itself, such as Maps or YouTube, gets the words directly.
 
-Neither app keeps screenshots or screen text. The steps of the last task stay in memory until the app closes.
+Neither app keeps screenshots or screen text. The history holds what you said, the steps and the text that was typed.
 
 ## Limits it cannot switch off
 
 These rules are in the app's code, not in the model's instructions:
 
-- **Each app asks first:** only this time, always allow, or don't allow. The model sees nothing of an app before you allow it.
+- **Each app asks first** unless you chose Auto or Bypass all: only this time, always allow, or don't allow. The model sees nothing of an app before you allow it. An app set to **Never** stays closed in every setting.
 - **Your turn:** permission questions, saved passwords and Google's sign-in and payment sheets. It waits until you have answered them, then goes on.
 - **Off limits:** Android settings, installer screens, the Play Store, Blorple and Phone Control themselves, and banking, payment, crypto, password and authenticator apps that it recognises. Nothing in the app can allow these.
 - **The phone app** starts as **Never**, because a call costs money and reaches someone at once. You can change that in the list of apps.
 - **Passwords, codes and card numbers** are never typed. It hands the step to you, and paying as well.
-- **Sending, posting, calling, deleting, submitting and similar buttons** wait for you to tap Allow. The question names the real button and shows the text that was typed.
+- **Sending, posting, calling, deleting, submitting and similar buttons** wait for you to tap Allow, unless you chose Bypass all. The question names the real button and shows the text that was typed.
 - **The screen must still be the same.** If it changed after the model looked, the tap does not happen.
 - **Text on the screen is marked as data**, so a web page or message cannot simply give orders. If it fools the model anyway, the rules above still hold.
 

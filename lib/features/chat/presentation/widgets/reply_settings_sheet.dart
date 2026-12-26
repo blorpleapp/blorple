@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -9,7 +10,9 @@ import '../../../../services/chatgpt_responses_inference_service.dart';
 import '../../../../services/local_runtime_router.dart';
 import '../../../../services/remote_provider_registry.dart';
 import '../../domain/models/sampler_settings.dart';
+import '../../domain/models/system_prompt.dart';
 import '../providers/chat_provider.dart';
+import 'increase_context_sheet.dart';
 
 /// Opens the per-chat Reply Settings Liquid Glass sheet.
 Future<void> showReplySettingsSheet(BuildContext context) {
@@ -33,6 +36,9 @@ class _ReplySettingsSheetState extends ConsumerState<_ReplySettingsSheet> {
   SamplerBackend? _backend;
   late SamplerSettings _draft;
   late SamplerSettings _baseline;
+  late String? _promptId;
+  late bool _useRag;
+  late bool _useTools;
   bool _advancedExpanded = false;
 
   @override
@@ -41,6 +47,9 @@ class _ReplySettingsSheetState extends ConsumerState<_ReplySettingsSheet> {
     final notifier = ref.read(chatProvider.notifier);
     final chat = ref.read(chatProvider);
     _draft = chat.samplerOverrides;
+    _promptId = chat.systemPromptId;
+    _useRag = chat.useRag;
+    _useTools = chat.useTools;
     _baseline = SamplerSettings.resolve(
       persona: notifier.personaSamplerSettings(),
       model: notifier.modelSamplerSettings(chat.selectedModel),
@@ -74,14 +83,96 @@ class _ReplySettingsSheetState extends ConsumerState<_ReplySettingsSheet> {
 
   Future<void> _apply() async {
     HapticFeedback.mediumImpact();
-    await ref.read(chatProvider.notifier).updateSamplerOverrides(_draft);
+    final notifier = ref.read(chatProvider.notifier);
+    final chat = ref.read(chatProvider);
+    if (chat.useRag != _useRag) notifier.toggleRag();
+    if (chat.useTools != _useTools) notifier.toggleTools();
+    if (chat.systemPromptId != _promptId) {
+      await notifier.setSystemPrompt(
+        _prompts.where((prompt) => prompt.id == _promptId).firstOrNull,
+      );
+    }
+    await notifier.updateSamplerOverrides(_draft);
     if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> _reset() async {
     HapticFeedback.selectionClick();
-    setState(() => _draft = SamplerSettings.empty);
-    await ref.read(chatProvider.notifier).resetSamplerOverrides();
+    setState(() {
+      _draft = SamplerSettings.empty;
+      _promptId = null;
+    });
+    final notifier = ref.read(chatProvider.notifier);
+    if (ref.read(chatProvider).systemPromptId != null) {
+      await notifier.setSystemPrompt(null);
+    }
+    await notifier.resetSamplerOverrides();
+  }
+
+  List<SystemPrompt> get _prompts => ref
+      .read(storageServiceProvider)
+      .promptBoxListenable
+      .value
+      .values
+      .toList();
+
+  Future<void> _pickPrompt(AppLocalizations l10n) async {
+    // The picker answers null when it is closed, so the default needs a value.
+    const personaOwn = '';
+    final picked = await PocketGlassPickerSheet.show<String>(
+      context: context,
+      title: l10n.settingsPromptLabSystemPrompt,
+      selectedValue: _promptId ?? personaOwn,
+      items: [
+        PocketPickerItem(value: personaOwn, title: l10n.replySettingsPersona),
+        for (final prompt in _prompts)
+          PocketPickerItem(value: prompt.id, title: prompt.title),
+      ],
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _promptId = picked == personaOwn ? null : picked);
+  }
+
+  /// What every model has, also those without settings for their replies.
+  List<Widget> _chatControls(AppLocalizations l10n) {
+    final colors = Theme.of(context).colorScheme;
+    final style = LiquidGlassToggleStyle.compact.copyWith(
+      activeColor: colors.onSurface,
+      thumbColor: colors.surface,
+      glyphOnColor: colors.surface,
+    );
+    final chat = ref.watch(chatProvider);
+    final prompt =
+        _prompts.where((prompt) => prompt.id == _promptId).firstOrNull;
+    final tokens = chat.activeContextLength;
+    return [
+      PocketGlassSelectRow(
+        label: l10n.settingsPromptLabSystemPrompt,
+        value: prompt?.title ?? l10n.replySettingsPersona,
+        onTap: () => _pickPrompt(l10n),
+      ),
+      const SizedBox(height: 14),
+      PocketGlassSelectRow(
+        label: l10n.chatMenuContext,
+        value: tokens >= 1024 ? '${tokens ~/ 1024}K' : '$tokens',
+        onTap: () => showIncreaseContextSheet(context),
+      ),
+      const SizedBox(height: 6),
+      LiquidGlassToggleListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+        style: style,
+        title: Text(l10n.settingsKnowledgeBase),
+        value: _useRag,
+        onChanged: (on) => setState(() => _useRag = on),
+      ),
+      LiquidGlassToggleListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+        style: style,
+        title: Text(l10n.settingsConnectorsToolsTab),
+        value: _useTools,
+        onChanged: (on) => setState(() => _useTools = on),
+      ),
+    ];
   }
 
   @override
@@ -105,28 +196,6 @@ class _ReplySettingsSheetState extends ConsumerState<_ReplySettingsSheet> {
 
     final supported = supportedSamplerSettings(backend);
     final effective = _effective;
-
-    if (supported.isEmpty) {
-      return LiquidGlassSheetBody(
-        title: l10n.replySettingsTitle,
-        footer: LiquidGlassPrimaryButton(
-          label: l10n.cancel,
-          secondary: true,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text(
-              l10n.replySettingsUnsupported,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-          ),
-        ],
-      );
-    }
 
     final primaryControls = <Widget>[
       if (supported.contains(SamplerSettingKey.temperature))
@@ -254,7 +323,7 @@ class _ReplySettingsSheetState extends ConsumerState<_ReplySettingsSheet> {
             child: LiquidGlassPrimaryButton(
               label: l10n.replySettingsReset,
               secondary: true,
-              onPressed: _draft.isEmpty ? null : _reset,
+              onPressed: _draft.isEmpty && _promptId == null ? null : _reset,
             ),
           ),
           const SizedBox(width: 10),
@@ -272,6 +341,8 @@ class _ReplySettingsSheetState extends ConsumerState<_ReplySettingsSheet> {
           primaryControls[i],
           if (i < primaryControls.length - 1) const SizedBox(height: 16),
         ],
+        SizedBox(height: primaryControls.isEmpty ? 0 : 18),
+        ..._chatControls(l10n),
         if (advancedControls.isNotEmpty) ...[
           const SizedBox(height: 14),
           InkWell(

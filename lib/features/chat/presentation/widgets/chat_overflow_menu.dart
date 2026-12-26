@@ -12,7 +12,6 @@ enum ChatMenuAction {
   lorebooks,
   contextWindow,
   moveToProject,
-  chatSettings,
   mediaGallery,
   appSettings,
   unloadModel,
@@ -83,11 +82,6 @@ class ChatOverflowMenu extends StatelessWidget {
             label: l10n.projectMoveChat,
             icon: LucideIcons.folderInput,
           ),
-        GlassMenuItem(
-          value: ChatMenuAction.chatSettings,
-          label: l10n.chatMenuChatSettings,
-          leading: const AppIcon(AppIcons.tuneSettings, size: 21),
-        ),
         if (!isTemporary)
           GlassMenuItem(
             value: ChatMenuAction.mediaGallery,

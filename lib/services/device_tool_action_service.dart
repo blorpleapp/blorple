@@ -1,14 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter/services.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:timezone/data/latest.dart' as tz;
-import 'package:timezone/timezone.dart' as tz;
 import 'package:url_launcher/url_launcher.dart';
 
-import '../core/constants/app_constants.dart';
 import 'external_navigation_service.dart';
 import 'network_policy_service.dart';
+import 'reminder_service.dart';
 import 'storage_service.dart';
 
 abstract class DeviceToolActionService {
@@ -26,18 +21,17 @@ abstract class DeviceToolActionService {
 class PlatformDeviceToolActionService implements DeviceToolActionService {
   final StorageService? _storage;
   final ExternalNavigationService _externalNavigation;
-  final FlutterLocalNotificationsPlugin _notifications;
-  bool _notificationsInitialized = false;
+  final ReminderService? _reminders;
 
   PlatformDeviceToolActionService({
     StorageService? storage,
     NetworkPolicyService? networkPolicy,
-    FlutterLocalNotificationsPlugin? notifications,
+    ReminderService? reminders,
   })  : _storage = storage,
         _externalNavigation = ExternalNavigationService(
           policy: networkPolicy ?? NetworkPolicyService(),
         ),
-        _notifications = notifications ?? FlutterLocalNotificationsPlugin();
+        _reminders = reminders;
 
   @override
   Future<void> copyToClipboard(String text) async {
@@ -58,75 +52,10 @@ class PlatformDeviceToolActionService implements DeviceToolActionService {
   }
 
   @override
-  Future<int> scheduleReminder(
-    String title,
-    String body,
-    DateTime when,
-  ) async {
-    if (!when.isAfter(DateTime.now())) {
-      throw ArgumentError('Reminder time must be in the future.');
-    }
-    await _initializeNotifications();
-    final permissionGranted = await _requestNotificationPermission();
-    if (!permissionGranted) {
-      throw StateError('Notification permission was not granted.');
-    }
-
-    tz.initializeTimeZones();
-    final id = DateTime.now().microsecondsSinceEpoch.remainder(0x7fffffff);
-    await _notifications.zonedSchedule(
-      id,
-      title.trim(),
-      body.trim(),
-      tz.TZDateTime.from(when.toUtc(), tz.UTC),
-      const NotificationDetails(
-        android: AndroidNotificationDetails(
-          'pocketllm_reminders',
-          'Blorple reminders',
-          channelDescription: 'User-confirmed reminders created in chat',
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
-        iOS: DarwinNotificationDetails(),
-      ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-    );
-    return id;
-  }
-
-  Future<void> _initializeNotifications() async {
-    if (_notificationsInitialized) return;
-    const settings = InitializationSettings(
-      android: AndroidInitializationSettings(AppConstants.notificationIcon),
-      iOS: DarwinInitializationSettings(
-        requestAlertPermission: false,
-        requestBadgePermission: false,
-        requestSoundPermission: false,
-      ),
-    );
-    final initialized = await _notifications.initialize(settings);
-    if (initialized == false) {
-      throw StateError('Local notifications could not be initialized.');
-    }
-    _notificationsInitialized = true;
-  }
-
-  Future<bool> _requestNotificationPermission() async {
-    if (Platform.isAndroid) {
-      return await _notifications
-              .resolvePlatformSpecificImplementation<
-                  AndroidFlutterLocalNotificationsPlugin>()
-              ?.requestNotificationsPermission() ??
-          true;
-    }
-    if (Platform.isIOS) {
-      return await _notifications
-              .resolvePlatformSpecificImplementation<
-                  IOSFlutterLocalNotificationsPlugin>()
-              ?.requestPermissions(alert: true, badge: true, sound: true) ??
-          false;
-    }
-    return false;
+  Future<int> scheduleReminder(String title, String body, DateTime when) {
+    final reminders = _reminders;
+    if (reminders == null) throw StateError('Reminders are unavailable.');
+    return reminders.schedule(title, body, when);
   }
 
   @override

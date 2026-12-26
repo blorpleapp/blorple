@@ -29,6 +29,9 @@ abstract class IntentActionService {
     String package, {
     String search = '',
   });
+
+  /// Opens the list of past tasks in the Phone Control app.
+  Future<bool> openPhoneHistory();
 }
 
 class PlatformIntentActionService implements IntentActionService {
@@ -61,6 +64,9 @@ class PlatformIntentActionService implements IntentActionService {
 
   @override
   Future<bool> dial(String number) => _call('dial', {'number': number});
+
+  @override
+  Future<bool> openPhoneHistory() => _call('openPhoneHistory', const {});
 
   @override
   Future<Map<String, String>> apps() async {

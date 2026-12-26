@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:pocketllm_lite/features/chat/domain/models/sampler_settings.dart';
 import 'package:pocketllm_lite/services/inference_service.dart';
 import 'package:pocketllm_lite/services/network_gateway.dart';
 import 'package:pocketllm_lite/services/openai_compatible_inference_service.dart';
@@ -16,6 +17,84 @@ void main() {
     apiKey: 'test-key',
     modelId: 'verified-model',
   );
+
+  group('a quick answer', () {
+    Future<List<Map<String, dynamic>>> bodies(
+      String baseUrl, {
+      required String model,
+      bool think = false,
+      bool chat = false,
+      bool refuses = false,
+    }) async {
+      final sent = <Map<String, dynamic>>[];
+      final client = MockClient((request) async {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        sent.add(body);
+        final asked = body.keys.any(
+          {'thinking', 'reasoning', 'reasoning_effort'}.contains,
+        );
+        if (refuses && asked) return http.Response('no such option', 400);
+        return http.Response(
+          'data: {"choices":[{"delta":{"content":"ok"}}]}\n\n',
+          200,
+        );
+      });
+      final service = OpenAiCompatibleInferenceService(
+        RemoteProviderConfig(
+          id: 'p',
+          name: 'P',
+          baseUrl: baseUrl,
+          apiKey: 'test-key',
+          modelId: model,
+        ),
+        network: NetworkGateway(client: client),
+      );
+      for (var i = 0; i < 2; i++) {
+        final text = await service
+            .chatStream(
+              ChatRequest(
+                modelId: model,
+                messages: const [
+                  ChatRequestMessage(role: 'user', content: 'hi'),
+                ],
+                enableThinking: think,
+                sampler: chat ? const SamplerSettings() : null,
+              ),
+            )
+            .map((token) => token.text)
+            .join();
+        expect(text, 'ok');
+      }
+      return sent;
+    }
+
+    test('is asked for in the words of the provider', () async {
+      final deepSeek =
+          await bodies('https://api.deepseek.com/v1', model: 'quick-1');
+      expect(deepSeek.first['thinking'], {'type': 'disabled'});
+      final openRouter =
+          await bodies('https://openrouter.ai/api/v1', model: 'quick-2');
+      expect(openRouter.first['reasoning'], {'effort': 'none'});
+      final other = await bodies('https://example.com/v1', model: 'quick-3');
+      expect(other.first.keys, isNot(contains('reasoning_effort')));
+    });
+
+    test('is not asked for in a chat, or when thinking is wanted', () async {
+      const url = 'https://api.deepseek.com/v1';
+      final chat = await bodies(url, model: 'quick-4', chat: true);
+      final think = await bodies(url, model: 'quick-5', think: true);
+      expect([...chat, ...think].any((b) => b.containsKey('thinking')), false);
+    });
+
+    test('goes without when the model refuses, and remembers it', () async {
+      final sent = await bodies(
+        'https://openrouter.ai/api/v1',
+        model: 'always-thinks',
+        refuses: true,
+      );
+      expect(sent.map((b) => b.containsKey('reasoning')), [true, false, false]);
+    });
+  });
 
   test('lists models, streams chat, and creates embeddings through gateway',
       () async {

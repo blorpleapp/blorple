@@ -43,6 +43,7 @@ void main() {
     BlorpleModel model = const BlorpleModel(id: 'm', name: 'M'),
     Future<void>? cancelled,
     String? image,
+    bool think = false,
   }) =>
       link.ask(
         model,
@@ -50,6 +51,7 @@ void main() {
         messages: [PhoneMessage('user', 'hi', image: image)],
         format: const {'type': 'json_schema'},
         cancelled: cancelled ?? Completer<void>().future,
+        think: think,
       );
 
   String chunk(String text) => 'data: ${jsonEncode({
@@ -96,11 +98,14 @@ void main() {
     expect('${body['messages']}', contains('data:image/jpeg;base64,QUJD'));
   });
 
-  test('an online model may think', () async {
-    await ask(
-      model: const BlorpleModel(id: 'm', name: 'M', leavesDevice: true),
-    );
+  test('only an online model thinks, and only when it has to', () async {
+    const online = BlorpleModel(id: 'm', name: 'M', leavesDevice: true);
+    await ask(model: online);
+    expect((sent['body']! as Map)['reasoning_effort'], 'none');
+    await ask(model: online, think: true);
     expect((sent['body']! as Map).containsKey('reasoning_effort'), isFalse);
+    await ask(think: true);
+    expect((sent['body']! as Map)['reasoning_effort'], 'none');
   });
 
   test("passes Blorple's own error on", () async {

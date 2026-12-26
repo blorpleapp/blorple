@@ -626,6 +626,7 @@ class ToolCallingService {
             'scheduled': true,
             'notification_id': id,
             'scheduled_at': when.toIso8601String(),
+            'change_or_delete_in': 'Settings > Reminders',
           });
         },
       ),

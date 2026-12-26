@@ -1,11 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_control_label">手机控制</string>
-    <string name="phone_control_description">允许 Blorple 替你操作应用，仅在你启动的任务运行期间有效。它会读取屏幕上的控件、点按和输入文字。使用新应用之前，以及发送、发布或删除内容之前都会询问你，绝不会输入密码或付款。</string>
+    <string name="phone_control_description">仅在你启动的任务运行期间，让 Blorple 替你使用应用。它会读取屏幕上的控件、点按和输入。哪些操作无需询问由你决定。它绝不会输入密码或付款。</string>
     <string name="voice_listening">我在听</string>
     <string name="voice_unlock">解锁手机后我会继续。</string>
     <string name="voice_done">完成</string>
     <string name="voice_none">语音识别失败，请重试。</string>
     <string name="voice_say">请说“%1$s”</string>
     <string name="voice_off">关闭</string>
+    <string name="bar_ready">要我做什么？</string>
+    <string name="bar_starting">正在开始</string>
+    <string name="bar_stop">停止</string>
+    <string name="bar_pause">暂停</string>
+    <string name="bar_paused">已暂停，手机交给你了。点按播放即可交还。</string>
+    <string name="bar_resume">继续</string>
+    <string name="bar_tell">新的指示</string>
+    <string name="bar_answer">回答</string>
+    <string name="bar_send">发送</string>
+    <string name="bar_cancel">取消</string>
+    <string name="bar_close">关闭</string>
+    <string name="bar_minimize">最小化</string>
+    <string name="bar_expand">展开</string>
+    <string name="bar_move_up">移到顶部</string>
+    <string name="bar_move_down">移到底部</string>
+    <string name="bar_talk">说话</string>
+    <string name="bar_type">输入</string>
+    <string name="bar_said">说完了</string>
 </resources>

@@ -1,11 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_control_label">Phone control</string>
-    <string name="phone_control_description">Lets Blorple use apps for you, only while a task you started is running. It reads the controls on the screen, taps and types. It asks before it uses a new app and before it sends, posts or deletes anything, and never types passwords or pays.</string>
+    <string name="phone_control_description">Lets Blorple use apps for you, only while a task you started is running. It reads the controls on the screen, taps and types. You choose what it may do without asking. It never types passwords or pays.</string>
     <string name="voice_listening">I\'m listening</string>
     <string name="voice_unlock">Unlock your phone and I\'ll go on.</string>
     <string name="voice_done">Done</string>
     <string name="voice_none">Speech recognition did not work. Try again.</string>
     <string name="voice_say">Say “%1$s”</string>
     <string name="voice_off">Turn off</string>
+    <string name="bar_ready">What should I do?</string>
+    <string name="bar_starting">Starting</string>
+    <string name="bar_stop">Stop</string>
+    <string name="bar_pause">Pause</string>
+    <string name="bar_paused">Paused. The phone is yours. Tap play to hand it back.</string>
+    <string name="bar_resume">Continue</string>
+    <string name="bar_tell">New instruction</string>
+    <string name="bar_answer">Answer</string>
+    <string name="bar_send">Send</string>
+    <string name="bar_cancel">Cancel</string>
+    <string name="bar_close">Close</string>
+    <string name="bar_minimize">Minimize</string>
+    <string name="bar_expand">Expand</string>
+    <string name="bar_move_up">Move to top</string>
+    <string name="bar_move_down">Move to bottom</string>
+    <string name="bar_talk">Talk</string>
+    <string name="bar_type">Type</string>
+    <string name="bar_said">Stop talking</string>
 </resources>

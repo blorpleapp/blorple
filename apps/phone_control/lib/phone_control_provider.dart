@@ -7,9 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'blorple_provider.dart';
 import 'domain/phone_action.dart';
 import 'domain/phone_guard.dart';
+import 'domain/phone_record.dart';
 import 'l10n/app_localizations.dart';
 import 'services/phone_agent.dart';
 import 'services/phone_channel.dart';
+import 'services/phone_history.dart';
 import 'services/voice.dart';
 import 'settings.dart';
 
@@ -24,6 +26,7 @@ final phoneIsOnProvider = FutureProvider.autoDispose<bool>(
 class PhoneControlState {
   const PhoneControlState({
     this.agreed = false,
+    this.mode = PhoneMode.ask,
     this.modelId,
     this.sendImages = false,
     this.slow = false,
@@ -37,6 +40,7 @@ class PhoneControlState {
 
   /// The user read what phone control does and turned it on.
   final bool agreed;
+  final PhoneMode mode;
 
   /// Null uses the model of Blorple's chat.
   final String? modelId;
@@ -62,6 +66,7 @@ class PhoneControlState {
 
   PhoneControlState copyWith({
     bool? agreed,
+    PhoneMode? mode,
     String? modelId,
     bool? sendImages,
     bool? slow,
@@ -74,6 +79,7 @@ class PhoneControlState {
   }) =>
       PhoneControlState(
         agreed: agreed ?? this.agreed,
+        mode: mode ?? this.mode,
         modelId: modelId ?? this.modelId,
         sendImages: sendImages ?? this.sendImages,
         slow: slow ?? this.slow,
@@ -88,6 +94,7 @@ class PhoneControlState {
 
 class PhoneControlNotifier extends Notifier<PhoneControlState> {
   static const _agreedKey = 'agreed';
+  static const _modeKey = 'mode';
   static const _modelKey = 'model';
   static const _imagesKey = 'send_images';
   static const _slowKey = 'slow';
@@ -104,6 +111,8 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
     ref.onDispose(() => _agent?.stop());
     return PhoneControlState(
       agreed: settings.getBool(_agreedKey) ?? false,
+      mode: PhoneMode.values.asNameMap()[settings.getString(_modeKey)] ??
+          PhoneMode.ask,
       modelId: settings.getString(_modelKey),
       sendImages: settings.getBool(_imagesKey) ?? false,
       slow: settings.getBool(_slowKey) ?? false,
@@ -122,6 +131,11 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
     if (!value) stop();
     state = state.copyWith(agreed: value);
     await ref.read(settingsProvider).setBool(_agreedKey, value);
+  }
+
+  Future<void> setMode(PhoneMode mode) async {
+    state = state.copyWith(mode: mode);
+    await ref.read(settingsProvider).setString(_modeKey, mode.name);
   }
 
   Future<void> setModel(String id) async {
@@ -177,6 +191,15 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
     }
   }
 
+  /// The same words, whether typed or spoken.
+  static bool _same(String one, String other) => _words(one) == _words(other);
+
+  static String _words(String task) => task
+      .toLowerCase()
+      .replaceAll(RegExp(r'[.,!?。！？।]'), ' ')
+      .trim()
+      .replaceAll(RegExp(r'\s+'), ' ');
+
   /// Someone who said the task from [afar] hears questions and the result.
   Future<void> start(String task, Locale locale, {bool afar = false}) async {
     if (state.running || task.trim().isEmpty) return;
@@ -197,33 +220,54 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
       state = state.copyWith(running: false);
       return;
     }
-    final model = ref.read(phoneModelProvider);
+    final model = modelFor(state.modelId, ref.read(blorpleProvider).models);
     if (model == null) {
       state = state.copyWith(running: false);
       return _notStarted(locale);
     }
+    final known = switch (await ref.read(phoneHistoryProvider.future)) {
+      final records => records
+          .where(
+              (r) => r.result?.end == PhoneTaskEnd.done && _same(r.task, task))
+          .firstOrNull
+          ?.steps,
+    };
+    var record = PhoneRecord(at: DateTime.now(), task: task.trim());
+    // After every line, so that a closed app does not lose what was done.
+    void keep(PhoneRecord now) =>
+        unawaited(ref.read(phoneHistoryProvider.notifier).put(record = now));
+    keep(record);
     final agent = _agent = PhoneAgent(
       phone: ref.read(phoneChannelProvider),
-      model: (system, messages, cancelled) => ref.read(blorpleLinkProvider).ask(
-            model,
-            system: system,
-            messages: model.isAgent ? messages : [messages.last],
-            format: PhonePlan.jsonSchema,
-            cancelled: cancelled,
-          ),
+      known: known ?? const [],
+      model: (system, messages, cancelled, {required think}) =>
+          ref.read(blorpleLinkProvider).ask(
+                model,
+                think: think,
+                system: system,
+                messages: model.isAgent ? messages : [messages.last],
+                format: PhonePlan.jsonSchema,
+                cancelled: cancelled,
+              ),
       l10n: lookupAppLocalizations(locale),
       accessFor: (package) => state.accessFor(package),
       rememberAccess: setApp,
       sendImages: state.sendImages && model.vision,
       slow: state.slow,
+      mode: state.mode,
       readSteps: state.readAloud,
       readAloud: state.readAloud || afar
           ? (text) => unawaited(ref.read(readAloudProvider).say(text, locale))
           : null,
-      onStep: (line) => state = state.copyWith(steps: [...state.steps, line]),
+      onEntry: (entry) {
+        keep(record.copyWith(entries: [...record.entries, entry]));
+        if (entry.kind != PhoneEntryKind.said) return;
+        state = state.copyWith(steps: [...state.steps, entry.text]);
+      },
     );
     final result = await agent.run(task.trim());
     _agent = null;
+    keep(record.copyWith(steps: agent.learned, result: result));
     state = state.copyWith(running: false, result: () => result);
   }
 }

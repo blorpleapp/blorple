@@ -166,15 +166,17 @@ class BlorpleLink {
     required List<PhoneMessage> messages,
     required Map<String, Object?> format,
     required Future<void> cancelled,
+    bool think = false,
   }) async {
     final response = await _send('POST', 'chat/completions', body: {
       'model': model.id,
       'stream': true,
       'temperature': 0.1,
-      'max_tokens': 700,
+      // Some models online think anyway, and that counts.
+      'max_tokens': model.leavesDevice ? 4000 : 700,
       'response_format': format,
       // Small models on the phone think for minutes about one tap.
-      if (!model.leavesDevice) 'reasoning_effort': 'none',
+      if (!think || !model.leavesDevice) 'reasoning_effort': 'none',
       'messages': [
         {'role': 'system', 'content': system},
         for (final message in messages)

@@ -121,7 +121,7 @@ or per persona. Anything that acts outside the app shows a confirmation first.
 | Calculator | Safe arithmetic | nothing |
 | Device telemetry and clock | Date, time, battery and memory context | nothing |
 | System hardware info | Chip, RAM and storage facts | nothing |
-| Local notes and reminders | Save notes; schedule notifications | notifications |
+| Local notes and reminders | Save notes; schedule reminders and change them later | notifications |
 | Knowledge base | Search your imported documents by words or by meaning, and follow links between them | nothing |
 | Clipboard | Copy text; read the clipboard while Blorple is open | nothing |
 | Calendar | List upcoming events; create an event | calendar |

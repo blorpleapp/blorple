@@ -58,9 +58,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get phoneAloud => 'Leer los pasos en voz alta';
 
   @override
-  String get phoneAnswer => 'Responder';
-
-  @override
   String get phoneIntroTitle => 'Blorple puede usar el teléfono por ti';
 
   @override
@@ -127,6 +124,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String get phoneAppAsk => 'Preguntar';
 
   @override
+  String get phoneMode => 'Permisos';
+
+  @override
+  String get phoneModeAuto => 'Automático';
+
+  @override
+  String get phoneModeBypass => 'Omitir todo';
+
+  @override
+  String get phoneModeAskHelp =>
+      'Pregunta antes de usar una app nueva y antes de enviar, publicar, llamar o eliminar.';
+
+  @override
+  String get phoneModeAutoHelp =>
+      'Usa las apps sin preguntar. Sigue preguntando antes de enviar, publicar, llamar o eliminar.';
+
+  @override
+  String get phoneModeBypassHelp =>
+      'Lo hace todo sin preguntar. Las contraseñas, los pagos y las apps de bancos siguen siendo cosa tuya.';
+
+  @override
+  String get phoneBypassTitle => '¿Omitir todas las preguntas?';
+
+  @override
+  String get phoneBypassConfirm =>
+      'Usará cualquier app y enviará, publicará o eliminará sin preguntarte. Un modelo puede equivocarse, y el texto de una app o de una página web puede engañarlo. Vigila lo que hace.';
+
+  @override
   String get phoneTask => 'Tarea';
 
   @override
@@ -144,15 +169,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get phoneStarting => 'Iniciando';
-
-  @override
-  String get phoneTellHint => 'Nueva instrucción';
-
-  @override
-  String get phoneSend => 'Enviar';
-
-  @override
-  String get phoneClose => 'Cerrar';
 
   @override
   String get phoneContinue => 'Continuar';
@@ -191,13 +207,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String phoneYourTurn(String app) {
     return 'Tu turno: haz este paso en $app y toca Continuar.';
   }
-
-  @override
-  String get phonePaused =>
-      'En pausa. El teléfono es tuyo. Toca reproducir para devolverlo.';
-
-  @override
-  String get phonePause => 'Pausar';
 
   @override
   String get phoneStopped => 'Detenido';
@@ -327,4 +336,65 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get wakeFinish => 'Listo';
+
+  @override
+  String get historyTitle => 'Historial';
+
+  @override
+  String get historyEmpty => 'Aún no hay tareas';
+
+  @override
+  String get historyToday => 'Hoy';
+
+  @override
+  String get historyYesterday => 'Ayer';
+
+  @override
+  String get historyAgain => 'Hacerlo de nuevo';
+
+  @override
+  String get historyDelete => 'Eliminar';
+
+  @override
+  String get historyDeleteConfirm =>
+      'Esta tarea y sus pasos se eliminan de este teléfono. No se puede deshacer.';
+
+  @override
+  String get historyClear => 'Borrar historial';
+
+  @override
+  String get historyClearConfirm =>
+      'Todas las tareas y sus pasos se eliminan de este teléfono. No se puede deshacer.';
+
+  @override
+  String didOpen(String what) {
+    return 'Abrió $what';
+  }
+
+  @override
+  String didTap(String what) {
+    return 'Tocó $what';
+  }
+
+  @override
+  String didHold(String what) {
+    return 'Mantuvo pulsado $what';
+  }
+
+  @override
+  String didType(String what) {
+    return 'Escribió «$what»';
+  }
+
+  @override
+  String get didScroll => 'Se desplazó';
+
+  @override
+  String get didBack => 'Volvió atrás';
+
+  @override
+  String get didHome => 'Fue a la pantalla de inicio';
+
+  @override
+  String get sideButton => 'Botón lateral';
 }

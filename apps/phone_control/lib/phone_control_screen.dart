@@ -21,10 +21,10 @@ import 'package:url_launcher/url_launcher.dart';
 import 'blorple_provider.dart';
 import 'connect_globe.dart';
 import 'domain/phone_guard.dart';
+import 'history_page.dart';
 import 'l10n/app_localizations.dart';
 import 'phone_control_provider.dart';
 import 'services/blorple_link.dart';
-import 'services/phone_agent.dart';
 import 'services/updater.dart';
 import 'services/voice.dart';
 import 'services/wake_word.dart';
@@ -33,6 +33,10 @@ import 'wake_word_page.dart';
 /// Labels of the installed apps, for the list of remembered decisions.
 final _appNamesProvider = FutureProvider.autoDispose<Map<String, String>>(
   (ref) => ref.watch(phoneChannelProvider).apps(),
+);
+
+final _sideButtonProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.watch(phoneChannelProvider).sideButton(),
 );
 
 /// The app's one page: set it up, then give it a task.
@@ -48,20 +52,23 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
   final _task = TextEditingController();
   var _spoken = false;
 
+  /// How often the user said no to Bypass.
+  var _declined = 0;
+
   /// The globe stays until it has opened, a moment longer than connecting.
   var _globe = false;
-  late final StreamSubscription<void> _voiceTasks;
+  late final StreamSubscription<void> _calls;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _voiceTasks = ref
+    _calls = ref
         .read(phoneChannelProvider)
-        .tasks
-        .listen((_) => unawaited(_takeTask()));
+        .calls
+        .listen((_) => unawaited(_takeCalls()));
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(_takeTask(orElse: ref.read(blorpleProvider.notifier).resume));
+      unawaited(_takeCalls(orElse: ref.read(blorpleProvider.notifier).resume));
       unawaited(ref.read(updaterProvider.notifier).check());
     });
   }
@@ -69,7 +76,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    unawaited(_voiceTasks.cancel());
+    unawaited(_calls.cancel());
     _task.dispose();
     super.dispose();
   }
@@ -86,13 +93,23 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
     }
   }
 
-  /// Starts what the user said after the wake word.
-  Future<void> _takeTask({Future<void> Function()? orElse}) async {
-    final task = await ref.read(phoneChannelProvider).takeTask();
+  /// Starts the task the user gave outside this app, or opens the history.
+  Future<void> _takeCalls({Future<void> Function()? orElse}) async {
+    final phone = ref.read(phoneChannelProvider);
+    final task = await phone.takeTask();
+    final history = await phone.takeHistory();
     if (!mounted) return;
-    if (task == null) return orElse?.call();
-    Navigator.popUntil(context, (route) => route.isFirst);
-    _start(task, afar: true);
+    if (task != null || history) {
+      Navigator.popUntil(context, (route) => route.isFirst);
+    }
+    if (task != null) return _start(task.text, afar: task.afar);
+    if (history) unawaited(_openHistory());
+    await orElse?.call();
+  }
+
+  Future<void> _openHistory() async {
+    final again = await HistoryPage.open(context);
+    if (again != null && mounted) _start(again);
   }
 
   void _start(String task, {bool afar = false}) {
@@ -210,6 +227,14 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
       appBar: LiquidGlassDetachedAppBar(
         title: l10n.phoneTitle,
         showBack: false,
+        actions: [
+          if (agreed)
+            IconButton(
+              tooltip: l10n.historyTitle,
+              icon: const Icon(LucideIcons.history),
+              onPressed: _openHistory,
+            ),
+        ],
       ),
       body: Stack(
         fit: StackFit.expand,
@@ -551,48 +576,17 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
     ];
   }
 
-  Widget _result(PhoneTaskResult result) {
-    final colors = Theme.of(context).colorScheme;
-    final (icon, color) = switch (result.end) {
-      PhoneTaskEnd.done => (LucideIcons.circleCheck, colors.onSurface),
-      PhoneTaskEnd.stopped => (LucideIcons.circleStop, colors.onSurface),
-      PhoneTaskEnd.failed => (LucideIcons.circleAlert, colors.error),
-    };
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
-      child: GlassPanel(
-        radius: 22,
-        shadow: false,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Icon(icon, color: color),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Semantics(
-                  liveRegion: true,
-                  child: SelectableText(
-                    result.text,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyLarge
-                        ?.copyWith(fontWeight: FontWeight.w600, color: color),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   List<Widget> _ask(AppLocalizations l10n) {
     final listening = ref.watch(listeningProvider);
     final result = ref.watch(phoneControlProvider.select((s) => s.result));
     return [
-      if (result != null) _result(result) else const SizedBox(height: 12),
+      if (result != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 18),
+          child: TaskResult(result, live: true),
+        )
+      else
+        const SizedBox(height: 12),
       _orb(
         listening ? AgentOrbState.searching : AgentOrbState.base,
         onTap: _speak,
@@ -744,6 +738,76 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
     ];
   }
 
+  /// Only Bypass needs a second yes: nothing asks after it.
+  Future<void> _setMode(PhoneMode mode, AppLocalizations l10n) async {
+    if (mode == PhoneMode.bypass &&
+        !await showAppConfirm(
+          context: context,
+          title: l10n.phoneBypassTitle,
+          message: l10n.phoneBypassConfirm,
+          confirmLabel: l10n.phoneModeBypass,
+          cancelLabel: l10n.cancel,
+          destructive: true,
+        )) {
+      // The control already slid there; a new one shows what is really on.
+      if (mounted) setState(() => _declined++);
+      return;
+    }
+    await ref.read(phoneControlProvider.notifier).setMode(mode);
+  }
+
+  List<Widget> _permissions(AppLocalizations l10n) {
+    final mode = ref.watch(phoneControlProvider.select((s) => s.mode));
+    return [
+      const SizedBox(height: 8),
+      AppSectionLabel(l10n.phoneMode),
+      GlassPanel(
+        radius: 22,
+        shadow: false,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PocketGlassSegmentedControl<PhoneMode>(
+                key: ValueKey(_declined),
+                options: [
+                  PocketSegmentOption(
+                    value: PhoneMode.ask,
+                    label: l10n.phoneAppAsk,
+                  ),
+                  PocketSegmentOption(
+                    value: PhoneMode.auto,
+                    label: l10n.phoneModeAuto,
+                  ),
+                  PocketSegmentOption(
+                    value: PhoneMode.bypass,
+                    label: l10n.phoneModeBypass,
+                  ),
+                ],
+                selected: mode,
+                onChanged: (mode) => unawaited(_setMode(mode, l10n)),
+              ),
+              const SizedBox(height: 12),
+              // The names alone do not say what is still asked.
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  switch (mode) {
+                    PhoneMode.ask => l10n.phoneModeAskHelp,
+                    PhoneMode.auto => l10n.phoneModeAutoHelp,
+                    PhoneMode.bypass => l10n.phoneModeBypassHelp,
+                  },
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+
   List<Widget> _options(AppLocalizations l10n) {
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
@@ -751,6 +815,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
     final notifier = ref.read(phoneControlProvider.notifier);
     final all = ref.watch(blorpleProvider.select((s) => s.models));
     final picked = ref.watch(phoneModelProvider);
+    final sideButton = ref.watch(_sideButtonProvider).asData?.value ?? true;
     final names = ref.watch(_appNamesProvider).asData?.value ?? const {};
     final apps = {
       ...names.keys.where(PhoneGuard.isBlockedByDefault),
@@ -758,6 +823,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
     };
 
     return [
+      ..._permissions(l10n),
       const SizedBox(height: 8),
       AppSectionLabel(l10n.phoneOptions),
       GlassPanel(
@@ -778,6 +844,10 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
                       all.isEmpty ? null : () => _pickModel(all, picked, l10n),
                 ),
                 const SizedBox(height: 8),
+                _toggle(l10n.sideButton, sideButton, (on) async {
+                  await ref.read(phoneChannelProvider).sideButton(on);
+                  ref.invalidate(_sideButtonProvider);
+                }),
                 _toggle(l10n.phoneAloud, state.readAloud,
                     (on) => unawaited(notifier.setReadAloud(on))),
                 _toggle(l10n.phoneSlow, state.slow,

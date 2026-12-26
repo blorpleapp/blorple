@@ -12,9 +12,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appTitle => 'पॉकेट एलएलएम लाइट';
 
   @override
-  String get chatSettings => 'चैट सेटिंग्स';
-
-  @override
   String get enableTools => 'मूल एजेंट उपकरण';
 
   @override
@@ -28,9 +25,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get systemPrompt => 'सिस्टम प्रॉम्प्ट';
-
-  @override
-  String get applyChanges => 'बदलाव लागू करें';
 
   @override
   String get cancel => 'रद्द करें';
@@ -236,9 +230,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get chatMenuVoice => 'आवाज़ बातचीत';
-
-  @override
-  String get chatMenuChatSettings => 'चैट सेटिंग्स';
 
   @override
   String get chatMenuMedia => 'इस चैट के मीडिया';
@@ -1760,10 +1751,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get replySettingsMaxTokens => 'अधिकतम टोकन';
-
-  @override
-  String get replySettingsUnsupported =>
-      'इस मॉडल की सैंपलिंग सेटिंग्स मॉडल स्वयं प्रबंधित करता है।';
 
   @override
   String get replySettingsApply => 'लागू करें';
@@ -4739,4 +4726,46 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get phoneControlGet => 'पाएं';
+
+  @override
+  String get remindersTitle => 'रिमाइंडर';
+
+  @override
+  String get remindersEmpty => 'कोई रिमाइंडर नहीं';
+
+  @override
+  String get reminderNew => 'नया रिमाइंडर';
+
+  @override
+  String get reminderEdit => 'रिमाइंडर बदलें';
+
+  @override
+  String get reminderDate => 'तारीख';
+
+  @override
+  String get reminderDeleteTitle => 'रिमाइंडर मिटाएं?';
+
+  @override
+  String get reminderNeedsTitle => 'शीर्षक लिखें।';
+
+  @override
+  String get reminderPast => 'आने वाला समय चुनें।';
+
+  @override
+  String get reminderNotAllowed =>
+      'पहले Android सेटिंग में Blorple की सूचनाओं की अनुमति दें।';
+
+  @override
+  String get replySettingsPersona => 'पर्सोना का डिफ़ॉल्ट';
+
+  @override
+  String get phoneControlOpen => 'फ़ोन कंट्रोल खोलें';
+
+  @override
+  String get phoneControlConnect =>
+      'फ़ोन कंट्रोल यहां एक बार पूछेगा कि क्या वह आपके मॉडल इस्तेमाल कर सकता है।';
+
+  @override
+  String get phoneControlRemoveConfirm =>
+      'दोबारा जोड़ने तक यह आपके मॉडल इस्तेमाल नहीं कर पाएगा।';
 }

@@ -222,7 +222,10 @@ class ChatGptResponsesInferenceService
     final headers = await _authHeaders();
     var body = buildResponsesPayload(
       request,
-      reasoningEffort: reasoningLevel?.call(),
+      // Background steps and connected apps want an answer at once.
+      reasoningEffort: request.enableThinking || request.sampler != null
+          ? reasoningLevel?.call()
+          : 'low',
     );
 
     final stopwatch = Stopwatch()..start();

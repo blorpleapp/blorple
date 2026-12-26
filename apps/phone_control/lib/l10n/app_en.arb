@@ -15,7 +15,6 @@
   "phoneOptions": "Options",
   "phoneSlow": "Slower steps",
   "phoneAloud": "Read steps aloud",
-  "phoneAnswer": "Answer",
   "phoneIntroTitle": "Blorple can use your phone for you",
   "phoneIntroStop": "Your touches are held back while it works. Tap pause to take over, or the cross to stop. A model can make mistakes, so watch what it does.",
   "phoneSwitchTitle": "One switch left",
@@ -43,15 +42,20 @@
   "phoneAppAllowed": "Allowed",
   "phoneAppNever": "Never",
   "phoneAppAsk": "Ask",
+  "phoneMode": "Permissions",
+  "phoneModeAuto": "Auto",
+  "phoneModeBypass": "Bypass all",
+  "phoneModeAskHelp": "Asks before it uses a new app, and before it sends, posts, calls or deletes.",
+  "phoneModeAutoHelp": "Uses apps without asking. Still asks before it sends, posts, calls or deletes.",
+  "phoneModeBypassHelp": "Does everything without asking. Passwords, payments and bank apps stay yours.",
+  "phoneBypassTitle": "Bypass all questions?",
+  "phoneBypassConfirm": "It will use any app and send, post or delete without asking you. A model can make mistakes, and text in an app or on a web page can trick it. Watch what it does.",
   "phoneTask": "Task",
   "phoneTaskHint": "Set a 10 minute timer",
   "phoneStart": "Start",
   "phoneStop": "Stop",
   "phoneNotReady": "Open Phone control and connect to Blorple first.",
   "phoneStarting": "Starting",
-  "phoneTellHint": "New instruction",
-  "phoneSend": "Send",
-  "phoneClose": "Close",
   "phoneContinue": "Continue",
   "phoneOnce": "Only this time",
   "phoneAlways": "Always allow",
@@ -93,8 +97,6 @@
       }
     }
   },
-  "phonePaused": "Paused. The phone is yours. Tap play to hand it back.",
-  "phonePause": "Pause",
   "phoneStopped": "Stopped",
   "phoneDone": "Done",
   "phoneStuck": "Stopped: the same step kept failing.",
@@ -153,5 +155,50 @@
         "type": "String"
       }
     }
-  }
+  },
+  "historyTitle": "History",
+  "historyEmpty": "No tasks yet",
+  "historyToday": "Today",
+  "historyYesterday": "Yesterday",
+  "historyAgain": "Do it again",
+  "historyDelete": "Delete",
+  "historyDeleteConfirm": "This task and its steps are deleted from this phone. This cannot be undone.",
+  "historyClear": "Clear history",
+  "historyClearConfirm": "All tasks and their steps are deleted from this phone. This cannot be undone.",
+  "didOpen": "Opened {what}",
+  "@didOpen": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "didTap": "Tapped {what}",
+  "@didTap": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "didHold": "Held {what}",
+  "@didHold": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "didType": "Typed “{what}”",
+  "@didType": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "didScroll": "Scrolled",
+  "didBack": "Went back",
+  "didHome": "Went to the home screen",
+  "sideButton": "Side button"
 }

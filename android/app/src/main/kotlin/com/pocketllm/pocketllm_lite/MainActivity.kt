@@ -362,6 +362,8 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
             val intent: Intent? = when (call.method) {
+                "openPhoneHistory" -> Intent("app.blorple.control.HISTORY")
+                    .setPackage("app.blorple.control")
                 "setTimer" -> Intent(android.provider.AlarmClock.ACTION_SET_TIMER)
                     .putExtra(android.provider.AlarmClock.EXTRA_LENGTH, call.argument<Int>("seconds") ?: 0)
                     .putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, call.argument<String>("label") ?: "")

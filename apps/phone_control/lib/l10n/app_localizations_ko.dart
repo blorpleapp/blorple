@@ -57,9 +57,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get phoneAloud => '단계 소리 내어 읽기';
 
   @override
-  String get phoneAnswer => '답하기';
-
-  @override
   String get phoneIntroTitle => 'Blorple이 휴대전화를 대신 사용합니다';
 
   @override
@@ -125,6 +122,32 @@ class AppLocalizationsKo extends AppLocalizations {
   String get phoneAppAsk => '묻기';
 
   @override
+  String get phoneMode => '권한';
+
+  @override
+  String get phoneModeAuto => '자동';
+
+  @override
+  String get phoneModeBypass => '모두 건너뛰기';
+
+  @override
+  String get phoneModeAskHelp => '새 앱을 사용하기 전과 보내기, 게시, 통화, 삭제 전에 물어봅니다.';
+
+  @override
+  String get phoneModeAutoHelp => '앱은 묻지 않고 사용합니다. 보내기, 게시, 통화, 삭제 전에는 물어봅니다.';
+
+  @override
+  String get phoneModeBypassHelp =>
+      '모든 작업을 묻지 않고 합니다. 비밀번호, 결제, 은행 앱은 직접 처리합니다.';
+
+  @override
+  String get phoneBypassTitle => '모든 질문을 건너뛸까요?';
+
+  @override
+  String get phoneBypassConfirm =>
+      '모든 앱을 사용하고, 묻지 않고 보내거나 게시하거나 삭제합니다. 모델은 실수할 수 있고, 앱이나 웹페이지의 글에 속을 수도 있습니다. 무엇을 하는지 지켜보세요.';
+
+  @override
   String get phoneTask => '작업';
 
   @override
@@ -141,15 +164,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get phoneStarting => '시작하는 중';
-
-  @override
-  String get phoneTellHint => '새 지시';
-
-  @override
-  String get phoneSend => '보내기';
-
-  @override
-  String get phoneClose => '닫기';
 
   @override
   String get phoneContinue => '계속';
@@ -188,12 +202,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String phoneYourTurn(String app) {
     return '직접 할 차례입니다. $app에서 이 단계를 마친 뒤 계속을 탭하세요.';
   }
-
-  @override
-  String get phonePaused => '일시중지됨. 이제 직접 사용할 수 있습니다. 재생을 탭하면 다시 맡깁니다.';
-
-  @override
-  String get phonePause => '일시중지';
 
   @override
   String get phoneStopped => '중지됨';
@@ -315,4 +323,63 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get wakeFinish => '완료';
+
+  @override
+  String get historyTitle => '기록';
+
+  @override
+  String get historyEmpty => '아직 작업이 없습니다';
+
+  @override
+  String get historyToday => '오늘';
+
+  @override
+  String get historyYesterday => '어제';
+
+  @override
+  String get historyAgain => '다시 하기';
+
+  @override
+  String get historyDelete => '삭제';
+
+  @override
+  String get historyDeleteConfirm => '이 작업과 단계가 이 휴대전화에서 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get historyClear => '기록 지우기';
+
+  @override
+  String get historyClearConfirm => '모든 작업과 단계가 이 휴대전화에서 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String didOpen(String what) {
+    return '$what 열기';
+  }
+
+  @override
+  String didTap(String what) {
+    return '$what 탭하기';
+  }
+
+  @override
+  String didHold(String what) {
+    return '$what 길게 누르기';
+  }
+
+  @override
+  String didType(String what) {
+    return '“$what” 입력하기';
+  }
+
+  @override
+  String get didScroll => '스크롤하기';
+
+  @override
+  String get didBack => '뒤로 가기';
+
+  @override
+  String get didHome => '홈 화면으로 가기';
+
+  @override
+  String get sideButton => '측면 버튼';
 }

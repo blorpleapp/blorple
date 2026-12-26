@@ -56,9 +56,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get phoneAloud => '操作を読み上げる';
 
   @override
-  String get phoneAnswer => '答える';
-
-  @override
   String get phoneIntroTitle => 'Blorple がスマホを代わりに操作します';
 
   @override
@@ -124,6 +121,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get phoneAppAsk => '確認する';
 
   @override
+  String get phoneMode => '権限';
+
+  @override
+  String get phoneModeAuto => '自動';
+
+  @override
+  String get phoneModeBypass => 'すべて省略';
+
+  @override
+  String get phoneModeAskHelp => '新しいアプリを使う前と、送信、投稿、発信、削除の前に確認します。';
+
+  @override
+  String get phoneModeAutoHelp => 'アプリは確認なしで使います。送信、投稿、発信、削除の前には確認します。';
+
+  @override
+  String get phoneModeBypassHelp => 'すべて確認なしで行います。パスワード、支払い、銀行アプリはご自身で操作します。';
+
+  @override
+  String get phoneBypassTitle => 'すべての確認を省略しますか？';
+
+  @override
+  String get phoneBypassConfirm =>
+      'どのアプリも使い、確認なしで送信、投稿、削除を行います。モデルは間違えることがあり、アプリやウェブページの文章にだまされることもあります。動作を見守ってください。';
+
+  @override
   String get phoneTask => 'タスク';
 
   @override
@@ -140,15 +162,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get phoneStarting => '開始しています';
-
-  @override
-  String get phoneTellHint => '新しい指示';
-
-  @override
-  String get phoneSend => '送信';
-
-  @override
-  String get phoneClose => '閉じる';
 
   @override
   String get phoneContinue => '続ける';
@@ -187,12 +200,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String phoneYourTurn(String app) {
     return 'あなたの番です。$app でこの操作を行い、「続ける」をタップしてください。';
   }
-
-  @override
-  String get phonePaused => '一時停止中です。自由に操作できます。再生をタップすると続きを任せられます。';
-
-  @override
-  String get phonePause => '一時停止';
 
   @override
   String get phoneStopped => '停止しました';
@@ -314,4 +321,63 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get wakeFinish => '完了';
+
+  @override
+  String get historyTitle => '履歴';
+
+  @override
+  String get historyEmpty => 'タスクはまだありません';
+
+  @override
+  String get historyToday => '今日';
+
+  @override
+  String get historyYesterday => '昨日';
+
+  @override
+  String get historyAgain => 'もう一度実行';
+
+  @override
+  String get historyDelete => '削除';
+
+  @override
+  String get historyDeleteConfirm => 'このタスクと手順をこのスマートフォンから削除します。元に戻せません。';
+
+  @override
+  String get historyClear => '履歴を消去';
+
+  @override
+  String get historyClearConfirm => 'すべてのタスクと手順をこのスマートフォンから削除します。元に戻せません。';
+
+  @override
+  String didOpen(String what) {
+    return '$whatを開きました';
+  }
+
+  @override
+  String didTap(String what) {
+    return '$whatをタップしました';
+  }
+
+  @override
+  String didHold(String what) {
+    return '$whatを長押ししました';
+  }
+
+  @override
+  String didType(String what) {
+    return '「$what」と入力しました';
+  }
+
+  @override
+  String get didScroll => 'スクロールしました';
+
+  @override
+  String get didBack => '前の画面に戻りました';
+
+  @override
+  String get didHome => 'ホーム画面に戻りました';
+
+  @override
+  String get sideButton => 'サイドボタン';
 }

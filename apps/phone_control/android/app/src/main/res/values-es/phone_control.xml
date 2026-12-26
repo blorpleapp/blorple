@@ -1,11 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_control_label">Control del teléfono</string>
-    <string name="phone_control_description">Permite que Blorple use apps por ti, solo mientras se ejecuta una tarea que has iniciado. Lee los controles de la pantalla, toca y escribe. Pregunta antes de usar una app nueva y antes de enviar, publicar o eliminar algo, y nunca escribe contraseñas ni paga.</string>
+    <string name="phone_control_description">Permite que Blorple use apps por ti, solo mientras se ejecuta una tarea que tú iniciaste. Lee los controles de la pantalla, toca y escribe. Tú eliges qué puede hacer sin preguntar. Nunca escribe contraseñas ni paga.</string>
     <string name="voice_listening">Te escucho</string>
     <string name="voice_unlock">Desbloquea el teléfono y sigo.</string>
     <string name="voice_done">Listo</string>
     <string name="voice_none">El reconocimiento de voz no funcionó. Inténtalo de nuevo.</string>
     <string name="voice_say">Di «%1$s»</string>
     <string name="voice_off">Desactivar</string>
+    <string name="bar_ready">¿Qué hago?</string>
+    <string name="bar_starting">Iniciando</string>
+    <string name="bar_stop">Detener</string>
+    <string name="bar_pause">Pausar</string>
+    <string name="bar_paused">En pausa. El teléfono es tuyo. Toca reproducir para devolverlo.</string>
+    <string name="bar_resume">Continuar</string>
+    <string name="bar_tell">Nueva instrucción</string>
+    <string name="bar_answer">Responder</string>
+    <string name="bar_send">Enviar</string>
+    <string name="bar_cancel">Cancelar</string>
+    <string name="bar_close">Cerrar</string>
+    <string name="bar_minimize">Minimizar</string>
+    <string name="bar_expand">Ampliar</string>
+    <string name="bar_move_up">Mover arriba</string>
+    <string name="bar_move_down">Mover abajo</string>
+    <string name="bar_talk">Hablar</string>
+    <string name="bar_type">Escribir</string>
+    <string name="bar_said">Terminar de hablar</string>
 </resources>

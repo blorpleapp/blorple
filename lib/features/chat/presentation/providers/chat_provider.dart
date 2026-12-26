@@ -33,6 +33,7 @@ import '../../domain/models/chat_message.dart';
 import '../../domain/models/chat_session.dart';
 import '../../domain/models/reply_fallback.dart';
 import '../../domain/models/sampler_settings.dart';
+import '../../domain/models/system_prompt.dart';
 import '../../domain/models/text_file_attachment.dart';
 import '../../../lorebooks/domain/lorebook.dart';
 import '../../../lorebooks/services/lorebook_trigger_engine.dart';
@@ -641,26 +642,13 @@ class ChatNotifier extends Notifier<ChatState> {
     state = state.copyWith(selectedModel: model);
   }
 
-  void updateSettings({
-    String? systemPrompt,
-    String? systemPromptId,
-    double? temperature,
-    double? topP,
-    int? topK,
-  }) {
-    final nextOverrides = state.samplerOverrides.copyWith(
-      temperature: temperature ?? state.samplerOverrides.temperature,
-      topP: topP ?? state.samplerOverrides.topP,
-      topK: topK ?? state.samplerOverrides.topK,
-    );
+  /// Uses a saved prompt in the open chat, or the persona's own with null.
+  Future<void> setSystemPrompt(SystemPrompt? prompt) async {
     state = state.copyWith(
-      systemPrompt: systemPrompt,
-      systemPromptId: systemPromptId,
-      temperature: temperature,
-      topP: topP,
-      topK: topK,
-      samplerOverrides: nextOverrides,
+      systemPrompt: prompt?.content ?? _activePersona()?.systemPrompt,
+      systemPromptId: prompt?.id,
     );
+    await _saveSession();
   }
 
   /// Model-level sampler defaults stored under `model_settings_<modelId>`.

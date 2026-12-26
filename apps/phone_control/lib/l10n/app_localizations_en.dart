@@ -58,9 +58,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneAloud => 'Read steps aloud';
 
   @override
-  String get phoneAnswer => 'Answer';
-
-  @override
   String get phoneIntroTitle => 'Blorple can use your phone for you';
 
   @override
@@ -126,6 +123,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneAppAsk => 'Ask';
 
   @override
+  String get phoneMode => 'Permissions';
+
+  @override
+  String get phoneModeAuto => 'Auto';
+
+  @override
+  String get phoneModeBypass => 'Bypass all';
+
+  @override
+  String get phoneModeAskHelp =>
+      'Asks before it uses a new app, and before it sends, posts, calls or deletes.';
+
+  @override
+  String get phoneModeAutoHelp =>
+      'Uses apps without asking. Still asks before it sends, posts, calls or deletes.';
+
+  @override
+  String get phoneModeBypassHelp =>
+      'Does everything without asking. Passwords, payments and bank apps stay yours.';
+
+  @override
+  String get phoneBypassTitle => 'Bypass all questions?';
+
+  @override
+  String get phoneBypassConfirm =>
+      'It will use any app and send, post or delete without asking you. A model can make mistakes, and text in an app or on a web page can trick it. Watch what it does.';
+
+  @override
   String get phoneTask => 'Task';
 
   @override
@@ -143,15 +168,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneStarting => 'Starting';
-
-  @override
-  String get phoneTellHint => 'New instruction';
-
-  @override
-  String get phoneSend => 'Send';
-
-  @override
-  String get phoneClose => 'Close';
 
   @override
   String get phoneContinue => 'Continue';
@@ -190,13 +206,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String phoneYourTurn(String app) {
     return 'Your turn: do this step in $app yourself, then tap Continue.';
   }
-
-  @override
-  String get phonePaused =>
-      'Paused. The phone is yours. Tap play to hand it back.';
-
-  @override
-  String get phonePause => 'Pause';
 
   @override
   String get phoneStopped => 'Stopped';
@@ -323,4 +332,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wakeFinish => 'Done';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get historyEmpty => 'No tasks yet';
+
+  @override
+  String get historyToday => 'Today';
+
+  @override
+  String get historyYesterday => 'Yesterday';
+
+  @override
+  String get historyAgain => 'Do it again';
+
+  @override
+  String get historyDelete => 'Delete';
+
+  @override
+  String get historyDeleteConfirm =>
+      'This task and its steps are deleted from this phone. This cannot be undone.';
+
+  @override
+  String get historyClear => 'Clear history';
+
+  @override
+  String get historyClearConfirm =>
+      'All tasks and their steps are deleted from this phone. This cannot be undone.';
+
+  @override
+  String didOpen(String what) {
+    return 'Opened $what';
+  }
+
+  @override
+  String didTap(String what) {
+    return 'Tapped $what';
+  }
+
+  @override
+  String didHold(String what) {
+    return 'Held $what';
+  }
+
+  @override
+  String didType(String what) {
+    return 'Typed “$what”';
+  }
+
+  @override
+  String get didScroll => 'Scrolled';
+
+  @override
+  String get didBack => 'Went back';
+
+  @override
+  String get didHome => 'Went to the home screen';
+
+  @override
+  String get sideButton => 'Side button';
 }

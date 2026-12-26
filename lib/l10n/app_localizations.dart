@@ -112,12 +112,6 @@ abstract class AppLocalizations {
   /// **'Blorple'**
   String get appTitle;
 
-  /// No description provided for @chatSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Chat Settings'**
-  String get chatSettings;
-
   /// No description provided for @enableTools.
   ///
   /// In en, this message translates to:
@@ -147,12 +141,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System Prompt'**
   String get systemPrompt;
-
-  /// No description provided for @applyChanges.
-  ///
-  /// In en, this message translates to:
-  /// **'Apply Changes'**
-  String get applyChanges;
 
   /// No description provided for @cancel.
   ///
@@ -525,12 +513,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice conversation'**
   String get chatMenuVoice;
-
-  /// No description provided for @chatMenuChatSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Chat settings'**
-  String get chatMenuChatSettings;
 
   /// No description provided for @chatMenuMedia.
   ///
@@ -3221,12 +3203,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Max tokens'**
   String get replySettingsMaxTokens;
-
-  /// No description provided for @replySettingsUnsupported.
-  ///
-  /// In en, this message translates to:
-  /// **'Sampling settings are managed by this model.'**
-  String get replySettingsUnsupported;
 
   /// No description provided for @replySettingsApply.
   ///
@@ -8357,6 +8333,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get it'**
   String get phoneControlGet;
+
+  /// No description provided for @remindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersTitle;
+
+  /// No description provided for @remindersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders'**
+  String get remindersEmpty;
+
+  /// No description provided for @reminderNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New reminder'**
+  String get reminderNew;
+
+  /// No description provided for @reminderEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reminder'**
+  String get reminderEdit;
+
+  /// No description provided for @reminderDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get reminderDate;
+
+  /// No description provided for @reminderDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete reminder?'**
+  String get reminderDeleteTitle;
+
+  /// No description provided for @reminderNeedsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title.'**
+  String get reminderNeedsTitle;
+
+  /// No description provided for @reminderPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time in the future.'**
+  String get reminderPast;
+
+  /// No description provided for @reminderNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications for Blorple in Android settings first.'**
+  String get reminderNotAllowed;
+
+  /// No description provided for @replySettingsPersona.
+  ///
+  /// In en, this message translates to:
+  /// **'Persona default'**
+  String get replySettingsPersona;
+
+  /// No description provided for @phoneControlOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Phone control'**
+  String get phoneControlOpen;
+
+  /// No description provided for @phoneControlConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone control asks here once whether it may use your models.'**
+  String get phoneControlConnect;
+
+  /// No description provided for @phoneControlRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'It can no longer use your models until you connect it again.'**
+  String get phoneControlRemoveConfirm;
 }
 
 class _AppLocalizationsDelegate

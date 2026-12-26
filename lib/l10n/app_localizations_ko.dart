@@ -12,9 +12,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appTitle => 'Blorple';
 
   @override
-  String get chatSettings => '대화 설정';
-
-  @override
   String get enableTools => '네이티브 에이전트 도구';
 
   @override
@@ -28,9 +25,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get systemPrompt => '시스템 프롬프트';
-
-  @override
-  String get applyChanges => '변경 적용';
 
   @override
   String get cancel => '취소';
@@ -228,9 +222,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get chatMenuVoice => '음성 대화';
-
-  @override
-  String get chatMenuChatSettings => '대화 설정';
 
   @override
   String get chatMenuMedia => '이 대화의 미디어';
@@ -1729,9 +1720,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get replySettingsMaxTokens => '최대 토큰';
-
-  @override
-  String get replySettingsUnsupported => '이 모델은 샘플링 설정을 자체적으로 관리합니다.';
 
   @override
   String get replySettingsApply => '적용';
@@ -4624,4 +4612,43 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get phoneControlGet => '받기';
+
+  @override
+  String get remindersTitle => '알림';
+
+  @override
+  String get remindersEmpty => '알림이 없습니다';
+
+  @override
+  String get reminderNew => '새 알림';
+
+  @override
+  String get reminderEdit => '알림 수정';
+
+  @override
+  String get reminderDate => '날짜';
+
+  @override
+  String get reminderDeleteTitle => '알림을 삭제할까요?';
+
+  @override
+  String get reminderNeedsTitle => '제목을 입력하세요.';
+
+  @override
+  String get reminderPast => '미래 시간을 선택하세요.';
+
+  @override
+  String get reminderNotAllowed => '먼저 Android 설정에서 Blorple 알림을 허용하세요.';
+
+  @override
+  String get replySettingsPersona => '페르소나 기본값';
+
+  @override
+  String get phoneControlOpen => '휴대전화 제어 열기';
+
+  @override
+  String get phoneControlConnect => '휴대전화 제어가 모델을 사용해도 되는지 여기에서 한 번 묻습니다.';
+
+  @override
+  String get phoneControlRemoveConfirm => '다시 연결할 때까지 모델을 사용할 수 없습니다.';
 }

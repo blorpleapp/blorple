@@ -10,7 +10,8 @@ import 'package:pocketllm_lite/design_system/components/glass.dart';
 import 'package:pocketllm_lite/design_system/components/glass_app_bar.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/chat_persona.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/system_prompt.dart';
-import 'package:pocketllm_lite/features/chat/presentation/dialogs/chat_settings_dialog.dart';
+import 'package:pocketllm_lite/features/chat/presentation/providers/chat_provider.dart';
+import 'package:pocketllm_lite/features/chat/presentation/widgets/reply_settings_sheet.dart';
 import 'package:pocketllm_lite/features/profile/presentation/screens/profile_screen.dart';
 import 'package:pocketllm_lite/features/settings/presentation/screens/tool_permissions_screen.dart';
 import 'package:pocketllm_lite/l10n/app_localizations.dart';
@@ -78,7 +79,7 @@ void main() {
   });
 
   testWidgets(
-      'ChatSettingsDialog uses Liquid Glass, black close circle, unfilled numeric fields, and no verbose subtitles',
+      'reply settings hold the prompt, context, knowledge base and tools of the chat, for every model',
       (tester) async {
     final tempDir = Directory.systemTemp.createTempSync('chat_settings_test_');
     final storage = StorageService();
@@ -110,71 +111,64 @@ void main() {
           theme: AppTheme.lightTheme,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(
-            body: Center(child: ChatSettingsDialog()),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showReplySettingsSheet(context),
+                child: const Text('open'),
+              ),
+            ),
           ),
         ),
       ),
     );
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('open')),
+    );
+    ChatState chat() => container.read(chatProvider);
+    // The ChatGPT plan has no settings for its replies, but the chat has.
+    container.read(chatProvider.notifier).setModel('chatgpt_plan::gpt-5');
+    final tools = chat().useTools;
+
+    await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-
-    expect(find.byType(GlassPanel), findsOneWidget);
-    expect(find.byType(GlassCloseCircleButton), findsOneWidget);
-
-    expect(find.text('Temperature'), findsOneWidget);
-    expect(find.text('Top P'), findsOneWidget);
-    expect(find.text('Knowledge Base (RAG)'), findsOneWidget);
-    expect(find.text('Native Agentic Tools'), findsOneWidget);
-
-    // Verbose hints and subtitles must be removed.
-    expect(
-      find.text('Controls randomness. Higher = more creative.'),
-      findsNothing,
-    );
-    expect(
-      find.text('Controls diversity via nucleus sampling.'),
-      findsNothing,
-    );
-    expect(
-      find.text('Search and include offline documents in answers'),
-      findsNothing,
-    );
-    expect(
-      find.text('Allow local models to query math and system tools'),
-      findsNothing,
-    );
-
-    // Numeric TextFields must explicitly disable Material InputDecoration fill.
-    final fields =
-        tester.widgetList<TextField>(find.byType(TextField)).toList();
-    expect(fields, hasLength(2));
-    for (final tf in fields) {
-      expect(tf.decoration?.filled, isFalse);
-    }
-
-    // System Prompt picker uses Liquid Glass sheet, titles only, no None (Default).
-    expect(find.text('None (Default)'), findsNothing);
-    expect(find.text('Persona default'), findsOneWidget);
+    expect(find.text('Temperature'), findsNothing);
+    expect(find.text('Context'), findsOneWidget);
+    expect(find.text('Knowledge Base'), findsOneWidget);
 
     await tester.tap(find.text('Persona default'));
     await tester.pumpAndSettle();
-
-    expect(find.byType(LiquidGlassSheetBody), findsOneWidget);
-    expect(find.text('None (Default)'), findsNothing);
-    expect(find.text('Concise Coder'), findsOneWidget);
-    expect(
-      find.text('Always write clean modular Dart code with full tests.'),
-      findsNothing,
-    );
-
-    final targetItem = find.text('Concise Coder');
-    await tester.ensureVisible(targetItem);
+    await tester.ensureVisible(find.text('Concise Coder'));
     await tester.pumpAndSettle();
-    await tester.tap(targetItem);
+    await tester.tap(find.text('Concise Coder'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Tools'));
+    await tester.pumpAndSettle();
+    // Nothing changes before the user applies it.
+    expect(chat().systemPromptId, isNull);
+    expect(chat().useTools, tools);
 
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Apply'));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pumpAndSettle();
+    expect(chat().systemPromptId, 'custom_coder');
+    expect(chat().systemPrompt, contains('clean modular Dart'));
+    expect(chat().useTools, !tools);
+
+    // Reset goes back to the persona's own prompt.
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
     expect(find.text('Concise Coder'), findsOneWidget);
-    expect(find.text('Reset'), findsOneWidget);
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Reset'));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await tester.pumpAndSettle();
+    expect(chat().systemPromptId, isNull);
+    expect(chat().systemPrompt, isNot(contains('clean modular Dart')));
+    expect(find.text('Persona default'), findsOneWidget);
   });
 
   testWidgets(
