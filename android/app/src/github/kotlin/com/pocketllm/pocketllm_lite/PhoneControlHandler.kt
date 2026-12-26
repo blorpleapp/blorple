@@ -103,6 +103,7 @@ object PhoneControlHandler {
             "ask" -> service.ask(
                 call.argument<String>("text").orEmpty(),
                 call.argument<List<String>>("answers").orEmpty(),
+                call.argument<Int>("about"),
             )
             else -> throw PhoneControlException("UNKNOWN", "Unknown call")
         }

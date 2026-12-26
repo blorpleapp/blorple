@@ -22,6 +22,7 @@ import android.view.accessibility.AccessibilityWindowInfo
 import io.flutter.plugin.common.MethodCall
 import java.io.ByteArrayOutputStream
 import kotlin.coroutines.resume
+import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -122,6 +123,14 @@ class PhoneControlService : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
+            // The bar itself causes these too, so they say nothing about the app.
+            val keyboard = windows.firstOrNull {
+                it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD
+            }
+            overlay?.stayAbove(keyboard?.let { Rect().also(it::getBoundsInScreen).top })
+            return
+        }
         if (event?.packageName != packageName) lastEventAt = SystemClock.elapsedRealtime()
     }
 
@@ -130,7 +139,8 @@ class PhoneControlService : AccessibilityService() {
         serviceInfo = serviceInfo?.apply {
             eventTypes = if (active) {
                 AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
-                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED or
+                    AccessibilityEvent.TYPE_WINDOWS_CHANGED
             } else {
                 0
             }
@@ -148,15 +158,18 @@ class PhoneControlService : AccessibilityService() {
         reading = null
         overlay?.remove()
         listen(true)
+        // The touch that started the task is no reason to pause it.
+        lastTouchAt = SystemClock.uptimeMillis()
         overlay = PhoneControlOverlay(
             this,
             labels,
             onStop = { PhoneControlHandler.emit("stopped", "button") },
             onSaid = { PhoneControlHandler.emit("said", it) },
-            onOutsideTouch = {
+            onOutsideTouch = { at ->
                 // Our own touches arrive here as well. Android reports even a
                 // click made through accessibility as a touch outside the bar.
-                if (SystemClock.elapsedRealtime() - lastTouchAt > 900) {
+                // They can arrive late, so the time they happened counts.
+                if (abs(at - lastTouchAt) > 900) {
                     PhoneControlHandler.emit("touched")
                 }
             },
@@ -180,11 +193,17 @@ class PhoneControlService : AccessibilityService() {
         overlay?.askInWords(text)
     }
 
-    /** Waits for a tap on one of [answers]. Returns its index, or -1 if the task ended. */
-    suspend fun ask(text: String, answers: List<String>): Int {
+    /**
+     * Waits for a tap on one of [answers]. Returns its index, or -1 if the task ended.
+     * The control the question is [about] is outlined and left uncovered.
+     */
+    suspend fun ask(text: String, answers: List<String>, about: Int?): Int {
         val shown = overlay ?: return -1
+        val control = about?.let { reading?.nodes?.getOrNull(it) }
+            ?.takeIf { it.refresh() }
+            ?.let { Rect().also(it::getBoundsInScreen) }
         return suspendCancellableCoroutine { done ->
-            shown.ask(text, answers) { if (done.isActive) done.resume(it) }
+            shown.ask(text, answers, control) { if (done.isActive) done.resume(it) }
         }
     }
 
@@ -501,7 +520,7 @@ class PhoneControlService : AccessibilityService() {
         } else {
             AccessibilityNodeInfo.ACTION_CLICK
         }
-        lastTouchAt = SystemClock.elapsedRealtime()
+        lastTouchAt = SystemClock.uptimeMillis()
         if (owner?.performAction(action) == true) return
         val x = at.centerX().toFloat()
         val y = at.centerY().toFloat()
@@ -516,7 +535,7 @@ class PhoneControlService : AccessibilityService() {
         val at = Rect().also { node.getBoundsInScreen(it) }
         point(at)
         node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
-        lastTouchAt = SystemClock.elapsedRealtime()
+        lastTouchAt = SystemClock.uptimeMillis()
         node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
         delay(250)
         // Tapping a search box may open another one that takes the text.
@@ -577,7 +596,7 @@ class PhoneControlService : AccessibilityService() {
         if (covered || overlay?.covers(spot) == true) {
             throw PhoneControlException("COVERED", "Something is in front of that.")
         }
-        lastTouchAt = SystemClock.elapsedRealtime()
+        lastTouchAt = SystemClock.uptimeMillis()
         val ok = suspendCancellableCoroutine<Boolean> { done ->
             val sent = dispatchGesture(
                 GestureDescription.Builder()
@@ -596,7 +615,7 @@ class PhoneControlService : AccessibilityService() {
             )
             if (!sent && done.isActive) done.resume(false)
         }
-        lastTouchAt = SystemClock.elapsedRealtime()
+        lastTouchAt = SystemClock.uptimeMillis()
         if (!ok) throw PhoneControlException("FAILED", "The touch was interrupted.")
     }
 }

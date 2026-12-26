@@ -32,7 +32,7 @@ A task ends by itself after 30 rounds or 10 minutes of work.
 
 Any model you can use in chat: one on the phone, Ollama, a paired computer, your own API key, your ChatGPT plan, or Claude Agent, Codex, OpenCode and Antigravity through the bridge. These agents are told to answer in text only, and Blorple refuses every tool they ask permission for.
 
-Small models on the phone can open an app and tap a few buttons. Longer tasks need a larger model.
+The very small models that fit on a phone are good for opening an app. To find something in one, ask in chat instead ("find a bakery in Maps"): that is a single step. In our tests a 1.5B model often tapped the wrong control when a task took more steps. For those, use a larger model: on a paired computer, through Termux, or online.
 
 ## What the model sees
 

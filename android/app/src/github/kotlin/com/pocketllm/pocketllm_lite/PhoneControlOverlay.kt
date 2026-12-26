@@ -15,6 +15,8 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
+import android.os.Build
+import android.os.SystemClock
 import android.text.InputFilter
 import android.view.Gravity
 import android.view.MotionEvent
@@ -43,7 +45,8 @@ class PhoneControlOverlay(
     private val labels: Map<String, String>,
     private val onStop: () -> Unit,
     private val onSaid: (String) -> Unit,
-    private val onOutsideTouch: () -> Unit,
+    /** Gets the time of the touch, in [android.os.SystemClock.uptimeMillis]. */
+    private val onOutsideTouch: (Long) -> Unit,
 ) {
     private val windows = context.getSystemService(WindowManager::class.java)
     private val density = context.resources.displayMetrics.density
@@ -60,6 +63,8 @@ class PhoneControlOverlay(
     private var answer: ((Int) -> Unit)? = null
     private var atTop = true
     private var shown = false
+    private var keyboardHeight = 0
+    private var askedAt = 0L
 
     /** What Blorple is doing, shown again after a question is answered. */
     private var step = label("starting", "Starting")
@@ -71,7 +76,7 @@ class PhoneControlOverlay(
     private inner class Bar(context: Context) : LinearLayout(context) {
         override fun dispatchTouchEvent(event: MotionEvent): Boolean {
             if (event.action == MotionEvent.ACTION_OUTSIDE) {
-                onOutsideTouch()
+                onOutsideTouch(event.eventTime)
                 return true
             }
             // Refuse touches that passed through another app's window.
@@ -361,14 +366,28 @@ class PhoneControlOverlay(
         if (sign.state == State.WORKING) message.text = text else idle()
     }
 
-    fun ask(text: String, choices: List<String>, onAnswer: (Int) -> Unit) {
+    fun ask(text: String, choices: List<String>, about: Rect?, onAnswer: (Int) -> Unit) {
         answer?.invoke(-1)
         answer = onAnswer
+        askedAt = SystemClock.uptimeMillis()
         question(text)
         choices.forEachIndexed { index, title ->
             // No choice stands out, unless there is only one.
             addAnswer(title, filled = choices.size == 1) { reply(index) }
         }
+        if (about == null) return
+        mark(about, 4000)
+        // Only after this layout is the size of the question known.
+        bar.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(
+                view: View,
+                left: Int, top: Int, right: Int, bottom: Int,
+                oldLeft: Int, oldTop: Int, oldRight: Int, oldBottom: Int,
+            ) {
+                view.removeOnLayoutChangeListener(this)
+                view.post { makeRoomFor(about) }
+            }
+        })
     }
 
     fun askInWords(text: String) {
@@ -377,6 +396,8 @@ class PhoneControlOverlay(
     }
 
     private fun reply(index: Int) {
+        // A tap this soon was meant for what was here before the question.
+        if (SystemClock.uptimeMillis() - askedAt < 700) return
         val waiting = answer ?: return
         answer = null
         idle()
@@ -448,7 +469,21 @@ class PhoneControlOverlay(
     fun makeRoomFor(area: Rect) {
         if (!covers(area)) return
         atTop = !atTop
+        place()
+    }
+
+    /** Keeps the bar off the keyboard, which starts at [keyboard] when it is open. */
+    fun stayAbove(keyboard: Int?) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val height = keyboard?.let { windows.maximumWindowMetrics.bounds.height() - it } ?: 0
+        if (height == keyboardHeight) return
+        keyboardHeight = height
+        if (shown && !atTop) place()
+    }
+
+    private fun place() {
         params.gravity = if (atTop) Gravity.TOP else Gravity.BOTTOM
+        params.y = if (atTop) dp(40) else maxOf(dp(40), keyboardHeight + dp(8))
         windows.updateViewLayout(bar, params)
     }
 

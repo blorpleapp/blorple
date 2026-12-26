@@ -63,7 +63,8 @@ abstract interface class Phone {
   Future<void> askInWords(String text);
 
   /// Shows [text] with [answers] and returns the index tapped, or -1.
-  Future<int> ask(String text, List<String> answers);
+  /// The control it is [about] is outlined and stays visible.
+  Future<int> ask(String text, List<String> answers, {int? about});
 }
 
 class PhoneChannel implements Phone {
@@ -171,6 +172,10 @@ class PhoneChannel implements Phone {
   Future<void> askInWords(String text) => _call('askInWords', {'text': text});
 
   @override
-  Future<int> ask(String text, List<String> answers) async =>
-      await _call<int>('ask', {'text': text, 'answers': answers}) ?? -1;
+  Future<int> ask(String text, List<String> answers, {int? about}) async =>
+      await _call<int>(
+        'ask',
+        {'text': text, 'answers': answers, 'about': about},
+      ) ??
+      -1;
 }

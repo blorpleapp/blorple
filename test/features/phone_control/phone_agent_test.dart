@@ -31,6 +31,7 @@ class FakePhone implements Phone {
   PhoneScreen screen;
   final done = <String>[];
   final questions = <String>[];
+  final asked = <int?>[];
   Set<String> blocked = {};
   String? ended;
 
@@ -84,8 +85,9 @@ class FakePhone implements Phone {
   Future<void> askInWords(String text) async => questions.add(text);
 
   @override
-  Future<int> ask(String text, List<String> choices) async {
+  Future<int> ask(String text, List<String> choices, {int? about}) async {
     questions.add(text);
+    asked.add(about);
     return answers.isEmpty ? choices.length - 1 : answers.removeAt(0);
   }
 }
@@ -141,6 +143,7 @@ void main() {
     phone.answers.add(1);
     await agentWith([act('{"do":"tap","on":1}'), act(finish)]).run('x');
     expect(phone.questions.single, 'Tap "Send" in Clock?');
+    expect(phone.asked.single, 1);
     expect(phone.done, isEmpty);
     expect(prompts.last, contains('the owner said no'));
   });

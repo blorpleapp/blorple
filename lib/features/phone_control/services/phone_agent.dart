@@ -318,6 +318,7 @@ Rules:
         final answer = await _ask(
           l10n.phoneYourTurn(screen.app),
           [l10n.phoneContinue],
+          about: action.element,
         );
         return answer == 0
             ? 'the owner did this step; look at the screen'
@@ -334,6 +335,7 @@ Rules:
         final answer = await _ask(
           text == null ? question : '$question\n\n${_short(text, 300)}',
           [l10n.phoneAllow, l10n.phoneNo],
+          about: action.element,
         );
         if (answer != 0) return 'the owner said no';
     }
@@ -427,9 +429,10 @@ Rules:
     return true;
   }
 
-  Future<int> _ask(String text, List<String> answers) => _waitForUser(() async {
+  Future<int> _ask(String text, List<String> answers, {int? about}) =>
+      _waitForUser(() async {
         readAloud?.call(text);
-        return _guarded(phone.ask(text, answers));
+        return _guarded(phone.ask(text, answers, about: about));
       });
 
   Future<void> _askInWords(String question) => _waitForUser(() async {
