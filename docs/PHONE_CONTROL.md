@@ -88,6 +88,8 @@ The very small models that fit on a phone are good for opening an app. To find s
 
 Phone Control sends Blorple your task, the name of the app in front and the text and buttons on its screen. It adds a picture only if you turn on **Send screenshots**. The two apps talk on the phone itself, with a key Blorple makes for each connection. With an online model Blorple passes the request on to that provider. With a model on the phone nothing leaves it. In Strict Offline only models on the phone can be used.
 
+When a task looks something up on the web, your browser opens a DuckDuckGo results page with those words. An app that takes searches itself, such as Maps or YouTube, gets the words directly.
+
 Neither app keeps screenshots or screen text. The steps of the last task stay in memory until the app closes.
 
 ## Limits it cannot switch off
@@ -96,7 +98,7 @@ These rules are in the app's code, not in the model's instructions:
 
 - **Each app asks first:** only this time, always allow, or don't allow. The model sees nothing of an app before you allow it.
 - **Your turn:** permission questions, saved passwords and Google's sign-in and payment sheets. It waits until you have answered them, then goes on.
-- **Off limits:** Android settings, permission and installer screens, the Play Store, Blorple and Phone Control themselves, and banking, payment, crypto, password and authenticator apps that it recognises. Nothing in the app can allow these.
+- **Off limits:** Android settings, installer screens, the Play Store, Blorple and Phone Control themselves, and banking, payment, crypto, password and authenticator apps that it recognises. Nothing in the app can allow these.
 - **The phone app** starts as **Never**, because a call costs money and reaches someone at once. You can change that in the list of apps.
 - **Passwords, codes and card numbers** are never typed. It hands the step to you, and paying as well.
 - **Sending, posting, calling, deleting, submitting and similar buttons** wait for you to tap Allow. The question names the real button and shows the text that was typed.
