@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_control_label">Control del teléfono</string>
+    <string name="phone_control_description">Permite que Blorple use apps por ti, solo mientras se ejecuta una tarea que has iniciado. Lee los controles de la pantalla, toca y escribe. Pregunta antes de usar una app nueva y antes de enviar, publicar o eliminar algo, y nunca escribe contraseñas ni paga.</string>
+</resources>

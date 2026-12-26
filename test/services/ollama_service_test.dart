@@ -67,6 +67,41 @@ void main() {
       expect(result, 'Hello');
     });
 
+    test('generateChatStream sends the bare reply schema', () async {
+      final bodies = <Map<String, dynamic>>[];
+      final service = OllamaService(
+        client: MockClient((request) async {
+          bodies.add(
+            jsonDecode((request as http.Request).body) as Map<String, dynamic>,
+          );
+          return http.StreamedResponse(
+            Stream.value(utf8.encode('{"done":true}')),
+            200,
+          );
+        }),
+      );
+      const schema = {'type': 'object'};
+      for (final format in <Map<String, dynamic>?>[
+        {
+          'type': 'json_schema',
+          'json_schema': {'name': 'x', 'schema': schema},
+        },
+        {'type': 'json_object'},
+        null,
+      ]) {
+        await service
+            .generateChatStream(
+              'm',
+              const [],
+              responseFormat: format,
+            )
+            .drain<void>();
+      }
+      expect(bodies[0]['format'], schema);
+      expect(bodies[1]['format'], 'json');
+      expect(bodies[2].containsKey('format'), isFalse);
+    });
+
     test('generateChatStream includes options (temperature, top_p)', () async {
       final mockClient = MockClient((request) async {
         if (request.url.path == '/api/chat') {

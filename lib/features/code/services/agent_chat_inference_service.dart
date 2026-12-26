@@ -24,7 +24,12 @@ class AgentChatInferenceService implements InferenceService, ContextWindowHint {
     required this.createEngine,
     this.reasoningLevelFor,
     this.onAgentEvent,
+    this.refuseTools = false,
   });
+
+  /// For callers that only want text back: the agent starts in its read-only
+  /// mode and every tool it asks for is refused.
+  final bool refuseTools;
 
   static const String prefix = 'agent:';
 
@@ -45,6 +50,9 @@ class AgentChatInferenceService implements InferenceService, ContextWindowHint {
   )? onAgentEvent;
 
   static const _guard = CommandSafetyGuard();
+
+  CodePermissionMode get _mode =>
+      refuseTools ? CodePermissionMode.plan : CodePermissionMode.manual;
 
   _AgentChatSession? _session;
 
@@ -122,7 +130,7 @@ class AgentChatInferenceService implements InferenceService, ContextWindowHint {
         device: target.device,
         token: target.token,
         cwd: target.cwd,
-        permissionMode: CodePermissionMode.manual,
+        permissionMode: _mode,
         preferredModelId: parsed.modelId,
         preferredReasoningLevel: reasoningLevelFor?.call(parsed.kind),
       );
@@ -135,7 +143,7 @@ class AgentChatInferenceService implements InferenceService, ContextWindowHint {
           kind: parsed.kind,
           device: target.device,
           cwd: handle.cwd,
-          mode: CodePermissionMode.manual,
+          mode: _mode,
           fromChat: true,
         ),
         reasoning: reasoningLevelFor?.call(parsed.kind),
@@ -281,14 +289,15 @@ class AgentChatInferenceService implements InferenceService, ContextWindowHint {
     AgentPermissionRequest request,
   ) async {
     final command = request.command?.trim() ?? '';
-    final risky = command.isNotEmpty &&
-        switch (_guard.classifyCommand(command)) {
-          CommandRiskClass.catastrophicDestructive ||
-          CommandRiskClass.credentialAccess ||
-          CommandRiskClass.sensitiveTermuxApi =>
-            true,
-          _ => false,
-        };
+    final risky = refuseTools ||
+        command.isNotEmpty &&
+            switch (_guard.classifyCommand(command)) {
+              CommandRiskClass.catastrophicDestructive ||
+              CommandRiskClass.credentialAccess ||
+              CommandRiskClass.sensitiveTermuxApi =>
+                true,
+              _ => false,
+            };
     final option = request.options
             .where((o) => o.kind == (risky ? 'reject_once' : 'allow_once'))
             .firstOrNull ??
