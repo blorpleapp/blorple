@@ -1,5 +1,6 @@
 package app.blorple.control
 
+import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -9,6 +10,7 @@ import app.blorple.shared.AppLauncher
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.lang.ref.WeakReference
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -21,8 +23,14 @@ object PhoneControlHandler {
     private var channel: MethodChannel? = null
     private var messenger: BinaryMessenger? = null
 
-    fun attach(context: Context, messenger: BinaryMessenger) {
-        val app = context.applicationContext
+    private var activity = WeakReference<Activity>(null)
+
+    /** The app was only opened to run a task, so it steps back once that begins. */
+    private var openedForTask = false
+
+    fun attach(activity: Activity, messenger: BinaryMessenger) {
+        val app = activity.applicationContext
+        this.activity = WeakReference(activity)
         this.messenger = messenger
         channel = MethodChannel(messenger, CHANNEL).also { created ->
             created.setMethodCallHandler { call, result -> handle(app, call, result) }
@@ -39,12 +47,23 @@ object PhoneControlHandler {
         PhoneControlService.instance?.endSession(null, ok = false)
     }
 
-    private var task: String? = null
+    private var task: Map<String, Any>? = null
 
-    /** Hands a spoken task to Dart, and opens the app when it is not running. */
-    fun giveTask(context: Context, said: String) {
-        task = said
+    /** Another app asked for the list of past tasks. */
+    var showHistory = false
+        set(value) {
+            field = value
+            if (value) emit("history")
+        }
+
+    /**
+     * Hands a task to Dart, and opens the app when it is not running. Someone
+     * [afar] hears the answers.
+     */
+    fun giveTask(context: Context, said: String, afar: Boolean) {
+        task = mapOf("text" to said, "afar" to afar)
         if (channel != null) return emit("task")
+        openedForTask = true
         context.startActivity(
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
@@ -53,6 +72,7 @@ object PhoneControlHandler {
     /** Ends the task, also one that Dart has not begun. */
     fun dropTask(why: String) {
         task = null
+        openedForTask = false
         emit("stopped", why)
     }
 
@@ -70,6 +90,18 @@ object PhoneControlHandler {
             "takeTask" -> {
                 result.success(task)
                 task = null
+                return
+            }
+            "takeHistory" -> {
+                result.success(showHistory)
+                showHistory = false
+                return
+            }
+            // Whether the side button shows, after a change if there is one.
+            "sideButton" -> {
+                (call.arguments as? Boolean)?.let { SideButton.want(context, it) }
+                PhoneControlService.instance?.syncSide()
+                result.success(SideButton.isWanted(context))
                 return
             }
             "openSettings" -> {
@@ -113,11 +145,14 @@ object PhoneControlHandler {
 
     private suspend fun run(service: PhoneControlService, call: MethodCall): Any? =
         when (call.method) {
-            "begin" -> service.beginSession(
-                blocked = call.argument<List<String>>("blocked").orEmpty().toSet(),
-                labels = call.argument<Map<String, String>>("labels").orEmpty(),
-                slow = call.argument<Boolean>("slow") == true,
-            )
+            "begin" -> {
+                service.beginSession(
+                    blocked = call.argument<List<String>>("blocked").orEmpty().toSet(),
+                    slow = call.argument<Boolean>("slow") == true,
+                )
+                if (openedForTask) activity.get()?.moveTaskToBack(true)
+                openedForTask = false
+            }
             "end" -> service.endSession(
                 call.argument("text"),
                 ok = call.argument<Boolean>("ok") == true,

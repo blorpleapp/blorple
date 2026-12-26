@@ -12,6 +12,7 @@ import '../services/tool_calling_service.dart';
 import '../services/generation_pipeline.dart';
 import '../services/storage_rolling_summary_repository.dart';
 import '../services/remote_provider_registry.dart';
+import '../services/reminder_service.dart';
 import '../services/remote_usage.dart';
 import '../services/chat_diagnostics.dart';
 import '../services/chat_template_presets.dart';
@@ -314,6 +315,7 @@ final Provider<ToolCallingService> toolCallingServiceProvider =
     folders: ref.watch(folderConnectorServiceProvider),
     deviceActions: PlatformDeviceToolActionService(
       storage: storage,
+      reminders: ref.watch(reminderServiceProvider),
     ),
     automationHandler: (args) async {
       final chat = ref.container.read(chatProvider);

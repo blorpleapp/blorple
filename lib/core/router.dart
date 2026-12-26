@@ -3,6 +3,7 @@ import '../design_system/gallery/design_system_gallery_screen.dart';
 import '../features/voice/voice_mode_screen.dart';
 import '../features/voice/voice_recordings_screen.dart';
 import '../features/settings/presentation/screens/notes_screen.dart';
+import '../features/settings/presentation/screens/reminders_screen.dart';
 import '../features/sharing/presentation/share_receiver_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -203,6 +204,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'notes',
             builder: (context, state) => const NotesScreen(),
+          ),
+          GoRoute(
+            path: 'reminders',
+            builder: (context, state) => const RemindersScreen(),
           ),
           GoRoute(
             path: 'local-models',

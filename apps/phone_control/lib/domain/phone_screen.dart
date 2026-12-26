@@ -7,6 +7,7 @@ class PhoneElement {
     this.hint = '',
     this.name = '',
     this.isPassword = false,
+    this.listed = false,
     this.checked,
     this.focused = false,
     this.selected = false,
@@ -21,6 +22,7 @@ class PhoneElement {
         hint: (map['hint'] as String? ?? '').trim(),
         name: (map['name'] as String? ?? '').trim(),
         isPassword: map['password'] == true,
+        listed: map['listed'] == true,
         checked: map['checked'] as bool?,
         focused: map['focused'] == true,
         selected: map['selected'] == true,
@@ -37,6 +39,9 @@ class PhoneElement {
   /// The name the app's developer gave the control, such as `send_button`.
   final String name;
   final bool isPassword;
+
+  /// In a list, where something else can be next time.
+  final bool listed;
   final bool? checked;
   final bool focused;
 
@@ -45,6 +50,9 @@ class PhoneElement {
   final bool enabled;
 
   bool get isField => role == 'field';
+
+  /// What a field is for, whatever is in it now.
+  String get field => hint.isNotEmpty ? hint : name;
 
   /// What to call this control when talking to the user.
   String get title => [label, hint, name.replaceAll('_', ' ')]

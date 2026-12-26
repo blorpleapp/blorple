@@ -12,9 +12,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appTitle => 'Blorple';
 
   @override
-  String get chatSettings => '对话设置';
-
-  @override
   String get enableTools => '原生智能代理工具';
 
   @override
@@ -28,9 +25,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get systemPrompt => '系统提示词';
-
-  @override
-  String get applyChanges => '保存并应用';
 
   @override
   String get cancel => '取消';
@@ -225,9 +219,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatMenuVoice => '语音对话';
-
-  @override
-  String get chatMenuChatSettings => '对话设置';
 
   @override
   String get chatMenuMedia => '此对话中的媒体';
@@ -1710,9 +1701,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get replySettingsMaxTokens => '最大 token 数';
-
-  @override
-  String get replySettingsUnsupported => '此模型会自动管理采样参数。';
 
   @override
   String get replySettingsApply => '应用';
@@ -4584,4 +4572,43 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get phoneControlGet => '获取';
+
+  @override
+  String get remindersTitle => '提醒';
+
+  @override
+  String get remindersEmpty => '没有提醒';
+
+  @override
+  String get reminderNew => '新建提醒';
+
+  @override
+  String get reminderEdit => '编辑提醒';
+
+  @override
+  String get reminderDate => '日期';
+
+  @override
+  String get reminderDeleteTitle => '删除提醒？';
+
+  @override
+  String get reminderNeedsTitle => '请输入标题。';
+
+  @override
+  String get reminderPast => '请选择将来的时间。';
+
+  @override
+  String get reminderNotAllowed => '请先在 Android 设置中允许 Blorple 发送通知。';
+
+  @override
+  String get replySettingsPersona => '角色默认';
+
+  @override
+  String get phoneControlOpen => '打开手机控制';
+
+  @override
+  String get phoneControlConnect => '手机控制会在这里询问一次是否可以使用你的模型。';
+
+  @override
+  String get phoneControlRemoveConfirm => '在你重新连接之前，它无法再使用你的模型。';
 }

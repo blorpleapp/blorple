@@ -22,7 +22,6 @@ import '../../../services/device_model_fit_service.dart';
 import '../../../services/storage_service.dart';
 import '../../media/presentation/screens/media_gallery_screen.dart';
 import '../../settings/presentation/providers/appearance_provider.dart';
-import 'dialogs/chat_settings_dialog.dart';
 import 'dialogs/temporary_chat_dialog.dart';
 import 'providers/audio_provider.dart';
 import 'providers/chat_provider.dart';
@@ -555,12 +554,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                         context,
                                         ref,
                                         session: session,
-                                      );
-                                    case ChatMenuAction.chatSettings:
-                                      showGlassDialog<void>(
-                                        context: context,
-                                        builder: (context) =>
-                                            const ChatSettingsDialog(),
                                       );
                                     case ChatMenuAction.mediaGallery:
                                       final sessionId = ref

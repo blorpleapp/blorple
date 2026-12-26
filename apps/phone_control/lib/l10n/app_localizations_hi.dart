@@ -58,9 +58,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get phoneAloud => 'चरण बोलकर सुनाएं';
 
   @override
-  String get phoneAnswer => 'जवाब दें';
-
-  @override
   String get phoneIntroTitle => 'Blorple आपके लिए फ़ोन चला सकता है';
 
   @override
@@ -126,6 +123,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String get phoneAppAsk => 'पूछें';
 
   @override
+  String get phoneMode => 'अनुमतियां';
+
+  @override
+  String get phoneModeAuto => 'ऑटो';
+
+  @override
+  String get phoneModeBypass => 'सब छोड़ें';
+
+  @override
+  String get phoneModeAskHelp =>
+      'नया ऐप इस्तेमाल करने से पहले, और भेजने, पोस्ट करने, कॉल करने या मिटाने से पहले पूछता है।';
+
+  @override
+  String get phoneModeAutoHelp =>
+      'ऐप बिना पूछे इस्तेमाल करता है। भेजने, पोस्ट करने, कॉल करने या मिटाने से पहले फिर भी पूछता है।';
+
+  @override
+  String get phoneModeBypassHelp =>
+      'सब कुछ बिना पूछे करता है। पासवर्ड, भुगतान और बैंक ऐप आपके ही हाथ में रहते हैं।';
+
+  @override
+  String get phoneBypassTitle => 'सभी सवाल छोड़ें?';
+
+  @override
+  String get phoneBypassConfirm =>
+      'यह कोई भी ऐप इस्तेमाल करेगा और बिना पूछे भेजेगा, पोस्ट करेगा या मिटाएगा। मॉडल गलती कर सकता है, और ऐप या वेब पेज का टेक्स्ट उसे धोखा दे सकता है। देखते रहें कि यह क्या करता है।';
+
+  @override
   String get phoneTask => 'काम';
 
   @override
@@ -142,15 +167,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get phoneStarting => 'शुरू हो रहा है';
-
-  @override
-  String get phoneTellHint => 'नया निर्देश';
-
-  @override
-  String get phoneSend => 'भेजें';
-
-  @override
-  String get phoneClose => 'बंद करें';
 
   @override
   String get phoneContinue => 'जारी रखें';
@@ -189,13 +205,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String phoneYourTurn(String app) {
     return 'आपकी बारी: $app में यह चरण खुद पूरा करें, फिर जारी रखें पर टैप करें।';
   }
-
-  @override
-  String get phonePaused =>
-      'रुका हुआ है। फ़ोन आपके पास है। वापस देने के लिए प्ले पर टैप करें।';
-
-  @override
-  String get phonePause => 'रोकें';
 
   @override
   String get phoneStopped => 'रोका गया';
@@ -323,4 +332,65 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get wakeFinish => 'हो गया';
+
+  @override
+  String get historyTitle => 'इतिहास';
+
+  @override
+  String get historyEmpty => 'अभी कोई काम नहीं';
+
+  @override
+  String get historyToday => 'आज';
+
+  @override
+  String get historyYesterday => 'कल';
+
+  @override
+  String get historyAgain => 'फिर से करें';
+
+  @override
+  String get historyDelete => 'मिटाएं';
+
+  @override
+  String get historyDeleteConfirm =>
+      'यह काम और इसके चरण इस फ़ोन से मिट जाएंगे। इसे वापस नहीं लाया जा सकता।';
+
+  @override
+  String get historyClear => 'इतिहास मिटाएं';
+
+  @override
+  String get historyClearConfirm =>
+      'सभी काम और उनके चरण इस फ़ोन से मिट जाएंगे। इन्हें वापस नहीं लाया जा सकता।';
+
+  @override
+  String didOpen(String what) {
+    return '$what खोला';
+  }
+
+  @override
+  String didTap(String what) {
+    return '$what पर टैप किया';
+  }
+
+  @override
+  String didHold(String what) {
+    return '$what को दबाए रखा';
+  }
+
+  @override
+  String didType(String what) {
+    return '“$what” टाइप किया';
+  }
+
+  @override
+  String get didScroll => 'स्क्रॉल किया';
+
+  @override
+  String get didBack => 'वापस गया';
+
+  @override
+  String get didHome => 'होम स्क्रीन पर गया';
+
+  @override
+  String get sideButton => 'साइड बटन';
 }

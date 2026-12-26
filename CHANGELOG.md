@@ -19,9 +19,16 @@ We use a specific versioning pattern:
 
 ### Added
 - **Connected apps.** Another app on the phone can use the models you set up in Blorple after you allow it. It gets the model's answers and nothing else: no chats, files or keys. Remove it in Settings > Providers.
-- **Phone Control, a separate app from GitHub.** Give it a task and it uses the apps on your phone with any model you have in Blorple. It asks before it uses a new app and before it sends, posts, calls or deletes, never types passwords or pays, and stays out of banking apps and the phone app. While it works, a glow moves around the screen, a small pointer shows every tap, and your touches are held back. Pause it to use the phone yourself and hand it back, or stop it with one tap. See `docs/PHONE_CONTROL.md`.
+- **Reminders you can change.** Settings > Reminders lists every reminder still to come, also the ones made in chat. Edit the text or the time, delete one, or add a new one.
+- **Phone Control, a separate app from GitHub.** Give it a task and it uses the apps on your phone with any model you have in Blorple. Its page in Blorple connects it, lists the models it can use and opens its history. It asks before it uses a new app and before it sends, posts, calls or deletes, never types passwords or pays, and stays out of banking apps and the phone app. While it works, a glow moves around the screen, a small pointer shows every tap, and your touches are held back. Pause it to use the phone yourself and hand it back, or stop it with one tap. See `docs/PHONE_CONTROL.md`.
 - **"Hello Blorple" in Phone Control.** Teach it your voice and a name of your choice, then wake it from across the room. Timers, alarms, the time, battery, flashlight, volume and music work at once, also with the phone locked. For anything else it asks you to unlock first.
 - **Open an app from chat.** Ask Blorple to open an app or look something up in it ("open YouTube and play Katy Perry"). It asks first, then opens the app on the results. Apps that take no searches from other apps just open. Turn it on when the chat offers it, or in Settings.
+- **Phone Control 1.0.1.** Choose how much it asks: every time, only before it sends, posts, calls or deletes, or never. Start a task from a button at the side of any screen, and talk or type there. Move the bar anywhere or make it small. History keeps your tasks with every step, on the phone only. A task you do again repeats the steps that worked and asks the model only at the end, and waits between steps are shorter.
+
+### Changed
+- **One Reply settings.** Chat settings is gone from the chat menu. Its system prompt, context, knowledge base and tools are now in Reply settings, for every model.
+- The close button of every sheet is easier to hit.
+- Background steps and Phone Control ask online models for a quick answer instead of long thinking, where the provider allows it. Chats are not affected.
 
 ## [1.0.69]
 

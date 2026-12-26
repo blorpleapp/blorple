@@ -55,9 +55,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phoneAloud => '朗读步骤';
 
   @override
-  String get phoneAnswer => '回答';
-
-  @override
   String get phoneIntroTitle => 'Blorple 可以替你操作手机';
 
   @override
@@ -122,6 +119,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get phoneAppAsk => '询问';
 
   @override
+  String get phoneMode => '权限';
+
+  @override
+  String get phoneModeAuto => '自动';
+
+  @override
+  String get phoneModeBypass => '全部跳过';
+
+  @override
+  String get phoneModeAskHelp => '使用新应用之前，以及发送、发布、拨打或删除之前，都会询问。';
+
+  @override
+  String get phoneModeAutoHelp => '使用应用时不再询问。发送、发布、拨打或删除之前仍会询问。';
+
+  @override
+  String get phoneModeBypassHelp => '所有操作都不再询问。密码、付款和银行应用仍由你自己处理。';
+
+  @override
+  String get phoneBypassTitle => '跳过所有询问？';
+
+  @override
+  String get phoneBypassConfirm =>
+      '它会使用任何应用，并在不询问你的情况下发送、发布或删除内容。模型可能出错，应用或网页中的文字也可能误导它。请留意它的操作。';
+
+  @override
   String get phoneTask => '任务';
 
   @override
@@ -138,15 +160,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get phoneStarting => '正在开始';
-
-  @override
-  String get phoneTellHint => '新的指示';
-
-  @override
-  String get phoneSend => '发送';
-
-  @override
-  String get phoneClose => '关闭';
 
   @override
   String get phoneContinue => '继续';
@@ -185,12 +198,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String phoneYourTurn(String app) {
     return '轮到你了：请自己在 $app 中完成这一步，然后点按“继续”。';
   }
-
-  @override
-  String get phonePaused => '已暂停，手机交给你了。点按播放即可交还。';
-
-  @override
-  String get phonePause => '暂停';
 
   @override
   String get phoneStopped => '已停止';
@@ -312,4 +319,63 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get wakeFinish => '完成';
+
+  @override
+  String get historyTitle => '历史记录';
+
+  @override
+  String get historyEmpty => '还没有任务';
+
+  @override
+  String get historyToday => '今天';
+
+  @override
+  String get historyYesterday => '昨天';
+
+  @override
+  String get historyAgain => '再做一次';
+
+  @override
+  String get historyDelete => '删除';
+
+  @override
+  String get historyDeleteConfirm => '此任务及其步骤将从这部手机中删除，且无法恢复。';
+
+  @override
+  String get historyClear => '清空历史记录';
+
+  @override
+  String get historyClearConfirm => '所有任务及其步骤将从这部手机中删除，且无法恢复。';
+
+  @override
+  String didOpen(String what) {
+    return '打开了$what';
+  }
+
+  @override
+  String didTap(String what) {
+    return '点按了$what';
+  }
+
+  @override
+  String didHold(String what) {
+    return '长按了$what';
+  }
+
+  @override
+  String didType(String what) {
+    return '输入了“$what”';
+  }
+
+  @override
+  String get didScroll => '滚动了屏幕';
+
+  @override
+  String get didBack => '返回了上一页';
+
+  @override
+  String get didHome => '回到了主屏幕';
+
+  @override
+  String get sideButton => '侧边按钮';
 }

@@ -1,6 +1,8 @@
+import 'package:blorple_phone_control/domain/phone_record.dart';
 import 'package:blorple_phone_control/l10n/app_localizations.dart';
 import 'package:blorple_phone_control/main.dart';
 import 'package:blorple_phone_control/services/blorple_link.dart';
+import 'package:blorple_phone_control/services/phone_history.dart';
 import 'package:blorple_phone_control/services/updater.dart';
 import 'package:blorple_phone_control/settings.dart';
 import 'package:blorple_phone_control/blorple_provider.dart';
@@ -38,6 +40,22 @@ class _NoUpdates extends Updater {
   Future<void> check() async {}
 }
 
+class _History extends PhoneHistory {
+  _History(this.records);
+
+  final List<PhoneRecord> records;
+
+  @override
+  Future<List<PhoneRecord>> build() async => records;
+
+  @override
+  Future<void> put(PhoneRecord record) async {}
+
+  @override
+  Future<void> remove(PhoneRecord record) async =>
+      state = AsyncData([...records]..remove(record));
+}
+
 class _Update extends _NoUpdates {
   @override
   UpdateState build() => (
@@ -57,17 +75,22 @@ void main() {
   late List<String> calls;
   late _Link link;
   var isOn = false;
+  var showHistory = false;
+  var records = <PhoneRecord>[];
 
   setUp(() {
     calls = [];
     link = _Link();
     isOn = false;
+    showHistory = false;
+    records = [];
     binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('blorple_control/phone'),
       (call) async {
         calls.add(call.method);
         return switch (call.method) {
           'isOn' => isOn,
+          'takeHistory' => showHistory,
           'apps' => const <Object?>[],
           _ => null,
         };
@@ -91,6 +114,7 @@ void main() {
               .overrideWithValue(await SharedPreferences.getInstance()),
           blorpleLinkProvider.overrideWithValue(link),
           updaterProvider.overrideWith(updater),
+          phoneHistoryProvider.overrideWith(() => _History(records)),
         ],
         child: const PhoneControlApp(),
       ),
@@ -176,6 +200,118 @@ void main() {
     await tester.tap(find.text(l10n.cancel));
     await tester.pump(const Duration(milliseconds: 400));
     expect(calls, isNot(contains('turnOff')));
+  });
+
+  testWidgets('Bypass is only on after a second yes, and stays on',
+      (tester) async {
+    isOn = true;
+    await open(tester, saved: ready);
+    final settings = await SharedPreferences.getInstance();
+    await tester.scrollUntilVisible(
+      find.text(l10n.phoneModel),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    Future<void> choose(String text) async {
+      await Scrollable.ensureVisible(
+        tester.element(find.text(text).last),
+        alignment: .5,
+      );
+      await tester.pump();
+      await tester.tap(find.text(text).last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    await choose(l10n.phoneModeAuto);
+    expect(settings.getString('mode'), 'auto');
+    expect(find.text(l10n.phoneModeAutoHelp), findsOneWidget);
+
+    await choose(l10n.phoneModeBypass);
+    expect(find.text(l10n.phoneBypassConfirm), findsOneWidget);
+    await choose(l10n.cancel);
+    expect(settings.getString('mode'), 'auto');
+
+    await choose(l10n.phoneModeBypass);
+    await choose(l10n.phoneModeBypass);
+    expect(settings.getString('mode'), 'bypass');
+  });
+
+  group('history', () {
+    final task = PhoneRecord(
+      at: DateTime.now(),
+      task: 'Set a timer',
+      entries: [
+        PhoneEntry(PhoneEntryKind.said, 'Opening the clock'),
+        PhoneEntry(PhoneEntryKind.opened, 'Clock'),
+        PhoneEntry(PhoneEntryKind.tapped, 'Start'),
+      ],
+      result: const PhoneTaskResult(PhoneTaskEnd.done, 'It runs'),
+    );
+
+    Future<void> settle(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    testWidgets('shows a task as a chat and deletes it', (tester) async {
+      isOn = true;
+      records = [task];
+      await open(tester, saved: ready);
+      await tester.tap(find.byTooltip(l10n.historyTitle));
+      await settle(tester);
+      expect(find.text(l10n.historyToday), findsOneWidget);
+
+      await tester.tap(find.text('Set a timer'));
+      await settle(tester);
+      expect(find.text('Opening the clock'), findsOneWidget);
+      expect(find.text(l10n.didOpen('Clock')), findsOneWidget);
+      expect(find.text(l10n.didTap('Start')), findsOneWidget);
+      expect(find.text('It runs'), findsOneWidget);
+
+      await tester.tap(find.byTooltip(l10n.historyDelete));
+      await settle(tester);
+      await tester.tap(find.text(l10n.historyDelete).last);
+      await settle(tester);
+      await settle(tester);
+      expect(find.text(l10n.historyEmpty), findsOneWidget);
+    });
+
+    testWidgets('opens for Blorple, and a task can be done again',
+        (tester) async {
+      isOn = true;
+      showHistory = true;
+      records = [task];
+      await open(tester, saved: ready);
+      await settle(tester);
+      await tester.tap(find.text('Set a timer'));
+      await settle(tester);
+      await tester.tap(find.text(l10n.historyAgain));
+      await settle(tester);
+      await settle(tester);
+      expect(calls, contains('begin'));
+    });
+
+    testWidgets('fits double text and meets the guidelines', (tester) async {
+      final semantics = tester.ensureSemantics();
+      isOn = true;
+      showHistory = true;
+      records = [task];
+      await open(tester, saved: ready, textScale: 2);
+      await settle(tester);
+      Future<void> check() async {
+        expect(tester.takeException(), isNull);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+      }
+
+      await check();
+      await tester.tap(find.text('Set a timer'));
+      await settle(tester);
+      await check();
+      semantics.dispose();
+    });
   });
 
   for (final (name, saved, on) in [

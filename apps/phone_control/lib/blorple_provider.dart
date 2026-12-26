@@ -74,7 +74,10 @@ final blorpleProvider =
 final phoneModelProvider = Provider<BlorpleModel?>((ref) {
   final models = ref.watch(blorpleProvider.select((s) => s.models));
   final wanted = ref.watch(phoneControlProvider.select((s) => s.modelId));
-  return models.where((m) => m.id == wanted).firstOrNull ??
-      models.where((m) => m.selected).firstOrNull ??
-      models.firstOrNull;
+  return modelFor(wanted, models);
 });
+
+BlorpleModel? modelFor(String? wanted, List<BlorpleModel> models) =>
+    models.where((m) => m.id == wanted).firstOrNull ??
+    models.where((m) => m.selected).firstOrNull ??
+    models.firstOrNull;

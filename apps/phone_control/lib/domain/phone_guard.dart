@@ -12,6 +12,19 @@ enum PhoneVerdict {
   userOnly,
 }
 
+/// How much Blorple asks. Every other rule holds in all of them: passwords,
+/// payments, blocked apps and Android's own questions stay the user's.
+enum PhoneMode {
+  /// Before a new app, and before it sends, posts, calls or deletes.
+  ask,
+
+  /// Only before it sends, posts, calls or deletes.
+  auto,
+
+  /// Never.
+  bypass,
+}
+
 /// The rules that hold whatever the model says. They look at the real control
 /// on the screen, never at the model's description of it.
 abstract final class PhoneGuard {

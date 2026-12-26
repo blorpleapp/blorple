@@ -12,9 +12,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appTitle => 'Blorple';
 
   @override
-  String get chatSettings => 'Ajustes de Chat';
-
-  @override
   String get enableTools => 'Herramientas de Agente Nativas';
 
   @override
@@ -28,9 +25,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get systemPrompt => 'Fórmula del Sistema';
-
-  @override
-  String get applyChanges => 'Aplicar Cambios';
 
   @override
   String get cancel => 'Cancelar';
@@ -238,9 +232,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatMenuVoice => 'Conversación por voz';
-
-  @override
-  String get chatMenuChatSettings => 'Ajustes del chat';
 
   @override
   String get chatMenuMedia => 'Multimedia en este chat';
@@ -1773,10 +1764,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get replySettingsMaxTokens => 'Tokens máximos';
-
-  @override
-  String get replySettingsUnsupported =>
-      'Este modelo gestiona sus propios ajustes de muestreo.';
 
   @override
   String get replySettingsApply => 'Aplicar';
@@ -4800,4 +4787,46 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get phoneControlGet => 'Obtener';
+
+  @override
+  String get remindersTitle => 'Recordatorios';
+
+  @override
+  String get remindersEmpty => 'No hay recordatorios';
+
+  @override
+  String get reminderNew => 'Nuevo recordatorio';
+
+  @override
+  String get reminderEdit => 'Editar recordatorio';
+
+  @override
+  String get reminderDate => 'Fecha';
+
+  @override
+  String get reminderDeleteTitle => '¿Eliminar recordatorio?';
+
+  @override
+  String get reminderNeedsTitle => 'Escribe un título.';
+
+  @override
+  String get reminderPast => 'Elige una hora futura.';
+
+  @override
+  String get reminderNotAllowed =>
+      'Primero permite las notificaciones de Blorple en los ajustes de Android.';
+
+  @override
+  String get replySettingsPersona => 'Predeterminado del personaje';
+
+  @override
+  String get phoneControlOpen => 'Abrir Control del teléfono';
+
+  @override
+  String get phoneControlConnect =>
+      'Control del teléfono preguntará aquí una vez si puede usar tus modelos.';
+
+  @override
+  String get phoneControlRemoveConfirm =>
+      'No podrá usar tus modelos hasta que lo conectes de nuevo.';
 }

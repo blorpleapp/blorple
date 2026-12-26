@@ -257,7 +257,8 @@ void main() {
 
         expect(titleRect.left, lessThan(refreshRect.left));
         expect(refreshRect.right, lessThanOrEqualTo(closeRect.left));
-        expect(closeRect.left - refreshRect.right, lessThanOrEqualTo(12.0));
+        // Next to each other, each with its own 48 dp to tap.
+        expect(closeRect.left - refreshRect.right, lessThanOrEqualTo(16.0));
       },
     );
   });

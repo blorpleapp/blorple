@@ -12,9 +12,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Blorple';
 
   @override
-  String get chatSettings => 'Chat Settings';
-
-  @override
   String get enableTools => 'Native Agentic Tools';
 
   @override
@@ -28,9 +25,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get systemPrompt => 'System Prompt';
-
-  @override
-  String get applyChanges => 'Apply Changes';
 
   @override
   String get cancel => 'Cancel';
@@ -236,9 +230,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatMenuVoice => 'Voice conversation';
-
-  @override
-  String get chatMenuChatSettings => 'Chat settings';
 
   @override
   String get chatMenuMedia => 'Media in this chat';
@@ -1760,10 +1751,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replySettingsMaxTokens => 'Max tokens';
-
-  @override
-  String get replySettingsUnsupported =>
-      'Sampling settings are managed by this model.';
 
   @override
   String get replySettingsApply => 'Apply';
@@ -4736,4 +4723,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get phoneControlGet => 'Get it';
+
+  @override
+  String get remindersTitle => 'Reminders';
+
+  @override
+  String get remindersEmpty => 'No reminders';
+
+  @override
+  String get reminderNew => 'New reminder';
+
+  @override
+  String get reminderEdit => 'Edit reminder';
+
+  @override
+  String get reminderDate => 'Date';
+
+  @override
+  String get reminderDeleteTitle => 'Delete reminder?';
+
+  @override
+  String get reminderNeedsTitle => 'Enter a title.';
+
+  @override
+  String get reminderPast => 'Choose a time in the future.';
+
+  @override
+  String get reminderNotAllowed =>
+      'Allow notifications for Blorple in Android settings first.';
+
+  @override
+  String get replySettingsPersona => 'Persona default';
+
+  @override
+  String get phoneControlOpen => 'Open Phone control';
+
+  @override
+  String get phoneControlConnect =>
+      'Phone control asks here once whether it may use your models.';
+
+  @override
+  String get phoneControlRemoveConfirm =>
+      'It can no longer use your models until you connect it again.';
 }

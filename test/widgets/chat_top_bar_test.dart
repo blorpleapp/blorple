@@ -145,13 +145,14 @@ void main() {
     );
     await tester.tap(find.byTooltip('More options'));
     await tester.pumpAndSettle();
-    expect(find.text('Chat settings'), findsOneWidget);
+    expect(find.text('Chat settings'), findsNothing);
+    expect(find.text('Reply settings'), findsOneWidget);
     expect(find.text('Media in this chat'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('Unload model from memory'), findsNothing);
-    await tester.tap(find.text('Chat settings'));
+    await tester.tap(find.text('Reply settings'));
     await tester.pumpAndSettle();
-    expect(actions, [ChatMenuAction.chatSettings]);
+    expect(actions, [ChatMenuAction.replySettings]);
 
     await _pumpBar(tester, models: [_model('a', 'Local')], loaded: 'a');
     await tester.tap(find.byTooltip('More options'));

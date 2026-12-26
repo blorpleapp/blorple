@@ -77,6 +77,44 @@ class OpenAiCompatibleInferenceService
         ...config.customHeaders,
       };
 
+  /// Models that refused [_thinkLess] since the app started.
+  static final _alwaysThinks = <String>{};
+
+  /// Asks for a quick answer where the provider has a way to say so. A chat
+  /// thinks as its model does; only background steps and connected apps ask.
+  Map<String, Object> _thinkLess(ChatRequest request, String model) {
+    if (request.enableThinking ||
+        request.sampler != null ||
+        _alwaysThinks.contains('${config.baseUrl} $model')) {
+      return const {};
+    }
+    if (config.paired) return const {'reasoning_effort': 'none'};
+    return switch (Uri.parse(config.baseUrl).host.toLowerCase()) {
+      'api.deepseek.com' => const {
+          'thinking': {'type': 'disabled'},
+        },
+      'openrouter.ai' => const {
+          'reasoning': {'effort': 'none'},
+        },
+      // Not every model there can switch it off.
+      'api.openai.com' ||
+      'generativelanguage.googleapis.com' ||
+      'api.groq.com' =>
+        const {'reasoning_effort': 'low'},
+      _ => const {},
+    };
+  }
+
+  /// Takes [asked] out of [body] when the model refused it.
+  bool _refused(
+      int status, Map<String, Object> asked, Map<String, dynamic> body) {
+    if (asked.isEmpty || status != 400 && status != 422) return false;
+    if (!asked.keys.every(body.containsKey)) return false;
+    asked.keys.forEach(body.remove);
+    _alwaysThinks.add('${config.baseUrl} ${body['model']}');
+    return true;
+  }
+
   String _modelFromSelection(String selection) {
     return RemoteProviderConfig.decodeSelection(selection)?.modelId ??
         config.modelId;
@@ -217,9 +255,11 @@ class OpenAiCompatibleInferenceService
       );
       if (plan.supported) body.addAll(plan.bodyPatch);
     }
+    final thinkLess = _thinkLess(request, modelId);
+    body.addAll(thinkLess);
     try {
       if (!config.streaming) {
-        final response = await _network
+        Future<http.Response> post() => _network
             .post(
               _endpoint('chat/completions'),
               purpose: _purpose,
@@ -231,6 +271,10 @@ class OpenAiCompatibleInferenceService
             )
             .timeout(
                 config.paired ? _pairedPatience : const Duration(minutes: 3));
+        var response = await post();
+        if (_refused(response.statusCode, thinkLess, body)) {
+          response = await post();
+        }
         if (response.statusCode != 200) {
           throw RemoteProviderError(
             'Remote completion returned HTTP ${response.statusCode}.',
@@ -253,15 +297,11 @@ class OpenAiCompatibleInferenceService
         completionCharacters = content.length;
         yield ChatToken(text: content);
       } else {
-        final requestMessage = http.Request(
-          'POST',
-          _endpoint('chat/completions'),
-        )
-          ..headers.addAll(_headers)
-          ..body = jsonEncode(body);
-        final response = await _network
+        Future<http.StreamedResponse> send() => _network
             .send(
-              requestMessage,
+              http.Request('POST', _endpoint('chat/completions'))
+                ..headers.addAll(_headers)
+                ..body = jsonEncode(body),
               purpose: _purpose,
               trigger: 'remote_chat_completion_stream',
               infoSent:
@@ -270,6 +310,11 @@ class OpenAiCompatibleInferenceService
             .timeout(
               config.paired ? _pairedPatience : const Duration(seconds: 30),
             );
+        var response = await send();
+        if (_refused(response.statusCode, thinkLess, body)) {
+          await response.stream.drain<void>();
+          response = await send();
+        }
         if (response.statusCode != 200) {
           throw RemoteProviderError(
             'Remote completion returned HTTP ${response.statusCode}.',

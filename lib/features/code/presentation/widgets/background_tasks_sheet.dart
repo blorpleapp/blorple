@@ -254,7 +254,6 @@ class _BackgroundTasksSheetContentState
                   );
                 },
               ),
-              const SizedBox(width: 4),
               GlassCloseCircleButton(
                 tooltip: 'Close',
                 size: 36,

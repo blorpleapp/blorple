@@ -196,12 +196,6 @@ abstract class AppLocalizations {
   /// **'Read steps aloud'**
   String get phoneAloud;
 
-  /// No description provided for @phoneAnswer.
-  ///
-  /// In en, this message translates to:
-  /// **'Answer'**
-  String get phoneAnswer;
-
   /// No description provided for @phoneIntroTitle.
   ///
   /// In en, this message translates to:
@@ -322,6 +316,54 @@ abstract class AppLocalizations {
   /// **'Ask'**
   String get phoneAppAsk;
 
+  /// No description provided for @phoneMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get phoneMode;
+
+  /// No description provided for @phoneModeAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get phoneModeAuto;
+
+  /// No description provided for @phoneModeBypass.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass all'**
+  String get phoneModeBypass;
+
+  /// No description provided for @phoneModeAskHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks before it uses a new app, and before it sends, posts, calls or deletes.'**
+  String get phoneModeAskHelp;
+
+  /// No description provided for @phoneModeAutoHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses apps without asking. Still asks before it sends, posts, calls or deletes.'**
+  String get phoneModeAutoHelp;
+
+  /// No description provided for @phoneModeBypassHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Does everything without asking. Passwords, payments and bank apps stay yours.'**
+  String get phoneModeBypassHelp;
+
+  /// No description provided for @phoneBypassTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass all questions?'**
+  String get phoneBypassTitle;
+
+  /// No description provided for @phoneBypassConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'It will use any app and send, post or delete without asking you. A model can make mistakes, and text in an app or on a web page can trick it. Watch what it does.'**
+  String get phoneBypassConfirm;
+
   /// No description provided for @phoneTask.
   ///
   /// In en, this message translates to:
@@ -357,24 +399,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Starting'**
   String get phoneStarting;
-
-  /// No description provided for @phoneTellHint.
-  ///
-  /// In en, this message translates to:
-  /// **'New instruction'**
-  String get phoneTellHint;
-
-  /// No description provided for @phoneSend.
-  ///
-  /// In en, this message translates to:
-  /// **'Send'**
-  String get phoneSend;
-
-  /// No description provided for @phoneClose.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get phoneClose;
 
   /// No description provided for @phoneContinue.
   ///
@@ -435,18 +459,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your turn: do this step in {app} yourself, then tap Continue.'**
   String phoneYourTurn(String app);
-
-  /// No description provided for @phonePaused.
-  ///
-  /// In en, this message translates to:
-  /// **'Paused. The phone is yours. Tap play to hand it back.'**
-  String get phonePaused;
-
-  /// No description provided for @phonePause.
-  ///
-  /// In en, this message translates to:
-  /// **'Pause'**
-  String get phonePause;
 
   /// No description provided for @phoneStopped.
   ///
@@ -675,6 +687,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done'**
   String get wakeFinish;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTitle;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks yet'**
+  String get historyEmpty;
+
+  /// No description provided for @historyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get historyToday;
+
+  /// No description provided for @historyYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get historyYesterday;
+
+  /// No description provided for @historyAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Do it again'**
+  String get historyAgain;
+
+  /// No description provided for @historyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get historyDelete;
+
+  /// No description provided for @historyDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This task and its steps are deleted from this phone. This cannot be undone.'**
+  String get historyDeleteConfirm;
+
+  /// No description provided for @historyClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get historyClear;
+
+  /// No description provided for @historyClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'All tasks and their steps are deleted from this phone. This cannot be undone.'**
+  String get historyClearConfirm;
+
+  /// No description provided for @didOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened {what}'**
+  String didOpen(String what);
+
+  /// No description provided for @didTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tapped {what}'**
+  String didTap(String what);
+
+  /// No description provided for @didHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Held {what}'**
+  String didHold(String what);
+
+  /// No description provided for @didType.
+  ///
+  /// In en, this message translates to:
+  /// **'Typed “{what}”'**
+  String didType(String what);
+
+  /// No description provided for @didScroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Scrolled'**
+  String get didScroll;
+
+  /// No description provided for @didBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Went back'**
+  String get didBack;
+
+  /// No description provided for @didHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Went to the home screen'**
+  String get didHome;
+
+  /// No description provided for @sideButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Side button'**
+  String get sideButton;
 }
 
 class _AppLocalizationsDelegate

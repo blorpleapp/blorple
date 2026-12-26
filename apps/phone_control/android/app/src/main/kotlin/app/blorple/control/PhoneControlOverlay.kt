@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -11,17 +12,20 @@ import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
-import android.os.Build
+import android.os.Bundle
 import android.os.SystemClock
 import android.text.InputFilter
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
@@ -33,6 +37,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import kotlin.math.PI
+import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
@@ -43,6 +48,9 @@ import kotlin.math.sin
  * The user's touches are held back while Blorple works. They go through while
  * it is paused, asks something, or has ended.
  *
+ * The bar goes where the user drags it, and a tap makes it a small pill that
+ * still has Pause and Stop. It opens by itself for a question or a result.
+ *
  * It is white on near-black whatever the app below looks like. Every state has
  * its own sign and words, never only a colour, and text follows Android's font
  * size.
@@ -50,7 +58,6 @@ import kotlin.math.sin
 @SuppressLint("ViewConstructor")
 class PhoneControlOverlay(
     private val context: Context,
-    private val labels: Map<String, String>,
     private val onStop: () -> Unit,
     private val onSaid: (String) -> Unit,
     private val onPaused: (Boolean) -> Unit,
@@ -62,10 +69,43 @@ class PhoneControlOverlay(
     private val message = text(16f)
     private val detail = text(15f)
     private val tell = SignButton(Glyph.KEYBOARD) { openInput() }
+    private val mic = SignButton(Glyph.MIC) { onMic() }
     private val pause = SignButton(Glyph.PAUSE) { setPaused(!paused) }
     private val stop = SignButton(Glyph.STOP) { stopNow() }
     private val answers = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-    private val input = EditText(context)
+    private val input = object : EditText(context) {
+        /** The keyboard only opens for a window that has the focus, which comes late. */
+        override fun onWindowFocusChanged(focused: Boolean) {
+            super.onWindowFocusChanged(focused)
+            if (!focused || visibility != View.VISIBLE) return
+            post {
+                context.getSystemService(InputMethodManager::class.java)
+                    .showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
+            }
+        }
+    }
+    private val sizeSign = SizeSign(context)
+
+    /** What is going on. A tap makes the bar small, or large again. */
+    private val face = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+    private val top = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+
+    /** Large text needs the whole width; the buttons go below it. */
+    private val buttons = if (bigText) LinearLayout(context).apply { gravity = Gravity.END } else top
+
+    /** A long question scrolls instead of pushing the buttons off the screen. */
+    private val scroller = object : ScrollView(context) {
+        override fun onMeasure(width: Int, height: Int) {
+            val most = resources.displayMetrics.heightPixels * 2 / 5
+            super.onMeasure(width, MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST))
+        }
+
+        // With nothing to scroll, a touch is for the bar.
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(event: MotionEvent) = scrolls && super.onTouchEvent(event)
+
+        val scrolls get() = canScrollVertically(1) || canScrollVertically(-1)
+    }
     private val bar = Bar(context)
     private val outline = outlineView()
     private val hideOutline = Runnable { outline.visibility = View.GONE }
@@ -87,30 +127,120 @@ class PhoneControlOverlay(
     /** Shows where the task is on the screen. */
     val mascot = Mascot(context, windows)
     private var answer: ((Int) -> Unit)? = null
-    private var atTop = true
+
+    /** Starts to listen, or ends listening when the user has said it all. */
+    private var onMic: () -> Unit = {}
     private var shown = false
+
+    private val settings = context.getSharedPreferences("bar", Context.MODE_PRIVATE)
+
+    /** Where the user wants the bar, and whether as a pill. */
+    private var home = BarPlace(settings.getBoolean("top", true), settings.getInt("gap", dp(40)))
+    private var pillX = settings.getInt("x", dp(10))
+    private var small = settings.getBoolean("small", false)
+
+    /** False while it is at the other end to leave a control free. */
+    private var atHome = true
+
+    /** A pill now. Questions and results always have the whole bar. */
+    private var pill = false
     private var keyboardHeight = 0
     private var askedAt = 0L
 
     /** What Blorple is doing, shown again after a question is answered. */
-    private var step = label("starting", "Starting")
+    private var step = context.getString(R.string.bar_starting)
 
     private fun dp(value: Int) = (value * density).toInt()
 
-    private fun label(key: String, fallback: String) = labels[key] ?: fallback
-
     private inner class Bar(context: Context) : LinearLayout(context) {
+        private val slop = ViewConfiguration.get(context).scaledTouchSlop
+        private val grip = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(161, 161, 170)
+            strokeWidth = dp(3).toFloat()
+            strokeCap = Paint.Cap.ROUND
+        }
+        private var fingerX = 0f
+        private var fingerY = 0f
+        private var startX = 0
+        private var startY = 0
+
+        /** This touch scrolls a question or edits text, or its drag is over. */
+        private var kept = false
+        var dragged = false
+            private set
+
+        init {
+            setWillNotDraw(false)
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val half = dp(12).toFloat()
+            canvas.drawLine(width / 2f - half, dp(6).toFloat(), width / 2f + half, dp(6).toFloat(), grip)
+        }
+
         override fun dispatchTouchEvent(event: MotionEvent): Boolean {
             // Refuse touches that passed through another app's window.
             if (event.flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED != 0) return true
             return super.dispatchTouchEvent(event)
         }
+
+        override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+            follow(event)
+            return dragged
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            follow(event)
+            return true
+        }
+
+        private fun follow(event: MotionEvent) {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    fingerX = event.rawX
+                    fingerY = event.rawY
+                    val at = IntArray(2)
+                    getLocationOnScreen(at)
+                    startX = at[0]
+                    startY = at[1]
+                    kept = on(input, event) || scroller.scrolls && on(scroller, event)
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val x = event.rawX - fingerX
+                    val y = event.rawY - fingerY
+                    if (!dragged && !kept && hypot(x, y) > slop) {
+                        dragged = true
+                        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    }
+                    if (dragged) drag(startX + x.toInt(), startY + y.toInt())
+                }
+                MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    kept = true
+                    if (!dragged) return
+                    dragged = false
+                    drop()
+                }
+            }
+        }
+
+        private fun on(view: View, event: MotionEvent): Boolean {
+            if (view.visibility != VISIBLE) return false
+            val area = Rect()
+            return view.getGlobalVisibleRect(area) && area.contains(event.x.toInt(), event.y.toInt())
+        }
+
+        override fun onConfigurationChanged(now: Configuration) {
+            super.onConfigurationChanged(now)
+            place()
+        }
     }
 
-    private enum class State { WORKING, LISTENING, PAUSED, ASKING, DONE, FAILED }
+    private enum class State { READY, WORKING, LISTENING, PAUSED, ASKING, DONE, FAILED }
 
     /** A small sign for what is going on. It moves only while Blorple works. */
     private class StateSign(context: Context) : View(context) {
+        private val face = checkNotNull(context.getDrawable(R.drawable.mascot))
         private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             style = Paint.Style.STROKE
@@ -125,6 +255,13 @@ class PhoneControlOverlay(
         }
         private val tick = Path()
         private var phase = 0f
+
+        /** The app Blorple works in, inside the ring. */
+        var app: Drawable? = null
+            set(value) {
+                field = value
+                invalidate()
+            }
 
         // Follows Android's "Remove animations": it then stands still.
         private val turn = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -158,13 +295,25 @@ class PhoneControlOverlay(
         override fun onDraw(canvas: Canvas) {
             val c = width / 2f
             val r = c * .8f
+            if (state == State.READY) {
+                face.setBounds(0, 0, width, height)
+                face.draw(canvas)
+                return
+            }
             line.color = if (state == State.DONE) letter.color else Color.WHITE
             if (state == State.WORKING) {
-                line.strokeWidth = c * .2f
+                val icon = app
+                val ring = if (icon == null) r else c * .93f
+                line.strokeWidth = c * if (icon == null) .2f else .13f
                 line.alpha = 90
-                canvas.drawCircle(c, c, r, line)
+                canvas.drawCircle(c, c, ring, line)
                 line.alpha = 255
-                canvas.drawArc(c - r, c - r, c + r, c + r, phase * 360f - 90f, 100f, false, line)
+                canvas.drawArc(c - ring, c - ring, c + ring, c + ring, phase * 360f - 90f, 100f, false, line)
+                if (icon != null) {
+                    val half = (c * .68f).toInt()
+                    icon.setBounds(c.toInt() - half, c.toInt() - half, c.toInt() + half, c.toInt() + half)
+                    icon.draw(canvas)
+                }
                 return
             }
             canvas.drawCircle(c, c, r, fill)
@@ -202,7 +351,36 @@ class PhoneControlOverlay(
         }
     }
 
-    private enum class Glyph { KEYBOARD, PAUSE, PLAY, STOP }
+    /** Two arrows that point together, or apart once the bar is small. */
+    private inner class SizeSign(context: Context) : View(context) {
+        private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(212, 212, 216)
+            style = Paint.Style.STROKE
+            strokeWidth = dp(2).toFloat()
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+
+        init {
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val c = width / 2f
+            val far = c - dp(1)
+            val near = dp(2).toFloat()
+            for (side in listOf(1f, -1f)) {
+                val tip = side * if (pill) far else near
+                val tail = side * if (pill) near else far
+                val arm = side * if (pill) -far * .6f else far * .6f
+                canvas.drawLine(c + tail, c - tail, c + tip, c - tip, line)
+                canvas.drawLine(c + tip, c - tip, c + tip + arm, c - tip, line)
+                canvas.drawLine(c + tip, c - tip, c + tip, c - tip - arm, line)
+            }
+        }
+    }
+
+    private enum class Glyph { KEYBOARD, MIC, SAID, PAUSE, PLAY, STOP }
 
     /** A round button with a sign. Its words are for screen readers. */
     private inner class SignButton(sign: Glyph, onTap: () -> Unit) : View(context) {
@@ -234,10 +412,12 @@ class PhoneControlOverlay(
         }
 
         private fun name(glyph: Glyph) = when (glyph) {
-            Glyph.KEYBOARD -> label("tell", "New instruction")
-            Glyph.PAUSE -> label("pause", "Pause")
-            Glyph.PLAY -> label("resume", "Continue")
-            Glyph.STOP -> label("stop", "Stop")
+            Glyph.KEYBOARD -> context.getString(R.string.bar_tell)
+            Glyph.MIC -> context.getString(R.string.bar_talk)
+            Glyph.SAID -> context.getString(R.string.bar_said)
+            Glyph.PAUSE -> context.getString(R.string.bar_pause)
+            Glyph.PLAY -> context.getString(R.string.bar_resume)
+            Glyph.STOP -> context.getString(R.string.bar_stop)
         }
 
         /** Draws the eye to this button. */
@@ -259,6 +439,13 @@ class PhoneControlOverlay(
                 line.strokeWidth = dp(5) / 2f
                 val s = dp(5).toFloat()
                 when (glyph) {
+                    Glyph.MIC -> {
+                        canvas.drawRoundRect(x - s * .6f, y - s * 1.5f, x + s * .6f, y + s * .4f, s, s, line)
+                        canvas.drawArc(x - s * 1.2f, y - s * 1.1f, x + s * 1.2f, y + s * 1.1f, 15f, 150f, false, line)
+                        canvas.drawLine(x, y + s * 1.1f, x, y + s * 1.7f, line)
+                    }
+                    Glyph.SAID ->
+                        canvas.drawRoundRect(x - s, y - s, x + s, y + s, s * .3f, s * .3f, line)
                     Glyph.STOP -> {
                         canvas.drawLine(x - s, y - s, x + s, y + s, line)
                         canvas.drawLine(x + s, y - s, x - s, y + s, line)
@@ -293,8 +480,9 @@ class PhoneControlOverlay(
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
         PixelFormat.TRANSLUCENT,
     ).apply {
-        gravity = Gravity.TOP
-        y = dp(40)
+        gravity = Gravity.TOP or Gravity.LEFT
+        // It keeps clear of the system bars itself, wherever it is put.
+        fitInsetsTypes = 0
         title = "Blorple"
     }
 
@@ -315,7 +503,7 @@ class PhoneControlOverlay(
 
     init {
         bar.orientation = LinearLayout.VERTICAL
-        bar.setPadding(dp(16), dp(10), dp(10), dp(10))
+        bar.setPadding(dp(8), dp(12), dp(10), dp(8))
         bar.background = GradientDrawable().apply {
             setColor(Color.rgb(24, 24, 27))
             // Keeps the edge visible over a black app.
@@ -341,7 +529,7 @@ class PhoneControlOverlay(
             setTextColor(Color.WHITE)
             setHintTextColor(Color.LTGRAY)
             textSize = 16f
-            hint = label("tell", "New instruction")
+            hint = context.getString(R.string.bar_tell)
             filters = arrayOf(InputFilter.LengthFilter(500))
             imeOptions = EditorInfo.IME_ACTION_SEND
             setSingleLine()
@@ -352,31 +540,83 @@ class PhoneControlOverlay(
                 true
             }
         }
-        val top = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-        top.addView(
-            sign,
-            LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(12) },
-        )
-        // A long question scrolls instead of pushing the buttons off the screen.
-        val scroller = object : ScrollView(context) {
-            override fun onMeasure(width: Int, height: Int) {
-                val most = resources.displayMetrics.heightPixels * 2 / 5
-                super.onMeasure(
-                    width,
-                    MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST),
-                )
+        face.apply {
+            minimumHeight = dp(48)
+            setPadding(dp(8), 0, dp(4), 0)
+            setOnClickListener {
+                performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                small = !small
+                settings.edit().putBoolean("small", small).apply()
+                idle()
             }
-        }.apply { addView(words) }
-        top.addView(scroller, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(sign, LinearLayout.LayoutParams(dp(32), dp(32)).apply { marginEnd = dp(8) })
+            addView(
+                sizeSign,
+                LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginEnd = dp(8) },
+            )
+            addView(scroller.apply { addView(words) }, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        movable(face)
+        movable(message)
+        top.addView(face, LinearLayout.LayoutParams(0, -2, 1f))
         bar.addView(top, LinearLayout.LayoutParams(-1, -2))
-        // Large text needs the whole width; the buttons go below it.
-        val buttons = if (bigText) LinearLayout(context).apply { gravity = Gravity.END } else top
-        for (one in listOf(tell, pause, stop)) {
+        for (one in listOf(tell, mic, pause, stop)) {
             buttons.addView(one, LinearLayout.LayoutParams(dp(48), dp(48)))
         }
         if (bigText) bar.addView(buttons, LinearLayout.LayoutParams(-1, -2))
         bar.addView(input, LinearLayout.LayoutParams(-1, -2))
         bar.addView(answers, LinearLayout.LayoutParams(-1, -2))
+        // A bar that grew must not reach off the screen or behind the keyboard.
+        bar.addOnLayoutChangeListener { _, _, _, right, bottom, _, _, oldRight, oldBottom ->
+            if (right != oldRight || bottom != oldBottom) bar.post { place() }
+        }
+    }
+
+    /** Lets a screen reader move the bar, which others do by dragging it. */
+    private fun movable(view: View) {
+        view.accessibilityDelegate = object : View.AccessibilityDelegate() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                val move = if (atTop) context.getString(R.string.bar_move_down) else context.getString(R.string.bar_move_up)
+                info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.move_bar, move))
+                if (!host.isClickable) return
+                info.className = "android.widget.Button"
+                val size = if (pill) context.getString(R.string.bar_expand) else context.getString(R.string.bar_minimize)
+                info.addAction(
+                    AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, size),
+                )
+            }
+
+            override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
+                if (action != R.id.move_bar) return super.performAccessibilityAction(host, action, args)
+                settle(BarPlace(!atTop, dp(40)))
+                return true
+            }
+        }
+    }
+
+    /** Makes the bar a pill or whole again. Only then [open] answers a tap. */
+    private fun shape(small: Boolean, open: Boolean) {
+        pill = small
+        val rest = if (small) View.GONE else View.VISIBLE
+        scroller.visibility = rest
+        answers.visibility = rest
+        if (small) tell.visibility = View.GONE
+        sizeSign.visibility = if (open) View.VISIBLE else View.GONE
+        sizeSign.invalidate()
+        face.isClickable = open
+        face.isFocusable = open
+        face.background = if (open) ripple(null) else null
+        // The words are hidden in a pill, but still read out.
+        face.contentDescription = if (small) message.text else null
+        face.accessibilityLiveRegion = if (small) {
+            View.ACCESSIBILITY_LIVE_REGION_POLITE
+        } else {
+            View.ACCESSIBILITY_LIVE_REGION_NONE
+        }
+        bar.orientation = if (small) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        for (row in setOf(top, buttons)) row.layoutParams = row.layoutParams.apply { width = if (small) -2 else -1 }
+        place()
     }
 
     private fun text(size: Float) = TextView(context).apply {
@@ -421,17 +661,32 @@ class PhoneControlOverlay(
         setOnClickListener { onTap() }
     }
 
-    fun show() {
+    /** The first thing it shows is a running task, unless it [asks] for one. */
+    fun show(asks: Boolean = false) {
         shown = true
-        params.width = context.resources.displayMetrics.widthPixels - dp(10) * 2
+        position()
         bar.accessibilityPaneTitle = "Blorple"
         // In this order: the bar and its questions stay above everything else.
         glow.show()
         windows.addView(outline, outlineParams)
         mascot.show()
         windows.addView(bar, params)
-        idle()
+        if (!asks) idle()
     }
+
+    /** Asks for a task. [onTalk] listens to a spoken one. */
+    fun ready(onTalk: () -> Unit) {
+        question(context.getString(R.string.bar_ready))
+        tell.visibility = View.VISIBLE
+        tell.contentDescription = context.getString(R.string.bar_type)
+        input.hint = context.getString(R.string.bar_ready)
+        mic.glyph = Glyph.MIC
+        mic.visibility = View.VISIBLE
+        onMic = onTalk
+        state(State.READY)
+    }
+
+    val isReady get() = sign.state == State.READY && input.visibility == View.GONE
 
     /** Lets one touch of Blorple's own through to the app below. */
     fun letThrough(open: Boolean) {
@@ -446,7 +701,7 @@ class PhoneControlOverlay(
 
     private fun state(now: State) {
         sign.state = now
-        mascot.visibility = View.VISIBLE
+        mascot.visibility = if (now == State.READY) View.INVISIBLE else View.VISIBLE
         glow.active = now == State.WORKING || now == State.LISTENING
         glow.blocksTouches = now == State.WORKING
         // A screen that goes off ends the task, and a model can take a while.
@@ -472,6 +727,7 @@ class PhoneControlOverlay(
 
     /** An instruction from the user, typed or spoken. */
     fun say(said: String) {
+        if (sign.state == State.READY) return onSaid(said)
         step = said
         onSaid(said)
         if (paused) setPaused(false) else idle()
@@ -485,6 +741,7 @@ class PhoneControlOverlay(
     private fun stopNow() {
         // Only a last word is left, and the cross closes it.
         if (sign.state == State.DONE || sign.state == State.FAILED) return remove()
+        if (sign.state == State.READY) return onStop()
         halted = true
         stop.isEnabled = false
         hideOutline.run()
@@ -500,27 +757,37 @@ class PhoneControlOverlay(
     private fun idle() {
         answers.removeAllViews()
         detail.visibility = View.GONE
-        message.text = if (paused) label("paused", "Paused") else step
+        message.text = if (paused) context.getString(R.string.bar_paused) else step
         message.textSize = 16f
         message.maxLines = 4
         buttons(View.VISIBLE)
+        shape(small, open = true)
         state(if (paused) State.PAUSED else State.WORKING)
     }
 
-    /** Waits for the user's words. Only the cross is there, to take it back. */
-    fun listen(prompt: String) {
+    /**
+     * Waits for the user's words. The cross takes it back, and [onSaid] is for
+     * who does not want to wait until the silence is noticed.
+     */
+    fun listen(prompt: String, onSaid: () -> Unit) {
         mascot.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
         heard(prompt)
+        mic.glyph = Glyph.SAID
+        mic.visibility = View.VISIBLE
+        onMic = onSaid
         message.textSize = 19f
     }
 
-    /** Shows what was understood so far. */
-    fun heard(words: String) {
+    /** Shows what was understood so far, or [all] of it. */
+    fun heard(words: String, all: Boolean = true) {
+        val more = mic.visibility
         answers.removeAllViews()
         detail.visibility = View.GONE
         message.text = words
+        shape(small = false, open = false)
         buttons(View.GONE)
         stop.visibility = View.VISIBLE
+        if (!all) mic.visibility = more
         state(State.LISTENING)
     }
 
@@ -543,6 +810,7 @@ class PhoneControlOverlay(
     }
 
     private fun buttons(visibility: Int) {
+        mic.visibility = View.GONE
         tell.visibility = visibility
         pause.visibility = visibility
         stop.visibility = visibility
@@ -557,6 +825,7 @@ class PhoneControlOverlay(
         message.maxLines = Int.MAX_VALUE
         detail.text = parts.getOrNull(1).orEmpty()
         detail.visibility = if (parts.size > 1) View.VISIBLE else View.GONE
+        shape(small = false, open = false)
         buttons(View.GONE)
         stop.visibility = View.VISIBLE
         state(State.ASKING)
@@ -577,12 +846,19 @@ class PhoneControlOverlay(
         )
     }
 
+    /** Shows the icon of the app the task is in, or none. */
+    fun inApp(icon: Drawable?) {
+        sign.app = icon
+    }
+
     fun status(text: String) {
         step = text
         if (answer != null) return
         // An instruction being typed keeps its buttons.
         if (paused) return
-        if (sign.state == State.WORKING) message.text = text else idle()
+        if (sign.state != State.WORKING) return idle()
+        message.text = text
+        if (pill) face.contentDescription = text
     }
 
     fun ask(text: String, choices: List<String>, about: Rect?, onAnswer: (Int) -> Unit) {
@@ -613,7 +889,7 @@ class PhoneControlOverlay(
 
     fun askInWords(text: String) {
         question(text)
-        addAnswer(label("answer", "Answer"), filled = true) { openInput() }
+        addAnswer(context.getString(R.string.bar_answer), filled = true) { openInput() }
     }
 
     private fun reply(index: Int) {
@@ -631,6 +907,7 @@ class PhoneControlOverlay(
             typing = true
             setPaused(true)
         }
+        shape(small = false, open = false)
         input.visibility = View.VISIBLE
         buttons(View.GONE)
         focusable(true)
@@ -638,21 +915,17 @@ class PhoneControlOverlay(
         answers.removeAllViews()
         val row = LinearLayout(context)
         row.addView(
-            button(label("cancel", "Cancel"), false) {
+            button(context.getString(R.string.bar_cancel), false) {
                 closeInput()
                 if (typing) setPaused(false)
             },
             LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) },
         )
         row.addView(
-            button(label("send", "Send"), true) { submit() },
+            button(context.getString(R.string.bar_send), true) { submit() },
             LinearLayout.LayoutParams(0, -2, 1f),
         )
         answers.addView(row, LinearLayout.LayoutParams(-1, -2))
-        input.post {
-            context.getSystemService(InputMethodManager::class.java)
-                .showSoftInput(input, InputMethodManager.SHOW_IMPLICIT)
-        }
     }
 
     private fun submit() {
@@ -669,11 +942,14 @@ class PhoneControlOverlay(
         input.visibility = View.GONE
         focusable(false)
         answers.removeAllViews()
-        if (sign.state == State.ASKING) {
+        if (sign.state == State.READY) {
+            ready(onMic)
+        } else if (sign.state == State.ASKING) {
             stop.visibility = View.VISIBLE
-            addAnswer(label("answer", "Answer"), filled = true) { openInput() }
+            addAnswer(context.getString(R.string.bar_answer), filled = true) { openInput() }
         } else {
             buttons(View.VISIBLE)
+            shape(small, open = true)
         }
     }
 
@@ -690,26 +966,88 @@ class PhoneControlOverlay(
         return Rect.intersects(area, Rect(at[0], at[1], at[0] + bar.width, at[1] + bar.height))
     }
 
-    /** Moves the bar to the other end of the screen when it covers [area]. */
+    private val atTop get() = home.atTop == atHome
+
+    /** The part of the screen without system bars and cutouts. */
+    private fun room(): Rect {
+        val screen = windows.currentWindowMetrics
+        val edge = screen.windowInsets.getInsetsIgnoringVisibility(
+            WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout(),
+        )
+        return Rect(screen.bounds).apply { inset(edge) }
+    }
+
+    /** Where the bar goes: the user's place, or the other end of the screen. */
+    private fun spot(atHome: Boolean): Rect {
+        val room = room()
+        val width = if (pill) bar.width else room.width() - dp(10) * 2
+        val left = if (pill) room.left + pillX else room.left + dp(10)
+        val place = if (atHome) home else BarPlace(!home.atTop, dp(40))
+        val screen = windows.currentWindowMetrics.bounds.height()
+        val keys = if (keyboardHeight > 0) screen - keyboardHeight - dp(8) else room.bottom
+        val y = place.top(bar.height, room.top, room.bottom, keys)
+        return Rect(left, y, left + width, y + bar.height)
+    }
+
+    /**
+     * Leaves [area] free: at the user's place when that is clear of it, else at
+     * the other end of the screen.
+     */
     fun makeRoomFor(area: Rect) {
-        if (!covers(area)) return
-        atTop = !atTop
+        if (!shown || bar.dragged) return
+        val free = listOf(true, false).firstOrNull { !Rect.intersects(area, spot(it)) } ?: return
+        if (free == atHome) return
+        atHome = free
         place()
     }
 
     /** Keeps the bar off the keyboard, which starts at [keyboard] when it is open. */
     fun stayAbove(keyboard: Int?) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         val height = keyboard?.let { windows.maximumWindowMetrics.bounds.height() - it } ?: 0
         if (height == keyboardHeight) return
         keyboardHeight = height
-        if (shown && !atTop) place()
+        place()
+    }
+
+    private fun position() {
+        val at = spot(atHome)
+        params.width = if (pill) WindowManager.LayoutParams.WRAP_CONTENT else at.width()
+        params.x = at.left
+        // Held at the end it is near, so that it grows towards the middle.
+        params.gravity = Gravity.LEFT or if (atTop) Gravity.TOP else Gravity.BOTTOM
+        params.y = if (atTop) at.top else windows.currentWindowMetrics.bounds.height() - at.bottom
     }
 
     private fun place() {
-        params.gravity = if (atTop) Gravity.TOP else Gravity.BOTTOM
-        params.y = if (atTop) dp(40) else maxOf(dp(40), keyboardHeight + dp(8))
+        if (!shown || !bar.isAttachedToWindow || bar.dragged) return
+        position()
         windows.updateViewLayout(bar, params)
+    }
+
+    private fun drag(x: Int, y: Int) {
+        val room = room()
+        params.gravity = Gravity.TOP or Gravity.LEFT
+        if (pill) params.x = x.coerceAtMost(room.right - bar.width).coerceAtLeast(room.left)
+        params.y = y.coerceAtMost(room.bottom - bar.height).coerceAtLeast(room.top)
+        windows.updateViewLayout(bar, params)
+    }
+
+    private fun drop() {
+        val room = room()
+        if (pill) pillX = params.x - room.left
+        settle(BarPlace.at(params.y, bar.height, room.top, room.bottom))
+    }
+
+    /** Remembers the user's place for this task and the next ones. */
+    private fun settle(place: BarPlace) {
+        home = place
+        atHome = true
+        settings.edit()
+            .putBoolean("top", place.atTop)
+            .putInt("gap", place.gap)
+            .putInt("x", pillX)
+            .apply()
+        place()
     }
 
     private fun outlineView(): View {
@@ -758,10 +1096,8 @@ class PhoneControlOverlay(
         state(if (ok) State.DONE else State.FAILED)
         glow.remove()
         mascot.leave(ok)
-        if (!leaves) {
-            stop.visibility = View.GONE
-            addAnswer(label("close", "Close"), filled = true) { remove() }
-        }
+        // One row, so that it covers little of what was done.
+        stop.contentDescription = context.getString(R.string.bar_close)
         // Android's "Time to take action" setting can make this longer.
         val wait = context.getSystemService(AccessibilityManager::class.java)
             .getRecommendedTimeoutMillis(

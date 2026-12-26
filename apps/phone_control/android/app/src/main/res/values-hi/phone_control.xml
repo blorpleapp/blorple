@@ -1,11 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="phone_control_label">फ़ोन कंट्रोल</string>
-    <string name="phone_control_description">Blorple को आपकी ओर से ऐप इस्तेमाल करने देता है, सिर्फ़ तब तक जब तक आपका शुरू किया काम चल रहा हो। यह स्क्रीन के कंट्रोल पढ़ता है, टैप करता है और टाइप करता है। नया ऐप इस्तेमाल करने से पहले और कुछ भेजने, पोस्ट करने या मिटाने से पहले यह पूछता है। यह कभी पासवर्ड टाइप नहीं करता और भुगतान नहीं करता।</string>
+    <string name="phone_control_description">Blorple को आपके लिए ऐप इस्तेमाल करने देता है, सिर्फ़ तब जब आपका शुरू किया कोई काम चल रहा हो। यह स्क्रीन के बटन पढ़ता है, टैप करता है और टाइप करता है। बिना पूछे क्या कर सकता है, यह आप चुनते हैं। यह कभी पासवर्ड टाइप या भुगतान नहीं करता।</string>
     <string name="voice_listening">मैं सुन रहा हूं</string>
     <string name="voice_unlock">फ़ोन अनलॉक करें, फिर मैं आगे बढ़ूंगा।</string>
     <string name="voice_done">हो गया</string>
     <string name="voice_none">आवाज़ पहचानी नहीं जा सकी। फिर कोशिश करें।</string>
     <string name="voice_say">“%1$s” बोलें</string>
     <string name="voice_off">बंद करें</string>
+    <string name="bar_ready">मैं क्या करूं?</string>
+    <string name="bar_starting">शुरू हो रहा है</string>
+    <string name="bar_stop">रोकें</string>
+    <string name="bar_pause">रोकें</string>
+    <string name="bar_paused">रुका हुआ है। फ़ोन आपके पास है। वापस देने के लिए प्ले पर टैप करें।</string>
+    <string name="bar_resume">जारी रखें</string>
+    <string name="bar_tell">नया निर्देश</string>
+    <string name="bar_answer">जवाब दें</string>
+    <string name="bar_send">भेजें</string>
+    <string name="bar_cancel">रद्द करें</string>
+    <string name="bar_close">बंद करें</string>
+    <string name="bar_minimize">छोटा करें</string>
+    <string name="bar_expand">बड़ा करें</string>
+    <string name="bar_move_up">ऊपर ले जाएं</string>
+    <string name="bar_move_down">नीचे ले जाएं</string>
+    <string name="bar_talk">बोलें</string>
+    <string name="bar_type">टाइप करें</string>
+    <string name="bar_said">बोलना खत्म करें</string>
 </resources>

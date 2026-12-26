@@ -7,6 +7,13 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    companion object {
+        private const val HISTORY = "app.blorple.control.HISTORY"
+
+        var isInFront = false
+            private set
+    }
+
     private lateinit var installer: ApkInstallerHandler
     private lateinit var link: BlorpleLink
     private lateinit var wake: WakeHandler
@@ -23,6 +30,19 @@ class MainActivity : FlutterActivity() {
         wake = WakeHandler(this)
         MethodChannel(messenger, "blorple_control/wake").setMethodCallHandler(wake)
         PhoneControlHandler.attach(this, messenger)
+        read(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        read(intent)
+    }
+
+    private fun read(intent: Intent) {
+        if (intent.action != HISTORY) return
+        // Once: this activity can be made again with the same intent.
+        intent.action = Intent.ACTION_MAIN
+        PhoneControlHandler.showHistory = true
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -34,6 +54,8 @@ class MainActivity : FlutterActivity() {
 
     override fun onStart() {
         super.onStart()
+        isInFront = true
+        PhoneControlService.instance?.syncSide()
         BlorpleHold.keep(this, "screen")
         // Android allows it now if it did not in the background.
         if (!WakeService.isListening) WakeService.sync(this)
@@ -50,6 +72,8 @@ class MainActivity : FlutterActivity() {
 
     override fun onStop() {
         BlorpleHold.release(this, "screen")
+        isInFront = false
+        PhoneControlService.instance?.syncSide()
         super.onStop()
     }
 

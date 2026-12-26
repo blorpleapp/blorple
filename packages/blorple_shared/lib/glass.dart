@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'tap_target.dart';
 
 /// How much of the page shows through a glass surface.
 enum GlassDensity {
@@ -177,24 +178,27 @@ class GlassCloseCircleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: colors.onSurface,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () {
-            HapticFeedback.selectionClick();
-            onTap();
-          },
-          child: SizedBox(
-            width: size,
-            height: size,
-            child: Icon(
-              Icons.close_rounded,
-              size: size * 0.5,
-              color: colors.surface,
+    return TapTarget(
+      alignment: Alignment.centerRight,
+      child: Tooltip(
+        message: tooltip,
+        child: Material(
+          color: colors.onSurface,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onTap();
+            },
+            child: SizedBox(
+              width: size,
+              height: size,
+              child: Icon(
+                Icons.close_rounded,
+                size: size * 0.5,
+                color: colors.surface,
+              ),
             ),
           ),
         ),
@@ -1163,7 +1167,7 @@ class _LiquidGlassSheetBodyState extends State<LiquidGlassSheetBody>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 6, 14, 8),
+            padding: const EdgeInsets.fromLTRB(18, 1, 14, 3),
             child: Row(
               children: [
                 if (widget.leadingAction != null) ...[

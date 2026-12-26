@@ -133,13 +133,29 @@ class ReleaseTourRegistry {
             tip: 'The first time, tap Turn on above the message box.',
             spotlightRadius: 28,
           ),
+          ReleaseTourStep(
+            targetKey: chatMenuKey ?? menuButtonKey,
+            title: 'One place for reply settings',
+            description:
+                'System prompt, context, knowledge base and tools moved into Reply settings, next to temperature and length.',
+            tip: 'Tap the three dots, then Reply settings.',
+            onBeforeEnter: onCloseSidebar,
+          ),
+          ReleaseTourStep(
+            targetKey: chatMenuKey ?? menuButtonKey,
+            title: 'Change your reminders',
+            description:
+                'Reminders you made in chat now have a page. Edit, delete or add one there.',
+            tip: 'Tap the three dots, then Settings, then Reminders.',
+            onBeforeEnter: onCloseSidebar,
+          ),
           if (!BuildConfig.isPlayBuild)
             ReleaseTourStep(
               targetKey: composerKey,
-              title: 'Let Blorple use your apps',
+              title: 'Let your models use your apps',
               description:
-                  'Tap +, then Phone, to get the Phone Control app from GitHub. It opens apps, taps and types for you, and asks before it sends or deletes anything.',
-              tip: 'Stop is always on screen. Touching the screen pauses it.',
+                  'Tap +, then Phone, to get the Phone Control app and connect it. Then give it tasks from the button at the side of any screen.',
+              tip: 'Its page here shows the models it can use and its history.',
               spotlightRadius: 28,
             ),
         ],

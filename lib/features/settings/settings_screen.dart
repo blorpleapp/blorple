@@ -224,6 +224,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     title: l10n.settingsNotesTitle,
                     onTap: () => _open('/settings/notes'),
                   ),
+                  _SettingsArrowTile(
+                    icon: LucideIcons.bellRing,
+                    title: l10n.remindersTitle,
+                    onTap: () => _open('/settings/reminders'),
+                  ),
                 ],
               ),
 
@@ -372,7 +377,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     _SettingsArrowTile(
                       icon: LucideIcons.smartphone,
                       title: l10n.phoneControlTitle,
-                      onTap: () => openPhoneControl(context),
+                      onTap: () => PhoneControlPage.open(context),
                     ),
                   _SettingsArrowTile(
                     icon: LucideIcons.plug,

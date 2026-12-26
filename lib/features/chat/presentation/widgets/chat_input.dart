@@ -628,7 +628,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
           case PlusAction.quickDecision:
             await showQuickDecisionSheet(context);
           case PlusAction.phoneControl:
-            await openPhoneControl(context);
+            await PhoneControlPage.open(context);
           case PlusAction.managePersonas:
             context.push('/settings/personas');
         }

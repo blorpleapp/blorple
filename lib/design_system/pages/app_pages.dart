@@ -269,6 +269,12 @@ const appPages = <AppPageInfo>[
     summary: 'Notes created by tools.',
   ),
   AppPageInfo(
+    title: 'Reminders',
+    route: '/settings/reminders',
+    group: 'Settings',
+    summary: 'Reminders still to come: add, edit, delete.',
+  ),
+  AppPageInfo(
     title: 'Tags',
     route: '/settings/tags',
     group: 'Settings',

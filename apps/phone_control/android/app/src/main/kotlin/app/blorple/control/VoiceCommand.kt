@@ -31,7 +31,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * One command after the wake word: listens, shows what it heard with time to
+ * One command after the wake word or the side button: listens, shows what it heard with time to
  * take it back, and then does it.
  *
  * A locked phone stays locked. Only a [QuickAction] runs there; everything else
@@ -56,7 +56,7 @@ class VoiceCommand(
 
     fun start() {
         wakeScreen()
-        bar.listen(service.getString(R.string.voice_listening))
+        bar.listen(service.getString(R.string.voice_listening)) { speech?.stopListening() }
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(
                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
@@ -99,7 +99,7 @@ class VoiceCommand(
         override fun onRmsChanged(rmsdB: Float) = bar.level((rmsdB / 10f).coerceIn(0f, 1f))
 
         override fun onPartialResults(partial: Bundle?) {
-            words(partial)?.let(bar::heard)
+            words(partial)?.let { bar.heard(it, all = false) }
         }
 
         override fun onResults(results: Bundle?) {

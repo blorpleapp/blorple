@@ -279,7 +279,7 @@ class Mascot(context: Context, private val windows: WindowManager) : View(contex
     }
 
     companion object {
-        const val GLIDE_MILLIS = 380L
+        const val GLIDE_MILLIS = 260L
 
         /** All in dp: the window, the tip in it, and the picture with its tip. */
         private const val SIZE = 156f

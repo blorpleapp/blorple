@@ -3,7 +3,10 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:blorple_phone_control/domain/phone_action.dart';
+import 'package:blorple_phone_control/domain/phone_guard.dart';
+import 'package:blorple_phone_control/domain/phone_record.dart';
 import 'package:blorple_phone_control/domain/phone_screen.dart';
+import 'package:blorple_phone_control/domain/phone_step.dart';
 import 'package:blorple_phone_control/services/blorple_link.dart';
 import 'package:blorple_phone_control/services/phone_agent.dart';
 import 'package:blorple_phone_control/services/phone_channel.dart';
@@ -60,7 +63,6 @@ class FakePhone implements Phone {
   @override
   Future<void> begin({
     required Set<String> blocked,
-    required Map<String, String> labels,
     bool slow = false,
   }) async =>
       this.blocked = blocked;
@@ -103,31 +105,185 @@ void main() {
   final l10n = lookupAppLocalizations(const Locale('en'));
   late FakePhone phone;
   late List<String> prompts;
+  late List<bool> thought;
+  late List<PhoneEntry> entries;
   late Map<String, bool> access;
 
   setUp(() {
     phone = FakePhone();
     prompts = [];
+    thought = [];
+    entries = [];
     access = {'com.clock': true};
   });
 
-  PhoneAgent agentWith(List<String> replies) {
+  PhoneAgent agentWith(
+    List<String> replies, {
+    PhoneMode mode = PhoneMode.ask,
+    List<PhoneStep> known = const [],
+  }) {
     var turn = 0;
     return PhoneAgent(
       phone: phone,
-      model: (system, messages, cancel) async {
+      model: (system, messages, cancel, {required think}) async {
         prompts.add(messages.last.text);
+        thought.add(think);
         return replies[turn < replies.length ? turn++ : replies.length - 1];
       },
       l10n: l10n,
       accessFor: (package) => access[package],
       rememberAccess: (package, allowed) async => access[package] = allowed,
-      onStep: (_) {},
+      onEntry: entries.add,
+      mode: mode,
+      known: known,
     );
   }
 
   String act(String actions) => '{"say":"Working","actions":[$actions]}';
   const finish = '{"do":"done","text":"All set"}';
+
+  group('a task done before', () {
+    const openClock = '{"do":"open","text":"Clock"}';
+    const tapTimer = '{"do":"tap","on":0}';
+
+    Future<List<PhoneStep>> learn(
+      String actions, {
+      String task = 'start a timer',
+      PhoneScreen screen = clock,
+    }) async {
+      phone.screen = screen;
+      final agent = agentWith([
+        for (final action in actions.split(';')) act(action),
+        act(finish),
+      ]);
+      await agent.run(task);
+      phone = FakePhone(screen);
+      prompts.clear();
+      return agent.learned;
+    }
+
+    test('needs the model only for the last word', () async {
+      final known = await learn('$openClock;$tapTimer');
+      expect(known, hasLength(2));
+      final again = agentWith([act(finish)], known: known);
+      final result = await again.run('start a timer');
+      expect(result.end, PhoneTaskEnd.done);
+      expect(phone.done, ['open com.clock', startsWith('tap')]);
+      expect(prompts, hasLength(1));
+      expect(prompts.single, contains('(Timer): ok'));
+      expect(again.learned, hasLength(2));
+    });
+
+    test('finds a control that moved, and leaves the rest to the model',
+        () async {
+      final known = await learn('$openClock;$tapTimer');
+      phone.screen = const PhoneScreen(
+        id: 2,
+        package: 'com.clock',
+        app: 'Clock',
+        elements: [
+          PhoneElement(index: 0, role: 'button', label: 'Alarm'),
+          PhoneElement(index: 1, role: 'button', label: 'Timer'),
+        ],
+      );
+      await agentWith([act(finish)], known: known).run('start a timer');
+      expect(phone.done.last, contains('1'));
+
+      phone = FakePhone(
+        const PhoneScreen(
+          id: 3,
+          package: 'com.clock',
+          app: 'Clock',
+          elements: [PhoneElement(index: 0, role: 'button', label: 'Alarm')],
+        ),
+      );
+      await agentWith([act(finish)], known: known).run('start a timer');
+      expect(phone.done, ['open com.clock']);
+    });
+
+    test('goes past a tab that is already open', () async {
+      final known = await learn('$openClock;$tapTimer');
+      phone.screen = const PhoneScreen(
+        id: 2,
+        package: 'com.clock',
+        app: 'Clock',
+        elements: [
+          PhoneElement(index: 0, role: 'text', label: 'Timer', selected: true),
+        ],
+      );
+      final again = agentWith([act(finish)], known: known);
+      await again.run('start a timer');
+      expect(phone.done, ['open com.clock']);
+      expect(again.learned, hasLength(2));
+    });
+
+    test('never repeats what the owner has to allow', () async {
+      phone.answers.add(0);
+      final known = await learn('$openClock;{"do":"tap","on":1};$tapTimer');
+      expect(known, hasLength(1));
+    });
+
+    test('never repeats a list item, a switch or made-up words', () async {
+      const screen = PhoneScreen(
+        id: 1,
+        package: 'com.clock',
+        app: 'Clock',
+        elements: [
+          PhoneElement(index: 0, role: 'button', label: 'Mia', listed: true),
+          PhoneElement(index: 1, role: 'switch', label: 'On', checked: false),
+          PhoneElement(index: 2, role: 'field', hint: 'City'),
+        ],
+      );
+      expect(await learn('{"do":"tap","on":0}', screen: screen), isEmpty);
+      expect(await learn('{"do":"tap","on":1}', screen: screen), isEmpty);
+      const type = '{"do":"type","on":2,"text":"Rome"}';
+      expect(await learn(type, screen: screen), isEmpty);
+      expect(await learn(type, task: 'time in rome', screen: screen),
+          hasLength(1));
+    });
+
+    test('still asks before an app that is no longer allowed', () async {
+      final known = await learn('$openClock;$tapTimer');
+      access.clear();
+      await agentWith([act(finish)], known: known).run('start a timer');
+      expect(phone.questions, hasLength(1));
+      expect(phone.done, isEmpty);
+    });
+  });
+
+  test('thinks first only after something went wrong', () async {
+    await agentWith([
+      act('{"do":"open","text":"Nowhere"}'),
+      act('{"do":"tap","on":0}'),
+      act(finish),
+    ]).run('x');
+    expect(thought.take(3), [false, true, false]);
+  });
+
+  test('tells the user what was said, done and answered', () async {
+    phone.answers.add(0);
+    await agentWith([
+      act('{"do":"open","text":"clock"}'),
+      act('{"do":"tap","on":0}'),
+      act('{"do":"tap","on":1}'),
+      act('{"do":"tap","on":99}'),
+      act(finish),
+    ]).run('Send it');
+    expect(
+      [
+        for (final entry in entries)
+          if (entry.kind != PhoneEntryKind.said)
+            '${entry.kind.name} ${entry.text}',
+      ],
+      [
+        'opened Clock',
+        'tapped Timer',
+        'asked ${l10n.phoneAskTap('Send', 'Clock')}',
+        'answered ${l10n.phoneAllow}',
+        'tapped Send',
+      ],
+    );
+  });
 
   test('acts on the screen and reports the result', () async {
     final result = await agentWith([
@@ -207,6 +363,54 @@ void main() {
     expect(access, {'com.clock': true});
   });
 
+  test('Auto uses a new app at once, but asks before it sends', () async {
+    access.clear();
+    phone.answers.add(1);
+    await agentWith(
+      [act('{"do":"tap","on":0},{"do":"tap","on":1}'), act(finish)],
+      mode: PhoneMode.auto,
+    ).run('x');
+    expect(phone.questions, ['Tap "Send" in Clock?']);
+    expect(phone.done, ['tap [0]']);
+    expect(access, isEmpty);
+  });
+
+  test('Bypass sends without asking', () async {
+    access.clear();
+    await agentWith(
+      [act('{"do":"tap","on":1}'), act(finish)],
+      mode: PhoneMode.bypass,
+    ).run('x');
+    expect(phone.questions, isEmpty);
+    expect(phone.done, ['tap [1]']);
+  });
+
+  test('Bypass leaves passwords, bank apps and Never apps alone', () async {
+    access['com.mail.two'] = false;
+    phone.answers.add(0);
+    await agentWith(
+      [
+        act('{"do":"type","on":3,"text":"hunter2"}'),
+        act('{"do":"open","text":"My Bank"}'),
+        act('{"do":"open","text":"Mail Two"}'),
+        act(finish),
+      ],
+      mode: PhoneMode.bypass,
+    ).run('x');
+    expect(phone.questions.single, contains('Your turn'));
+    expect(phone.done, isEmpty);
+    expect(phone.blocked, containsAll(['com.mybank', 'com.mail.two']));
+  });
+
+  test('Bypass still asks about the phone app', () async {
+    access.clear();
+    phone.screen = PhoneScreen.fromMap(
+      {'package': 'com.google.android.dialer', 'app': 'Phone'},
+    );
+    await agentWith([act(finish)], mode: PhoneMode.bypass).run('x');
+    expect(phone.questions, ['Let Blorple use Phone?']);
+  });
+
   test('off-limits apps are never opened and are sent to Android as blocked',
       () async {
     access['com.android.settings'] = true;
@@ -266,7 +470,7 @@ void main() {
     var turn = 0;
     final agent = PhoneAgent(
       phone: phone,
-      model: (_, messages, __) async {
+      model: (_, messages, __, {required think}) async {
         prompts.add(messages.last.text);
         return turn++ == 0
             ? act('{"do":"ask","text":"For how long?"}')
@@ -275,7 +479,7 @@ void main() {
       l10n: l10n,
       accessFor: (_) => true,
       rememberAccess: (_, __) async {},
-      onStep: (_) {},
+      onEntry: entries.add,
       readAloud: heard.add,
     );
     final running = agent.run('x');
@@ -291,11 +495,11 @@ void main() {
     final heard = <String>[];
     final agent = PhoneAgent(
       phone: phone,
-      model: (_, __, ___) async => act(finish),
+      model: (_, __, ___, {required think}) async => act(finish),
       l10n: l10n,
       accessFor: (_) => true,
       rememberAccess: (_, __) async {},
-      onStep: (_) {},
+      onEntry: entries.add,
       readAloud: heard.add,
       readSteps: false,
     );
@@ -308,13 +512,13 @@ void main() {
       var turn = 0;
       final agent = PhoneAgent(
         phone: phone,
-        model: (_, __, ___) async => turn++ < failures
+        model: (_, __, ___, {required think}) async => turn++ < failures
             ? throw const BlorpleException('Could not reach it')
             : act('{"do":"tap","on":0},$finish'),
         l10n: l10n,
         accessFor: (_) => true,
         rememberAccess: (_, __) async {},
-        onStep: (_) {},
+        onEntry: entries.add,
       );
       final result = await agent.run('x');
       expect(
@@ -329,11 +533,11 @@ void main() {
   test('Stop ends a task while the model is thinking', () async {
     final agent = PhoneAgent(
       phone: phone,
-      model: (_, __, ___) => Completer<String>().future,
+      model: (_, __, ___, {required think}) => Completer<String>().future,
       l10n: l10n,
       accessFor: (_) => true,
       rememberAccess: (_, __) async {},
-      onStep: (_) {},
+      onEntry: entries.add,
     );
     final running = agent.run('x');
     await pumpEventQueue();
@@ -346,7 +550,7 @@ void main() {
     var turn = 0;
     final agent = PhoneAgent(
       phone: phone,
-      model: (_, messages, ___) async {
+      model: (_, messages, ___, {required think}) async {
         prompts.add(messages.last.text);
         if (turn++ > 0) return act(finish);
         phone.controller.add(const PhonePaused(on: true));
@@ -355,7 +559,7 @@ void main() {
       l10n: l10n,
       accessFor: (_) => true,
       rememberAccess: (_, __) async {},
-      onStep: (_) {},
+      onEntry: entries.add,
     );
     final running = agent.run('x');
     await pumpEventQueue();
@@ -382,7 +586,7 @@ void main() {
     var turn = 0;
     final agent = PhoneAgent(
       phone: phone,
-      model: (_, messages, __) async {
+      model: (_, messages, __, {required think}) async {
         prompts.add(messages.last.text);
         if (turn++ == 0) {
           phone.controller.add(const PhoneSaid('make it 5 minutes'));
@@ -393,7 +597,7 @@ void main() {
       l10n: l10n,
       accessFor: (_) => true,
       rememberAccess: (_, __) async {},
-      onStep: (_) {},
+      onEntry: entries.add,
     );
     await agent.run('x');
     expect(prompts.last, contains('The owner added: make it 5 minutes'));

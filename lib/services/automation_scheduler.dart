@@ -123,7 +123,7 @@ class LocalAutomationNotifier implements AutomationNotifier {
   }) async {
     _onSelectAutomation = onSelectAutomation;
     if (!_isMobilePlatform) return null;
-    await _ensureInitialized();
+    await ensureInitialized();
     try {
       final details = await _plugin.getNotificationAppLaunchDetails();
       if (details?.didNotificationLaunchApp == true) {
@@ -135,7 +135,8 @@ class LocalAutomationNotifier implements AutomationNotifier {
     return null;
   }
 
-  Future<bool> _ensureInitialized() async {
+  /// Sets the plugin up once for everything that shows notifications.
+  Future<bool> ensureInitialized() async {
     if (_initialized) return true;
     if (!_isMobilePlatform) return false;
     try {
@@ -166,22 +167,27 @@ class LocalAutomationNotifier implements AutomationNotifier {
     }
   }
 
-  @override
-  Future<void> requestPermissionIfNeeded() async {
-    if (!_isMobilePlatform) return;
-    try {
-      await _ensureInitialized();
-      if (Platform.isAndroid) {
-        await _plugin
-            .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>()
-            ?.requestNotificationsPermission();
-      } else if (Platform.isIOS) {
-        await _plugin
+  /// Whether the user lets the app show notifications, after asking if needed.
+  Future<bool> requestPermission() async {
+    if (!await ensureInitialized()) return false;
+    if (Platform.isAndroid) {
+      return await _plugin
+              .resolvePlatformSpecificImplementation<
+                  AndroidFlutterLocalNotificationsPlugin>()
+              ?.requestNotificationsPermission() ??
+          true;
+    }
+    return await _plugin
             .resolvePlatformSpecificImplementation<
                 IOSFlutterLocalNotificationsPlugin>()
-            ?.requestPermissions(alert: true, badge: true, sound: true);
-      }
+            ?.requestPermissions(alert: true, badge: true, sound: true) ??
+        false;
+  }
+
+  @override
+  Future<void> requestPermissionIfNeeded() async {
+    try {
+      await requestPermission();
     } catch (_) {
       // Never block creating or running an automation if notification
       // permission is denied or unavailable.
@@ -194,7 +200,7 @@ class LocalAutomationNotifier implements AutomationNotifier {
     required int changeCount,
   }) async {
     if (!_isMobilePlatform) return;
-    final ready = await _ensureInitialized();
+    final ready = await ensureInitialized();
     if (!ready) return;
     final body = changeCount == 1
         ? '1 change to summarize'

@@ -12,9 +12,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appTitle => 'Blorple';
 
   @override
-  String get chatSettings => 'チャット設定';
-
-  @override
   String get enableTools => 'ネイティブエージェントツール';
 
   @override
@@ -28,9 +25,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get systemPrompt => 'システムプロンプト';
-
-  @override
-  String get applyChanges => '変更を適用';
 
   @override
   String get cancel => 'キャンセル';
@@ -227,9 +221,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chatMenuVoice => '音声会話';
-
-  @override
-  String get chatMenuChatSettings => 'チャット設定';
 
   @override
   String get chatMenuMedia => 'このチャットのメディア';
@@ -1730,9 +1721,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get replySettingsMaxTokens => '最大トークン数';
-
-  @override
-  String get replySettingsUnsupported => 'サンプリング設定はこのモデル側で管理されています。';
 
   @override
   String get replySettingsApply => '適用';
@@ -4624,4 +4612,43 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get phoneControlGet => '入手';
+
+  @override
+  String get remindersTitle => 'リマインダー';
+
+  @override
+  String get remindersEmpty => 'リマインダーはありません';
+
+  @override
+  String get reminderNew => '新しいリマインダー';
+
+  @override
+  String get reminderEdit => 'リマインダーを編集';
+
+  @override
+  String get reminderDate => '日付';
+
+  @override
+  String get reminderDeleteTitle => 'リマインダーを削除しますか？';
+
+  @override
+  String get reminderNeedsTitle => 'タイトルを入力してください。';
+
+  @override
+  String get reminderPast => '未来の時刻を選んでください。';
+
+  @override
+  String get reminderNotAllowed => '先に Android の設定で Blorple の通知を許可してください。';
+
+  @override
+  String get replySettingsPersona => 'ペルソナの既定';
+
+  @override
+  String get phoneControlOpen => 'スマホ操作を開く';
+
+  @override
+  String get phoneControlConnect => 'モデルを使ってよいか、スマホ操作がここで一度だけ確認します。';
+
+  @override
+  String get phoneControlRemoveConfirm => 'もう一度接続するまで、モデルを使えなくなります。';
 }
