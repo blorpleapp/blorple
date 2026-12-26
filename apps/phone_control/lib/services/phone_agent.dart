@@ -191,6 +191,7 @@ ${mode == PhoneMode.bypass ? '- Nobody checks before you send, post, call or del
   /// Does the steps that worked before, up to the first that does not fit any
   /// more. The model goes on from there, and always has the last word.
   Future<void> _retrace(String task) async {
+    steps:
     for (final step in known) {
       await _checkpoint();
       var screen = const PhoneScreen(id: 0, package: '', app: '');
@@ -203,6 +204,10 @@ ${mode == PhoneMode.bypass ? '- Nobody checks before you send, post, call or del
           await _checkpoint();
           screen = await _guarded(phone.read(image: false));
           if (screen.package.isEmpty || !await _mayUse(screen)) return;
+          if (_learning && step.isDoneOn(screen)) {
+            _learned.add(step);
+            continue steps;
+          }
           action = step.on(screen);
         }
       }

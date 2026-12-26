@@ -73,6 +73,12 @@ class PhoneStep {
         : null;
   }
 
+  /// Whether [screen] is already where this step leads: a tab that is open.
+  bool isDoneOn(PhoneScreen screen) =>
+      action.type == PhoneActionType.tap &&
+      screen.package == app &&
+      screen.elements.any((e) => e.selected && e.title == title);
+
   Map<String, Object?> toJson() => {
         'do': action.type.name,
         if (action.text.isNotEmpty) 'text': action.text,

@@ -201,6 +201,22 @@ void main() {
       expect(phone.done, ['open com.clock']);
     });
 
+    test('goes past a tab that is already open', () async {
+      final known = await learn('$openClock;$tapTimer');
+      phone.screen = const PhoneScreen(
+        id: 2,
+        package: 'com.clock',
+        app: 'Clock',
+        elements: [
+          PhoneElement(index: 0, role: 'text', label: 'Timer', selected: true),
+        ],
+      );
+      final again = agentWith([act(finish)], known: known);
+      await again.run('start a timer');
+      expect(phone.done, ['open com.clock']);
+      expect(again.learned, hasLength(2));
+    });
+
     test('never repeats what the owner has to allow', () async {
       phone.answers.add(0);
       final known = await learn('$openClock;{"do":"tap","on":1};$tapTimer');
