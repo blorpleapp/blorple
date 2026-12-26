@@ -177,7 +177,8 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
     }
   }
 
-  Future<void> start(String task, Locale locale) async {
+  /// Someone who said the task from [afar] hears questions and the result.
+  Future<void> start(String task, Locale locale, {bool afar = false}) async {
     if (state.running || task.trim().isEmpty) return;
     if (!state.agreed) return _notStarted(locale);
     state = state.copyWith(running: true, steps: const [], result: () => null);
@@ -215,7 +216,8 @@ class PhoneControlNotifier extends Notifier<PhoneControlState> {
       rememberAccess: setApp,
       sendImages: state.sendImages && model.vision,
       slow: state.slow,
-      readAloud: state.readAloud
+      readSteps: state.readAloud,
+      readAloud: state.readAloud || afar
           ? (text) => unawaited(ref.read(readAloudProvider).say(text, locale))
           : null,
       onStep: (line) => state = state.copyWith(steps: [...state.steps, line]),

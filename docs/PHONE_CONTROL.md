@@ -74,7 +74,7 @@ It never unlocks the phone and never works behind the lock screen. Turn off **An
 
 ## Make it easier to follow
 
-- **Read steps aloud** speaks each step, question and result.
+- **Read steps aloud** speaks each step, question and result. A task you start with the wake word always speaks its questions and its result.
 - **Slower steps** keeps the outline on a control for longer before it is used.
 - Questions use large text and full-width buttons, follow Android's text size, and are announced by TalkBack. Moving signs stand still when Android's animations are off.
 

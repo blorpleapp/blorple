@@ -91,6 +91,10 @@ class WakeService : Service() {
         private const val ID = 71
         private const val TURN_OFF = "app.blorple.control.WAKE_OFF"
 
+        /** A minute of nothing but zeros is a stuck microphone; opening it again helps. */
+        private const val STUCK = SAMPLE_RATE * 60
+        private const val ZERO: Short = 0
+
         @Volatile
         private var instance: WakeService? = null
         val isListening get() = instance != null
@@ -174,9 +178,11 @@ class WakeService : Service() {
             }
             try {
                 microphone.startRecording()
-                while (mine == turn && !resting) {
+                var empty = 0
+                while (mine == turn && !resting && empty < STUCK) {
                     val size = microphone.read(sound, 0, sound.size)
                     if (size <= 0) break
+                    empty = if ((0 until size).all { sound[it] == ZERO }) empty + size else 0
                     if (!word.hear(sound, size)) continue
                     resting = true
                     main.post {

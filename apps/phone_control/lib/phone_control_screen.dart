@@ -92,10 +92,10 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
     if (!mounted) return;
     if (task == null) return orElse?.call();
     Navigator.popUntil(context, (route) => route.isFirst);
-    _start(task);
+    _start(task, afar: true);
   }
 
-  void _start(String task) {
+  void _start(String task, {bool afar = false}) {
     if (task.trim().isEmpty) return;
     _task.text = task;
     FocusScope.of(context).unfocus();
@@ -104,6 +104,7 @@ class _PhoneControlScreenState extends ConsumerState<PhoneControlScreen>
       ref.read(phoneControlProvider.notifier).start(
             task,
             Localizations.localeOf(context),
+            afar: afar,
           ),
     );
   }

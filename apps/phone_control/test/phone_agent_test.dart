@@ -253,6 +253,22 @@ void main() {
     expect(heard, ['Working', 'For how long?', 'Working', 'All set']);
   });
 
+  test('a task said from afar answers aloud, without its steps', () async {
+    final heard = <String>[];
+    final agent = PhoneAgent(
+      phone: phone,
+      model: (_, __, ___) async => act(finish),
+      l10n: l10n,
+      accessFor: (_) => true,
+      rememberAccess: (_, __) async {},
+      onStep: (_) {},
+      readAloud: heard.add,
+      readSteps: false,
+    );
+    await agent.run('x');
+    expect(heard, ['All set']);
+  });
+
   test('Stop ends a task while the model is thinking', () async {
     final agent = PhoneAgent(
       phone: phone,

@@ -42,6 +42,7 @@ class PhoneAgent {
     required this.rememberAccess,
     required this.onStep,
     this.readAloud,
+    this.readSteps = true,
     this.sendImages = false,
     this.slow = false,
   });
@@ -53,8 +54,11 @@ class PhoneAgent {
   final Future<void> Function(String package, bool allowed) rememberAccess;
   final void Function(String line) onStep;
 
-  /// Speaks what the bar shows, when the user asked for that.
+  /// Speaks questions and the result to a user who is not looking.
   final void Function(String text)? readAloud;
+
+  /// Whether [readAloud] gets every step too.
+  final bool readSteps;
   final bool sendImages;
 
   /// Leaves the outline on each control longer, so the user can follow.
@@ -225,7 +229,7 @@ Rules:
       }
       if (plan.say.isNotEmpty) {
         onStep(plan.say);
-        readAloud?.call(plan.say);
+        if (readSteps) readAloud?.call(plan.say);
         await _guarded(phone.say(plan.say));
       }
 
