@@ -164,6 +164,21 @@ void main() {
         ('com.db.pwcc.dbmobile', 'Deutsche Bank'),
         ('de.number26.android', 'N26'),
         ('com.starfinanz.smob.android.sfinanzstatus', 'Sparkasse'),
+        // Banks without "bank" in their name.
+        ('com.chase.sig.android', 'Chase'),
+        ('de.dkb.portalapp', 'DKB'),
+        ('de.ingdiba.bankingapp', 'ING Banking to go'),
+        ('de.comdirect.android', 'comdirect'),
+        ('de.fiducia.smartphone.android.banking.vr', 'VR Banking'),
+        ('com.traderepublic.app', 'Trade Republic'),
+        ('co.uk.getmondo', 'Monzo'),
+        ('com.sbi.lotusintouch', 'YONO SBI'),
+        ('in.org.npci.upiapp', 'BHIM'),
+        ('com.google.android.apps.nbu.paisa.user', 'Google Pay'),
+        ('com.csam.icici.bank.imobile', 'iMobile'),
+        ('com.nu.production', 'Nubank'),
+        ('viva.republica.toss', '토스'),
+        ('com.bbva.bbvacontigo', 'BBVA'),
       ]) {
         expect(PhoneGuard.isSensitiveApp(package, label), isTrue,
             reason: label);
@@ -173,6 +188,12 @@ void main() {
         ('com.google.android.calculator', 'Calculator'),
         ('com.google.android.apps.maps', 'Maps'),
         ('com.whatsapp', 'WhatsApp'),
+        ('com.nianticproject.ingress', 'Ingress'),
+        ('com.citymapper.app.release', 'Citymapper'),
+        ('sp0n.citizen', 'Citizen'),
+        ('com.google.android.youtube', 'YouTube'),
+        ('com.spotify.music', 'Spotify'),
+        ('com.amazon.mShop.android.shopping', 'Amazon Shopping'),
       ]) {
         expect(PhoneGuard.isSensitiveApp(package, label), isFalse,
             reason: label);

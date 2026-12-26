@@ -19,7 +19,9 @@ abstract final class PhoneGuard {
   /// refused again in the Android service, which this list cannot loosen.
   static bool isSensitiveApp(String package, String label) =>
       _sensitivePackage.hasMatch(package.toLowerCase()) ||
-      _sensitiveLabel.hasMatch(label.toLowerCase());
+      _sensitiveLabel.hasMatch(label.toLowerCase()) ||
+      _bankPackage.hasMatch(package.toLowerCase()) ||
+      _bankLabel.hasMatch(label.toLowerCase());
 
   /// Apps that stay closed until the user allows them under Apps: a call costs
   /// money and reaches a person at once.
@@ -31,7 +33,7 @@ abstract final class PhoneGuard {
   );
 
   static final _sensitivePackage = RegExp(
-    r'(^|[._])(bank\w*|\w*bank|banking|wallet\w*|\w*wallet|walletnfcrel|paisa|'
+    r'(^|[._])(\w*bank\w*|\w*wallet\w*|paisa|'
     r'payments?|paypal\w*|venmo|cashapp|squareup|revolut|n26|number26|klarna|'
     r'transferwise|wise|phonepe|paytm|paytmbank|sparkasse|starfinanz\w*|alipay\w*|'
     r'coinbase|binance|kraken|metamask|trustwallet|crypto\w*|robinhood|etoro|'
@@ -46,6 +48,30 @@ abstract final class PhoneGuard {
     r'trade republic|crypto|coinbase|binance|authenticator|password|passwords|'
     r'1password|bitwarden|lastpass|dashlane|keepass\w*|settings)\b'
     r'|支付宝|银行|銀行|은행|बैंक',
+  );
+
+  // Banks, brokers and payment apps that do not say so in their name.
+  static final _bankPackage = RegExp(
+    r'(^|[._])(chase|wf|wellsfargo\w*|bofa|capitalone|citi|citimobile|zelle\w*|'
+    r'americanexpress|discoverfinancial|sofi|onedebit|schwab\w*|fidelity|vanguard|'
+    r'dkb\w*|ing|ingdiba|comdirect|pwcc|consors\w*|fiducia|vrnetworld|targo\w*|'
+    r'santander\w*|scalable|bunq|getmondo|starling\w*|hsbc\w*|barclays\w*|'
+    r'grppl|natwest|nationwide|monese|sbi|sbifreedomplus|lotusintouch|hdfc\w*|'
+    r'icici\w*|axis|kotak\w*|npci|upiapp|dreamplug|mobikwik\w*|zerodha|groww|'
+    r'bbva\w*|lacaixa|bizum|boursorama|bnpparibas|creditagricole|societegenerale|'
+    r'lydia|swedbank|swish|bankid|unicredit|intesasanpaolo|satispay|mufg\w*|smbc\w*|'
+    r'paypay|kbstar|shinhan\w*|wooribank|republica|icbc\w*|chinamworld|cmb|nubank|'
+    r'itau\w*|bradesco\w*|mercadopago|picpay|wealthsimple|commbank|anz|westpac)'
+    r'($|[._])',
+  );
+  static final _bankLabel = RegExp(
+    r'\b(chase|wells fargo|bofa|capital one|citi|citibank|zelle|amex|american express|'
+    r'chime|sofi|schwab|dkb|ing|comdirect|consorsbank|vr ?banking\w*|targobank|'
+    r'santander|scalable|bunq|monzo|starling|hsbc|barclays|natwest|yono|sbi|hdfc|'
+    r'icici|imobile|axis mobile|kotak|bhim|cred|mobikwik|zerodha|groww|'
+    r'bbva|caixabank\w*|bizum|boursorama|boursobank|bnp|unicredit|satispay|swish|'
+    r'nubank|ita[uú]|bradesco|mercado pago|commbank|westpac|broker|brokerage)\b'
+    r'|토스|신한|국민은행|微信支付',
   );
 
   static final _secretField = RegExp(
