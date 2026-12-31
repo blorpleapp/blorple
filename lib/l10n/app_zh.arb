@@ -192,6 +192,7 @@
   "setupUnknown": "未知",
   "setupSizeMb": "{sizeMb} MB",
   "setupSizeGb": "{sizeGb} GB",
+  "setupNeedsStorage": "需要 {needed} 存储空间，可用 {free}",
   "setupModelSubtitle": "{size} · {license} · {badge}，尚未在此设备上完成加载测试",
   "setupDownloadModelTooltip": "下载 {name}",
   "setupOtherWays": "其他启动方式",

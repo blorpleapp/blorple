@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
+import 'package:pocketllm_lite/services/download_space.dart';
 import 'package:pocketllm_lite/services/model_download_service.dart';
 import 'package:pocketllm_lite/services/network_policy_service.dart';
 import 'package:pocketllm_lite/services/model_storage_service.dart';
@@ -40,6 +41,60 @@ void main() {
     expect(adapter.rangedGets, 1);
     expect(await partial.exists(), isFalse);
     expect(await File(installed).readAsBytes(), _gguf);
+  });
+
+  group('free storage', () {
+    late Directory root;
+
+    setUp(() async {
+      root = await Directory.systemTemp.createTemp('pocketllm_space_');
+    });
+
+    tearDown(() => root.delete(recursive: true));
+
+    // The fixture has 64 bytes; the margin is 15%, rounded up to 10.
+    Future<String> download(int free, {int saved = 0}) async {
+      final storage = _FakeStorage(root, freeBytes: free);
+      if (saved > 0) {
+        final partial =
+            File('${await storage.targetPathFor('fixture.gguf')}.partial');
+        await partial.parent.create(recursive: true);
+        await partial.writeAsBytes(_gguf.take(saved).toList());
+      }
+      return _download(
+        ModelDownloadService(
+          dio: Dio()..httpClientAdapter = _RangeIgnoringAdapter(_gguf),
+          networkPolicy: _RecordingPolicy(),
+          storage: storage,
+        ),
+      );
+    }
+
+    final refused = throwsA(isA<NotEnoughStorageException>());
+
+    test('a full phone refuses the download', () async {
+      await expectLater(download(0), refused);
+    });
+
+    test('just enough is accepted, one byte less is not', () async {
+      await expectLater(download(73), refused);
+      expect(await File(await download(74)).readAsBytes(), _gguf);
+    });
+
+    test('a half-finished download only needs the rest', () async {
+      await expectLater(download(41, saved: 32), refused);
+      expect(
+        await File(await download(42, saved: 32)).readAsBytes(),
+        _gguf,
+      );
+    });
+
+    test('a finished part installs on a full phone', () async {
+      expect(
+        await File(await download(0, saved: _gguf.length)).readAsBytes(),
+        _gguf,
+      );
+    });
   });
 
   group('redirects', () {
@@ -138,8 +193,9 @@ void main() {
 
 class _FakeStorage extends ModelStorageService {
   final Directory root;
+  final int freeBytes;
 
-  _FakeStorage(this.root);
+  _FakeStorage(this.root, {this.freeBytes = 4 * 1024 * 1024 * 1024});
 
   @override
   Future<Directory> getModelDirectory() async {
@@ -149,7 +205,7 @@ class _FakeStorage extends ModelStorageService {
   }
 
   @override
-  Future<int> getAvailableDiskSpace() async => 4 * 1024 * 1024 * 1024;
+  Future<int> getAvailableDiskSpace() async => freeBytes;
 }
 
 class _RangeIgnoringAdapter implements HttpClientAdapter {

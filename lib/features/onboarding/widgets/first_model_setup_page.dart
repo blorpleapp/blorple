@@ -61,22 +61,21 @@ class _FirstModelSetupPageState extends ConsumerState<FirstModelSetupPage> {
       final catalog = preset.isLite
           ? ggufStarterStoreModels(liteOnly: true)
           : ggufStarterStoreModels().where((m) => m.featured).toList();
+      final savedPartBytes =
+          await ref.read(modelDownloadServiceProvider).savedPartBytes(catalog);
       var options = rankFirstModels(
         catalog: catalog,
         profile: profile,
         limit: preset.isLite ? catalog.length : 3,
+        savedPartBytes: savedPartBytes,
       );
       if (options.isEmpty && preset.isLite && catalog.isNotEmpty) {
         final smallest = smallestLiteStarterModel().toStoreModel();
-        final rec = const ModelRecommendationEngine().evaluateFileSize(
-          profile: profile,
-          fileSizeGB: smallest.sizeMb / 1024,
-        );
         options = [
-          FirstModelOption(
+          FirstModelOption.measure(
             model: smallest,
-            recommendation: rec,
-            fitsStorage: true,
+            profile: profile,
+            savedPartBytes: savedPartBytes[smallest.id] ?? 0,
           ),
         ];
       }
@@ -517,11 +516,21 @@ class _ModelOptionTile extends StatelessWidget {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
+                  if (!option.fitsStorage)
+                    Text(
+                      l10n.setupNeedsStorage(
+                        option.space!.neededLabel,
+                        option.space!.freeLabel,
+                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
                 ],
               ),
               trailing: AppIconButton(
                 tooltip: l10n.setupDownloadModelTooltip(model.name),
-                onPressed: () => onDownload(option),
+                onPressed: option.fitsStorage ? () => onDownload(option) : null,
                 icon: AppIcons.downloadRounded,
               ),
               titleTextStyle: theme.textTheme.titleSmall,

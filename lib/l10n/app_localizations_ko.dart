@@ -652,6 +652,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String setupNeedsStorage(String needed, String free) {
+    return '저장 공간 $needed 필요, $free 여유';
+  }
+
+  @override
   String setupModelSubtitle(String size, String license, String badge) {
     return '$size · $license · $badge · 이 기기에서 로드 테스트되지 않음';
   }

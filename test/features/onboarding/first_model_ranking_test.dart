@@ -76,17 +76,39 @@ void main() {
     }
   });
 
-  test('requires twice the catalog size in free storage', () {
-    final options = rankFirstModels(
-      catalog: [_model('mid', 1500)],
-      profile: _profile(storage: 2.5),
-    );
-    expect(options, isEmpty);
-    final fitting = rankFirstModels(
-      catalog: [_model('mid', 1500)],
-      profile: _profile(storage: 3.2),
-    );
-    expect(fitting, hasLength(1));
+  group('free storage uses the rule of the download itself', () {
+    // 1500 MB plus 15% is 1725 MB.
+    FirstModelOption only(double freeMb, {int savedMb = 0}) => rankFirstModels(
+          catalog: [_model('mid', 1500)],
+          profile: _profile(storage: freeMb / 1024),
+          savedPartBytes: {'mid': savedMb * 1024 * 1024},
+        ).single;
+
+    test('a full phone still shows the model, with what it needs', () {
+      final option = only(0);
+      expect(option.fitsStorage, isFalse);
+      expect(option.space!.neededLabel, '1.7 GB');
+      expect(option.space!.freeLabel, '0 MB');
+    });
+
+    test('just enough fits, a little less does not', () {
+      expect(only(1725).fitsStorage, isTrue);
+      expect(only(1724).fitsStorage, isFalse);
+    });
+
+    test('a half-finished download only needs the rest', () {
+      expect(only(975, savedMb: 750).fitsStorage, isTrue);
+      expect(only(974, savedMb: 750).fitsStorage, isFalse);
+    });
+
+    test('models that fit come before models that lack storage', () {
+      final options = rankFirstModels(
+        catalog: catalog,
+        profile: _profile(total: 12, available: 8, storage: 1),
+      );
+      expect(options.map((o) => o.model.id), ['tiny', 'small', 'mid']);
+      expect(options.map((o) => o.fitsStorage), [true, true, false]);
+    });
   });
 
   test('unknown RAM yields experimental options, not a guess', () {

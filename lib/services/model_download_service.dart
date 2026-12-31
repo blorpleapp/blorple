@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 import 'network_policy_service.dart';
 import 'network_gateway.dart';
 import 'model_storage_service.dart';
+import 'download_space.dart';
 import '../core/domain/background_task.dart';
 import 'background_task_service.dart';
 import 'background_download_platform.dart';
@@ -325,10 +326,14 @@ class ModelDownloadService {
         await _tasks!.start(task.id, phase: 'Checking storage and server');
       }
       final freeBytes = await _storage.getAvailableDiskSpace();
-      if (expectedSizeBytes > 0 && freeBytes < expectedSizeBytes * 1.15) {
-        throw StateError(
-          'Not enough free storage for this model and its verification copy.',
+      if (expectedSizeBytes > 0) {
+        final space = DownloadSpace.check(
+          sizeBytes: expectedSizeBytes,
+          freeBytes: freeBytes,
+          downloadedBytes:
+              await partialFile.exists() ? await partialFile.length() : 0,
         );
+        if (!space.fits) throw NotEnoughStorageException(space);
       }
       final policy = _networkPolicy.evaluateConnection(
         uri: Uri.parse(url),
@@ -524,6 +529,24 @@ class ModelDownloadService {
     return repo;
   }
 
+  /// How much of each of [models] an earlier, unfinished download left behind,
+  /// by model id. Models without a saved part are not in the map.
+  Future<Map<String, int>> savedPartBytes(
+    Iterable<ModelStoreModel> models,
+  ) async {
+    final saved = <String, int>{};
+    try {
+      for (final model in models) {
+        final target = await _storage.targetPathFor(model.archiveFilename);
+        final partial = File('$target.partial');
+        if (partial.existsSync()) saved[model.id] = partial.lengthSync();
+      }
+    } catch (_) {
+      // Without a readable model folder nothing counts as saved.
+    }
+    return saved;
+  }
+
   /// Downloads a starter-library model and, when it has one, its companion
   /// file (the vision projector). The main file goes first, so a failed
   /// companion still leaves a working text model. Returns the model path.
@@ -537,7 +560,7 @@ class ModelDownloadService {
       modelName: model.name,
       url: model.downloadUrl,
       expectedFilename: model.archiveFilename,
-      expectedSizeBytes: model.sizeBytes ?? model.sizeMb * 1024 * 1024,
+      expectedSizeBytes: model.mainFileBytes,
       expectedSha256: model.sha256,
       cancelToken: cancelToken,
       onProgress: onProgress,

@@ -27,6 +27,9 @@ class ModelStoreModel {
   /// download byte for byte). [sizeMb] is only a rounded figure for display.
   final int? sizeBytes;
 
+  /// Exact when the catalog states it, else from the rounded size.
+  int get mainFileBytes => sizeBytes ?? sizeMb * 1024 * 1024;
+
   /// A second file that must be installed beside the model, such as the
   /// vision projector of an image model. Same folder, verified the same way.
   final String? companionFilename;

@@ -1259,6 +1259,12 @@ abstract class AppLocalizations {
   /// **'{sizeGb} GB'**
   String setupSizeGb(String sizeGb);
 
+  /// No description provided for @setupNeedsStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs {needed} of storage, {free} is free'**
+  String setupNeedsStorage(String needed, String free);
+
   /// No description provided for @setupModelSubtitle.
   ///
   /// In en, this message translates to:
