@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: play64, ref: tmp/report-test, args: "--dart-define=STORE=play --dart-define=REPORT_ENDPOINT=http://10.0.2.2:11998/report --android-project-arg=store=play" }
+          - { name: gh64, ref: fix/restore-keeps-newer, args: "" }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
