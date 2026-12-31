@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -252,5 +253,22 @@ void main() {
     final reply = state().messages.last;
     expect(steps(reply), [ToolCallStatus.success]);
     expect(reply.content, startsWith('⚠️'));
+  });
+
+  test('a connection that breaks off mid-reply keeps the words and says so',
+      () async {
+    final chat = open(_Inference([
+      () async* {
+        yield const ChatToken(text: 'The lamp is ');
+        throw const SocketException('Software caused connection abort');
+      },
+    ]));
+
+    await chat.sendMessage('Where is the lamp?');
+
+    final reply = state().messages.last;
+    expect(reply.content, startsWith('The lamp is'));
+    expect(reply.content, contains('The connection broke off'));
+    expect(reply.content, isNot(contains('Could not reach')));
   });
 }

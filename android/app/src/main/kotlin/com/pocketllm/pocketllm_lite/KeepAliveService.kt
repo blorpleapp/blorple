@@ -62,6 +62,13 @@ class KeepAliveService : Service() {
             // Refused in the background. The work goes on unprotected.
             stopSelf()
         }
+        if (startsUnderway > 0) startsUnderway--
+        if (startsUnderway == 0 && stopAfterStart) {
+            stopAfterStart = false
+            handler.removeCallbacksAndMessages(null)
+            stopForegroundCompat()
+            stopSelf()
+        }
         // If the process is killed there is nothing to resume here. Dart
         // resumes downloads itself when the user retries.
         return START_NOT_STICKY
@@ -96,6 +103,7 @@ class KeepAliveService : Service() {
     override fun onTimeout(startId: Int, fgsType: Int) = endAfterTimeout()
 
     private fun endAfterTimeout() {
+        startsUnderway = 0
         handler.removeCallbacksAndMessages(null)
         stopForegroundCompat()
         stopSelf()
@@ -165,6 +173,13 @@ class KeepAliveService : Service() {
         private const val NOTIFICATION_ID = 4101
         private const val SHORT_SERVICE_RENEW_MS = 150_000L
 
+        // Android crashes the app when a service is stopped between
+        // startForegroundService and startForeground. A reply that fails at
+        // once would do that, so its stop waits for the start to arrive. Only
+        // the main thread uses these.
+        private var startsUnderway = 0
+        private var stopAfterStart = false
+
         fun start(context: Context, title: String, text: String, progress: Int, kind: String) {
             val intent = Intent(context, KeepAliveService::class.java)
                 .putExtra(EXTRA_KIND, kind)
@@ -173,12 +188,18 @@ class KeepAliveService : Service() {
                 .putExtra(EXTRA_PROGRESS, progress)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
+                startsUnderway++
+                stopAfterStart = false
             } else {
                 context.startService(intent)
             }
         }
 
         fun stop(context: Context) {
+            if (startsUnderway > 0) {
+                stopAfterStart = true
+                return
+            }
             context.stopService(Intent(context, KeepAliveService::class.java))
         }
     }

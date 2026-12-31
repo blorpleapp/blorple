@@ -35,6 +35,13 @@ void main() {
         contains('Could not reach the model server'));
   });
 
+  test('a reply that had started does not blame the server', () {
+    final text = friendlyInferenceError(ClientException('Connection closed'),
+        replyStarted: true);
+    expect(text, startsWith('The connection broke off'));
+    expect(text, contains('Regenerate'));
+  });
+
   test('Strict Offline is named as the reason', () {
     final message = friendlyInferenceError(const StrictOfflineError('blocked'));
     expect(message, startsWith('Strict Offline Mode is on'));
