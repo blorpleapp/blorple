@@ -27,6 +27,9 @@ enum ConnectionPurpose {
 
   /// Looking for model servers on the local network.
   hostDiscovery,
+
+  /// A report about an AI reply, sent with a tap.
+  responseReport,
 }
 
 class NetworkPolicyResult {
@@ -337,6 +340,7 @@ class NetworkPolicyService {
       case ConnectionPurpose.cloudBackup:
       case ConnectionPurpose.pairedHost:
       case ConnectionPurpose.hostDiscovery:
+      case ConnectionPurpose.responseReport:
         break;
     }
 
