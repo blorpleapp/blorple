@@ -2156,6 +2156,39 @@ class AppLocalizationsKo extends AppLocalizations {
   String get abiOpenProvidersAction => '공급자 열기';
 
   @override
+  String get ollamaAddressNoAnswer =>
+      '이 주소에서 응답이 없습니다. Ollama가 실행 중이고 네트워크에 열려 있는지 확인하세요.';
+
+  @override
+  String get ollamaAddressNotOllama => '이 주소에서 응답이 있지만 Ollama가 아닙니다.';
+
+  @override
+  String get ollamaAddressNeedsKey =>
+      '이 주소에는 키가 필요합니다. 키를 입력할 수 있는 OpenAI 호환 서버로 추가하세요.';
+
+  @override
+  String ollamaAddressConnected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '연결됨, 모델 $count개.',
+      zero: '연결됨. 아직 모델이 없습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ollamaAddressStrictOffline =>
+      '엄격한 오프라인 모드가 켜져 있어 이 주소를 시도하지 않았습니다.';
+
+  @override
+  String get ollamaAddressNotAllowed =>
+      '인터넷 주소에는 https를 사용하세요. http는 내 네트워크에서만 작동합니다.';
+
+  @override
+  String get ollamaAddressSaveAnyway => '그래도 저장';
+
+  @override
   String get ollamaTreatAsVisionTitle => '비전 모델로 취급';
 
   @override

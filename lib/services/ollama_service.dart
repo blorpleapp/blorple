@@ -5,6 +5,7 @@ import '../core/constants/app_constants.dart';
 import '../core/utils/url_validator.dart';
 import '../features/chat/domain/models/ollama_model.dart';
 import '../features/chat/domain/models/pull_progress.dart';
+import '../l10n/app_localizations.dart';
 import 'network_gateway.dart';
 import 'network_policy_service.dart';
 import 'storage_service.dart';
@@ -61,6 +62,41 @@ class OllamaGenerationStats {
   });
 }
 
+enum OllamaAddressProblem {
+  noAnswer,
+  notOllama,
+  needsKey,
+  strictOffline,
+
+  /// Plain http to an address on the internet, or a redirect to one.
+  notAllowed,
+}
+
+/// What an address said when it was asked for its models.
+class OllamaAddressCheck {
+  const OllamaAddressCheck.connected(this.models) : problem = null;
+  const OllamaAddressCheck.failed(OllamaAddressProblem this.problem)
+      : models = 0;
+
+  /// Null when Ollama answers there.
+  final OllamaAddressProblem? problem;
+  final int models;
+
+  /// The computer may be asleep or Strict Offline on, so saving still helps.
+  bool get mayAnswerLater =>
+      problem == OllamaAddressProblem.noAnswer ||
+      problem == OllamaAddressProblem.strictOffline;
+
+  String message(AppLocalizations l10n) => switch (problem) {
+        null => l10n.ollamaAddressConnected(models),
+        OllamaAddressProblem.noAnswer => l10n.ollamaAddressNoAnswer,
+        OllamaAddressProblem.notOllama => l10n.ollamaAddressNotOllama,
+        OllamaAddressProblem.needsKey => l10n.ollamaAddressNeedsKey,
+        OllamaAddressProblem.strictOffline => l10n.ollamaAddressStrictOffline,
+        OllamaAddressProblem.notAllowed => l10n.ollamaAddressNotAllowed,
+      };
+}
+
 class OllamaService {
   final String _baseUrl;
   final String? Function()? _savedBaseUrl;
@@ -88,8 +124,50 @@ class OllamaService {
   String get baseUrl {
     final saved = _savedBaseUrl?.call();
     return saved != null && UrlValidator.isHttpUrlString(saved)
-        ? saved
+        ? _withoutSlash(saved)
         : _baseUrl;
+  }
+
+  /// A copied address often ends in a slash, which would double in requests.
+  static String _withoutSlash(String url) =>
+      url.trim().replaceFirst(RegExp(r'/+$'), '');
+
+  /// Asks [url] once, before it is saved.
+  Future<OllamaAddressCheck> checkAddress(String url) async {
+    try {
+      final response = await _network
+          .get(
+            Uri.parse('${_withoutSlash(url)}/api/tags'),
+            purpose: ConnectionPurpose.remoteInference,
+            trigger: 'Check Ollama address',
+            infoSent: 'HTTP request metadata',
+          )
+          .timeout(AppConstants.ollamaAddressCheckTimeout);
+      if (response.statusCode == 401 || response.statusCode == 403) {
+        return const OllamaAddressCheck.failed(OllamaAddressProblem.needsKey);
+      }
+      // A proxy in front of a computer that is off.
+      if (response.statusCode >= 500) {
+        return const OllamaAddressCheck.failed(OllamaAddressProblem.noAnswer);
+      }
+      if (response.statusCode == 200) {
+        final body = jsonDecode(response.body);
+        if (body case {'models': final List models}) {
+          return OllamaAddressCheck.connected(models.length);
+        }
+      }
+      return const OllamaAddressCheck.failed(OllamaAddressProblem.notOllama);
+    } on StrictOfflineError {
+      return const OllamaAddressCheck.failed(
+        OllamaAddressProblem.strictOffline,
+      );
+    } on NetworkPolicyError {
+      return const OllamaAddressCheck.failed(OllamaAddressProblem.notAllowed);
+    } on FormatException {
+      return const OllamaAddressCheck.failed(OllamaAddressProblem.notOllama);
+    } catch (_) {
+      return const OllamaAddressCheck.failed(OllamaAddressProblem.noAnswer);
+    }
   }
 
   Future<bool> checkConnection() async {

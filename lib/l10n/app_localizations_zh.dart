@@ -2135,6 +2135,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get abiOpenProvidersAction => '打开提供商';
 
   @override
+  String get ollamaAddressNoAnswer => '此地址没有响应。请检查 Ollama 是否在运行并对你的网络开放。';
+
+  @override
+  String get ollamaAddressNotOllama => '此地址有响应，但不是 Ollama。';
+
+  @override
+  String get ollamaAddressNeedsKey => '此地址需要密钥。请将其添加为 OpenAI 兼容服务器，在那里可以输入密钥。';
+
+  @override
+  String ollamaAddressConnected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已连接，$count 个模型。',
+      zero: '已连接，那里还没有模型。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ollamaAddressStrictOffline => '严格离线模式已开启，因此没有尝试此地址。';
+
+  @override
+  String get ollamaAddressNotAllowed => '互联网地址请使用 https。http 只能在你自己的网络中使用。';
+
+  @override
+  String get ollamaAddressSaveAnyway => '仍然保存';
+
+  @override
   String get ollamaTreatAsVisionTitle => '视为视觉模型';
 
   @override

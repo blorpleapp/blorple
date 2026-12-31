@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:pocketllm_lite/core/constants/app_constants.dart';
 import 'package:pocketllm_lite/core/providers.dart';
 import 'package:pocketllm_lite/core/theme/app_theme.dart';
@@ -12,6 +14,7 @@ import 'package:pocketllm_lite/features/chat/presentation/widgets/model_setup_sh
 import 'package:pocketllm_lite/features/onboarding/onboarding_screen.dart';
 import 'package:pocketllm_lite/l10n/app_localizations.dart';
 import 'package:pocketllm_lite/services/device_spec_service.dart';
+import 'package:pocketllm_lite/services/ollama_service.dart';
 import 'package:pocketllm_lite/services/storage_service.dart';
 
 class _MemoryStorage extends StorageService {
@@ -275,6 +278,13 @@ void main() {
           overrides: [
             storageServiceProvider.overrideWithValue(storage),
             deviceHardwareProfileProvider.overrideWith((ref) async => profile),
+            ollamaServiceProvider.overrideWithValue(
+              OllamaService(
+                client: MockClient(
+                  (_) async => http.Response('{"models":[]}', 200),
+                ),
+              ),
+            ),
           ],
           child: MaterialApp(
             theme: AppTheme.darkTheme,

@@ -2194,6 +2194,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get abiOpenProvidersAction => 'Open Providers';
 
   @override
+  String get ollamaAddressNoAnswer =>
+      'No answer from this address. Check that Ollama runs there and is open to your network.';
+
+  @override
+  String get ollamaAddressNotOllama =>
+      'Something answers at this address, but it is not Ollama.';
+
+  @override
+  String get ollamaAddressNeedsKey =>
+      'This address asks for a key. Add it as an OpenAI-compatible server, where you can enter one.';
+
+  @override
+  String ollamaAddressConnected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Connected: $count models.',
+      one: 'Connected: 1 model.',
+      zero: 'Connected. No models there yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ollamaAddressStrictOffline =>
+      'Strict Offline Mode is on, so this address was not tried.';
+
+  @override
+  String get ollamaAddressNotAllowed =>
+      'Use https for an address on the internet. Plain http only works in your own network.';
+
+  @override
+  String get ollamaAddressSaveAnyway => 'Save anyway';
+
+  @override
   String get ollamaTreatAsVisionTitle => 'Treat as vision model';
 
   @override

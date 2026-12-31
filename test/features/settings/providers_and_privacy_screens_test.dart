@@ -90,6 +90,11 @@ class _FakeOllamaService extends OllamaService {
           OllamaModel(name: name, modifiedAt: '', size: 1, digest: name),
       ];
 
+  OllamaAddressCheck check = const OllamaAddressCheck.connected(2);
+
+  @override
+  Future<OllamaAddressCheck> checkAddress(String url) async => check;
+
   @override
   Future<void> deleteModel(String name) async => names.remove(name);
 }
@@ -325,6 +330,17 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(offered(), ['garden:latest', 'rose:latest']);
+
+    expect(find.text('Connected: 2 models.'), findsOneWidget);
+
+    ollama.check =
+        const OllamaAddressCheck.failed(OllamaAddressProblem.noAnswer);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    expect(
+      find.textContaining('No answer from this address'),
+      findsOneWidget,
+    );
 
     ollama.names.add('tulip:latest');
     await tester.tap(find.byTooltip('Refresh providers'));

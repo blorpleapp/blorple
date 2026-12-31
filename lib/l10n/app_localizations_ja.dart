@@ -2157,6 +2157,38 @@ class AppLocalizationsJa extends AppLocalizations {
   String get abiOpenProvidersAction => 'プロバイダーを開く';
 
   @override
+  String get ollamaAddressNoAnswer =>
+      'このアドレスから応答がありません。Ollama が起動していて、ネットワークに公開されているか確認してください。';
+
+  @override
+  String get ollamaAddressNotOllama => 'このアドレスは応答しますが、Ollama ではありません。';
+
+  @override
+  String get ollamaAddressNeedsKey =>
+      'このアドレスにはキーが必要です。キーを入力できる OpenAI 互換サーバーとして追加してください。';
+
+  @override
+  String ollamaAddressConnected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '接続しました。モデル $count 個。',
+      zero: '接続しました。モデルはまだありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ollamaAddressStrictOffline => '厳格オフラインモードがオンのため、このアドレスには接続していません。';
+
+  @override
+  String get ollamaAddressNotAllowed =>
+      'インターネット上のアドレスには https を使ってください。http は自分のネットワーク内でのみ使えます。';
+
+  @override
+  String get ollamaAddressSaveAnyway => 'このまま保存';
+
+  @override
   String get ollamaTreatAsVisionTitle => 'ビジョンモデルとして扱う';
 
   @override
