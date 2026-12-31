@@ -238,6 +238,12 @@ abstract class AppLocalizations {
   /// **'File too large. Limit to 200KB.'**
   String get chatInputFileTooLarge;
 
+  /// No description provided for @chatInputNotTextFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn\'t plain text. Add PDFs in the Knowledge Base.'**
+  String get chatInputNotTextFile;
+
   /// No description provided for @chatInputMessageTooLong.
   ///
   /// In en, this message translates to:

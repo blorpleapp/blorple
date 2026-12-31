@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers.dart';
+import '../../../../core/utils/text_decoding.dart';
 import '../../../../core/widgets/attachment_tiles.dart';
 import '../../../connected_apps/phone_control_app.dart';
 import '../providers/chat_provider.dart';
@@ -241,12 +242,17 @@ class _ChatInputState extends ConsumerState<ChatInput> {
     final file = result.files.first;
     if (file.bytes == null) return;
 
+    // Checked before the size, so a large PDF is not told to become smaller.
+    final notText = !isTextFile(file.bytes!);
     final maxBytes = AppConstants.maxTextFileAttachmentBytes;
-    if (file.bytes!.lengthInBytes > maxBytes) {
+    if (notText || file.bytes!.lengthInBytes > maxBytes) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).chatInputFileTooLarge),
+            content: Text(
+              notText ? l10n.chatInputNotTextFile : l10n.chatInputFileTooLarge,
+            ),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );
@@ -254,7 +260,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       return;
     }
 
-    final content = String.fromCharCodes(file.bytes!);
+    final content = decodeTextFile(file.bytes!);
     setState(() {
       _selectedFiles.add(
         TextFileAttachment(

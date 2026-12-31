@@ -22,6 +22,7 @@
   "chatInputCamera": "कैमरा",
   "chatInputGallery": "गैलरी",
   "chatInputFileTooLarge": "फ़ाइल बहुत बड़ी है। 200KB की सीमा है।",
+  "chatInputNotTextFile": "यह फ़ाइल सादा टेक्स्ट नहीं है। PDF को ज्ञान आधार में जोड़ें।",
   "chatInputMessageTooLong": "संदेश बहुत लंबा है। कृपया {maxLength} अक्षरों तक सीमित करें।",
   "chatInputNoImageCapability": "चुने गए मॉडल में चित्र इनपुट की पुष्टि नहीं हुई है।",
   "chatInputOllamaNotConnectedTitle": "Ollama से कनेक्ट नहीं है",
