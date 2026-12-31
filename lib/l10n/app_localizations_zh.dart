@@ -75,6 +75,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatInputFileTooLarge => '文件过大，请限制在 200KB 以内。';
 
   @override
+  String get chatInputNotTextFile => '此文件不是纯文本。PDF 和 Word 文件请添加到知识库。';
+
+  @override
   String chatInputMessageTooLong(int maxLength) {
     return '消息过长，请限制在 $maxLength 个字符以内。';
   }

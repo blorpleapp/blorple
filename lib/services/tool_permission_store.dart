@@ -134,7 +134,7 @@ class ToolCatalog {
       id: 'local_rag_search',
       title: 'Knowledge Base (Local RAG)',
       description:
-          'Search imported PDF, TXT, Markdown, and CSV documents locally.',
+          'Search imported PDF, Word, TXT, Markdown, and CSV documents locally.',
       category: ToolCategory.productivityAndKnowledge,
       networkBadge: ToolNetworkBadge.offline,
       defaultPolicy: ToolExecutionPolicy.autoRun,

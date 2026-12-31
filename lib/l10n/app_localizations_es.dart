@@ -77,6 +77,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Archivo demasiado grande. Límite de 200KB.';
 
   @override
+  String get chatInputNotTextFile =>
+      'Este archivo no es texto sin formato. Añade los archivos PDF y Word en la Base de conocimiento.';
+
+  @override
   String chatInputMessageTooLong(int maxLength) {
     return 'Mensaje demasiado largo. Limita el texto a $maxLength caracteres.';
   }

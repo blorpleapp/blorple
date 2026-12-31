@@ -1,9 +1,9 @@
+import 'docx_text_reader.dart';
 import 'embedding_service.dart';
 import 'local_ocr_service.dart';
 import 'pdfium_text_backend.dart';
 import 'scanned_pdf_reader.dart';
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
+import '../core/utils/text_decoding.dart';
 import '../features/rag/domain/document.dart';
 import 'context_budget_manager.dart';
 
@@ -39,21 +40,15 @@ class _ExtractedPage {
   final bool usedOcr;
   final double? ocrConfidence;
 
+  /// The text again, under its headings, when the format states them.
+  final List<DocumentSection>? sections;
+
   const _ExtractedPage(
     this.number,
     this.text, {
     this.usedOcr = false,
     this.ocrConfidence,
-  });
-}
-
-class _MarkdownSection {
-  final String headingPath;
-  final String text;
-
-  const _MarkdownSection({
-    required this.headingPath,
-    required this.text,
+    this.sections,
   });
 }
 
@@ -77,6 +72,7 @@ class _DocumentChunker {
       switch (extension) {
         '.md' => _chunkMarkdown(documentId, pages.single.text),
         '.csv' => _chunkCsv(documentId, pages.single.text),
+        '.docx' => _chunkSections(documentId, pages.single.sections!),
         _ => _chunkPages(documentId, pages, paged: extension == '.pdf'),
       };
 
@@ -113,7 +109,20 @@ class _DocumentChunker {
 
   List<DocumentChunk> _chunkMarkdown(
     String documentId,
-    String markdown, {
+    String markdown,
+  ) =>
+      _chunkSections(documentId, _splitMarkdownSections(markdown));
+
+  List<String> _paragraphs(String text) => text
+      .replaceAll('\r\n', '\n')
+      .split(_paragraphBreak)
+      .map((part) => part.replaceAll(_spaces, ' ').trim())
+      .where((part) => part.isNotEmpty)
+      .toList(growable: false);
+
+  List<DocumentChunk> _chunkSections(
+    String documentId,
+    List<DocumentSection> sections, {
     int targetTokens = 450,
     int overlapTokens = 75,
   }) {
@@ -123,15 +132,15 @@ class _DocumentChunker {
       throw ArgumentError('Chunk token settings are invalid.');
     }
 
-    final sections = _splitMarkdownSections(markdown);
     final chunks = <DocumentChunk>[];
     for (final section in sections) {
-      final paragraphs = section.text
-          .replaceAll('\r\n', '\n')
-          .split(_paragraphBreak)
-          .map((part) => part.replaceAll(_spaces, ' ').trim())
-          .where((part) => part.isNotEmpty)
-          .toList(growable: false);
+      final paragraphs = [
+        for (final paragraph in section.paragraphs)
+          if (_tokenizer.estimateTokens(paragraph) <= targetTokens)
+            paragraph
+          else
+            ..._paragraphs(paragraph),
+      ];
       final passages = _passages(paragraphs, targetTokens, overlapTokens);
       for (final (:content, :tokens) in passages) {
         final hasHeading = section.headingPath.isNotEmpty;
@@ -157,12 +166,12 @@ class _DocumentChunker {
     return chunks;
   }
 
-  List<_MarkdownSection> _splitMarkdownSections(String markdown) {
+  List<DocumentSection> _splitMarkdownSections(String markdown) {
     final lines = markdown.replaceAll('\r\n', '\n').split('\n');
     final headingPattern = RegExp(r'^(#{1,6})\s+(.+?)\s*#*$');
     final fencePattern = RegExp(r'^\s*(```|~~~)');
     final headingStack = <({int level, String title})>[];
-    final sections = <_MarkdownSection>[];
+    final sections = <DocumentSection>[];
     final currentLines = <String>[];
     var currentPath = '';
     var hasBodySinceHeading = false;
@@ -171,7 +180,12 @@ class _DocumentChunker {
     void flushCurrent() {
       final text = currentLines.join('\n').trim();
       if (text.isNotEmpty) {
-        sections.add(_MarkdownSection(headingPath: currentPath, text: text));
+        sections.add(
+          DocumentSection(
+            headingPath: currentPath,
+            paragraphs: _paragraphs(text),
+          ),
+        );
       }
       currentLines.clear();
       hasBodySinceHeading = false;
@@ -341,12 +355,7 @@ class _DocumentChunker {
     }
     final chunks = <DocumentChunk>[];
     for (final page in pages) {
-      final paragraphs = page.text
-          .replaceAll('\r\n', '\n')
-          .split(_paragraphBreak)
-          .map((part) => part.replaceAll(_spaces, ' ').trim())
-          .where((part) => part.isNotEmpty)
-          .toList(growable: false);
+      final paragraphs = _paragraphs(page.text);
       final needsReview = page.usedOcr &&
           page.ocrConfidence != null &&
           page.ocrConfidence! <
@@ -388,6 +397,19 @@ class DocumentIngestionService {
   static const double lowOcrConfidenceThreshold = 0.70;
   static const int currentChunkMetadataVersion = 2;
 
+  /// What the file pickers offer. The old `.doc` cannot be read, but choosing
+  /// it explains what to do instead.
+  static const List<String> pickerExtensions = [
+    'pdf',
+    'docx',
+    'doc',
+    'txt',
+    'md',
+    'csv',
+  ];
+
+  static const int _maxWordFileBytes = 100 * 1024 * 1024;
+
   final Uuid _uuid;
   final ContextBudgetManager _tokenizer;
   final PdfTextBackend _pdf;
@@ -412,13 +434,17 @@ class DocumentIngestionService {
         case '.txt':
         case '.md':
         case '.csv':
-          return [_ExtractedPage(1, _decodeText(await file.readAsBytes()))];
+          return [_ExtractedPage(1, decodeTextFile(await file.readAsBytes()))];
         case '.pdf':
           final pages = await _pdf.extractPages(await file.readAsBytes());
           return [
             for (var index = 0; index < pages.length; index++)
               _ExtractedPage(index + 1, pages[index]),
           ];
+        case '.docx':
+          return [await _readWordFile(file)];
+        case '.doc':
+          throw oldWordFormatError;
         default:
           throw DocumentParseError('Unsupported file type: $extension');
       }
@@ -429,22 +455,18 @@ class DocumentIngestionService {
     }
   }
 
-  /// Decodes UTF-8 (with or without a BOM) and falls back to Latin-1 so legacy
-  /// Windows exports do not fail with an opaque extraction error.
-  String _decodeText(List<int> bytes) {
-    var start = 0;
-    if (bytes.length >= 3 &&
-        bytes[0] == 0xEF &&
-        bytes[1] == 0xBB &&
-        bytes[2] == 0xBF) {
-      start = 3;
+  Future<_ExtractedPage> _readWordFile(File file) async {
+    if (await file.length() > _maxWordFileBytes) {
+      throw const DocumentParseError('The Word file is larger than 100 MB.');
     }
-    final body = start == 0 ? bytes : bytes.sublist(start);
-    try {
-      return utf8.decode(body);
-    } on FormatException {
-      return latin1.decode(body);
-    }
+    final bytes = await file.readAsBytes();
+    final sections =
+        await Isolate.run(() => const DocxTextReader().read(bytes));
+    return _ExtractedPage(
+      1,
+      sections.expand((section) => section.paragraphs).join('\n\n'),
+      sections: sections,
+    );
   }
 
   /// Below this many characters, cutting the text takes no noticeable time.
