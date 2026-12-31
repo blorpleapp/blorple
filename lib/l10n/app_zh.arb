@@ -22,6 +22,7 @@
   "chatInputCamera": "相机",
   "chatInputGallery": "相册",
   "chatInputFileTooLarge": "文件过大，请限制在 200KB 以内。",
+  "chatInputNotTextFile": "此文件不是纯文本。PDF 请添加到知识库。",
   "chatInputMessageTooLong": "消息过长，请限制在 {maxLength} 个字符以内。",
   "chatInputNoImageCapability": "所选模型没有已验证的图片输入能力。",
   "chatInputOllamaNotConnectedTitle": "Ollama 未连接",

@@ -242,12 +242,17 @@ class _ChatInputState extends ConsumerState<ChatInput> {
     final file = result.files.first;
     if (file.bytes == null) return;
 
+    // Checked before the size, so a large PDF is not told to become smaller.
+    final notText = !isTextFile(file.bytes!);
     final maxBytes = AppConstants.maxTextFileAttachmentBytes;
-    if (file.bytes!.lengthInBytes > maxBytes) {
+    if (notText || file.bytes!.lengthInBytes > maxBytes) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context).chatInputFileTooLarge),
+            content: Text(
+              notText ? l10n.chatInputNotTextFile : l10n.chatInputFileTooLarge,
+            ),
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
         );

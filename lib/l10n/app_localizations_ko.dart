@@ -76,6 +76,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chatInputFileTooLarge => '파일이 너무 큽니다. 200KB 이하로 첨부해 주세요.';
 
   @override
+  String get chatInputNotTextFile =>
+      '이 파일은 일반 텍스트가 아닙니다. PDF는 지식 베이스에 추가해 주세요.';
+
+  @override
   String chatInputMessageTooLong(int maxLength) {
     return '메시지가 너무 깁니다. $maxLength자 이하로 입력해 주세요.';
   }

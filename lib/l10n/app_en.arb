@@ -22,6 +22,7 @@
   "chatInputCamera": "Camera",
   "chatInputGallery": "Gallery",
   "chatInputFileTooLarge": "File too large. Limit to 200KB.",
+  "chatInputNotTextFile": "This file isn't plain text. Add PDFs in the Knowledge Base.",
   "chatInputMessageTooLong": "Message too long. Please limit to {maxLength} characters.",
   "@chatInputMessageTooLong": {
     "placeholders": {
