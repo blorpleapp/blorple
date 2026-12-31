@@ -648,6 +648,8 @@
   "abiOpenProvidersAction": "プロバイダーを開く",
   "ollamaAddressNoAnswer": "このアドレスから応答がありません。Ollama が起動していて、ネットワークに公開されているか確認してください。",
   "ollamaAddressNotOllama": "このアドレスは応答しますが、Ollama ではありません。",
+  "ollamaAddressNeedsKey": "このアドレスにはキーが必要です。キーを入力できる OpenAI 互換サーバーとして追加してください。",
+  "ollamaAddressConnected": "{count, plural, =0{接続しました。モデルはまだありません。} other{接続しました。モデル {count} 個。}}",
   "ollamaAddressStrictOffline": "厳格オフラインモードがオンのため、このアドレスには接続していません。",
   "ollamaAddressNotAllowed": "インターネット上のアドレスには https を使ってください。http は自分のネットワーク内でのみ使えます。",
   "ollamaAddressSaveAnyway": "このまま保存",

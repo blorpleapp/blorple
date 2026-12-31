@@ -148,15 +148,17 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
       _savingOllama = true;
       _ollamaError = null;
     });
+    final l10n = AppLocalizations.of(context);
+    var saved = l10n.settingsProvidersOllamaUpdated(url);
     if (url != _unansweredUrl) {
       final check = await ref.read(ollamaServiceProvider).checkAddress(url);
       if (!mounted) return;
-      final problem = check.problem(AppLocalizations.of(context));
-      if (problem != null) {
+      saved = check.message(l10n);
+      if (check.problem != null) {
         setState(() {
           _savingOllama = false;
-          _ollamaError = problem;
-          _unansweredUrl = url;
+          _ollamaError = saved;
+          _unansweredUrl = check.mayAnswerLater ? url : null;
         });
         return;
       }
@@ -174,7 +176,7 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
     Navigator.of(context).pop();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Ollama endpoint set to $url'),
+        content: Text(saved),
         behavior: SnackBarBehavior.floating,
       ),
     );

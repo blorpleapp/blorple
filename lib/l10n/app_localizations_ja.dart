@@ -2164,6 +2164,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ollamaAddressNotOllama => 'このアドレスは応答しますが、Ollama ではありません。';
 
   @override
+  String get ollamaAddressNeedsKey =>
+      'このアドレスにはキーが必要です。キーを入力できる OpenAI 互換サーバーとして追加してください。';
+
+  @override
+  String ollamaAddressConnected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '接続しました。モデル $count 個。',
+      zero: '接続しました。モデルはまだありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get ollamaAddressStrictOffline => '厳格オフラインモードがオンのため、このアドレスには接続していません。';
 
   @override

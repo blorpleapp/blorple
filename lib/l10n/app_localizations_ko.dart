@@ -2163,6 +2163,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ollamaAddressNotOllama => '이 주소에서 응답이 있지만 Ollama가 아닙니다.';
 
   @override
+  String get ollamaAddressNeedsKey =>
+      '이 주소에는 키가 필요합니다. 키를 입력할 수 있는 OpenAI 호환 서버로 추가하세요.';
+
+  @override
+  String ollamaAddressConnected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '연결됨, 모델 $count개.',
+      zero: '연결됨. 아직 모델이 없습니다.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get ollamaAddressStrictOffline =>
       '엄격한 오프라인 모드가 켜져 있어 이 주소를 시도하지 않았습니다.';
 

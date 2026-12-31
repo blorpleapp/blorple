@@ -16,15 +16,22 @@ void main() {
   ]) =>
       OllamaService(client: MockClient(reply)).checkAddress(url);
 
+  Future<OllamaAddressProblem?> problemOf(int status, String body) async =>
+      (await ask((_) async => http.Response(body, status))).problem;
+
   test('Ollama answers, also when the address ends in a slash', () async {
     final asked = <String>[];
-    Future<http.Response> reply(http.Request request) async {
-      asked.add('${request.url}');
-      return http.Response('{"models":[]}', 200);
+    for (final url in [home, '$home/ ']) {
+      final check = await ask(
+        (request) async {
+          asked.add('${request.url}');
+          return http.Response('{"models":[{},{}]}', 200);
+        },
+        url,
+      );
+      expect(check.problem, isNull);
+      expect(check.models, 2);
     }
-
-    expect(await ask(reply), OllamaAddressCheck.answers);
-    expect(await ask(reply, '$home/ '), OllamaAddressCheck.answers);
     expect(asked, ['$home/api/tags', '$home/api/tags']);
   });
 
@@ -33,43 +40,44 @@ void main() {
   });
 
   test('another server is not Ollama', () async {
-    expect(
-      await ask((_) async => http.Response('<html>', 200)),
-      OllamaAddressCheck.notOllama,
-    );
-    expect(
-      await ask((_) async => http.Response('Not found', 404)),
-      OllamaAddressCheck.notOllama,
-    );
+    expect(await problemOf(200, '<html>'), OllamaAddressProblem.notOllama);
+    expect(await problemOf(200, '[]'), OllamaAddressProblem.notOllama);
+    expect(await problemOf(404, 'Not found'), OllamaAddressProblem.notOllama);
+  });
+
+  test('a server behind a key says so', () async {
+    expect(await problemOf(401, ''), OllamaAddressProblem.needsKey);
+    expect(await problemOf(403, ''), OllamaAddressProblem.needsKey);
   });
 
   test('nobody there', () async {
-    expect(
-      await ask((_) => throw const SocketException('refused')),
-      OllamaAddressCheck.noAnswer,
-    );
+    final check = await ask((_) => throw const SocketException('refused'));
+    expect(check.problem, OllamaAddressProblem.noAnswer);
+    expect(check.mayAnswerLater, isTrue);
+    expect(await problemOf(502, ''), OllamaAddressProblem.noAnswer);
   });
 
   testWidgets('silence ends after a few seconds', (tester) async {
-    OllamaAddressCheck? result;
+    OllamaAddressCheck? check;
     unawaited(
-      ask((_) => Completer<http.Response>().future).then((r) => result = r),
+      ask((_) => Completer<http.Response>().future).then((c) => check = c),
     );
     await tester.pump(AppConstants.ollamaAddressCheckTimeout);
     await tester.pump();
-    expect(result, OllamaAddressCheck.noAnswer);
+    expect(check?.problem, OllamaAddressProblem.noAnswer);
   });
 
   test('plain http to the internet is not tried', () async {
     var sent = false;
-    final result = await ask(
+    final check = await ask(
       (_) async {
         sent = true;
         return http.Response('{"models":[]}', 200);
       },
       'http://example.com:11434',
     );
-    expect(result, OllamaAddressCheck.notAllowed);
+    expect(check.problem, OllamaAddressProblem.notAllowed);
+    expect(check.mayAnswerLater, isFalse);
     expect(sent, isFalse);
   });
 }

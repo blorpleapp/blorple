@@ -40,8 +40,9 @@ class _OllamaOnTheNetwork extends OllamaService {
   Future<bool> checkConnection() async => baseUrl == _server;
 
   @override
-  Future<OllamaAddressCheck> checkAddress(String url) async =>
-      url == _server ? OllamaAddressCheck.answers : OllamaAddressCheck.noAnswer;
+  Future<OllamaAddressCheck> checkAddress(String url) async => url == _server
+      ? const OllamaAddressCheck.connected(1)
+      : const OllamaAddressCheck.failed(OllamaAddressProblem.noAnswer);
 
   @override
   Future<List<OllamaModel>> listModels() async => [
@@ -137,6 +138,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(storage.getSetting(AppConstants.ollamaBaseUrlKey), _server);
+    expect(find.text('Connected, 1 model.'), findsOneWidget);
     expect([for (final m in chat.read().value!) m.name], ['garden:latest']);
   });
 

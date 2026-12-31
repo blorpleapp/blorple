@@ -62,23 +62,38 @@ class OllamaGenerationStats {
   });
 }
 
-/// What an address said when it was asked for its models.
-enum OllamaAddressCheck {
-  answers,
+enum OllamaAddressProblem {
   noAnswer,
   notOllama,
+  needsKey,
   strictOffline,
 
   /// Plain http to an address on the internet, or a redirect to one.
-  notAllowed;
+  notAllowed,
+}
+
+/// What an address said when it was asked for its models.
+class OllamaAddressCheck {
+  const OllamaAddressCheck.connected(this.models) : problem = null;
+  const OllamaAddressCheck.failed(OllamaAddressProblem this.problem)
+      : models = 0;
 
   /// Null when Ollama answers there.
-  String? problem(AppLocalizations l10n) => switch (this) {
-        answers => null,
-        noAnswer => l10n.ollamaAddressNoAnswer,
-        notOllama => l10n.ollamaAddressNotOllama,
-        strictOffline => l10n.ollamaAddressStrictOffline,
-        notAllowed => l10n.ollamaAddressNotAllowed,
+  final OllamaAddressProblem? problem;
+  final int models;
+
+  /// The computer may be asleep or Strict Offline on, so saving still helps.
+  bool get mayAnswerLater =>
+      problem == OllamaAddressProblem.noAnswer ||
+      problem == OllamaAddressProblem.strictOffline;
+
+  String message(AppLocalizations l10n) => switch (problem) {
+        null => l10n.ollamaAddressConnected(models),
+        OllamaAddressProblem.noAnswer => l10n.ollamaAddressNoAnswer,
+        OllamaAddressProblem.notOllama => l10n.ollamaAddressNotOllama,
+        OllamaAddressProblem.needsKey => l10n.ollamaAddressNeedsKey,
+        OllamaAddressProblem.strictOffline => l10n.ollamaAddressStrictOffline,
+        OllamaAddressProblem.notAllowed => l10n.ollamaAddressNotAllowed,
       };
 }
 
@@ -128,19 +143,30 @@ class OllamaService {
             infoSent: 'HTTP request metadata',
           )
           .timeout(AppConstants.ollamaAddressCheckTimeout);
-      if (response.statusCode != 200) return OllamaAddressCheck.notOllama;
-      final body = jsonDecode(response.body);
-      return body is Map && body.containsKey('models')
-          ? OllamaAddressCheck.answers
-          : OllamaAddressCheck.notOllama;
+      if (response.statusCode == 401 || response.statusCode == 403) {
+        return const OllamaAddressCheck.failed(OllamaAddressProblem.needsKey);
+      }
+      // A proxy in front of a computer that is off.
+      if (response.statusCode >= 500) {
+        return const OllamaAddressCheck.failed(OllamaAddressProblem.noAnswer);
+      }
+      if (response.statusCode == 200) {
+        final body = jsonDecode(response.body);
+        if (body case {'models': final List models}) {
+          return OllamaAddressCheck.connected(models.length);
+        }
+      }
+      return const OllamaAddressCheck.failed(OllamaAddressProblem.notOllama);
     } on StrictOfflineError {
-      return OllamaAddressCheck.strictOffline;
+      return const OllamaAddressCheck.failed(
+        OllamaAddressProblem.strictOffline,
+      );
     } on NetworkPolicyError {
-      return OllamaAddressCheck.notAllowed;
+      return const OllamaAddressCheck.failed(OllamaAddressProblem.notAllowed);
     } on FormatException {
-      return OllamaAddressCheck.notOllama;
+      return const OllamaAddressCheck.failed(OllamaAddressProblem.notOllama);
     } catch (_) {
-      return OllamaAddressCheck.noAnswer;
+      return const OllamaAddressCheck.failed(OllamaAddressProblem.noAnswer);
     }
   }
 

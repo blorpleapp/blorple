@@ -648,6 +648,8 @@
   "abiOpenProvidersAction": "Abrir proveedores",
   "ollamaAddressNoAnswer": "No hay respuesta en esta dirección. Comprueba que Ollama esté en marcha y abierto a tu red.",
   "ollamaAddressNotOllama": "Algo responde en esta dirección, pero no es Ollama.",
+  "ollamaAddressNeedsKey": "Esta dirección pide una clave. Añádela como servidor compatible con OpenAI, donde puedes introducirla.",
+  "ollamaAddressConnected": "{count, plural, =0{Conectado. Aún no hay modelos ahí.} =1{Conectado, 1 modelo.} other{Conectado, {count} modelos.}}",
   "ollamaAddressStrictOffline": "El modo sin conexión estricto está activado, así que no se probó esta dirección.",
   "ollamaAddressNotAllowed": "Usa https para una dirección de internet. http solo funciona en tu propia red.",
   "ollamaAddressSaveAnyway": "Guardar igualmente",

@@ -3996,6 +3996,18 @@ abstract class AppLocalizations {
   /// **'Something answers at this address, but it is not Ollama.'**
   String get ollamaAddressNotOllama;
 
+  /// No description provided for @ollamaAddressNeedsKey.
+  ///
+  /// In en, this message translates to:
+  /// **'This address asks for a key. Add it as an OpenAI-compatible server, where you can enter one.'**
+  String get ollamaAddressNeedsKey;
+
+  /// No description provided for @ollamaAddressConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Connected. No models there yet.} =1{Connected, 1 model.} other{Connected, {count} models.}}'**
+  String ollamaAddressConnected(int count);
+
   /// No description provided for @ollamaAddressStrictOffline.
   ///
   /// In en, this message translates to:

@@ -2206,6 +2206,21 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस पते पर कुछ जवाब देता है, लेकिन वह Ollama नहीं है।';
 
   @override
+  String get ollamaAddressNeedsKey =>
+      'यह पता कुंजी माँगता है। इसे OpenAI-संगत सर्वर के रूप में जोड़ें, वहाँ आप कुंजी डाल सकते हैं।';
+
+  @override
+  String ollamaAddressConnected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'कनेक्ट हो गया, $count मॉडल।',
+      zero: 'कनेक्ट हो गया। वहाँ अभी कोई मॉडल नहीं है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get ollamaAddressStrictOffline =>
       'सख़्त ऑफ़लाइन मोड चालू है, इसलिए इस पते को आज़माया नहीं गया।';
 

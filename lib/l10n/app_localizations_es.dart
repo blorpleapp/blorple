@@ -2222,6 +2222,22 @@ class AppLocalizationsEs extends AppLocalizations {
       'Algo responde en esta dirección, pero no es Ollama.';
 
   @override
+  String get ollamaAddressNeedsKey =>
+      'Esta dirección pide una clave. Añádela como servidor compatible con OpenAI, donde puedes introducirla.';
+
+  @override
+  String ollamaAddressConnected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Conectado, $count modelos.',
+      one: 'Conectado, 1 modelo.',
+      zero: 'Conectado. Aún no hay modelos ahí.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get ollamaAddressStrictOffline =>
       'El modo sin conexión estricto está activado, así que no se probó esta dirección.';
 

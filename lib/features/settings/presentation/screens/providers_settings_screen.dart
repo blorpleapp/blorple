@@ -212,10 +212,7 @@ class _ProvidersSettingsScreenState
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            check.problem(l10n) ??
-                l10n.settingsProvidersOllamaUpdated(normalizedUrl),
-          ),
+          content: Text(check.message(l10n)),
           behavior: SnackBarBehavior.floating,
         ),
       );
