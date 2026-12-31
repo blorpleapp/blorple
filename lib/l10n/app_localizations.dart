@@ -4005,7 +4005,7 @@ abstract class AppLocalizations {
   /// No description provided for @ollamaAddressConnected.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Connected. No models there yet.} =1{Connected, 1 model.} other{Connected, {count} models.}}'**
+  /// **'{count, plural, =0{Connected. No models there yet.} =1{Connected: 1 model.} other{Connected: {count} models.}}'**
   String ollamaAddressConnected(int count);
 
   /// No description provided for @ollamaAddressStrictOffline.

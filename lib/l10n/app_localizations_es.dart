@@ -2230,8 +2230,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Conectado, $count modelos.',
-      one: 'Conectado, 1 modelo.',
+      other: 'Conectado: $count modelos.',
+      one: 'Conectado: 1 modelo.',
       zero: 'Conectado. Aún no hay modelos ahí.',
     );
     return '$_temp0';

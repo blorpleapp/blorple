@@ -138,7 +138,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(storage.getSetting(AppConstants.ollamaBaseUrlKey), _server);
-    expect(find.text('Connected, 1 model.'), findsOneWidget);
+    expect(find.text('Connected: 1 model.'), findsOneWidget);
     expect([for (final m in chat.read().value!) m.name], ['garden:latest']);
   });
 

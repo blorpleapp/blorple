@@ -331,7 +331,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(offered(), ['garden:latest', 'rose:latest']);
 
-    expect(find.text('Connected, 2 models.'), findsOneWidget);
+    expect(find.text('Connected: 2 models.'), findsOneWidget);
 
     ollama.check =
         const OllamaAddressCheck.failed(OllamaAddressProblem.noAnswer);
