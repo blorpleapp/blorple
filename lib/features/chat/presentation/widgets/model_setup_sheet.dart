@@ -11,6 +11,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/utils/url_validator.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/device_model_fit_service.dart';
 import '../../../../services/device_spec_service.dart';
 import '../../../../services/gguf_starter_catalog.dart';
@@ -114,6 +115,9 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
               catalog: catalog,
               profile: profile,
               limit: preset.isLite ? catalog.length : 3,
+              savedPartBytes: await ref
+                  .read(modelDownloadServiceProvider)
+                  .savedPartBytes(catalog),
             )
           : const <FirstModelOption>[];
       if (!mounted) return;
@@ -466,17 +470,23 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
           for (final opt in options.take(4))
             _StarterModelTile(
               title: opt.model.name,
-              subtitle:
-                  '${opt.model.sizeMb >= 1024 ? '${(opt.model.sizeMb / 1024).toStringAsFixed(1)} GB' : '${opt.model.sizeMb} MB'} · ${opt.recommendation.badge.label}',
-              onDownload: () {
-                HapticFeedback.lightImpact();
-                unawaited(
-                  ref
-                      .read(quickModelDownloadProvider.notifier)
-                      .startStarterDownload(opt.model),
-                );
-                Navigator.of(context).pop();
-              },
+              subtitle: opt.fitsStorage
+                  ? '${opt.model.sizeMb >= 1024 ? '${(opt.model.sizeMb / 1024).toStringAsFixed(1)} GB' : '${opt.model.sizeMb} MB'} · ${opt.recommendation.badge.label}'
+                  : AppLocalizations.of(context).setupNeedsStorage(
+                      opt.space!.neededLabel,
+                      opt.space!.freeLabel,
+                    ),
+              onDownload: !opt.fitsStorage
+                  ? null
+                  : () {
+                      HapticFeedback.lightImpact();
+                      unawaited(
+                        ref
+                            .read(quickModelDownloadProvider.notifier)
+                            .startStarterDownload(opt.model),
+                      );
+                      Navigator.of(context).pop();
+                    },
             )
         else
           for (final model in fallbackCatalog)
@@ -760,7 +770,9 @@ class _StarterModelTile extends StatelessWidget {
 
   final String title;
   final String subtitle;
-  final VoidCallback onDownload;
+
+  /// Null when the model does not fit; the tile then has no Get button.
+  final VoidCallback? onDownload;
 
   @override
   Widget build(BuildContext context) {
@@ -774,29 +786,31 @@ class _StarterModelTile extends StatelessWidget {
       subtitle: subtitle,
       showChevron: false,
       onTap: onDownload,
-      trailing: Container(
-        height: 34,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: colors.onSurface,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        alignment: Alignment.center,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(LucideIcons.download, size: 14, color: colors.surface),
-            const SizedBox(width: 5),
-            Text(
-              'Get',
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: colors.surface,
+      trailing: onDownload == null
+          ? null
+          : Container(
+              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: colors.onSurface,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              alignment: Alignment.center,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(LucideIcons.download, size: 14, color: colors.surface),
+                  const SizedBox(width: 5),
+                  Text(
+                    'Get',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colors.surface,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
     );
   }
 }

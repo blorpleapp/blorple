@@ -192,6 +192,7 @@
   "setupUnknown": "अज्ञात",
   "setupSizeMb": "{sizeMb} MB",
   "setupSizeGb": "{sizeGb} GB",
+  "setupNeedsStorage": "{needed} स्टोरेज चाहिए, {free} खाली है",
   "setupModelSubtitle": "{size} · {license} · {badge}, इस डिवाइस पर अभी लोड-टेस्ट नहीं हुआ",
   "setupDownloadModelTooltip": "डाउनलोड करें: {name}",
   "setupOtherWays": "शुरू करने के अन्य तरीके",

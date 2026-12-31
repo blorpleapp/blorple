@@ -643,6 +643,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String setupNeedsStorage(String needed, String free) {
+    return '需要 $needed 存储空间，可用 $free';
+  }
+
+  @override
   String setupModelSubtitle(String size, String license, String badge) {
     return '$size · $license · $badge，尚未在此设备上完成加载测试';
   }

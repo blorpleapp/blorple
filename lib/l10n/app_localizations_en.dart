@@ -663,6 +663,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String setupNeedsStorage(String needed, String free) {
+    return 'Needs $needed of storage, $free is free';
+  }
+
+  @override
   String setupModelSubtitle(String size, String license, String badge) {
     return '$size · $license · $badge, not yet load-tested on this device';
   }

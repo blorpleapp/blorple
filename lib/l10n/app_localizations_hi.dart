@@ -663,6 +663,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String setupNeedsStorage(String needed, String free) {
+    return '$needed स्टोरेज चाहिए, $free खाली है';
+  }
+
+  @override
   String setupModelSubtitle(String size, String license, String badge) {
     return '$size · $license · $badge, इस डिवाइस पर अभी लोड-टेस्ट नहीं हुआ';
   }

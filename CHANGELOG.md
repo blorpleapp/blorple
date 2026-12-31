@@ -51,6 +51,7 @@ We use a specific versioning pattern:
 - **Smaller search index.** Stored vectors take half the space. Existing ones are converted once, when the index is first opened.
 
 ### Fixed
+- **Free storage before a download is worked out in one way.** The first list of models asked for twice the size of a model, so it left out models that would have fitted. A half-finished download now only needs room for the rest. A model without enough room stays in the list and says how much it needs and how much is free.
 - **No empty gap in sheets while you type.** With the keyboard open, the persona, skill, template and report sheets left their lower half empty and squeezed the form above it.
 - **A model that finished downloading while the app was closed is there when you open it.** It used to appear only after another restart.
 - **The bridge tidies up after itself.** A coding agent that nobody has used for 12 hours is stopped, so it no longer sits in memory for days. When a new agent needs room, the bridge closes the one that has been quiet longest, never one that is still working.

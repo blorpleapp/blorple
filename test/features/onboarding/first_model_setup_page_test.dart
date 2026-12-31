@@ -22,6 +22,9 @@ class _FakeDownloads extends ModelDownloadService {
   bool cancelled = false;
 
   @override
+  Future<Map<String, int>> savedPartBytes(_) async => const {};
+
+  @override
   Future<String> downloadGguf({
     required String modelName,
     required String url,
@@ -80,6 +83,16 @@ class _NoopModelManager extends ModelManagerNotifier {
   }
 }
 
+const _fullPhone = DeviceHardwareProfile(
+  totalRamGB: 8,
+  availableRamGB: 4,
+  cpuArchitecture: 'arm64-v8a',
+  cpuCores: 8,
+  hasGpuAcceleration: null,
+  availableStorageGB: 0.1,
+  thermalState: null,
+);
+
 const _profile = DeviceHardwareProfile(
   totalRamGB: 8,
   availableRamGB: 4,
@@ -97,13 +110,14 @@ Future<void> _pump(
   required void Function(String route) onFinishTo,
   double textScale = 1,
   _NoopModelManager? manager,
+  DeviceHardwareProfile profile = _profile,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         modelDownloadServiceProvider.overrideWithValue(downloads),
         storageServiceProvider.overrideWithValue(storage),
-        deviceHardwareProfileProvider.overrideWith((ref) async => _profile),
+        deviceHardwareProfileProvider.overrideWith((ref) async => profile),
         modelManagerProvider.overrideWith(() => manager ?? _NoopModelManager()),
       ],
       child: MaterialApp(
@@ -144,6 +158,25 @@ void main() {
     expect(find.text('Qwen3 0.6B'), findsOneWidget);
     expect(find.textContaining('This device: 8.0 GB RAM'), findsOneWidget);
     expect(find.textContaining('not yet load-tested'), findsWidgets);
+  });
+
+  testWidgets('a model without room stays visible and says what it needs',
+      (tester) async {
+    await _pump(
+      tester,
+      downloads: _FakeDownloads(),
+      storage: _MemoryStorage(),
+      onFinishTo: (_) {},
+      profile: _fullPhone,
+    );
+    await tester.tap(find.text('Find models'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Qwen3 0.6B'), findsOneWidget);
+    expect(find.textContaining('of storage, 102 MB is free'), findsWidgets);
+    await tester.tap(find.byTooltip('Download Qwen3 0.6B'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cancel'), findsNothing);
   });
 
   testWidgets('offers a download and a way to decide later', (tester) async {

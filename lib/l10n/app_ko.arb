@@ -192,6 +192,7 @@
   "setupUnknown": "알 수 없음",
   "setupSizeMb": "{sizeMb} MB",
   "setupSizeGb": "{sizeGb} GB",
+  "setupNeedsStorage": "저장 공간 {needed} 필요, {free} 여유",
   "setupModelSubtitle": "{size} · {license} · {badge} · 이 기기에서 로드 테스트되지 않음",
   "setupDownloadModelTooltip": "{name} 다운로드",
   "setupOtherWays": "다른 시작 방법",

@@ -652,6 +652,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String setupNeedsStorage(String needed, String free) {
+    return '必要な空き容量 $needed、現在の空き $free';
+  }
+
+  @override
   String setupModelSubtitle(String size, String license, String badge) {
     return '$size · $license · $badge · この端末では読み込み確認前';
   }

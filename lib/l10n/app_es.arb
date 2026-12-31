@@ -192,6 +192,7 @@
   "setupUnknown": "desconocido",
   "setupSizeMb": "{sizeMb} MB",
   "setupSizeGb": "{sizeGb} GB",
+  "setupNeedsStorage": "Necesita {needed} de almacenamiento; hay {free} libres",
   "setupModelSubtitle": "{size} · {license} · {badge}, todavía no probado en este dispositivo",
   "setupDownloadModelTooltip": "Descargar {name}",
   "setupOtherWays": "Otras formas de empezar",

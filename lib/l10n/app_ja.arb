@@ -192,6 +192,7 @@
   "setupUnknown": "不明",
   "setupSizeMb": "{sizeMb} MB",
   "setupSizeGb": "{sizeGb} GB",
+  "setupNeedsStorage": "必要な空き容量 {needed}、現在の空き {free}",
   "setupModelSubtitle": "{size} · {license} · {badge} · この端末では読み込み確認前",
   "setupDownloadModelTooltip": "{name} をダウンロード",
   "setupOtherWays": "他の開始方法",

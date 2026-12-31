@@ -291,6 +291,13 @@
       "sizeGb": { "type": "String" }
     }
   },
+  "setupNeedsStorage": "Needs {needed} of storage, {free} is free",
+  "@setupNeedsStorage": {
+    "placeholders": {
+      "needed": { "type": "String" },
+      "free": { "type": "String" }
+    }
+  },
   "setupModelSubtitle": "{size} · {license} · {badge}, not yet load-tested on this device",
   "@setupModelSubtitle": {
     "placeholders": {
