@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 
-/// Talks to the Android foreground service that keeps the app process alive
-/// during a model download or a long generation.
 /// What the protected work is. A download needs the process for as long as the
 /// transfer takes; a reply is short.
 enum KeepAliveKind { download, reply }
 
+/// Talks to the Android foreground service that keeps the app process alive
+/// during a model download or a long generation.
 abstract class KeepAliveGateway {
   Future<void> start(String title, String text, int progress,
       {KeepAliveKind kind = KeepAliveKind.download});
@@ -98,7 +98,9 @@ class ProcessKeepAlive {
     final id = _nextId++;
     _titles[id] = title;
     _kinds[id] = kind;
-    await _send(title, text, -1, force: true);
+    // Not awaited: the task must start even if the system never answers. Calls
+    // on the channel keep their order, so a later stop still follows the start.
+    unawaited(_send(title, text, -1, force: true));
     return KeepAliveLease._(this, id, title);
   }
 

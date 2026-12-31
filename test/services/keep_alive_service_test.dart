@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketllm_lite/services/keep_alive_service.dart';
@@ -5,6 +7,7 @@ import 'package:pocketllm_lite/services/keep_alive_service.dart';
 class _FakeGateway implements KeepAliveGateway {
   final List<String> calls = [];
   bool failStart = false;
+  bool neverAnswers = false;
   final List<KeepAliveKind> kinds = [];
 
   @override
@@ -13,6 +16,7 @@ class _FakeGateway implements KeepAliveGateway {
     if (failStart) throw PlatformException(code: 'refused');
     calls.add('start:$title|$text|$progress');
     kinds.add(kind);
+    if (neverAnswers) await Completer<void>().future;
   }
 
   @override
@@ -76,6 +80,14 @@ void main() {
     lease.update('5%', progress: 5);
     await lease.release();
     expect(keepAlive.activeLeases, 0);
+  });
+
+  test('a service that never answers does not hold up the task', () async {
+    gateway.neverAnswers = true;
+    final lease =
+        await keepAlive.acquire('T', 'x').timeout(const Duration(seconds: 1));
+    await lease.release();
+    expect(gateway.calls, ['start:T|x|-1', 'stop']);
   });
 
   test('updates after release do nothing', () async {
