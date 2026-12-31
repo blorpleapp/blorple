@@ -1380,6 +1380,8 @@ class PocketMinimalField extends StatefulWidget {
     this.secretLabels,
     this.autofillHints,
     this.onSubmitted,
+    this.maxLength,
+    this.enabled = true,
   });
 
   final String label;
@@ -1397,6 +1399,10 @@ class PocketMinimalField extends StatefulWidget {
   bool get obscure => secretLabels != null;
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onSubmitted;
+
+  /// Typing stops here. No counter is shown.
+  final int? maxLength;
+  final bool enabled;
 
   @override
   State<PocketMinimalField> createState() => _PocketMinimalFieldState();
@@ -1484,6 +1490,11 @@ class _PocketMinimalFieldState extends State<PocketMinimalField> {
           ),
           child: TextField(
             controller: widget.controller,
+            enabled: widget.enabled,
+            inputFormatters: [
+              if (widget.maxLength case final max?)
+                LengthLimitingTextInputFormatter(max),
+            ],
             focusNode: _focus,
             minLines: widget.minLines,
             maxLines: widget.obscure ? 1 : widget.maxLines,

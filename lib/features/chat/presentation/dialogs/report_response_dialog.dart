@@ -80,6 +80,14 @@ class _ReportSheetState extends State<_ReportSheet> {
   bool _sending = false;
   ReportSendResult? _problem;
   final _note = TextEditingController();
+  final _sendButton = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    // The text below the field is what gets sent, so it follows every letter.
+    _note.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
@@ -115,6 +123,16 @@ class _ReportSheetState extends State<_ReportSheet> {
       _sending = false;
       _problem = result;
     });
+    // The message and the button can be below the edge on a small screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final button = _sendButton.currentContext;
+      if (button == null) return;
+      Scrollable.ensureVisible(
+        button,
+        alignment: 1,
+        duration: const Duration(milliseconds: 200),
+      );
+    });
   }
 
   @override
@@ -132,10 +150,10 @@ class _ReportSheetState extends State<_ReportSheet> {
         : _build().toSendText(includeResponse: _includeResponse);
     final hasPrompt = widget.prompt != null && widget.prompt!.trim().isNotEmpty;
     return Padding(
-      padding: EdgeInsets.only(
+      padding: const EdgeInsets.only(
         left: 24,
         right: 24,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
+        bottom: 16,
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -164,20 +182,13 @@ class _ReportSheetState extends State<_ReportSheet> {
                 onTap: _sending ? null : () => setState(() => _reason = reason),
               ),
             const SizedBox(height: 8),
-            TextField(
+            PocketMinimalField(
+              label: 'What was wrong? (optional)',
               controller: _note,
               enabled: !_sending,
-              onChanged: sender == null ? null : (_) => setState(() {}),
-              maxLines: 3,
               minLines: 2,
+              maxLines: 3,
               maxLength: 500,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: 'What was wrong? (optional)',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
             ),
             if (sender != null && widget.response.trim().isNotEmpty)
               LiquidGlassToggleListTile(
@@ -240,6 +251,7 @@ class _ReportSheetState extends State<_ReportSheet> {
               children: [
                 if (sender != null) ...[
                   PocketActionButton(
+                    key: _sendButton,
                     label: _sending
                         ? 'Sending'
                         : _problem == null
