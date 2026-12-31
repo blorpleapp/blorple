@@ -1646,18 +1646,19 @@ class ChatNotifier extends Notifier<ChatState> {
     final saving = !isTemporary && replacingMessage == null
         ? _saveSession()
         : Future<void>.value();
-    // An on-device reply keeps the app alive if the person switches apps.
-    final replyLease = isLocalModel
-        ? await ProcessKeepAlive.instance.acquire(
-            'Blorple is replying',
-            'Writing a reply on this phone',
-            kind: KeepAliveKind.reply,
-          )
-        : null;
+    // Keeps the reply going when the person switches apps or locks the screen.
+    // Without it Android also cuts the connection to a server within seconds.
+    final replyLease = await ProcessKeepAlive.instance.acquire(
+      'Blorple is replying',
+      isLocalModel
+          ? 'Writing a reply on this phone'
+          : 'Receiving the reply from the server',
+      kind: KeepAliveKind.reply,
+    );
     try {
       await saving;
     } catch (_) {
-      unawaited(replyLease?.release());
+      unawaited(replyLease.release());
       rethrow;
     }
 
@@ -2680,7 +2681,7 @@ class ChatNotifier extends Notifier<ChatState> {
       );
     } finally {
       replyDone.complete();
-      unawaited(replyLease?.release());
+      unawaited(replyLease.release());
       // With a retry the reply goes on, so the chat stays busy.
       if (live() && retryOn == null) {
         for (final entry in _pendingConfirmations.values) {

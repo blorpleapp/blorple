@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
@@ -464,6 +465,32 @@ void main() {
         ],
       );
     }
+
+    test('a reply from a server is protected while the app is left', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      const channel = MethodChannel('pocketllm_lite/keepalive');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final calls = <String>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        final kind = (call.arguments as Map?)?['kind'];
+        calls.add([call.method, if (kind != null) kind].join(' '));
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      final inference = _ScriptedInference([
+        (_) {
+          calls.add('reply');
+          return ['Answer'];
+        },
+      ]);
+      final container = makeContainer(_InMemoryStorage(), inference);
+      addTearDown(container.dispose);
+      await container.read(chatProvider.notifier).sendMessage('Question');
+
+      expect(calls, ['start reply', 'reply', 'stop']);
+    });
 
     test(
         'regenerate keeps old reply, active version is used as context, and switching invalidates summary',
