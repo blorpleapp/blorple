@@ -14,6 +14,7 @@ import '../../chat/presentation/providers/chat_provider.dart';
 import '../domain/document.dart';
 import '../domain/rag_models.dart';
 import '../providers/rag_provider.dart';
+import '../../../services/document_ingestion_service.dart';
 
 class DocumentManagerScreen extends ConsumerWidget {
   const DocumentManagerScreen({super.key});
@@ -131,7 +132,7 @@ class DocumentManagerScreen extends ConsumerWidget {
   Future<void> _pickDocument(BuildContext context, WidgetRef ref) async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: const ['pdf', 'txt', 'md', 'csv'],
+      allowedExtensions: DocumentIngestionService.pickerExtensions,
     );
     final path = result?.files.single.path;
     if (path == null) return;
@@ -737,7 +738,10 @@ class _DocumentCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
-    final pageCount = document.metadata['pageCount'] as int?;
+    // Only a PDF has real pages; a long Word file would be called "1 page".
+    final pageCount = document.metadata['format'] == 'pdf'
+        ? document.metadata['pageCount'] as int?
+        : null;
     final mode = RagRetrievalMode.parse(
       document.metadata['retrievalMode'] as String?,
     );
@@ -756,7 +760,7 @@ class _DocumentCard extends ConsumerWidget {
             leading: AppIcon(AppIcons.description, color: colors.onSurface),
             title: Text(document.title, overflow: TextOverflow.ellipsis),
             subtitle: Text(
-              '${pageCount ?? 1} page${pageCount == 1 ? '' : 's'} · '
+              '${pageCount == null ? '' : '$pageCount page${pageCount == 1 ? '' : 's'} · '}'
               '${document.totalChunks} chunks · ${mode.label}'
               '${withoutText == 0 ? '' : ' · ${l10n.ragPagesWithoutTextCount(withoutText)}'}',
             ),
@@ -810,7 +814,8 @@ class _DocumentCard extends ConsumerWidget {
               const SizedBox(height: 12),
               Text('File: ${document.filename}'),
               Text('Size: ${(document.sizeBytes / 1024).ceil()} KB'),
-              Text('Pages: ${document.metadata['pageCount'] ?? 1}'),
+              if (document.metadata['format'] == 'pdf')
+                Text('Pages: ${document.metadata['pageCount'] ?? 1}'),
               if (document.pagesWithoutText.isNotEmpty)
                 Text(
                   l10n.ragPagesWithoutText(

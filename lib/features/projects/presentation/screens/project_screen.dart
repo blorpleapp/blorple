@@ -13,6 +13,7 @@ import '../../../../core/design_system/pocket_design_system.dart';
 import '../../../../core/providers.dart';
 import '../../../../design_system/design_system.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../services/document_ingestion_service.dart';
 import '../../../../services/rag_service.dart';
 import '../../../chat/domain/models/chat_session.dart';
 import '../../../chat/presentation/dialogs/temporary_chat_dialog.dart';
@@ -138,7 +139,7 @@ class _ProjectScreenState extends ConsumerState<ProjectScreen> {
     if (_ingestingFile) return;
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: const ['pdf', 'txt', 'md', 'csv'],
+      allowedExtensions: DocumentIngestionService.pickerExtensions,
     );
     final path = result?.files.single.path;
     if (path == null || !mounted) return;

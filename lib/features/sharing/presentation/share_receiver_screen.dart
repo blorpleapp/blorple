@@ -47,7 +47,7 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
   }
 
   /// Reads the shared material into prompt text. Text files are read as UTF-8
-  /// (Latin-1 fallback); PDFs go through the same extractor as the knowledge
+  /// (Latin-1 fallback); PDF and Word files go through the same extractor as the knowledge
   /// base. Nothing is stored.
   Future<String> _materialize(SharedContent content) async {
     final buffer = StringBuffer();
@@ -57,7 +57,7 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
     for (final file in content.files) {
       setState(() => _status = 'Reading ${file.name}…');
       String text;
-      if (file.kind == SharedFileKind.pdf) {
+      if (file.kind != SharedFileKind.text) {
         final result = await DocumentIngestionService().ingestFile(file.file);
         final chunks = (result['chunks'] as List).cast<dynamic>();
         text = chunks.map((chunk) => chunk.content as String).join('\n\n');

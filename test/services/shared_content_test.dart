@@ -85,11 +85,24 @@ void main() {
     });
 
     test('executables, archives and images are refused', () {
-      for (final name in ['x.exe', 'y.zip', 'z.png', 'w.docx', 'v.js']) {
+      for (final name in ['x.exe', 'y.zip', 'z.png', 'w.doc', 'v.js']) {
         final content = policy.validate(RawShare(files: [file(name)]));
         expect(content.files, isEmpty, reason: name);
         expect(content.rejected, hasLength(1), reason: name);
       }
+    });
+
+    test('a Word file is accepted by type and by name', () {
+      final content = policy.validate(RawShare(files: [
+        file('Vertrag.docx'),
+        file(
+          'Contract',
+          mime: 'application/vnd.openxmlformats-officedocument'
+              '.wordprocessingml.document',
+        ),
+      ]));
+      expect(content.files.map((f) => f.kind),
+          [SharedFileKind.word, SharedFileKind.word]);
     });
 
     test('empty and oversized files are refused', () {

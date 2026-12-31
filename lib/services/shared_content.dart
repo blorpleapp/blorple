@@ -47,7 +47,7 @@ class RawShare {
       );
 }
 
-enum SharedFileKind { text, pdf }
+enum SharedFileKind { text, pdf, word }
 
 class AcceptedSharedFile {
   final File file;
@@ -114,6 +114,8 @@ class SharedContentPolicy {
     'text/csv',
     'text/comma-separated-values',
   };
+  static const _wordMime =
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   static const _textExtensions = {'.txt', '.md', '.markdown', '.csv'};
 
   /// Directory the platform layer copies shared files into.
@@ -169,7 +171,7 @@ class SharedContentPolicy {
         rejected.add(RejectedSharedItem(
           item.name,
           'Unsupported type (${item.mimeType ?? 'unknown'}). Blorple reads '
-          'PDF, TXT, Markdown and CSV.',
+          'PDF, Word (.docx), TXT, Markdown and CSV.',
         ));
         continue;
       }
@@ -198,6 +200,7 @@ class SharedContentPolicy {
       // later by the PDF parser; here we only gate by declared type.
       return SharedFileKind.pdf;
     }
+    if (mime == _wordMime || extension == '.docx') return SharedFileKind.word;
     if (mime != null && _textMimes.contains(mime)) return SharedFileKind.text;
     // Generic or missing MIME types fall back to the extension, but never an
     // executable or archive type.

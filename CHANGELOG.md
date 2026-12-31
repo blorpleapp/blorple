@@ -18,6 +18,7 @@ We use a specific versioning pattern:
 ## [Unreleased]
 
 ### Added
+- **Word files in the Knowledge Base.** Add a `.docx` to the Knowledge Base or a project, or share one to Blorple. Headings, lists with their numbers, tables and footnotes are read on the phone, and answers cite the heading. Deleted, hidden and moved-away text stays out. An old `.doc` or a file with a password gets a message that says what to do.
 - **Phone Control: a new opening.** The pointer leaps out from where you opened it, bursts into blue and violet light that fills the screen, and the light runs out to the edges as the row comes in. It takes two seconds and never makes you wait: speak and the row is there at once. It needs Android 13, and stays off with TalkBack or when Android's animations are off.
 - **Phone Control: a clearer question before it sends.** When it can tell from the screen who gets a message, it asks `Send "I'm bringing chocolate cake" to Anna?` with **Cancel** and **Send**, and the app's send button stays outlined until you answer. When the name is not certain, it asks as before.
 - **Phone Control: "Go home" and "already off".** Saying "go home" shows the home screen at once, without a model. If Bluetooth, Wi-Fi, airplane mode, dark mode, battery saver or location is already the way you ask, it says so and stops. The same goes for a switch on the page of an app you allowed.
