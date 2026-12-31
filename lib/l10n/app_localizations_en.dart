@@ -2194,6 +2194,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get abiOpenProvidersAction => 'Open Providers';
 
   @override
+  String get ollamaAddressNoAnswer =>
+      'No answer from this address. Check that Ollama runs there and is open to your network.';
+
+  @override
+  String get ollamaAddressNotOllama =>
+      'Something answers at this address, but it is not Ollama.';
+
+  @override
+  String get ollamaAddressStrictOffline =>
+      'Strict Offline Mode is on, so this address was not tried.';
+
+  @override
+  String get ollamaAddressNotAllowed =>
+      'Use https for an address on the internet. Plain http only works in your own network.';
+
+  @override
+  String get ollamaAddressSaveAnyway => 'Save anyway';
+
+  @override
   String get ollamaTreatAsVisionTitle => 'Treat as vision model';
 
   @override

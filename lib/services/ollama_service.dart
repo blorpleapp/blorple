@@ -5,6 +5,7 @@ import '../core/constants/app_constants.dart';
 import '../core/utils/url_validator.dart';
 import '../features/chat/domain/models/ollama_model.dart';
 import '../features/chat/domain/models/pull_progress.dart';
+import '../l10n/app_localizations.dart';
 import 'network_gateway.dart';
 import 'network_policy_service.dart';
 import 'storage_service.dart';
@@ -61,6 +62,26 @@ class OllamaGenerationStats {
   });
 }
 
+/// What an address said when it was asked for its models.
+enum OllamaAddressCheck {
+  answers,
+  noAnswer,
+  notOllama,
+  strictOffline,
+
+  /// Plain http to an address on the internet, or a redirect to one.
+  notAllowed;
+
+  /// Null when Ollama answers there.
+  String? problem(AppLocalizations l10n) => switch (this) {
+        answers => null,
+        noAnswer => l10n.ollamaAddressNoAnswer,
+        notOllama => l10n.ollamaAddressNotOllama,
+        strictOffline => l10n.ollamaAddressStrictOffline,
+        notAllowed => l10n.ollamaAddressNotAllowed,
+      };
+}
+
 class OllamaService {
   final String _baseUrl;
   final String? Function()? _savedBaseUrl;
@@ -88,8 +109,39 @@ class OllamaService {
   String get baseUrl {
     final saved = _savedBaseUrl?.call();
     return saved != null && UrlValidator.isHttpUrlString(saved)
-        ? saved
+        ? _withoutSlash(saved)
         : _baseUrl;
+  }
+
+  /// A copied address often ends in a slash, which would double in requests.
+  static String _withoutSlash(String url) =>
+      url.trim().replaceFirst(RegExp(r'/+$'), '');
+
+  /// Asks [url] once, before it is saved.
+  Future<OllamaAddressCheck> checkAddress(String url) async {
+    try {
+      final response = await _network
+          .get(
+            Uri.parse('${_withoutSlash(url)}/api/tags'),
+            purpose: ConnectionPurpose.remoteInference,
+            trigger: 'Check Ollama address',
+            infoSent: 'HTTP request metadata',
+          )
+          .timeout(AppConstants.ollamaAddressCheckTimeout);
+      if (response.statusCode != 200) return OllamaAddressCheck.notOllama;
+      final body = jsonDecode(response.body);
+      return body is Map && body.containsKey('models')
+          ? OllamaAddressCheck.answers
+          : OllamaAddressCheck.notOllama;
+    } on StrictOfflineError {
+      return OllamaAddressCheck.strictOffline;
+    } on NetworkPolicyError {
+      return OllamaAddressCheck.notAllowed;
+    } on FormatException {
+      return OllamaAddressCheck.notOllama;
+    } catch (_) {
+      return OllamaAddressCheck.noAnswer;
+    }
   }
 
   Future<bool> checkConnection() async {

@@ -11,10 +11,12 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers.dart';
 import '../../../../core/utils/url_validator.dart';
 import '../../../../design_system/design_system.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../services/device_model_fit_service.dart';
 import '../../../../services/device_spec_service.dart';
 import '../../../../services/gguf_starter_catalog.dart';
 import '../../../../services/model_recommendation_engine.dart';
+import '../../../../services/ollama_service.dart';
 import '../../../../services/remote_provider_registry.dart';
 import '../../../code/domain/code_models.dart';
 import '../../../code/providers/code_providers.dart';
@@ -56,6 +58,10 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
   late final TextEditingController _ollamaUrlCtrl;
   String? _ollamaError;
   bool _savingOllama = false;
+
+  /// The address that did not answer. A second tap saves it all the same: the
+  /// computer may only be asleep.
+  String? _unansweredUrl;
 
   // OpenAI-compatible server quick form
   final TextEditingController _oaNameCtrl =
@@ -143,6 +149,19 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
       _savingOllama = true;
       _ollamaError = null;
     });
+    if (url != _unansweredUrl) {
+      final check = await ref.read(ollamaServiceProvider).checkAddress(url);
+      if (!mounted) return;
+      final problem = check.problem(AppLocalizations.of(context));
+      if (problem != null) {
+        setState(() {
+          _savingOllama = false;
+          _ollamaError = problem;
+          _unansweredUrl = url;
+        });
+        return;
+      }
+    }
     await ref
         .read(storageServiceProvider)
         .saveSetting(AppConstants.ollamaBaseUrlKey, url);
@@ -527,6 +546,7 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
       labelText: label,
       hintText: hint,
       errorText: errorText,
+      errorMaxLines: 3,
       isDense: isDense,
       filled: true,
       fillColor: isDark
@@ -589,6 +609,11 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
         const SizedBox(height: 12),
         TextField(
           controller: _ollamaUrlCtrl,
+          enabled: !_savingOllama,
+          onChanged: (_) {
+            if (_ollamaError == null && _unansweredUrl == null) return;
+            setState(() => _ollamaError = _unansweredUrl = null);
+          },
           keyboardType: TextInputType.url,
           autocorrect: false,
           style: TextStyle(
@@ -620,7 +645,11 @@ class _ModelSetupSheetState extends ConsumerState<ModelSetupSheet> {
             const SizedBox(width: 10),
             Expanded(
               child: LiquidGlassPrimaryButton(
-                label: _savingOllama ? 'Saving...' : 'Save & Connect',
+                label: _savingOllama
+                    ? 'Connecting...'
+                    : _unansweredUrl != null
+                        ? AppLocalizations.of(context).ollamaAddressSaveAnyway
+                        : 'Save & Connect',
                 onPressed: _savingOllama ? null : _saveOllamaEndpoint,
               ),
             ),

@@ -206,11 +206,16 @@ class _ProvidersSettingsScreenState
     ref.invalidate(modelsProvider);
     ref.invalidate(networkModelsProvider);
     ref.invalidate(unifiedModelsProvider);
+    if (mounted) setState(() {});
+    final check =
+        await ref.read(ollamaServiceProvider).checkAddress(normalizedUrl);
     if (mounted) {
-      setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(l10n.settingsProvidersOllamaUpdated(normalizedUrl)),
+          content: Text(
+            check.problem(l10n) ??
+                l10n.settingsProvidersOllamaUpdated(normalizedUrl),
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );

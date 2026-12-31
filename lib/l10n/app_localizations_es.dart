@@ -2214,6 +2214,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get abiOpenProvidersAction => 'Abrir proveedores';
 
   @override
+  String get ollamaAddressNoAnswer =>
+      'No hay respuesta en esta dirección. Comprueba que Ollama esté en marcha y abierto a tu red.';
+
+  @override
+  String get ollamaAddressNotOllama =>
+      'Algo responde en esta dirección, pero no es Ollama.';
+
+  @override
+  String get ollamaAddressStrictOffline =>
+      'El modo sin conexión estricto está activado, así que no se probó esta dirección.';
+
+  @override
+  String get ollamaAddressNotAllowed =>
+      'Usa https para una dirección de internet. http solo funciona en tu propia red.';
+
+  @override
+  String get ollamaAddressSaveAnyway => 'Guardar igualmente';
+
+  @override
   String get ollamaTreatAsVisionTitle => 'Tratar como modelo de visión';
 
   @override

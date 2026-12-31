@@ -3984,6 +3984,36 @@ abstract class AppLocalizations {
   /// **'Open Providers'**
   String get abiOpenProvidersAction;
 
+  /// No description provided for @ollamaAddressNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer from this address. Check that Ollama runs there and is open to your network.'**
+  String get ollamaAddressNoAnswer;
+
+  /// No description provided for @ollamaAddressNotOllama.
+  ///
+  /// In en, this message translates to:
+  /// **'Something answers at this address, but it is not Ollama.'**
+  String get ollamaAddressNotOllama;
+
+  /// No description provided for @ollamaAddressStrictOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict Offline Mode is on, so this address was not tried.'**
+  String get ollamaAddressStrictOffline;
+
+  /// No description provided for @ollamaAddressNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Use https for an address on the internet. Plain http only works in your own network.'**
+  String get ollamaAddressNotAllowed;
+
+  /// No description provided for @ollamaAddressSaveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get ollamaAddressSaveAnyway;
+
   /// No description provided for @ollamaTreatAsVisionTitle.
   ///
   /// In en, this message translates to:

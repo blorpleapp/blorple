@@ -40,6 +40,10 @@ class _OllamaOnTheNetwork extends OllamaService {
   Future<bool> checkConnection() async => baseUrl == _server;
 
   @override
+  Future<OllamaAddressCheck> checkAddress(String url) async =>
+      url == _server ? OllamaAddressCheck.answers : OllamaAddressCheck.noAnswer;
+
+  @override
   Future<List<OllamaModel>> listModels() async => [
         OllamaModel(
           name: 'garden:latest',
@@ -66,8 +70,11 @@ class _NoDevices extends CodeDevicesNotifier {
 }
 
 void main() {
-  testWidgets('Save & Connect offers the models of the new server at once',
-      (tester) async {
+  Future<
+      (
+        _InMemoryStorage,
+        ProviderSubscription<AsyncValue<List<UnifiedModel>>>
+      )> openOllamaForm(WidgetTester tester) async {
     FlutterSecureStorage.setMockInitialValues({});
     final storage = _InMemoryStorage();
     // The app's own provider decides which address is used.
@@ -119,11 +126,43 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Connect Local Ollama'));
     await tester.pumpAndSettle();
+    return (storage, chat);
+  }
+
+  testWidgets('Save & Connect offers the models of the new server at once',
+      (tester) async {
+    final (storage, chat) = await openOllamaForm(tester);
     await tester.enterText(find.byType(TextField), _server);
     await tester.tap(find.text('Save & Connect'));
     await tester.pumpAndSettle();
 
     expect(storage.getSetting(AppConstants.ollamaBaseUrlKey), _server);
     expect([for (final m in chat.read().value!) m.name], ['garden:latest']);
+  });
+
+  testWidgets('an address without an answer is not saved by the first tap',
+      (tester) async {
+    final (storage, _) = await openOllamaForm(tester);
+    const wrong = 'http://192.168.1.99:11434';
+    final noAnswer = find.textContaining('No answer from this address');
+
+    await tester.enterText(find.byType(TextField), wrong);
+    await tester.tap(find.text('Save & Connect'));
+    await tester.pumpAndSettle();
+    expect(noAnswer, findsOneWidget);
+    expect(storage.getSetting(AppConstants.ollamaBaseUrlKey), isNull);
+
+    // A corrected address is asked again.
+    await tester.enterText(find.byType(TextField), '${wrong}0');
+    await tester.pumpAndSettle();
+    expect(noAnswer, findsNothing);
+    await tester.tap(find.text('Save & Connect'));
+    await tester.pumpAndSettle();
+    expect(noAnswer, findsOneWidget);
+
+    // The computer may be asleep, so the address can be saved all the same.
+    await tester.tap(find.text('Save anyway'));
+    await tester.pumpAndSettle();
+    expect(storage.getSetting(AppConstants.ollamaBaseUrlKey), '${wrong}0');
   });
 }

@@ -2198,6 +2198,25 @@ class AppLocalizationsHi extends AppLocalizations {
   String get abiOpenProvidersAction => 'प्रोवाइडर खोलें';
 
   @override
+  String get ollamaAddressNoAnswer =>
+      'इस पते से कोई जवाब नहीं मिला। देखें कि Ollama वहाँ चल रहा है और आपके नेटवर्क के लिए खुला है।';
+
+  @override
+  String get ollamaAddressNotOllama =>
+      'इस पते पर कुछ जवाब देता है, लेकिन वह Ollama नहीं है।';
+
+  @override
+  String get ollamaAddressStrictOffline =>
+      'सख़्त ऑफ़लाइन मोड चालू है, इसलिए इस पते को आज़माया नहीं गया।';
+
+  @override
+  String get ollamaAddressNotAllowed =>
+      'इंटरनेट के पते के लिए https इस्तेमाल करें। सादा http सिर्फ़ आपके अपने नेटवर्क में काम करता है।';
+
+  @override
+  String get ollamaAddressSaveAnyway => 'फिर भी सहेजें';
+
+  @override
   String get ollamaTreatAsVisionTitle => 'विज़न मॉडल मानें';
 
   @override
