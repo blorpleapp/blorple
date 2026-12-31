@@ -10,8 +10,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: gh64, ref: fix/remote-reply-background, platform: android-x64, args: "" }
-          - { name: new, ref: fix/remote-reply-background, platform: android-arm64, args: "" }
+          - { name: gh64, ref: tmp/next-build, platform: android-x64, args: "" }
+          - { name: new, ref: tmp/next-build, platform: android-arm64, args: "" }
+          - { name: v70test, ref: v1.0.70, platform: android-arm64, args: "" }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -23,7 +24,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { flutter-version: "3.41.9", channel: stable, cache: true }
       - name: Separate test app
-        if: matrix.name == 'new'
+        if: matrix.platform == 'android-arm64'
         run: |
           set -e
           sed -i 's/^\( *\)applicationId = "app.blorple.android"/&\n\1applicationIdSuffix = ".test"/' android/app/build.gradle.kts
