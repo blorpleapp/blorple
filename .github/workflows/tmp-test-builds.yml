@@ -1,0 +1,39 @@
+name: Test builds (temporary)
+on:
+  push:
+    branches: [tmp/report-test]
+permissions:
+  contents: read
+jobs:
+  apk:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: play64, ref: tmp/report-test, args: "--dart-define=STORE=play --dart-define=REPORT_ENDPOINT=http://10.0.2.2:11998/report --android-project-arg=store=play" }
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: "3.41.9", channel: stable, cache: true }
+      - name: Separate test app
+        if: matrix.name == 'new'
+        run: |
+          set -e
+          sed -i 's/^\( *\)applicationId = "app.blorple.android"/&\n\1applicationIdSuffix = ".test"/' android/app/build.gradle.kts
+          sed -i 's/android:label="Blorple"/android:label="Blorple Test" android:debuggable="true" tools:ignore="HardcodedDebugMode"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/targetPackage="app.blorple.android"/targetPackage="app.blorple.android.test"/' android/app/src/main/res/xml/shortcuts.xml
+          git diff --stat; grep -c 'Blorple Test' android/app/src/main/AndroidManifest.xml
+      - run: flutter pub get
+      - run: flutter build apk --split-per-abi --release --target-platform android-x64 --android-skip-build-dependency-validation ${{ matrix.args }}
+      - run: unzip -l build/app/outputs/flutter-apk/*-release.apk | grep 'lib/' | awk '{print $1,$4}'; ls -la build/app/outputs/flutter-apk/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ matrix.name }}
+          path: build/app/outputs/flutter-apk/*-release.apk
+          retention-days: 1
