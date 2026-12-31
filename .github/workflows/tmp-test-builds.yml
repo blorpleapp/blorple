@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: new, ref: 6d51a24f26a99911b23fca9be7ee73f4a07ec9f6, platform: android-arm64, args: "" }
+          - { name: gh64, ref: fix/ollama-address-check, platform: android-x64, args: "" }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
