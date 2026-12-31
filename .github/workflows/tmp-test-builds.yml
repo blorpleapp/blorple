@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: gh64, ref: fix/ollama-address-check, args: "" }
+          - { name: new, ref: 6d51a24f26a99911b23fca9be7ee73f4a07ec9f6, platform: android-arm64, args: "" }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -30,10 +30,10 @@ jobs:
           sed -i 's/targetPackage="app.blorple.android"/targetPackage="app.blorple.android.test"/' android/app/src/main/res/xml/shortcuts.xml
           git diff --stat; grep -c 'Blorple Test' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
-      - run: flutter build apk --split-per-abi --release --target-platform android-x64 --android-skip-build-dependency-validation ${{ matrix.args }}
+      - run: flutter build apk --split-per-abi --release --target-platform ${{ matrix.platform }} --android-skip-build-dependency-validation ${{ matrix.args }}
       - run: unzip -l build/app/outputs/flutter-apk/*-release.apk | grep 'lib/' | awk '{print $1,$4}'; ls -la build/app/outputs/flutter-apk/*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: apk-${{ matrix.name }}
           path: build/app/outputs/flutter-apk/*-release.apk
-          retention-days: 1
+          retention-days: 3
