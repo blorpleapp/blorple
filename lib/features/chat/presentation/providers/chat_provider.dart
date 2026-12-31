@@ -2673,7 +2673,7 @@ class ChatNotifier extends Notifier<ChatState> {
           // Best-effort hardware recommendation popup.
         }
       }
-      final reason = friendlyInferenceError(e);
+      final reason = friendlyInferenceError(e, replyStarted: buffer.isNotEmpty);
       keepUnfinished(
         note: '⚠️ $reason',
         notice: fitAlert == null ? reason : null,

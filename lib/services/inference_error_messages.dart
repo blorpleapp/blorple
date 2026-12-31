@@ -11,7 +11,8 @@ import 'network_gateway.dart';
 /// Turns an error from the inference pipeline into a message a person can act
 /// on. Every message says what happened and what to try next; the raw
 /// exception is kept out of sight unless nothing better is known.
-String friendlyInferenceError(Object error) {
+/// [replyStarted]: words had arrived, so the server was reached.
+String friendlyInferenceError(Object error, {bool replyStarted = false}) {
   if (error is ContextExhaustedError) {
     return error.truncatedToolCall
         ? 'The model ran out of context while writing a tool call.\n\n'
@@ -61,6 +62,11 @@ String friendlyInferenceError(Object error) {
   if (error is SocketException ||
       error is ClientException ||
       error is TimeoutException) {
+    if (replyStarted) {
+      return 'The connection broke off before the reply was finished.\n\n'
+          'Tap Regenerate to try again, and keep the app open if the reply '
+          'takes long.';
+    }
     return 'Could not reach the model server.\n\n'
         'Check your connection and that the server (for example Ollama) is '
         'running, then try again.';
