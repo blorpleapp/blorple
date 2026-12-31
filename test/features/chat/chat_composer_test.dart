@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +15,7 @@ import 'package:pocketllm_lite/features/chat/domain/models/chat_message.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/chat_persona.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/chat_session.dart';
 import 'package:pocketllm_lite/features/chat/domain/models/skill.dart';
+import 'package:pocketllm_lite/features/chat/domain/models/text_file_attachment.dart';
 import 'package:pocketllm_lite/features/chat/presentation/providers/audio_provider.dart';
 import 'package:pocketllm_lite/features/chat/presentation/providers/chat_provider.dart';
 import 'package:pocketllm_lite/features/chat/presentation/providers/connection_status_provider.dart';
@@ -148,6 +151,48 @@ class _Chat extends ChatNotifier {
 
   @override
   void toggleTools() => state = state.copyWith(useTools: !state.useTools);
+
+  List<TextFileAttachment>? sentFiles;
+
+  @override
+  Future<void> sendMessage(
+    String text, {
+    List<String>? images,
+    List<TextFileAttachment>? attachments,
+    bool autoSpeak = true,
+  }) async {
+    // The composer clears its own list right after sending.
+    sentFiles = [...?attachments];
+  }
+}
+
+class _TextFilePicker extends FilePicker {
+  _TextFilePicker(this.bytes);
+
+  final List<int> bytes;
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = true,
+    int compressionQuality = 30,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async =>
+      FilePickerResult([
+        PlatformFile(
+          name: 'notes.txt',
+          size: bytes.length,
+          bytes: Uint8List.fromList(bytes),
+        ),
+      ]);
 }
 
 class _Connection extends ConnectionCheckerNotifier {
@@ -256,6 +301,58 @@ void main() {
     ));
     await tester.pumpAndSettle();
     return container;
+  }
+
+  const letters = 'Grüße aus Köln, नमस्ते, 你好 🙂';
+  List<int> utf16(String text, {required bool bigEndian}) => [
+        for (final unit in text.codeUnits)
+          ...bigEndian ? [unit >> 8, unit & 0xFF] : [unit & 0xFF, unit >> 8],
+      ];
+  final files = <String, (List<int>, String)>{
+    'UTF-8': (utf8.encode(letters), letters),
+    'UTF-8 with a byte order mark': (
+      [0xEF, 0xBB, 0xBF, ...utf8.encode(letters)],
+      letters,
+    ),
+    'UTF-16 as Windows Notepad saves it': (
+      [0xFF, 0xFE, ...utf16(letters, bigEndian: false)],
+      letters,
+    ),
+    'UTF-16 big endian': (
+      [0xFE, 0xFF, ...utf16(letters, bigEndian: true)],
+      letters,
+    ),
+    // One byte per letter: ü is 0xFC, ß 0xDF, € 0x80, – 0x96.
+    'an old Windows-1252 file': (
+      [0x47, 0x72, 0xFC, 0xDF, 0x65, 0x20, 0x96, 0x20, 0x35, 0x20, 0x80],
+      'Grüße – 5 €',
+    ),
+  };
+  for (final MapEntry(key: kind, value: (bytes, text)) in files.entries) {
+    testWidgets('an attached text file reaches the model intact: $kind',
+        (tester) async {
+      FilePicker.platform = _TextFilePicker(bytes);
+      addTearDown(FilePickerIO.registerWith);
+      final container = await pump(tester);
+
+      // The sheet keeps moving, so it never settles by itself.
+      Future<void> settle() async {
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      await tester.tap(find.byTooltip('More message actions'));
+      await settle();
+      await tester.tap(find.text('File'));
+      await settle();
+      await tester.tap(find.byTooltip('Send (Ctrl/⌘ + Enter)'));
+      await settle();
+
+      final sent = (container.read(chatProvider.notifier) as _Chat).sentFiles!;
+      expect(sent.single.content, text);
+      expect(sent.single.sizeBytes, bytes.length);
+    });
   }
 
   testWidgets('shows approval, reasoning, mic, send and the tray',

@@ -1,6 +1,5 @@
 import '../../../core/design_system/pocket_design_system.dart';
 import '../../../design_system/design_system.dart';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -8,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/utils/text_decoding.dart';
 import '../../../services/document_ingestion_service.dart';
 import '../../../services/shared_content.dart';
 import '../../chat/presentation/providers/chat_provider.dart';
@@ -46,8 +46,8 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
     if (mounted) context.go('/chat');
   }
 
-  /// Reads the shared material into prompt text. Text files are read as UTF-8
-  /// (Latin-1 fallback); PDFs go through the same extractor as the knowledge
+  /// Reads the shared material into prompt text. Text files go through
+  /// [decodeTextFile]; PDFs go through the same extractor as the knowledge
   /// base. Nothing is stored.
   Future<String> _materialize(SharedContent content) async {
     final buffer = StringBuffer();
@@ -62,12 +62,7 @@ class _ShareReceiverScreenState extends ConsumerState<ShareReceiverScreen> {
         final chunks = (result['chunks'] as List).cast<dynamic>();
         text = chunks.map((chunk) => chunk.content as String).join('\n\n');
       } else {
-        final bytes = await file.file.readAsBytes();
-        try {
-          text = utf8.decode(bytes);
-        } on FormatException {
-          text = latin1.decode(bytes);
-        }
+        text = decodeTextFile(await file.file.readAsBytes());
       }
       buffer.writeln('File "${file.name}":\n${text.trim()}\n');
     }

@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers.dart';
+import '../../../../core/utils/text_decoding.dart';
 import '../../../../core/widgets/attachment_tiles.dart';
 import '../../../connected_apps/phone_control_app.dart';
 import '../providers/chat_provider.dart';
@@ -254,7 +255,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       return;
     }
 
-    final content = String.fromCharCodes(file.bytes!);
+    final content = decodeTextFile(file.bytes!);
     setState(() {
       _selectedFiles.add(
         TextFileAttachment(

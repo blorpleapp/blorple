@@ -3,7 +3,6 @@ import 'local_ocr_service.dart';
 import 'pdfium_text_backend.dart';
 import 'scanned_pdf_reader.dart';
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -11,6 +10,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
+import '../core/utils/text_decoding.dart';
 import '../features/rag/domain/document.dart';
 import 'context_budget_manager.dart';
 
@@ -412,7 +412,7 @@ class DocumentIngestionService {
         case '.txt':
         case '.md':
         case '.csv':
-          return [_ExtractedPage(1, _decodeText(await file.readAsBytes()))];
+          return [_ExtractedPage(1, decodeTextFile(await file.readAsBytes()))];
         case '.pdf':
           final pages = await _pdf.extractPages(await file.readAsBytes());
           return [
@@ -426,24 +426,6 @@ class DocumentIngestionService {
       rethrow;
     } catch (error) {
       throw DocumentParseError('Could not extract document text.', error);
-    }
-  }
-
-  /// Decodes UTF-8 (with or without a BOM) and falls back to Latin-1 so legacy
-  /// Windows exports do not fail with an opaque extraction error.
-  String _decodeText(List<int> bytes) {
-    var start = 0;
-    if (bytes.length >= 3 &&
-        bytes[0] == 0xEF &&
-        bytes[1] == 0xBB &&
-        bytes[2] == 0xBF) {
-      start = 3;
-    }
-    final body = start == 0 ? bytes : bytes.sublist(start);
-    try {
-      return utf8.decode(body);
-    } on FormatException {
-      return latin1.decode(body);
     }
   }
 
