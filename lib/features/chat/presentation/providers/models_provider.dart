@@ -10,6 +10,7 @@ import '../../../../providers/model_manager_provider.dart';
 import '../../../../models/local_model.dart';
 import '../../domain/models/ollama_model.dart';
 import '../../../../services/chatgpt_auth_service.dart';
+import '../../../../services/inference_service.dart';
 import '../../../../services/chatgpt_responses_inference_service.dart';
 import '../../../../services/network_policy_service.dart';
 import '../../../../services/openai_compatible_inference_service.dart';
@@ -359,10 +360,29 @@ Future<List<UnifiedModel>> _discoverRemoteModels(
     final remoteModels = await OpenAiCompatibleInferenceService(config)
         .listModels()
         .timeout(timeout);
-    return [
+    return remoteModelsForConfig(
+      config,
+      remoteModels,
+      leavesDevice: leavesDevice,
+    );
+  } catch (_) {
+    // Unreachable or policy-blocked providers are not selectable. A paired
+    // computer is listed as such: it is often just asleep.
+    return config.paired ? _savedRemoteModels(config, 'unreachable') : const [];
+  }
+}
+
+/// Every model the endpoint reports for [config] is selectable, limited to the
+/// user's chosen subset when one is saved. A regular provider is configured
+/// once (endpoint, key, default model), not once per model id.
+List<UnifiedModel> remoteModelsForConfig(
+  RemoteProviderConfig config,
+  Iterable<LLMModel> remoteModels, {
+  required bool leavesDevice,
+}) =>
+    [
       for (final model in remoteModels)
-        if (config.paired ||
-            model.id.endsWith(Uri.encodeComponent(config.modelId)))
+        if (config.includesReportedModel(model.id))
           UnifiedModel(
             id: model.id,
             name: model.name,
@@ -376,21 +396,19 @@ Future<List<UnifiedModel>> _discoverRemoteModels(
             supportsVision: config.supportsVision,
           ),
     ];
-  } catch (_) {
-    // Unreachable or policy-blocked providers are not selectable. A paired
-    // computer is listed as such: it is often just asleep.
-    return config.paired ? _savedRemoteModels(config, 'unreachable') : const [];
-  }
-}
 
 List<UnifiedModel> _savedRemoteModels(
   RemoteProviderConfig config,
   String availabilityState,
 ) =>
     [
-      for (final modelId in config.pairedModels.isEmpty
-          ? [config.modelId]
-          : config.pairedModels)
+      for (final modelId in config.paired
+          ? (config.pairedModels.isEmpty
+              ? [config.modelId]
+              : config.pairedModels)
+          : (config.selectedModelIds.isEmpty
+              ? [config.modelId]
+              : config.selectedModelIds))
         UnifiedModel(
           id: RemoteProviderConfig.encodeSelection(config.id, modelId),
           name: '${config.name} · $modelId',

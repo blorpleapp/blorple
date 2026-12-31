@@ -2675,6 +2675,52 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsProvidersModelIdLabel => '모델 ID';
 
   @override
+  String get settingsProvidersDefaultModelIdLabel => 'Default model ID';
+
+  @override
+  String get settingsProvidersModelSelectionHint =>
+      'Leave empty to show every model the endpoint reports, or fetch the list and select only the ones you want.';
+
+  @override
+  String get settingsProvidersFetchModels => 'Fetch model list';
+
+  @override
+  String get settingsProvidersRefetchModels => 'Reload models';
+
+  @override
+  String get settingsProvidersFetchingModels => 'Loading models…';
+
+  @override
+  String get settingsProvidersSelectAllModels => 'Select all';
+
+  @override
+  String get settingsProvidersClearSelectedModels => 'Clear';
+
+  @override
+  String get settingsProvidersFilterModelsHint => 'Filter models';
+
+  @override
+  String get settingsProvidersNoMatchingModels => 'No matching models';
+
+  @override
+  String get settingsProvidersDefaultBadge => 'default';
+
+  @override
+  String settingsProvidersModelsSelectedCount(int selected, int total) {
+    return '$selected of $total models selected';
+  }
+
+  @override
+  String settingsProvidersModelsSelectedSummary(int count) {
+    return '$count models selected';
+  }
+
+  @override
+  String settingsProvidersModelsFetchFailed(String error) {
+    return 'Could not load models: $error';
+  }
+
+  @override
   String get settingsProvidersContextLengthOptional => '컨텍스트 길이 (선택)';
 
   @override

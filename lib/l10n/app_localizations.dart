@@ -4890,6 +4890,84 @@ abstract class AppLocalizations {
   /// **'Model ID'**
   String get settingsProvidersModelIdLabel;
 
+  /// No description provided for @settingsProvidersDefaultModelIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default model ID'**
+  String get settingsProvidersDefaultModelIdLabel;
+
+  /// No description provided for @settingsProvidersModelSelectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to show every model the endpoint reports, or fetch the list and select only the ones you want.'**
+  String get settingsProvidersModelSelectionHint;
+
+  /// No description provided for @settingsProvidersFetchModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch model list'**
+  String get settingsProvidersFetchModels;
+
+  /// No description provided for @settingsProvidersRefetchModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload models'**
+  String get settingsProvidersRefetchModels;
+
+  /// No description provided for @settingsProvidersFetchingModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading models…'**
+  String get settingsProvidersFetchingModels;
+
+  /// No description provided for @settingsProvidersSelectAllModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get settingsProvidersSelectAllModels;
+
+  /// No description provided for @settingsProvidersClearSelectedModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get settingsProvidersClearSelectedModels;
+
+  /// No description provided for @settingsProvidersFilterModelsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter models'**
+  String get settingsProvidersFilterModelsHint;
+
+  /// No description provided for @settingsProvidersNoMatchingModels.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching models'**
+  String get settingsProvidersNoMatchingModels;
+
+  /// No description provided for @settingsProvidersDefaultBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'default'**
+  String get settingsProvidersDefaultBadge;
+
+  /// No description provided for @settingsProvidersModelsSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{selected} of {total} models selected'**
+  String settingsProvidersModelsSelectedCount(int selected, int total);
+
+  /// No description provided for @settingsProvidersModelsSelectedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} models selected'**
+  String settingsProvidersModelsSelectedSummary(int count);
+
+  /// No description provided for @settingsProvidersModelsFetchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load models: {error}'**
+  String settingsProvidersModelsFetchFailed(String error);
+
   /// No description provided for @settingsProvidersContextLengthOptional.
   ///
   /// In en, this message translates to:
