@@ -16,4 +16,10 @@ abstract final class BuildConfig {
   /// does not accept. Its native library is left out of that build as well
   /// (`android/app/build.gradle.kts`).
   static const bool imageStudioAvailable = !isPlayBuild;
+
+  /// Where "Report response" sends a report, set with
+  /// `--dart-define=REPORT_ENDPOINT=https://...`. Empty: there is no Send
+  /// button and a report can only be shared or saved.
+  static const String reportEndpoint =
+      String.fromEnvironment('REPORT_ENDPOINT');
 }
