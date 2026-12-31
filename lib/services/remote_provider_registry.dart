@@ -8,6 +8,12 @@ class RemoteProviderConfig {
   final String baseUrl;
   final String apiKey;
   final String modelId;
+
+  /// Models shown for this provider. Empty means every model the endpoint
+  /// reports. When non-empty, [modelId] is still always available as the
+  /// default model.
+  final List<String> selectedModelIds;
+
   final Map<String, String> customHeaders;
 
   /// How many tokens the model reads at once. Null when neither the user nor
@@ -42,6 +48,7 @@ class RemoteProviderConfig {
     required this.baseUrl,
     this.apiKey = '',
     required this.modelId,
+    this.selectedModelIds = const [],
     this.customHeaders = const {},
     this.contextLength,
     this.supportsVision = false,
@@ -62,6 +69,7 @@ class RemoteProviderConfig {
     bool? supportsTools,
     String? Function()? fallbackModelId,
     List<String>? pairedModels,
+    List<String>? selectedModelIds,
   }) =>
       RemoteProviderConfig(
         id: id,
@@ -69,6 +77,7 @@ class RemoteProviderConfig {
         baseUrl: baseUrl ?? this.baseUrl,
         apiKey: apiKey,
         modelId: modelId,
+        selectedModelIds: selectedModelIds ?? this.selectedModelIds,
         customHeaders: customHeaders,
         contextLength: contextLength,
         supportsVision: supportsVision ?? this.supportsVision,
@@ -85,6 +94,15 @@ class RemoteProviderConfig {
 
   /// Whether a chat can use [modelId] through this provider.
   bool offers(String modelId) => paired || modelId == this.modelId;
+
+  /// Whether the endpoint's reported [selectionId] is visible in model pickers.
+  bool includesReportedModel(String selectionId) {
+    final decoded = decodeSelection(selectionId);
+    if (decoded == null || decoded.providerId != id) return false;
+    if (paired || selectedModelIds.isEmpty) return true;
+    return decoded.modelId == modelId ||
+        selectedModelIds.contains(decoded.modelId);
+  }
 
   /// How much history to send when the real window is unknown. Kept small
   /// because a prompt that is too long fails.
@@ -110,6 +128,7 @@ class RemoteProviderConfig {
         'baseUrl': baseUrl,
         'apiKey': apiKey,
         'modelId': modelId,
+        if (selectedModelIds.isNotEmpty) 'selectedModelIds': selectedModelIds,
         'customHeaders': customHeaders,
         'contextLength': contextLength,
         'contextLengthKnown': contextLength != null,
@@ -131,6 +150,16 @@ class RemoteProviderConfig {
     return null;
   }
 
+  static List<String> _parseModelIds(Object? raw) {
+    if (raw is! List) return const [];
+    final seen = <String>{};
+    return [
+      for (final item in raw)
+        if (item is String && item.trim().isNotEmpty && seen.add(item.trim()))
+          item.trim(),
+    ];
+  }
+
   factory RemoteProviderConfig.fromJson(Map<String, dynamic> json) {
     return RemoteProviderConfig(
       id: json['id'] as String,
@@ -138,6 +167,7 @@ class RemoteProviderConfig {
       baseUrl: json['baseUrl'] as String,
       apiKey: json['apiKey'] as String? ?? '',
       modelId: json['modelId'] as String,
+      selectedModelIds: _parseModelIds(json['selectedModelIds']),
       customHeaders: Map<String, String>.from(
         json['customHeaders'] as Map? ?? const {},
       ),
@@ -163,6 +193,29 @@ class RemoteProviderConfig {
 
 class RemoteProviderRegistry {
   static const _storageKey = 'remote_provider_configs_v1';
+
+  /// Turns a display name into a stable storage id. Non-Latin names fall back
+  /// to a generic prefix so they never collapse to the same empty slug.
+  static String idFromName(String name) {
+    final slug = name
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+    return slug.isEmpty ? 'provider' : slug;
+  }
+
+  /// Returns [baseId], or a numbered variant when it is already taken. This
+  /// keeps adding another provider from silently overwriting an existing one.
+  static String uniqueId(String baseId, Iterable<String> takenIds) {
+    final taken = takenIds.toSet();
+    if (!taken.contains(baseId)) return baseId;
+    for (var suffix = 2;; suffix++) {
+      final candidate = '$baseId-$suffix';
+      if (!taken.contains(candidate)) return candidate;
+    }
+  }
+
   final FlutterSecureStorage _storage;
 
   const RemoteProviderRegistry({FlutterSecureStorage? storage})

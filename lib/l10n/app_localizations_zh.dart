@@ -2649,6 +2649,52 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsProvidersModelIdLabel => '模型 ID';
 
   @override
+  String get settingsProvidersDefaultModelIdLabel => '默认模型 ID';
+
+  @override
+  String get settingsProvidersModelSelectionHint =>
+      '留空时列出端点返回的全部模型；获取模型列表后，可只勾选想用的模型。';
+
+  @override
+  String get settingsProvidersFetchModels => '获取模型列表';
+
+  @override
+  String get settingsProvidersRefetchModels => '重新获取模型';
+
+  @override
+  String get settingsProvidersFetchingModels => '正在获取模型…';
+
+  @override
+  String get settingsProvidersSelectAllModels => '全选';
+
+  @override
+  String get settingsProvidersClearSelectedModels => '清空';
+
+  @override
+  String get settingsProvidersFilterModelsHint => '筛选模型';
+
+  @override
+  String get settingsProvidersNoMatchingModels => '没有匹配的模型';
+
+  @override
+  String get settingsProvidersDefaultBadge => '默认';
+
+  @override
+  String settingsProvidersModelsSelectedCount(int selected, int total) {
+    return '已选择 $selected / $total 个模型';
+  }
+
+  @override
+  String settingsProvidersModelsSelectedSummary(int count) {
+    return '已选 $count 个模型';
+  }
+
+  @override
+  String settingsProvidersModelsFetchFailed(String error) {
+    return '获取模型失败：$error';
+  }
+
+  @override
   String get settingsProvidersContextLengthOptional => '上下文长度（可选）';
 
   @override

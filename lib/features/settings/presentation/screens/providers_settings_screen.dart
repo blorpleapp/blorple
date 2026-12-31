@@ -214,6 +214,33 @@ class _ProvidersSettingsScreenState
     }
   }
 
+  Future<bool> _confirmRemoteEndpointTrust(
+    BuildContext context,
+    Uri uri,
+  ) async {
+    if (NetworkPolicyService().isLoopback(uri)) return true;
+    final l10n = AppLocalizations.of(context);
+    final trusted = await showGlassDialog<bool>(
+      context: context,
+      builder: (ctx) => GlassDialog.alert(
+        title: Text(l10n.settingsProvidersConfirmTransferTitle),
+        content: Text(l10n.settingsProvidersConfirmTransferBody(uri.host)),
+        actions: [
+          PocketActionButton(
+            label: l10n.cancel,
+            variant: PocketButtonVariant.secondary,
+            onPressed: () => Navigator.pop(ctx, false),
+          ),
+          PocketActionButton(
+            label: l10n.settingsProvidersTrustAndTest,
+            onPressed: () => Navigator.pop(ctx, true),
+          ),
+        ],
+      ),
+    );
+    return trusted == true;
+  }
+
   Future<void> _showRemoteProviderDialog({
     RemoteProviderConfig? existing,
   }) async {
@@ -235,6 +262,21 @@ class _ProvidersSettingsScreenState
     final outputPrice = TextEditingController(
       text: existing?.outputPricePerMillion?.toString() ?? '',
     );
+    final modelSearch = TextEditingController();
+    var fetchedModelIds = <String>[
+      ...?existing?.selectedModelIds,
+      if (existing != null &&
+          existing.selectedModelIds.isNotEmpty &&
+          !existing.selectedModelIds.contains(existing.modelId))
+        existing.modelId,
+    ];
+    var selectedModels = <String>{
+      ...?existing?.selectedModelIds,
+      if (existing != null && existing.selectedModelIds.isNotEmpty)
+        existing.modelId,
+    };
+    var loadingModels = false;
+    String? modelFetchError;
     var supportsVision = existing?.supportsVision ?? false;
     var supportsTools = existing?.supportsTools ?? false;
     var streaming = existing?.streaming ?? true;
@@ -289,7 +331,9 @@ class _ProvidersSettingsScreenState
                       TextField(
                         controller: modelId,
                         decoration: InputDecoration(
-                          labelText: l10n.settingsProvidersModelIdLabel,
+                          labelText: l10n.settingsProvidersDefaultModelIdLabel,
+                          helperText: l10n.settingsProvidersModelSelectionHint,
+                          helperMaxLines: 2,
                           border: border,
                         ),
                       ),
@@ -363,6 +407,270 @@ class _ProvidersSettingsScreenState
                         onChanged: (value) =>
                             setDialogState(() => supportsTools = value),
                       ),
+                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          PocketActionButton(
+                            label: loadingModels
+                                ? l10n.settingsProvidersFetchingModels
+                                : (fetchedModelIds.isEmpty
+                                    ? l10n.settingsProvidersFetchModels
+                                    : l10n.settingsProvidersRefetchModels),
+                            variant: PocketButtonVariant.secondary,
+                            height: 36,
+                            onPressed: () async {
+                              if (loadingModels) return;
+                              final rawUrl = baseUrl.text.trim();
+                              final uri = Uri.tryParse(rawUrl);
+                              if (uri == null ||
+                                  !UrlValidator.isHttpUrlString(rawUrl)) {
+                                setDialogState(() {
+                                  modelFetchError =
+                                      l10n.settingsProvidersInvalidUrl;
+                                });
+                                return;
+                              }
+                              try {
+                                final parsedHeaders =
+                                    headers.text.trim().isEmpty
+                                        ? const <String, String>{}
+                                        : Map<String, String>.from(
+                                            jsonDecode(headers.text) as Map,
+                                          );
+                                if (!await _confirmRemoteEndpointTrust(
+                                  dialogContext,
+                                  uri,
+                                )) {
+                                  return;
+                                }
+                                if (!dialogContext.mounted) return;
+                                setDialogState(() {
+                                  loadingModels = true;
+                                  modelFetchError = null;
+                                });
+                                final probe = RemoteProviderConfig(
+                                  id: existing?.id ??
+                                      RemoteProviderRegistry.idFromName(
+                                        name.text,
+                                      ),
+                                  name: name.text.trim().isEmpty
+                                      ? 'Provider'
+                                      : name.text.trim(),
+                                  baseUrl: rawUrl,
+                                  apiKey: apiKey.text.trim(),
+                                  modelId: modelId.text.trim().isEmpty
+                                      ? 'pending'
+                                      : modelId.text.trim(),
+                                  selectedModelIds: fetchedModelIds,
+                                  customHeaders: parsedHeaders,
+                                );
+                                final reported =
+                                    await OpenAiCompatibleInferenceService(
+                                  probe,
+                                ).listModels();
+                                final ids = <String>[];
+                                for (final model in reported) {
+                                  final decoded =
+                                      RemoteProviderConfig.decodeSelection(
+                                          model.id);
+                                  final actual = decoded?.modelId ?? model.id;
+                                  if (!ids.contains(actual)) ids.add(actual);
+                                }
+                                if (!dialogContext.mounted) return;
+                                setDialogState(() {
+                                  loadingModels = false;
+                                  final wasEmpty = fetchedModelIds.isEmpty;
+                                  final hasSavedSelection = existing != null &&
+                                      existing.selectedModelIds.isNotEmpty;
+                                  fetchedModelIds = ids;
+                                  if (wasEmpty && !hasSavedSelection) {
+                                    if (existing != null) {
+                                      // Older configs showed every model; keep
+                                      // all checked until the user trims them.
+                                      selectedModels = ids.toSet();
+                                    } else {
+                                      final current = modelId.text.trim();
+                                      selectedModels = ids.contains(current)
+                                          ? {current}
+                                          : <String>{};
+                                    }
+                                  } else {
+                                    selectedModels = selectedModels
+                                        .where(ids.contains)
+                                        .toSet();
+                                  }
+                                  if (ids.isEmpty) {
+                                    modelFetchError =
+                                        l10n.settingsProvidersNoMatchingModels;
+                                  }
+                                });
+                              } catch (error) {
+                                if (!dialogContext.mounted) return;
+                                setDialogState(() {
+                                  loadingModels = false;
+                                  modelFetchError =
+                                      l10n.settingsProvidersModelsFetchFailed(
+                                          '$error');
+                                });
+                              }
+                            },
+                          ),
+                          if (fetchedModelIds.isNotEmpty) ...[
+                            const SizedBox(width: 8),
+                            TextButton(
+                              onPressed: () => setDialogState(() {
+                                selectedModels = fetchedModelIds.toSet();
+                              }),
+                              child:
+                                  Text(l10n.settingsProvidersSelectAllModels),
+                            ),
+                            TextButton(
+                              onPressed: () => setDialogState(() {
+                                selectedModels = <String>{};
+                                modelId.text = '';
+                              }),
+                              child: Text(
+                                  l10n.settingsProvidersClearSelectedModels),
+                            ),
+                          ],
+                        ],
+                      ),
+                      if (modelFetchError != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              modelFetchError!,
+                              style: TextStyle(
+                                color:
+                                    Theme.of(dialogContext).colorScheme.error,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (fetchedModelIds.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            l10n.settingsProvidersModelsSelectedCount(
+                              selectedModels.length,
+                              fetchedModelIds.length,
+                            ),
+                            style: TextStyle(
+                              color: Theme.of(dialogContext)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                        if (fetchedModelIds.length > 8)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: TextField(
+                              controller: modelSearch,
+                              onChanged: (_) => setDialogState(() {}),
+                              decoration: InputDecoration(
+                                hintText:
+                                    l10n.settingsProvidersFilterModelsHint,
+                                prefixIcon: const Icon(
+                                  LucideIcons.search,
+                                  size: 18,
+                                ),
+                                isDense: true,
+                                border: border,
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: 8),
+                        Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: Theme.of(dialogContext)
+                                  .colorScheme
+                                  .outlineVariant
+                                  .withValues(alpha: 0.45),
+                            ),
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Builder(
+                            builder: (_) {
+                              final query =
+                                  modelSearch.text.trim().toLowerCase();
+                              final visible = fetchedModelIds
+                                  .where(
+                                    (id) =>
+                                        query.isEmpty ||
+                                        id.toLowerCase().contains(query),
+                                  )
+                                  .toList(growable: false);
+                              if (visible.isEmpty) {
+                                return Center(
+                                  child: Text(
+                                    l10n.settingsProvidersNoMatchingModels,
+                                    style: TextStyle(
+                                      color: Theme.of(dialogContext)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                    ),
+                                  ),
+                                );
+                              }
+                              return Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 4),
+                                child: Column(
+                                  children: [
+                                    for (final id in visible)
+                                      CheckboxListTile(
+                                        dense: true,
+                                        controlAffinity:
+                                            ListTileControlAffinity.leading,
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                        ),
+                                        value: selectedModels.contains(id),
+                                        title: Text(
+                                          modelId.text.trim() == id
+                                              ? '$id · ${l10n.settingsProvidersDefaultBadge}'
+                                              : id,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        onChanged: (value) =>
+                                            setDialogState(() {
+                                          if (value == true) {
+                                            selectedModels.add(id);
+                                            final current = modelId.text.trim();
+                                            if (current.isEmpty ||
+                                                (fetchedModelIds.isNotEmpty &&
+                                                    !fetchedModelIds
+                                                        .contains(current))) {
+                                              modelId.text = id;
+                                            }
+                                          } else {
+                                            selectedModels.remove(id);
+                                            if (modelId.text.trim() == id) {
+                                              modelId.text =
+                                                  selectedModels.isEmpty
+                                                      ? ''
+                                                      : selectedModels.first;
+                                            }
+                                          }
+                                        }),
+                                      ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -409,44 +717,50 @@ class _ProvidersSettingsScreenState
                       } on FormatException {
                         throw FormatException(l10n.providerPriceInvalidError);
                       }
-                      if (!NetworkPolicyService().isLoopback(uri)) {
-                        final trusted = await showGlassDialog<bool>(
-                          context: dialogContext,
-                          builder: (ctx) => GlassDialog.alert(
-                            title: Text(
-                              l10n.settingsProvidersConfirmTransferTitle,
-                            ),
-                            content: Text(
-                              l10n.settingsProvidersConfirmTransferBody(
-                                uri.host,
-                              ),
-                            ),
-                            actions: [
-                              PocketActionButton(
-                                label: l10n.cancel,
-                                variant: PocketButtonVariant.secondary,
-                                onPressed: () => Navigator.pop(ctx, false),
-                              ),
-                              PocketActionButton(
-                                label: l10n.settingsProvidersTrustAndTest,
-                                onPressed: () => Navigator.pop(ctx, true),
-                              ),
-                            ],
-                          ),
-                        );
-                        if (trusted != true) return;
+                      if (!await _confirmRemoteEndpointTrust(
+                        dialogContext,
+                        uri,
+                      )) {
+                        return;
                       }
-                      final id = existing?.id ??
-                          name.text
-                              .trim()
-                              .toLowerCase()
-                              .replaceAll(RegExp(r'[^a-z0-9]+'), '-');
+                      final registry = ref.read(remoteProviderRegistryProvider);
+                      var id = existing?.id;
+                      if (id == null) {
+                        final saved = await registry.load();
+                        id = RemoteProviderRegistry.uniqueId(
+                          RemoteProviderRegistry.idFromName(name.text),
+                          saved.map((item) => item.id),
+                        );
+                      }
+                      final chosenModelId = modelId.text.trim();
+                      final restrictModels = fetchedModelIds.isNotEmpty ||
+                          selectedModels.isNotEmpty;
+                      final selectedModelIds = <String>[];
+                      if (restrictModels) {
+                        void addSelected(String id) {
+                          if (id.isNotEmpty && !selectedModelIds.contains(id)) {
+                            selectedModelIds.add(id);
+                          }
+                        }
+
+                        for (final id in fetchedModelIds) {
+                          if (selectedModels.contains(id) ||
+                              id == chosenModelId) {
+                            addSelected(id);
+                          }
+                        }
+                        for (final id in selectedModels) {
+                          addSelected(id);
+                        }
+                        addSelected(chosenModelId);
+                      }
                       final config = RemoteProviderConfig(
                         id: id,
                         name: name.text.trim(),
                         baseUrl: baseUrl.text.trim(),
                         apiKey: apiKey.text.trim(),
-                        modelId: modelId.text.trim(),
+                        modelId: chosenModelId,
+                        selectedModelIds: selectedModelIds,
                         customHeaders: parsedHeaders,
                         contextLength: parsedContext,
                         supportsVision: supportsVision,
@@ -467,10 +781,9 @@ class _ProvidersSettingsScreenState
                           ),
                         );
                       }
-                      await ref
-                          .read(remoteProviderRegistryProvider)
-                          .save(config);
+                      await registry.save(config);
                       ref.invalidate(networkModelsProvider);
+                      ref.invalidate(unifiedModelsProvider);
                       await _loadRemoteProviders();
                       if (dialogContext.mounted) Navigator.pop(dialogContext);
                     } catch (error) {
@@ -501,6 +814,7 @@ class _ProvidersSettingsScreenState
       contextLength.dispose();
       inputPrice.dispose();
       outputPrice.dispose();
+      modelSearch.dispose();
     }
   }
 
@@ -903,7 +1217,9 @@ class _ProvidersSettingsScreenState
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           subtitle: Text(
-                            '${provider.modelId} · ${provider.baseUrl}',
+                            '${provider.modelId}'
+                            '${provider.selectedModelIds.isNotEmpty ? ' · ${l10n.settingsProvidersModelsSelectedSummary(provider.selectedModelIds.length)}' : ''}'
+                            ' · ${provider.baseUrl}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall?.copyWith(
@@ -915,17 +1231,32 @@ class _ProvidersSettingsScreenState
                               : () => _showRemoteProviderDialog(
                                     existing: provider,
                                   ),
-                          trailing: AppIconButton(
-                            tooltip: l10n.settingsProvidersDeleteTooltip,
-                            icon: AppIcons.deleteOutlineRounded,
-                            color: colors.error,
-                            onPressed: () async {
-                              await ref
-                                  .read(remoteProviderRegistryProvider)
-                                  .delete(provider.id);
-                              ref.invalidate(networkModelsProvider);
-                              await _loadRemoteProviders();
-                            },
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AppIconButton(
+                                tooltip: l10n.settingsProvidersEditProvider,
+                                icon: AppIcons.edit,
+                                color: colors.onSurfaceVariant,
+                                onPressed: () {
+                                  if (strictOffline) return;
+                                  _showRemoteProviderDialog(existing: provider);
+                                },
+                              ),
+                              AppIconButton(
+                                tooltip: l10n.settingsProvidersDeleteTooltip,
+                                icon: AppIcons.deleteOutlineRounded,
+                                color: colors.error,
+                                onPressed: () async {
+                                  await ref
+                                      .read(remoteProviderRegistryProvider)
+                                      .delete(provider.id);
+                                  ref.invalidate(networkModelsProvider);
+                                  ref.invalidate(unifiedModelsProvider);
+                                  await _loadRemoteProviders();
+                                },
+                              ),
+                            ],
                           ),
                         ),
                     ],
@@ -1999,6 +2330,7 @@ class _ChatGptProviderCardState extends ConsumerState<_ChatGptProviderCard>
       _cancelPending = null;
       ref.invalidate(chatGptAccountProvider);
       ref.invalidate(networkModelsProvider);
+      ref.invalidate(unifiedModelsProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -2031,6 +2363,7 @@ class _ChatGptProviderCardState extends ConsumerState<_ChatGptProviderCard>
       await ref.read(chatGptAuthServiceProvider).signOut();
       ref.invalidate(chatGptAccountProvider);
       ref.invalidate(networkModelsProvider);
+      ref.invalidate(unifiedModelsProvider);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

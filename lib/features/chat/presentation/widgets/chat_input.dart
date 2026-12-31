@@ -435,9 +435,7 @@ class _ChatInputState extends ConsumerState<ChatInput> {
       final config = await ref
           .read(remoteProviderRegistryProvider)
           .find(remote.providerId);
-      return config != null &&
-          config.supportsVision &&
-          config.offers(remote.modelId);
+      return config != null && config.supportsVision;
     }
 
     if (InferenceServiceFactory.isCloudSelection(selectedModel)) {
