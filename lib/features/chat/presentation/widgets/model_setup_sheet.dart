@@ -16,7 +16,6 @@ import '../../../../services/device_model_fit_service.dart';
 import '../../../../services/device_spec_service.dart';
 import '../../../../services/gguf_starter_catalog.dart';
 import '../../../../services/model_recommendation_engine.dart';
-import '../../../../services/ollama_service.dart';
 import '../../../../services/remote_provider_registry.dart';
 import '../../../code/domain/code_models.dart';
 import '../../../code/providers/code_providers.dart';
