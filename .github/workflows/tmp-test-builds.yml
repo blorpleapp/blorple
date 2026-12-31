@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: gh64, ref: tmp/try-restore-sheets, args: "" }
+          - { name: gh64, ref: fix/ollama-address-check, args: "" }
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
