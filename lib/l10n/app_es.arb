@@ -22,6 +22,7 @@
   "chatInputCamera": "Cámara",
   "chatInputGallery": "Galería",
   "chatInputFileTooLarge": "Archivo demasiado grande. Límite de 200KB.",
+  "chatInputNotTextFile": "Este archivo no es texto sin formato. Añade los archivos PDF y Word en la Base de conocimiento.",
   "chatInputMessageTooLong": "Mensaje demasiado largo. Limita el texto a {maxLength} caracteres.",
   "chatInputNoImageCapability": "El modelo seleccionado no tiene capacidad de entrada de imágenes verificada.",
   "chatInputOllamaNotConnectedTitle": "Ollama no conectado",

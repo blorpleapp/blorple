@@ -22,6 +22,7 @@
   "chatInputCamera": "カメラ",
   "chatInputGallery": "ギャラリー",
   "chatInputFileTooLarge": "ファイルが大きすぎます。200KB までにしてください。",
+  "chatInputNotTextFile": "このファイルはテキストではありません。PDF と Word は知識ベースに追加してください。",
   "chatInputMessageTooLong": "メッセージが長すぎます。{maxLength} 文字以内にしてください。",
   "chatInputNoImageCapability": "選択中のモデルには画像入力機能が確認されていません。",
   "chatInputOllamaNotConnectedTitle": "Ollama に接続できません",
